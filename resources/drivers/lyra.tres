@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AIProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_profile.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/cars/titan.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lyra"
+color = Color(0.5, 0.15, 0.75, 1)
+car = ExtResource("2")
+cornering_usage = 0.8
+braking_usage = 0.68
+throttle_rate = 2.6
+line_amplitude = 0.85
+line_offset = 0.0

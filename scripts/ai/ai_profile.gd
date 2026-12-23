@@ -20,3 +20,11 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var line_amplitude: float = 0.9
 ## Décalage constant, positif vers la gauche.
 @export_range(-2.0, 2.0, 0.1, "suffix:m") var line_offset: float = 0.0
+
+
+## Copie du pilote, plus rapide (décalage positif) ou plus lente.
+func adjusted(offset: float) -> AIProfile:
+	var copy: AIProfile = duplicate()
+	copy.cornering_usage = clampf(cornering_usage + offset, 0.5, 0.97)
+	copy.braking_usage = clampf(braking_usage + offset, 0.4, 0.9)
+	return copy

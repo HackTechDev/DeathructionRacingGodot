@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AIProfile" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_profile.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/cars/puce.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Rigel"
+color = Color(0.15, 0.65, 0.25, 1)
+car = ExtResource("2")
+cornering_usage = 0.81
+braking_usage = 0.66
+throttle_rate = 3.0
+line_amplitude = 0.8
+line_offset = 0.4

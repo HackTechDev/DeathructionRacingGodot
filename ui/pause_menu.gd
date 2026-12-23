@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Menu de pause. Reste actif pendant que le reste du jeu est arrêté.
 
 signal restart_requested
+signal menu_requested
 signal quit_requested
 
 ## Faux quand un autre écran a la main, comme les résultats.
@@ -15,6 +16,7 @@ func _ready() -> void:
 	hide()
 	_resume_button.pressed.connect(_set_paused.bind(false))
 	(%RestartButton as Button).pressed.connect(restart_requested.emit)
+	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 
 

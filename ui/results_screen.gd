@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Écran de fin : classement, temps total et meilleur tour de chaque pilote.
 
 signal restart_requested
+signal menu_requested
 signal quit_requested
 
 const HIGHLIGHT: Color = Color(1.0, 0.8, 0.25)
@@ -18,6 +19,7 @@ var _rows: Array[Array] = []
 func _ready() -> void:
 	hide()
 	_restart_button.pressed.connect(restart_requested.emit)
+	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 	_add_row(["", "Pilote", "Temps total", "Meilleur tour"], Color(1.0, 1.0, 1.0, 0.65))
 

@@ -1,0 +1,28 @@
+class_name CarShowcase
+extends Node3D
+## Présente une voiture dans le menu, la caméra tournant autour.
+
+const TURN_SPEED: float = 0.35
+
+@export var car_scene: PackedScene
+
+var _car: Car
+
+@onready var _pivot: Node3D = $Pivot
+
+
+func _process(delta: float) -> void:
+	_pivot.rotate_y(TURN_SPEED * delta)
+
+
+func show_car(specs: CarSpecs, color: Color) -> void:
+	if _car:
+		_car.queue_free()
+	_car = car_scene.instantiate()
+	_car.specs = specs
+	_car.body_color = color
+	_car.is_held = true
+	# Le menu reste silencieux.
+	_car.get_node("CarAudio").free()
+	add_child(_car)
+	_car.place_at(Transform3D.IDENTITY)

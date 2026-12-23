@@ -1,0 +1,198 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
+[ext_resource type="Script" path="res://ui/track_outline.gd" id="4"]
+[ext_resource type="Script" path="res://ui/car_showcase.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
+[ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="8"]
+
+[sub_resource type="StandardMaterial3D" id="floor_material"]
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="floor_mesh"]
+material = SubResource("floor_material")
+top_radius = 60.0
+bottom_radius = 60.0
+height = 1.0
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(100, 1, 100)
+
+[node name="MainMenu" type="Node"]
+script = ExtResource("1")
+
+[node name="CarShowcase" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
+car_scene = ExtResource("6")
+
+[node name="Environment" parent="CarShowcase" instance=ExtResource("7")]
+
+[node name="Floor" type="StaticBody3D" parent="CarShowcase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="CarShowcase/Floor"]
+mesh = SubResource("floor_mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="CarShowcase/Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Pivot" type="Node3D" parent="CarShowcase"]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 0, 0, 0)
+physics_interpolation_mode = 2
+
+[node name="Camera" type="Camera3D" parent="CarShowcase/Pivot"]
+transform = Transform3D(1, 0, 0, 0, 0.97, 0.243, 0, -0.243, 0.97, 0, 2.4, 8.6)
+current = true
+h_offset = -1.1
+v_offset = 0.35
+fov = 50.0
+
+[node name="SoundToggle" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2")
+
+[node name="Choices" type="PanelContainer" parent="Interface/Root"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 500.0
+offset_bottom = -24.0
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Interface/Root/Choices"]
+layout_mode = 2
+theme_override_constants/separation = 9
+alignment = 1
+
+[node name="Title" type="Label" parent="Interface/Root/Choices/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 38
+text = "Deathruction Racing"
+horizontal_alignment = 1
+
+[node name="Gap" type="Control" parent="Interface/Root/Choices/Column"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="TrackRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Circuit"
+
+[node name="CarRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Voiture"
+
+[node name="ColorRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Couleur"
+
+[node name="LapsRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Tours"
+
+[node name="OpponentsRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Adversaires"
+
+[node name="DifficultyRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Difficulté"
+
+[node name="DamageRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Dégâts"
+
+[node name="Gap2" type="Control" parent="Interface/Root/Choices/Column"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Démarrer"
+
+[node name="QuitButton" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Quitter"
+
+[node name="Track" type="PanelContainer" parent="Interface/Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -304.0
+offset_top = 24.0
+offset_right = -24.0
+grow_horizontal = 0
+
+[node name="Column" type="VBoxContainer" parent="Interface/Root/Track"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TrackOutline" type="Control" parent="Interface/Root/Track/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 240)
+layout_mode = 2
+script = ExtResource("4")
+
+[node name="TrackText" type="Label" parent="Interface/Root/Track/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(208, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Car" type="PanelContainer" parent="Interface/Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -664.0
+offset_top = -24.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="CarText" type="Label" parent="Interface/Root/Car"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2

@@ -1,0 +1,139 @@
+class_name MainMenu
+extends Node
+## Choix de la course : circuit, voiture, adversaires et règles.
+
+const RACE_SCENE: String = "res://scenes/race.tscn"
+const PREVIEW_POINTS: int = 240
+const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10]
+const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
+const COLORS: Array[Color] = [
+	Color(0.8, 0.1, 0.1), Color(0.1, 0.3, 0.85), Color(0.15, 0.6, 0.2),
+	Color(0.95, 0.45, 0.05), Color(0.9, 0.9, 0.92), Color(0.06, 0.06, 0.07),
+]
+const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
+## Ajouté à la part d'adhérence utilisée par les IA.
+const DIFFICULTY_OFFSETS: Array[float] = [-0.09, 0.0, 0.08]
+const DAMAGE_NAMES: PackedStringArray = ["Aucun", "Normaux", "Fragiles"]
+const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
+
+## Choix conservés d'une course à l'autre, par nom de ligne.
+static var _remembered: Dictionary[StringName, int] = {
+	&"TrackRow": 2, &"CarRow": 2, &"ColorRow": 0, &"LapsRow": 2,
+	&"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
+}
+
+var _tracks: Array[PackedScene] = Catalog.tracks()
+var _cars: Array[CarSpecs] = Catalog.cars()
+var _drivers: Array[AIProfile] = Catalog.drivers()
+var _track_descriptions: PackedStringArray = []
+var _track_lines: Array[PackedVector3Array] = []
+
+@onready var _track_row: OptionRow = %TrackRow
+@onready var _car_row: OptionRow = %CarRow
+@onready var _color_row: OptionRow = %ColorRow
+@onready var _laps_row: OptionRow = %LapsRow
+@onready var _opponents_row: OptionRow = %OpponentsRow
+@onready var _difficulty_row: OptionRow = %DifficultyRow
+@onready var _damage_row: OptionRow = %DamageRow
+@onready var _outline: TrackOutline = %TrackOutline
+@onready var _track_text: Label = %TrackText
+@onready var _car_text: Label = %CarText
+@onready var _showcase: CarShowcase = %CarShowcase
+@onready var _start_button: Button = %StartButton
+
+
+func _ready() -> void:
+	_fill_rows()
+	for row: OptionRow in _rows():
+		row.selected = clampi(_remembered.get(row.name, 0), 0, row.options.size() - 1)
+		row.option_changed.connect(_on_option_changed.bind(row))
+	_show_track()
+	_show_car()
+	_start_button.pressed.connect(_start)
+	(%QuitButton as Button).pressed.connect(get_tree().quit)
+	_start_button.grab_focus()
+
+
+func _rows() -> Array[OptionRow]:
+	return [_track_row, _car_row, _color_row, _laps_row, _opponents_row, _difficulty_row,
+			_damage_row]
+
+
+func _fill_rows() -> void:
+	_track_row.options = _read_tracks()
+	var car_names: PackedStringArray = []
+	for car: CarSpecs in _cars:
+		car_names.append(car.display_name)
+	_car_row.options = car_names
+	_color_row.options = COLOR_NAMES
+	var laps: PackedStringArray = []
+	for count: int in LAP_CHOICES:
+		laps.append(str(count))
+	_laps_row.options = laps
+	var opponents: PackedStringArray = []
+	for count: int in _drivers.size() + 1:
+		opponents.append(str(count) if count > 0 else "Aucun")
+	_opponents_row.options = opponents
+	_difficulty_row.options = DIFFICULTY_NAMES
+	_damage_row.options = DAMAGE_NAMES
+
+
+## Relève nom, description et tracé de chaque circuit, sans l'installer dans la scène.
+func _read_tracks() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for scene: PackedScene in _tracks:
+		var track: Track = scene.instantiate()
+		names.append(track.display_name)
+		var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
+		var length: float = curve.get_baked_length()
+		_track_descriptions.append("%s\n%.1f km" % [track.description, length / 1000.0])
+		var points: PackedVector3Array = []
+		for i: int in PREVIEW_POINTS:
+			points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
+		_track_lines.append(points)
+		track.free()
+	return names
+
+
+func _on_option_changed(index: int, row: OptionRow) -> void:
+	_remembered[row.name] = index
+	if row == _track_row:
+		_show_track()
+	elif row == _car_row or row == _color_row:
+		_show_car()
+
+
+func _show_track() -> void:
+	_outline.show_line(_track_lines[_track_row.selected])
+	_track_text.text = _track_descriptions[_track_row.selected]
+
+
+func _show_car() -> void:
+	var specs: CarSpecs = _cars[_car_row.selected]
+	_showcase.show_car(specs, COLORS[_color_row.selected])
+	var layout: String = "propulsion"
+	if specs.front_drive_ratio >= 1.0:
+		layout = "traction"
+	elif specs.front_drive_ratio > 0.0:
+		layout = "4 roues motrices"
+	_car_text.text = "%s\n%d kg, %d N·m, %s" % [
+		specs.description, specs.mass, specs.max_torque, layout]
+
+
+func _start() -> void:
+	Race.next_config = _build_config()
+	get_tree().change_scene_to_file(RACE_SCENE)
+
+
+func _build_config() -> RaceConfig:
+	var config: RaceConfig = RaceConfig.new()
+	config.track_scene = _tracks[_track_row.selected]
+	config.lap_count = LAP_CHOICES[_laps_row.selected]
+	config.player_car = _cars[_car_row.selected]
+	config.player_color = COLORS[_color_row.selected]
+	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
+	for i: int in _opponents_row.selected:
+		config.opponents.append(
+				_drivers[i].adjusted(DIFFICULTY_OFFSETS[_difficulty_row.selected]))
+	config.player_grid_slot = config.opponents.size()
+	return config

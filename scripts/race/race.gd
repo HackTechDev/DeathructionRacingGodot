@@ -8,6 +8,10 @@ enum Phase { COUNTDOWN, RACING, FINISHED }
 const RESPAWN_CLEARANCE: float = 7.0
 ## Temps laissé pour savourer l'arrivée avant les résultats (s).
 const RESULTS_DELAY: float = 2.5
+const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+
+## Course choisie dans le menu. Remplace `config` si elle existe.
+static var next_config: RaceConfig
 
 @export var config: RaceConfig
 @export var car_scene: PackedScene
@@ -33,6 +37,8 @@ var _autopilot: AIController
 
 
 func _ready() -> void:
+	if next_config:
+		config = next_config
 	track = config.track_scene.instantiate()
 	add_child(track)
 	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
@@ -68,8 +74,10 @@ func _connect_signals() -> void:
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
 	_pause_menu.restart_requested.connect(_restart)
+	_pause_menu.menu_requested.connect(_open_menu)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_results.restart_requested.connect(_restart)
+	_results.menu_requested.connect(_open_menu)
 	_results.quit_requested.connect(get_tree().quit)
 
 
@@ -105,6 +113,11 @@ func _add_player(slot: int) -> void:
 func _add_opponent(slot: int, profile: AIProfile) -> void:
 	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.color, profile.car)
 	_take_control(tracker, _create_ai(tracker, profile))
+
+
+func _open_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU_SCENE)
 
 
 func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
