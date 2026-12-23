@@ -1,16 +1,22 @@
 class_name CarWheel
 extends VehicleWheel3D
-## Une roue : estime sa charge et partage l'adhérence entre l'effort en long et en travers.
+## Une roue : charge, rotation propre, et effort du pneu selon son glissement.
+##
+## VehicleBody3D garde la suspension et l'effort latéral, mais sa roue suit toujours le sol.
+## On simule donc ici la rotation, et l'effort en long obtenu lui est donné en newtons.
 ##
 ## Particularités de VehicleWheel3D (source de Godot 4.7) :
-## - `engine_force` est en newtons, mais `brake` est une impulsion par tick (N·s) ;
-## - `brake` est ignoré dès que `engine_force` n'est pas nul ;
 ## - l'effort longitudinal ne compte que pour moitié dans la limite d'adhérence ;
 ## - l'écrasement de la suspension est sous-évalué d'un facteur `_ray_scale`, car le rayon
 ##   lancé (repos + 2 rayons de roue) est plus long que la longueur prise en compte.
 
 ## Compense le facteur 0,5 du moteur : 1 - 0,5².
 const LONGITUDINAL_CORRECTION: float = 0.75
+## Vitesse plancher du calcul de glissement, pour rester stable à l'arrêt (m/s).
+const SLIP_SPEED_FLOOR: float = 3.0
+## Glissement, en multiples du pic, où le pneu a perdu toute l'adhérence qu'il peut perdre.
+const FULL_SLIDE: float = 5.0
+const SOLVER_STEPS: int = 14
 
 @export var is_front: bool = false
 
@@ -20,10 +26,14 @@ var load_force: float = 0.0
 var surface: SurfaceType
 ## Adhérence du pneu sur ce revêtement, avant partage entre long et travers.
 var grip: float = 1.0
-## Effort longitudinal demandé / disponible. Au-delà de 1, la roue glisse.
-var grip_demand: float = 0.0
-## Effort longitudinal réellement transmis (N), signé.
+## Vitesse de rotation (rad/s), positive vers l'avant.
+var spin: float = 0.0
+## Écart relatif entre la vitesse du pneu et celle du sol : négatif au blocage.
+var slip_ratio: float = 0.0
+## Effort longitudinal transmis au sol (N), signé.
 var applied_force: float = 0.0
+## Vitesse à laquelle la gomme frotte sur le sol (m/s), nulle si le pneu adhère.
+var slide_speed: float = 0.0
 
 var _specs: CarSpecs
 var _tire_grip: float = 1.0
@@ -32,15 +42,22 @@ var _stiffness: float = 0.0
 var _ray_scale: float = 1.0
 ## Écrasement réel de la suspension (m).
 var _compression: float = 0.0
+## Vitesse du sol sous la roue, dans son axe puis en travers (m/s).
+var _rolling_speed: float = 0.0
+var _side_speed: float = 0.0
+var _angle: float = 0.0
 
 
-## Le moteur dessine la roue trop bas, pour la même raison. Il réécrit `position`
-## à chaque image et ne la relit jamais : la correction ne s'accumule pas.
-func _process(_delta: float) -> void:
+## Le moteur réécrit la transformation à chaque image et ne la relit jamais : on corrige
+## la hauteur, sous-évaluée, et on remplace la rotation par celle qui est simulée.
+func _process(delta: float) -> void:
 	position.y += _compression * (1.0 - _ray_scale)
+	_angle = fposmod(_angle + spin * delta, TAU)
+	basis = Basis(Vector3.UP, steering) * Basis(Vector3.RIGHT, _angle)
 
 
-## Place et règle la roue, avant son entrée dans l'arbre. L'origine de la voiture est son centre de gravité.
+## Place et règle la roue, avant son entrée dans l'arbre. L'origine de la voiture est
+## son centre de gravité.
 func setup(specs: CarSpecs) -> void:
 	_specs = specs
 	_stiffness = specs.front_stiffness if is_front else specs.rear_stiffness
@@ -55,7 +72,6 @@ func setup(specs: CarSpecs) -> void:
 			axle_z if is_front else -axle_z)
 	position = _hard_point
 	use_as_steering = is_front
-	use_as_traction = not is_front
 	wheel_radius = specs.wheel_radius
 	wheel_rest_length = specs.suspension_rest_length
 	_ray_scale = (wheel_rest_length + wheel_radius) / (wheel_rest_length + 2.0 * wheel_radius)
@@ -73,11 +89,31 @@ func setup(specs: CarSpecs) -> void:
 	tire_mesh.bottom_radius = specs.wheel_radius
 
 
-## Lit le revêtement touché par cette roue.
-func update_surface() -> void:
+func reset() -> void:
+	spin = 0.0
+	slip_ratio = 0.0
+	slide_speed = 0.0
+
+
+## Lit l'état du contact : revêtement, charge et vitesse du sol.
+func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
 	grip = _tire_grip * (surface.grip if surface else 1.0)
+	var xform: Transform3D = car.global_transform
+	if not is_in_contact():
+		load_force = 0.0
+		_compression = 0.0
+		_rolling_speed = car.linear_velocity.dot(xform.basis.z)
+		_side_speed = 0.0
+		return
+	var contact: Vector3 = get_contact_point()
+	var velocity: Vector3 = car.linear_velocity \
+			+ car.angular_velocity.cross(contact - xform.origin)
+	var forward: Vector3 = xform.basis.z.rotated(xform.basis.y.normalized(), steering)
+	_rolling_speed = velocity.dot(forward)
+	_side_speed = velocity.dot(xform.basis.y.cross(forward))
+	_update_load(xform, contact, velocity.dot(get_contact_normal()), car.mass)
 
 
 ## Résistance au roulement (N), plus forte hors piste.
@@ -86,52 +122,92 @@ func rolling_force() -> float:
 	return load_force * _specs.rolling_resistance * factor
 
 
-## Recalcule la charge comme le fait le moteur, qui ne l'expose pas.
-func update_load(car: RigidBody3D) -> void:
-	if not is_in_contact():
-		load_force = 0.0
-		_compression = 0.0
-		return
-	var xform: Transform3D = car.global_transform
-	var contact: Vector3 = get_contact_point()
-	var length: float = (xform * _hard_point - contact).dot(xform.basis.y) - wheel_radius
-	_compression = clampf(wheel_rest_length - length, 0.0, _specs.suspension_travel)
-	var velocity: Vector3 = car.linear_velocity \
-			+ car.angular_velocity.cross(contact - xform.origin)
-	var rebound_speed: float = velocity.dot(get_contact_normal())
-	var damping: float = damping_compression if rebound_speed < 0.0 else damping_relaxation
-	var acceleration: float = _stiffness * _compression - damping * rebound_speed
-	load_force = clampf(acceleration * car.mass, 0.0, suspension_max_force)
-
-
-## Applique moteur (signé) et frein (positif), en N.
-## `aid_limit` est la part d'adhérence autorisée par l'ABS ou l'antipatinage (INF = sans aide).
-## `max_brake` évite que le frein n'inverse la vitesse à l'arrêt.
-func apply_forces(
-		drive: float, brake_force: float, aid_limit: float, max_brake: float, delta: float
+## Applique le couple moteur (signé) et le couple de frein (positif), en N·m.
+## `inertia` : roue et part du moteur entraînée avec elle (kg·m²).
+## `aid_limit` : part d'adhérence autorisée par l'ABS ou l'antipatinage (INF = sans aide).
+func apply_torque(
+		drive: float, brake_torque: float, inertia: float, aid_limit: float, delta: float
 ) -> void:
-	var available: float = grip * load_force
-	var braking: bool = brake_force >= absf(drive)
-	var demand: float = brake_force - absf(drive) if braking else absf(drive) - brake_force
 	# Sans aide, ne pas multiplier : roue en l'air, 0 × INF donnerait NaN.
 	if is_finite(aid_limit):
-		demand = minf(demand, available * aid_limit)
-	grip_demand = demand / available if available > 1.0 else 0.0
+		var allowed: float = grip * load_force * aid_limit * wheel_radius
+		if absf(slip_ratio) > _specs.tire_peak_slip * 1.5:
+			allowed *= 0.4
+		drive = clampf(drive, -allowed - brake_torque, allowed + brake_torque)
+		brake_torque = minf(brake_torque, allowed + absf(drive))
+	spin = _solve_spin(drive, brake_torque, inertia / delta)
+	applied_force = _tire_force(spin)
+	slip_ratio = _slip_at(spin)
+	_share_grip()
+	brake = 0.0
+	engine_force = applied_force
 
-	var force: float = demand
-	if grip_demand > 1.0:
-		force = available * _specs.slide_grip
-		wheel_friction_slip = grip * _specs.slide_side_grip
-	else:
-		var side_share: float = sqrt(1.0 - LONGITUDINAL_CORRECTION * grip_demand * grip_demand)
-		wheel_friction_slip = grip * maxf(side_share, _specs.slide_side_grip)
 
-	if braking:
-		force = minf(force, max_brake)
-		engine_force = 0.0
-		brake = force * delta
-		applied_force = -force
-	else:
-		brake = 0.0
-		engine_force = force * signf(drive)
-		applied_force = engine_force
+## Reproduit la charge calculée par le moteur, qui ne l'expose pas.
+func _update_load(xform: Transform3D, contact: Vector3, rebound: float, mass: float) -> void:
+	var length: float = (xform * _hard_point - contact).dot(xform.basis.y) - wheel_radius
+	_compression = clampf(wheel_rest_length - length, 0.0, _specs.suspension_travel)
+	var damping: float = damping_compression if rebound < 0.0 else damping_relaxation
+	load_force = clampf(
+			(_stiffness * _compression - damping * rebound) * mass, 0.0, suspension_max_force)
+
+
+## Rotation à la fin du tick, où couples et réaction du sol s'équilibrent. Résolution
+## implicite par dichotomie : le pneu est trop raide pour un calcul direct.
+func _solve_spin(drive: float, brake_torque: float, inertia_rate: float) -> float:
+	var free_spin: float = spin + drive / inertia_rate
+	# Couple que le frein doit retenir pour garder la roue bloquée.
+	var push: float = inertia_rate * free_spin - wheel_radius * _tire_force(0.0)
+	if absf(push) <= brake_torque:
+		return 0.0
+	var direction: float = signf(push)
+	free_spin -= direction * brake_torque / inertia_rate
+	var reach: float = wheel_radius * grip * load_force / inertia_rate + 0.01
+	var low: float = free_spin - reach
+	var high: float = free_spin + reach
+	for step: int in SOLVER_STEPS:
+		var middle: float = (low + high) * 0.5
+		if inertia_rate * (middle - free_spin) + wheel_radius * _tire_force(middle) > 0.0:
+			high = middle
+		else:
+			low = middle
+	var result: float = (low + high) * 0.5
+	return result if result * direction > 0.0 else 0.0
+
+
+func _slip_at(wheel_spin: float) -> float:
+	return (wheel_spin * wheel_radius - _rolling_speed) \
+			/ maxf(absf(_rolling_speed), SLIP_SPEED_FLOOR)
+
+
+## Effort du pneu : monte jusqu'au pic, puis retombe quand la gomme glisse.
+func _tire_force(wheel_spin: float) -> float:
+	var slip: float = _slip_at(wheel_spin)
+	var amount: float = absf(slip) / _specs.tire_peak_slip
+	var share: float = amount * (2.0 - amount) if amount < 1.0 \
+			else lerpf(1.0, _specs.slide_grip, _slide_share(amount))
+	return signf(slip) * share * grip * load_force
+
+
+## 0 au pic d'adhérence, 1 en glissement complet.
+func _slide_share(amount: float) -> float:
+	return clampf((amount - 1.0) / (FULL_SLIDE - 1.0), 0.0, 1.0)
+
+
+## Laisse à l'effort latéral ce que l'effort en long n'utilise pas, et mesure la glisse.
+func _share_grip() -> void:
+	var available: float = grip * load_force
+	if available < 1.0:
+		slide_speed = 0.0
+		return
+	var usage: float = minf(absf(applied_force) / available, 1.0)
+	var slide: float = _slide_share(absf(slip_ratio) / _specs.tire_peak_slip)
+	var side_share: float = sqrt(1.0 - LONGITUDINAL_CORRECTION * usage * usage)
+	side_share = maxf(side_share, _specs.slide_side_grip)
+	wheel_friction_slip = grip * lerpf(side_share, _specs.slide_side_grip, slide)
+
+	var long_slide: float = 0.0
+	if slide > 0.0:
+		long_slide = spin * wheel_radius - _rolling_speed
+	var side_slide: float = _side_speed if get_skidinfo() < 0.9 else 0.0
+	slide_speed = Vector2(long_slide, side_slide).length()

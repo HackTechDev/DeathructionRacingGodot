@@ -25,19 +25,18 @@ func _build_text() -> String:
 	var lines: PackedStringArray = [
 		"%3d km/h   rapport %s   %4d tr/min" % [
 			roundi(absf(car.forward_speed) * 3.6), gear, roundi(drivetrain.rpm)],
-		"Force moteur  %6d N" % roundi(drivetrain.drive_force),
+		"Force moteur  %6d N" % roundi(drivetrain.drive_torque / car.specs.wheel_radius),
 		"Braquage      %6.1f °" % rad_to_deg(car.steering),
 		"ABS (F1) %s   Antipatinage (F2) %s" % [
 			_on_off(car.abs_enabled), _on_off(car.traction_control_enabled)],
 		"",
-		"Roue  charge  adhér.  demande  glisse  surface",
+		"Roue  charge  adhér.  patinage  glisse  surface",
 	]
 	for i: int in car.wheels.size():
 		var wheel: CarWheel = car.wheels[i]
-		var sliding: bool = wheel.grip_demand > 1.0 or wheel.get_skidinfo() < 0.95
-		lines.append("%s  %5d N   %.2f   %4d %%   %-6s  %s" % [
+		lines.append("%s  %5d N   %.2f    %4d %%   %-6s  %s" % [
 			WHEEL_NAMES[i], roundi(wheel.load_force), wheel.grip,
-			roundi(wheel.grip_demand * 100.0), "OUI" if sliding else "-",
+			roundi(wheel.slip_ratio * 100.0), "OUI" if wheel.slide_speed > 0.5 else "-",
 			wheel.surface.display_name if wheel.surface else "-"])
 	return "\n".join(lines)
 

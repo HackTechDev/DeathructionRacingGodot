@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 		controller.update(self, delta)
 	var throttle: float = controller.throttle if controller else 0.0
 	var brake_input: float = controller.brake if controller else 0.0
-	drivetrain.update(throttle, brake_input, forward_speed, delta)
+	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
 	_apply_aerodynamics()
@@ -66,17 +66,18 @@ func place_at(ground: Transform3D) -> void:
 	angular_velocity = Vector3.ZERO
 	steering = 0.0
 	drivetrain.reset()
+	for wheel: CarWheel in wheels:
+		wheel.reset()
 	reset_physics_interpolation()
 	teleported.emit()
 
 
 func _hold(delta: float) -> void:
-	drivetrain.update(0.0, 0.0, forward_speed, delta)
-	var max_brake: float = mass * 0.25 * absf(forward_speed) / delta
+	drivetrain.update(0.0, 0.0, forward_speed, 0.0, delta)
 	for wheel: CarWheel in wheels:
-		wheel.update_surface()
-		wheel.update_load(self)
-		wheel.apply_forces(0.0, specs.brake_force * 0.25, INF, max_brake, delta)
+		wheel.update_contact(self)
+		wheel.apply_torque(0.0, specs.brake_force * specs.wheel_radius, specs.wheel_inertia,
+				INF, delta)
 
 
 func _update_steering(steer_input: float, delta: float) -> void:
@@ -92,30 +93,53 @@ func _update_steering(steer_input: float, delta: float) -> void:
 
 func _update_wheels(handbrake: float, delta: float) -> void:
 	for wheel: CarWheel in wheels:
-		wheel.update_surface()
-		wheel.update_load(self)
-
+		wheel.update_contact(self)
 	var aid_limit: float = _aid_limit()
-	var max_brake: float = mass * 0.25 * absf(forward_speed) / delta
-	var pedal_force: float = drivetrain.brake_pedal * specs.brake_force * 0.5
-	for wheel: CarWheel in wheels:
-		var brake_force: float = wheel.rolling_force()
-		if wheel.is_front:
-			brake_force += pedal_force * specs.front_brake_ratio
-			wheel.apply_forces(
-					0.0, brake_force, aid_limit if abs_enabled else INF, max_brake, delta)
-			continue
-		brake_force += pedal_force * (1.0 - specs.front_brake_ratio)
-		brake_force += drivetrain.engine_brake_force * 0.5
-		var drive: float = drivetrain.drive_force * 0.5
-		var aid_active: bool = abs_enabled if brake_force > absf(drive) \
-				else traction_control_enabled
-		if handbrake > 0.0:
-			drive = 0.0
-			brake_force += handbrake * specs.handbrake_force * 0.5
-			aid_active = false
-		wheel.apply_forces(
-				drive, brake_force, aid_limit if aid_active else INF, max_brake, delta)
+	# Lues avant toute mise à jour, pour traiter gauche et droite à égalité.
+	var front_gap: float = wheels[1].spin - wheels[0].spin
+	var rear_gap: float = wheels[3].spin - wheels[2].spin
+	_update_wheel(wheels[0], front_gap, handbrake, aid_limit, delta)
+	_update_wheel(wheels[1], -front_gap, handbrake, aid_limit, delta)
+	_update_wheel(wheels[2], rear_gap, handbrake, aid_limit, delta)
+	_update_wheel(wheels[3], -rear_gap, handbrake, aid_limit, delta)
+
+
+## `spin_gap` : avance en rotation de l'autre roue de l'essieu (rad/s).
+func _update_wheel(
+		wheel: CarWheel, spin_gap: float, handbrake: float, aid_limit: float, delta: float
+) -> void:
+	var brake_ratio: float = specs.front_brake_ratio if wheel.is_front \
+			else 1.0 - specs.front_brake_ratio
+	var brake_force: float = wheel.rolling_force() \
+			+ drivetrain.brake_pedal * specs.brake_force * brake_ratio * 0.5
+	var is_aided: bool = abs_enabled
+	var drive_share: float = _drive_share(wheel) * 0.5
+	var drive: float = 0.0
+	var brake_torque: float = brake_force * specs.wheel_radius
+	var spin_inertia: float = specs.wheel_inertia
+	if drive_share > 0.0:
+		drive = drivetrain.drive_torque * drive_share \
+				+ drivetrain.differential_torque(spin_gap)
+		brake_torque += drivetrain.engine_brake_torque * drive_share
+		spin_inertia += drivetrain.driven_inertia * drive_share
+		if absf(drive) > brake_torque:
+			is_aided = traction_control_enabled
+	if handbrake > 0.0 and not wheel.is_front:
+		drive = 0.0
+		spin_inertia = specs.wheel_inertia
+		brake_torque += handbrake * specs.handbrake_force * 0.5 * specs.wheel_radius
+		is_aided = false
+	wheel.apply_torque(drive, brake_torque, spin_inertia, aid_limit if is_aided else INF, delta)
+
+
+## Part du couple moteur reçue par l'essieu de cette roue.
+func _drive_share(wheel: CarWheel) -> float:
+	return specs.front_drive_ratio if wheel.is_front else 1.0 - specs.front_drive_ratio
+
+
+func _driven_spin() -> float:
+	return (wheels[0].spin + wheels[1].spin) * 0.5 * specs.front_drive_ratio \
+			+ (wheels[2].spin + wheels[3].spin) * 0.5 * (1.0 - specs.front_drive_ratio)
 
 
 ## Part d'adhérence laissée à l'effort en long : diminue quand la voiture tourne.

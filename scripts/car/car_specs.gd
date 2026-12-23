@@ -23,8 +23,14 @@ extends Resource
 @export var launch_rpm: float = 3500.0
 ## Couple de frein moteur au régime maximal, accélérateur relâché.
 @export_range(0.0, 200.0, 1.0, "suffix:N·m") var engine_brake_torque: float = 70.0
+## Plus haute = régime plus lent à monter, et roues motrices plus stables.
+@export_range(0.02, 0.5, 0.01, "suffix:kg·m²") var engine_inertia: float = 0.12
 
 @export_group("Transmission")
+## Part du couple envoyée à l'avant : 0 = propulsion, 1 = traction, entre les deux = 4 roues.
+@export_range(0.0, 1.0, 0.05) var front_drive_ratio: float = 0.0
+## Couple maximal transféré à la roue la plus lente d'un essieu.
+@export_range(0.0, 1500.0, 10.0, "suffix:N·m") var differential_lock: float = 250.0
 @export var gear_ratios: Array[float] = [3.2, 2.15, 1.55, 1.18, 0.94]
 @export var reverse_ratio: float = 3.0
 @export var final_drive: float = 3.7
@@ -62,6 +68,9 @@ extends Resource
 
 @export_group("Pneus")
 @export_range(0.2, 0.6, 0.01, "suffix:m") var wheel_radius: float = 0.33
+@export_range(0.3, 5.0, 0.1, "suffix:kg·m²") var wheel_inertia: float = 1.2
+## Glissement où le pneu donne son maximum : 0,1 = la roue tourne 10 % trop vite.
+@export_range(0.03, 0.3, 0.01) var tire_peak_slip: float = 0.1
 ## Adhérence (coefficient de friction). Avant < arrière = sous-virage.
 @export_range(0.1, 3.0, 0.01) var front_grip: float = 1.1
 @export_range(0.1, 3.0, 0.01) var rear_grip: float = 1.2
