@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena_obstacle.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="material"]
+albedo_color = Color(0.2, 0.42, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = SubResource("material")
+size = Vector3(6, 2.4, 3)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(6, 2.4, 3)
+
+[node name="Block" type="StaticBody3D"]
+script = ExtResource("1")
+avoid_radius = 3.2
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape")

@@ -12,6 +12,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [x] **4. Destruction** (effort élevé) : d'abord des dégâts qui dégradent la direction ou le moteur, puis des pièces qui se détachent. La carrosserie en boîtes s'y prête bien.
 - [x] **5. Mode « Deathruction »** (effort moyen, après la n° 4) : points pour les chocs infligés, ou élimination du dernier à chaque tour.
+- [x] **15. Arène** (effort moyen) : détruire des voitures qui fuient, sans circuit ni tours.
 
 ## Enrichir le contenu
 

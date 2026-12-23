@@ -64,7 +64,7 @@ func _on_damaged(amount: float, direction: Vector3) -> void:
 			else:
 				_dent(part, direction, amount * exposure)
 	var front: float = _damage.levels[CarDamage.Zone.FRONT]
-	_smoke.emitting = front > SMOKE_START
+	_smoke.emitting = front > SMOKE_START or _damage.health() <= 0.0
 	_smoke.amount_ratio = clampf(front, 0.2, 1.0)
 
 

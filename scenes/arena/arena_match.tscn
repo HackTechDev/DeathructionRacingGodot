@@ -1,0 +1,54 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena_match.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/default_race.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/controllers/player_controller.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/camera/chase_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/arena_hud.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/race/countdown.gd" id="9"]
+[ext_resource type="PackedScene" path="res://ui/results_screen.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="11"]
+[ext_resource type="Script" path="res://scripts/effects/skid_marks.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/audio/countdown_beeps.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="15"]
+
+[node name="ArenaMatch" type="Node3D"]
+script = ExtResource("1")
+config = ExtResource("2")
+car_scene = ExtResource("3")
+arena_scene = ExtResource("15")
+
+[node name="Environment" parent="." instance=ExtResource("7")]
+
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="SkidMarks" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("12")
+
+[node name="Countdown" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Beeps" type="AudioStreamPlayer" parent="Countdown"]
+script = ExtResource("13")
+
+[node name="SoundToggle" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("14")
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+current = true
+far = 2000.0
+script = ExtResource("5")
+
+[node name="ArenaHud" parent="." instance=ExtResource("8")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("6")]
+
+[node name="ResultsScreen" parent="." instance=ExtResource("10")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11")]

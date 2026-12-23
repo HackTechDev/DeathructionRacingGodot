@@ -8,6 +8,8 @@ extends VehicleBody3D
 signal teleported
 ## La voiture quitte la course.
 signal retired
+## La voiture est hors d'usage, mais reste sur place.
+signal broke_down
 ## Choc : changement brutal de vitesse, dans le repère de la voiture (m/s).
 signal impacted(velocity_change: Vector3)
 
@@ -32,6 +34,7 @@ var slipstream: float = 0.0
 
 var wheels: Array[CarWheel] = []
 
+var _paint_material: StandardMaterial3D
 var _previous_velocity: Vector3 = Vector3.ZERO
 
 @onready var damage: CarDamage = $CarDamage
@@ -88,6 +91,13 @@ func place_at(ground: Transform3D) -> void:
 		wheel.reset()
 	reset_physics_interpolation()
 	teleported.emit()
+
+
+## Immobilise la voiture pour de bon et noircit sa carrosserie.
+func break_down() -> void:
+	is_held = true
+	_paint_material.albedo_color = body_color.darkened(0.8)
+	broke_down.emit()
 
 
 ## Retire la voiture de la piste. Son nœud reste, pour le classement.
@@ -240,9 +250,9 @@ func _align_body_to_center_of_mass() -> void:
 
 
 func _paint() -> void:
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.albedo_color = body_color
-	paint.metallic = 0.3
-	paint.roughness = 0.35
+	_paint_material = StandardMaterial3D.new()
+	_paint_material.albedo_color = body_color
+	_paint_material.metallic = 0.3
+	_paint_material.roughness = 0.35
 	for part: Node in $Body/Paint.get_children():
-		(part as MeshInstance3D).material_override = paint
+		(part as MeshInstance3D).material_override = _paint_material

@@ -69,9 +69,19 @@ func _on_impacted(velocity_change: Vector3) -> void:
 	var was_wrecked: bool = health() <= 0.0
 	# La vitesse change à l'opposé du côté touché.
 	var direction: Vector3 = -velocity_change.normalized()
+	var overflow: float = 0.0
 	for zone: int in levels.size():
 		var exposure: float = maxf(direction.dot(DIRECTIONS[zone]), 0.0)
-		levels[zone] = minf(levels[zone] + amount * exposure * exposure, 1.0)
+		var level: float = levels[zone] + amount * exposure * exposure
+		levels[zone] = minf(level, 1.0)
+		overflow += maxf(level - 1.0, 0.0)
+	_spread(overflow)
 	damaged.emit(amount, direction)
 	if not was_wrecked and health() <= 0.0:
 		wrecked.emit()
+
+
+## Une zone détruite n'absorbe plus rien : le reste du choc abîme les autres.
+func _spread(overflow: float) -> void:
+	for zone: int in levels.size():
+		levels[zone] = minf(levels[zone] + overflow / (levels.size() - 1), 1.0)

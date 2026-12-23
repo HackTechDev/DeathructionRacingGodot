@@ -1,0 +1,53 @@
+class_name ArenaHud
+extends CanvasLayer
+## Affichage d'une partie en arène.
+
+const MESSAGE_DURATION: float = 2.5
+const COUNTDOWN_DURATION: float = 1.0
+
+var _message_timer: float = 0.0
+var _countdown_timer: float = 0.0
+
+@onready var _dashboard: Dashboard = %Dashboard
+@onready var _map: ArenaMap = %ArenaMap
+@onready var _wrecks_label: Label = %WrecksLabel
+@onready var _time_label: Label = %TimeLabel
+@onready var _message: Label = %Message
+@onready var _countdown: Label = %Countdown
+
+
+func _ready() -> void:
+	_message.hide()
+	_countdown.hide()
+
+
+func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
+	_dashboard.follow(player)
+	_map.setup(arena, player, targets)
+
+
+func show_progress(elapsed: float, wrecks: int, total: int) -> void:
+	_wrecks_label.text = "%d/%d" % [wrecks, total]
+	_time_label.text = TimeFormat.lap(elapsed)
+
+
+## Affiche un chiffre du décompte, ou le signal de départ à 0.
+func show_countdown(seconds_left: int) -> void:
+	_countdown.text = str(seconds_left) if seconds_left > 0 else "Cassez tout !"
+	_countdown.show()
+	_countdown_timer = COUNTDOWN_DURATION
+
+
+func show_message(text: String) -> void:
+	_message.text = text
+	_message.show()
+	_message_timer = MESSAGE_DURATION
+
+
+func _process(delta: float) -> void:
+	_message_timer -= delta
+	if _message_timer <= 0.0:
+		_message.hide()
+	_countdown_timer -= delta
+	if _countdown_timer <= 0.0:
+		_countdown.hide()

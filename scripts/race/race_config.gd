@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA }
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene

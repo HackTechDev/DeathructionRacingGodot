@@ -3,12 +3,14 @@ extends Node
 ## Choix de la course : circuit, voiture, adversaires et règles.
 
 const RACE_SCENE: String = "res://scenes/race.tscn"
+const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
-const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination"]
+const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
 	"À chaque tour, le dernier est éliminé.",
+	"Détruisez toutes les voitures. Elles vous fuient.",
 ]
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10]
 const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
@@ -28,6 +30,11 @@ static var _remembered: Dictionary[StringName, int] = {
 	&"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 }
 
+@export var arena_scene: PackedScene
+
+var _arena_name: String
+var _arena_description: String
+var _arena_line: PackedVector3Array = []
 var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
@@ -74,6 +81,7 @@ func _rows() -> Array[OptionRow]:
 func _fill_rows() -> void:
 	_mode_row.options = MODE_NAMES
 	_track_row.options = _read_tracks()
+	_read_arena()
 	var car_names: PackedStringArray = []
 	for car: CarSpecs in _cars:
 		car_names.append(car.display_name)
@@ -109,14 +117,22 @@ func _read_tracks() -> PackedStringArray:
 	return names
 
 
+func _read_arena() -> void:
+	var arena: Arena = arena_scene.instantiate()
+	_arena_name = arena.display_name
+	_arena_description = arena.description
+	_arena_line = arena.outline()
+	arena.free()
+
+
 func _on_option_changed(index: int, row: OptionRow) -> void:
 	_remembered[row.name] = index
 	_apply_mode_rules()
-	if row == _track_row:
+	if row == _track_row or row == _mode_row:
 		_show_track()
 	elif row == _car_row or row == _color_row:
 		_show_car()
-	if row == _track_row or row == _car_row:
+	if row == _track_row or row == _car_row or row == _mode_row:
 		_show_record()
 
 
@@ -127,12 +143,26 @@ func _apply_mode_rules() -> void:
 	if mode != RaceConfig.Mode.CLASSIC and _opponents_row.selected == 0:
 		_opponents_row.selected = 1
 		_remembered[_opponents_row.name] = 1
-	_laps_row.locked_text = str(_opponents_row.selected) \
-			if mode == RaceConfig.Mode.ELIMINATION else ""
-	_damage_row.locked_text = "Élevés" if mode == RaceConfig.Mode.DEATHRUCTION else ""
+	_track_row.locked_text = _arena_name if _is_arena() else ""
+	_laps_row.locked_text = ""
+	if mode == RaceConfig.Mode.ELIMINATION:
+		_laps_row.locked_text = str(_opponents_row.selected)
+	elif _is_arena():
+		_laps_row.locked_text = "Aucun"
+	var has_own_damage: bool = mode == RaceConfig.Mode.DEATHRUCTION or _is_arena()
+	_damage_row.locked_text = "Élevés" if has_own_damage else ""
+
+
+func _is_arena() -> bool:
+	return _mode_row.selected == RaceConfig.Mode.ARENA
 
 
 func _show_track() -> void:
+	_outline.has_start_line = not _is_arena()
+	if _is_arena():
+		_outline.show_line(_arena_line)
+		_track_text.text = _arena_description
+		return
 	_outline.show_line(_track_lines[_track_row.selected])
 	_track_text.text = _track_descriptions[_track_row.selected]
 
@@ -151,6 +181,9 @@ func _show_car() -> void:
 
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
 func _show_record() -> void:
+	_record_text.visible = not _is_arena()
+	if _is_arena():
+		return
 	var index: int = _track_row.selected
 	var track_id: String = RecordBook.id_of(_tracks[index])
 	var selected_time: float = INF
@@ -173,8 +206,12 @@ func _show_record() -> void:
 
 
 func _start() -> void:
-	Race.next_config = _build_config()
-	get_tree().change_scene_to_file(RACE_SCENE)
+	if _is_arena():
+		ArenaMatch.next_config = _build_config()
+		get_tree().change_scene_to_file(ARENA_MATCH_SCENE)
+	else:
+		Race.next_config = _build_config()
+		get_tree().change_scene_to_file(RACE_SCENE)
 
 
 func _build_config() -> RaceConfig:

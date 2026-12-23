@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs, et vous pouvez les chasser dans une arène.
 
 Les visuels sont des formes simples générées dans Godot et les sons sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -42,6 +42,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Classique :** le premier à l'arrivée gagne.
 - **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
 - **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
+- **Arène :** pas de circuit ni de tours. Détruisez toutes les voitures d'une piste close, le plus vite possible. Elles vous fuient, et paniquent parfois quand vous les serrez de près.
 
 ## Fantôme et records
 
@@ -66,6 +67,10 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 4. Si un triangle jaune apparaît sur la racine, survolez-le : il signale un virage trop serré, deux portions trop proches ou une grille de départ en virage.
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille.
+
+## Modifier l'arène
+
+Ouvrez `scenes/arena/arena.tscn`. Le rayon et la hauteur de l'enceinte se règlent sur le nœud racine. Sous `Obstacles`, déplacez, dupliquez ou supprimez les piliers et les blocs : les voitures les contournent d'après leur `avoid_radius`.
 
 ## Régler le jeu
 

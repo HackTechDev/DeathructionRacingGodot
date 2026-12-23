@@ -8,6 +8,8 @@ const ROAD_BORDER_COLOR: Color = Color(0.0, 0.0, 0.0, 0.6)
 const ROAD_THICKNESS: float = 5.0
 const START_COLOR: Color = Color(1.0, 0.8, 0.25)
 
+var has_start_line: bool = true
+
 ## Tracé en mètres, dans le plan de la carte.
 var _outline: PackedVector2Array = []
 var _bounds: Rect2
@@ -33,6 +35,8 @@ func _draw() -> void:
 		points.append(_to_map(point))
 	draw_polyline(points, ROAD_BORDER_COLOR, ROAD_THICKNESS + 3.0, true)
 	draw_polyline(points, ROAD_COLOR, ROAD_THICKNESS, true)
+	if not has_start_line:
+		return
 	var across: Vector2 = (points[1] - points[0]).normalized().orthogonal() * ROAD_THICKNESS * 1.4
 	draw_line(points[0] - across, points[0] + across, START_COLOR, 3.0, true)
 
@@ -43,6 +47,10 @@ func _to_plane(point: Vector3) -> Vector2:
 
 
 func _to_map(point: Vector2) -> Vector2:
+	return size * 0.5 + (point - _bounds.get_center()) * _map_scale()
+
+
+## Pixels par mètre.
+func _map_scale() -> float:
 	var available: Vector2 = size - Vector2.ONE * PADDING * 2.0
-	var ratio: float = minf(available.x / _bounds.size.x, available.y / _bounds.size.y)
-	return size * 0.5 + (point - _bounds.get_center()) * ratio
+	return minf(available.x / _bounds.size.x, available.y / _bounds.size.y)
