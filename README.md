@@ -6,6 +6,13 @@ Les visuels sont des formes simples générées dans Godot et les sons sont synt
 
 ![Course en mode Deathruction : peloton au contact dans le premier virage](docs/capture.png)
 
+| | |
+|---|---|
+| ![La Tumbler encerclée dans l'arène Ronde](docs/arene.jpg) | ![Arrivée aux stands du circuit Canyon](docs/stands.jpg) |
+| **Mode Proie :** la Tumbler face à toutes les autres | **Stands :** pneus neufs et réparations |
+| ![Course vue depuis l'habitacle](docs/habitacle.jpg) | ![Ralenti d'une voiture détruite, en feu contre le mur](docs/ralenti.jpg) |
+| **Vue habitacle :** le volant suit la direction | **Ralenti :** les meilleurs moments après l'arrivée |
+
 ## Lancer le jeu
 
 Il faut [Godot 4.7](https://godotengine.org/download) ou plus récent, en version standard (sans .NET).
@@ -28,6 +35,8 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Tourner | ← → ou Q D | Stick gauche |
 | Frein à main | Espace | A |
 | Replacer la voiture | R | Y |
+| Changer de vue : poursuite, capot, habitacle | C | R1 / RB |
+| Regarder derrière (maintenir) | V | L1 / LB |
 | Pause | Échap | Start |
 | ABS | F1 | |
 | Antipatinage | F2 | |
@@ -35,7 +44,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Couper le son | M | |
 | Afficher ou masquer le fantôme | G | |
 
-Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. La manette n'a pas encore été testée avec du matériel réel.
+Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. Les touches du clavier se changent dans **Options**, sauf celles de la pause et de la télémétrie. La manette n'a pas encore été testée avec du matériel réel.
 
 ## Modes de jeu
 
@@ -52,14 +61,22 @@ Les trois derniers modes se jouent dans l'une des quatre arènes : Ronde, Cage (
 
 Votre meilleur tour est conservé pour chaque voiture sur chaque circuit, tous modes confondus. Il est rejoué par une voiture fantôme translucide, sans collision, et le HUD affiche votre écart avec elle au même endroit de la piste.
 
-Les records sont rangés dans `user://records/`, le dossier de données du jeu ; supprimez un fichier pour effacer un record. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
+Les records sont rangés dans `user://records/`, dans le dossier de données du jeu, et les options dans `user://settings.cfg`. Supprimez un fichier pour effacer son contenu. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
+
+## Avant et pendant la course
+
+- **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
+- **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Autour des dégâts, en bas de l'écran, quatre repères montrent leur état.
+- **Stands :** ils sont à droite, juste après la ligne de départ. Arrêtez-vous entre la ligne jaune et le mur : la voiture repart avec des pneus neufs et réparée, après 2,5 secondes ou plus selon les dégâts. Les IA s'y arrêtent aussi, sauf en Deathruction et en Élimination.
+- **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
+- **Options :** volumes, qualité graphique, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse.
 
 ## Contenu
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
 - **Voitures :** neuf modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), un coupé (Mistral), un pick-up (Bison), un fourgon (Cargo), un buggy (Dune) et un blindé à turbine (Tumbler).
-- **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles.
-- **Circuits :** trois tracés, modifiables dans l'éditeur.
+- **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
+- **Circuits :** trois tracés, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
 
@@ -68,15 +85,18 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 1. Pour modifier un circuit, ouvrez une scène de `scenes/tracks/`. Pour en créer un, dupliquez-la d'abord : le nouveau fichier apparaîtra tout seul dans le menu.
 2. Sélectionnez le nœud `Centerline`. Dans la vue 3D, déplacez les points et leurs poignées, ou servez-vous de la barre d'outils de la courbe pour en ajouter ou en supprimer. Le circuit se reconstruit aussitôt. La courbe reste fermée et à plat : les circuits n'ont pas de relief.
 3. Sélectionnez le nœud racine pour changer le nom, la largeur, les murs ou la couleur du terrain. Le bouton **Arrondir toute la courbe** recalcule toutes les poignées, et **Inverser le sens** retourne le circuit. Ctrl+Z annule les deux.
-4. Si un triangle jaune apparaît sur la racine, survolez-le : il signale un virage trop serré, deux portions trop proches ou une grille de départ en virage.
+4. Si un triangle jaune apparaît sur la racine, survolez-le : il signale un virage trop serré, deux portions trop proches ou une grille de départ ou des stands en virage.
 
-Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille.
+Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille, et 110 m après pour les stands. Ces derniers se déplacent ou se suppriment avec `pit_start` et `pit_length` sur la racine.
+
+Le décor se replace tout seul derrière les murs. Le nœud `Scenery` règle le paysage (campagne ou désert), le nombre d'arbres et de bâtiments, et leur répartition (`layout_seed`).
 
 ## Créer ou modifier une arène
 
 Les arènes sont dans `scenes/arenas/`. Dupliquez-en une pour en créer une nouvelle : elle apparaît dans le menu.
 
 - Sur le nœud racine, réglez le nom, le rayon, l'enceinte et le nombre de branches (0 pour une arène ronde).
+- `has_scenery` affiche ou retire les gradins et l'éclairage.
 - Sous `Obstacles`, déplacez, dupliquez ou supprimez les piliers et les blocs : les voitures les contournent d'après leur `avoid_radius`. Laissez libre une bande de 20 m le long de l'enceinte, où les voitures démarrent.
 
 ## Régler le jeu
@@ -96,7 +116,7 @@ Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
 ### Créer un modèle de voiture
 
 1. Dans l'éditeur, faites un clic droit sur `scenes/bodies/berline.tscn`, puis « Nouvelle scène héritée ». Déplacez, masquez ou ajoutez des pièces, sans renommer celles d'origine. Une pièce sans matériau prend la couleur de la voiture.
-2. Sur la racine, réglez la collision de l'habitacle et la liste des pièces ajoutées qui peuvent s'arracher.
+2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur et la liste des pièces ajoutées qui peuvent s'arracher.
 3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique.
 
 ## Exporter pour Linux
@@ -110,7 +130,7 @@ Le script crée dans `export/linux/` un exécutable autonome et une archive à p
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)
-- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, course, effets, sons et caméra
+- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, décor, ralentis, options, effets, sons et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
 
