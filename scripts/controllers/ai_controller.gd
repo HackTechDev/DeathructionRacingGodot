@@ -10,6 +10,8 @@ const LOOK_AHEAD_TIME: float = 0.42
 const STEER_GAIN: float = 1.12
 ## Vitesse de changement de file (m/s).
 const LANE_CHANGE_RATE: float = 3.5
+## La même, pour se jeter sur une cible.
+const ASSAULT_LANE_CHANGE_RATE: float = 9.0
 ## Décalage à partir duquel la voiture roule au rythme prudent du milieu de piste.
 const OFF_LINE_DISTANCE: float = 5.0
 const STUCK_SPEED: float = 1.5
@@ -21,6 +23,10 @@ var _tracker: LapTracker
 var _track: Track
 var _profile: AIProfile
 var _traffic: Traffic
+## Vide si le pilote évite les contacts.
+var _hunter: Hunter
+var _prey: LapTracker
+var _pace: float = 1.0
 var _racing_line: RacingLine
 var _line_speeds: SpeedProfile
 var _center_speeds: SpeedProfile
@@ -47,13 +53,26 @@ func setup(
 			track.line.curvatures, track.line.spacing, specs, profile)
 
 
+## Le pilote cherche désormais le contact.
+func become_aggressive(rivals: Array[LapTracker]) -> void:
+	_hunter = Hunter.new(_tracker, rivals, _track)
+
+
 func update(car: Car, delta: float) -> void:
 	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
 	var aim_offset: float = _tracker.offset + look_ahead
 	var ideal: float = _racing_line.lateral_at(aim_offset)
 	_traffic.ideal_speed = _line_speeds.speed_at(_tracker.offset)
 	var lateral: float = _traffic.choose_lateral(ideal, _limit)
-	_shift = move_toward(_shift, lateral - ideal, LANE_CHANGE_RATE * delta)
+	var change_rate: float = LANE_CHANGE_RATE
+	_prey = _hunter.choose_prey(delta) if _hunter else null
+	if _hunter:
+		_pace = _hunter.pace(_prey)
+	if _prey:
+		lateral = clampf(_prey.lateral, -_limit, _limit)
+		change_rate = ASSAULT_LANE_CHANGE_RATE
+		_traffic.speed_limit = INF
+	_shift = move_toward(_shift, lateral - ideal, change_rate * delta)
 	_steer_toward(car, _track.ground_transform(aim_offset, ideal + _shift).origin)
 	_update_pedals(car, delta)
 	_watch_if_stuck(car, delta)
@@ -96,8 +115,10 @@ func _target_speed(offset: float) -> float:
 	var off_line: float = clampf(absf(_shift) / OFF_LINE_DISTANCE, 0.0, 1.0)
 	var speed: float = lerpf(
 			_line_speeds.speed_at(offset), _center_speeds.speed_at(offset), off_line)
-	if _tracker.is_finished:
+	if _tracker.is_finished or _tracker.is_out:
 		speed *= COOL_DOWN_PACE
+	else:
+		speed *= _pace
 	return minf(speed, _traffic.speed_limit)
 
 

@@ -7,6 +7,9 @@ signal option_changed(index: int)
 @export var title: String = ""
 @export var options: PackedStringArray = []: set = _set_options
 
+## Valeur imposée par un autre réglage. Vide = le choix est libre.
+var locked_text: String = "": set = _set_locked_text
+
 var selected: int = 0: set = _set_selected
 
 
@@ -31,13 +34,17 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _step(direction: int) -> void:
-	if options.is_empty():
+	if options.is_empty() or locked_text:
 		return
 	selected = posmod(selected + direction, options.size())
 	option_changed.emit(selected)
 
 
 func _refresh() -> void:
+	disabled = not locked_text.is_empty()
+	if disabled:
+		text = "%s      %s" % [title, locked_text]
+		return
 	var value: String = options[selected] if selected < options.size() else ""
 	text = "%s      ◀  %s  ▶" % [title, value]
 
@@ -49,4 +56,9 @@ func _set_options(value: PackedStringArray) -> void:
 
 func _set_selected(value: int) -> void:
 	selected = value
+	_refresh()
+
+
+func _set_locked_text(value: String) -> void:
+	locked_text = value
 	_refresh()

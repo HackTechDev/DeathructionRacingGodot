@@ -6,6 +6,8 @@ extends VehicleBody3D
 ## `engine_force` > 0 fait avancer, `steering` > 0 fait tourner à gauche.
 
 signal teleported
+## La voiture quitte la course.
+signal retired
 ## Choc : changement brutal de vitesse, dans le repère de la voiture (m/s).
 signal impacted(velocity_change: Vector3)
 
@@ -19,6 +21,7 @@ var driver_name: String = ""
 var controller: CarController
 ## Voiture immobilisée aux freins, commandes ignorées (grille de départ).
 var is_held: bool = false
+var is_retired: bool = false
 var drivetrain: Drivetrain
 var abs_enabled: bool = true
 var traction_control_enabled: bool = true
@@ -27,9 +30,9 @@ var forward_speed: float = 0.0
 ## Aspiration reçue, de 0 à 1. Fournie par la course.
 var slipstream: float = 0.0
 
-var _previous_velocity: Vector3 = Vector3.ZERO
-
 var wheels: Array[CarWheel] = []
+
+var _previous_velocity: Vector3 = Vector3.ZERO
 
 @onready var damage: CarDamage = $CarDamage
 
@@ -85,6 +88,15 @@ func place_at(ground: Transform3D) -> void:
 		wheel.reset()
 	reset_physics_interpolation()
 	teleported.emit()
+
+
+## Retire la voiture de la piste. Son nœud reste, pour le classement.
+func retire() -> void:
+	is_retired = true
+	hide()
+	# Désactivée, elle quitte aussi la simulation physique.
+	set_deferred("process_mode", PROCESS_MODE_DISABLED)
+	retired.emit()
 
 
 func _detect_impact() -> void:

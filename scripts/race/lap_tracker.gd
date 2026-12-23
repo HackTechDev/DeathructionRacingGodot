@@ -21,6 +21,8 @@ var lap_time: float = 0.0
 var lap_times: PackedFloat64Array = []
 var best_lap: float = INF
 var is_finished: bool = false
+## Éliminée : elle ne progresse plus.
+var is_out: bool = false
 var is_wrong_way: bool = false
 var next_checkpoint: int = 0
 ## Distance depuis la ligne, le long de la piste (m).
@@ -47,7 +49,7 @@ func update(delta: float) -> void:
 	offset = _track.offset_near(car.global_position, previous)
 	lateral = _track.lateral_of(car.global_position, offset)
 	_update_wrong_way(delta)
-	if is_finished:
+	if is_finished or is_out:
 		return
 	total_time += delta
 	lap_time += delta

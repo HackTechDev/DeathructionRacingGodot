@@ -21,6 +21,7 @@ func _ready() -> void:
 		puff.process_material = puff.process_material.duplicate()
 		add_child(puff)
 		_puffs.append(puff)
+		_car.retired.connect(puff.hide)
 
 
 func _physics_process(_delta: float) -> void:

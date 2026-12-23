@@ -11,7 +11,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Donner son identité au jeu
 
 - [x] **4. Destruction** (effort élevé) : d'abord des dégâts qui dégradent la direction ou le moteur, puis des pièces qui se détachent. La carrosserie en boîtes s'y prête bien.
-- [ ] **5. Mode « Deathruction »** (effort moyen, après la n° 4) : points pour les chocs infligés, ou élimination du dernier à chaque tour.
+- [x] **5. Mode « Deathruction »** (effort moyen, après la n° 4) : points pour les chocs infligés, ou élimination du dernier à chaque tour.
 
 ## Enrichir le contenu
 

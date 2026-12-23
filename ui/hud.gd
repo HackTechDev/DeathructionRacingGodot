@@ -5,6 +5,7 @@ extends CanvasLayer
 const MESSAGE_DURATION: float = 3.5
 const COUNTDOWN_DURATION: float = 1.0
 const MPS_TO_KMH: float = 3.6
+const THREAT_COLOR: Color = Color(1.0, 0.35, 0.3)
 
 var _car: Car
 var _tracker: LapTracker
@@ -50,9 +51,10 @@ func show_map(track: Track, trackers: Array[LapTracker]) -> void:
 	_minimap.setup(track, trackers, _tracker)
 
 
-func set_standings(ranked: Array[LapTracker]) -> void:
+func set_standings(ranked: Array[LapTracker], mode: RaceMode) -> void:
 	_position_label.text = "%d/%d" % [ranked.find(_tracker) + 1, ranked.size()]
-	_standings.show_standings(ranked, _tracker)
+	_standings.show_standings(ranked, _tracker, mode)
+	_position_label.modulate = THREAT_COLOR if mode.is_player_threatened() else Color.WHITE
 
 
 ## Affiche un chiffre du décompte, ou le signal de départ à 0.

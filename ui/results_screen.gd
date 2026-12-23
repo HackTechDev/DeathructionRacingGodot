@@ -21,7 +21,7 @@ func _ready() -> void:
 	_restart_button.pressed.connect(restart_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
-	_add_row(["", "Pilote", "Temps total", "Meilleur tour"], Color(1.0, 1.0, 1.0, 0.65))
+	_add_row(["", "Pilote", "", ""], Color(1.0, 1.0, 1.0, 0.65))
 
 
 func open() -> void:
@@ -30,9 +30,12 @@ func open() -> void:
 
 
 ## Peut être rappelé tant que des voitures roulent encore.
-func show_results(ranked: Array[LapTracker], player: LapTracker) -> void:
+func show_results(
+		ranked: Array[LapTracker], player: LapTracker, mode: RaceMode
+) -> void:
 	var place: int = ranked.find(player) + 1
-	_title.text = "Victoire !" if place == 1 else "Arrivée : %de" % place
+	_title.text = mode.result_title(place)
+	_fill_last_columns(_rows[0], mode.result_headers())
 	while _rows.size() < ranked.size() + 1:
 		_add_row(["", "", "", ""], Color.WHITE)
 	for i: int in ranked.size():
@@ -40,11 +43,14 @@ func show_results(ranked: Array[LapTracker], player: LapTracker) -> void:
 		var row: Array = _rows[i + 1]
 		(row[0] as Label).text = str(i + 1)
 		(row[1] as Label).text = tracker.car.driver_name
-		(row[2] as Label).text = TimeFormat.lap(tracker.total_time) if tracker.is_finished \
-				else "en course"
-		(row[3] as Label).text = TimeFormat.lap(tracker.best_lap)
+		_fill_last_columns(row, mode.result_values(tracker))
 		for label: Label in row:
 			label.modulate = HIGHLIGHT if tracker == player else Color.WHITE
+
+
+func _fill_last_columns(row: Array, texts: PackedStringArray) -> void:
+	(row[2] as Label).text = texts[0]
+	(row[3] as Label).text = texts[1]
 
 
 func _add_row(texts: Array[String], color: Color) -> void:

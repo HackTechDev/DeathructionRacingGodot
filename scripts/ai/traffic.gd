@@ -40,7 +40,7 @@ func choose_lateral(wanted: float, limit: float) -> float:
 	var lowest: float = -limit
 	var highest: float = limit
 	for other: LapTracker in _all:
-		if other == _me:
+		if other == _me or other.car.is_retired:
 			continue
 		var gap: float = _track.signed_distance(_me.offset, other.offset)
 		if not _matters(other, gap):

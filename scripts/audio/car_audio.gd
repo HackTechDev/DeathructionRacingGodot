@@ -32,6 +32,7 @@ var _since_impact: float = 1.0
 func _ready() -> void:
 	_impact_player.max_polyphony = 3
 	_car.impacted.connect(_on_impacted)
+	_car.retired.connect(queue_free)
 
 
 func _process(delta: float) -> void:

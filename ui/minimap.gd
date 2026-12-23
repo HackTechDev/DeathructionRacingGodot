@@ -32,7 +32,7 @@ func _process(_delta: float) -> void:
 
 func _draw_markers() -> void:
 	for tracker: LapTracker in _trackers:
-		if tracker != _followed:
+		if tracker != _followed and not tracker.car.is_retired:
 			_draw_dot(tracker.car)
 	# En dernier, pour rester visible au-dessus des autres.
 	if _followed:
