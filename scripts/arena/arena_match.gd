@@ -27,6 +27,7 @@ var _rules: ArenaRules
 var _cars: Array[Car] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
+var _recorder: ReplayRecorder
 
 @onready var _player: PlayerController = $PlayerController
 @onready var _camera: ChaseCamera = $ChaseCamera
@@ -37,6 +38,7 @@ var _record: float = INF
 @onready var _countdown: Countdown = $Countdown
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _replay: ReplayPlayer = $Replay
 
 
 func _ready() -> void:
@@ -65,6 +67,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	for car: Car in _cars:
 		_skid_marks.track(car)
+	if phase != Phase.COUNTDOWN:
+		_recorder.update()
 	if phase == Phase.PLAYING:
 		_rules.update(delta)
 	_hud.show_progress(_rules.elapsed, _rules.wrecks_title(), _rules.wrecks_text())
@@ -81,6 +85,7 @@ func _connect_signals() -> void:
 	_pause_menu.menu_requested.connect(_open_menu)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_results.restart_requested.connect(_restart)
+	_results.replay_requested.connect(_show_replay)
 	_results.menu_requested.connect(_open_menu)
 	_results.quit_requested.connect(get_tree().quit)
 
@@ -121,6 +126,9 @@ func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> 
 		car.specs = specs
 	add_child(car)
 	_cars.append(car)
+	if not _recorder:
+		_recorder = ReplayRecorder.new(car)
+	_recorder.watch(car)
 	_wreck_camera.watch(car)
 	car.place_at(arena.spawn_transform(slot, config.car_count()))
 	car.is_held = true
@@ -150,7 +158,8 @@ func _finish(title: String, counts: bool) -> void:
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_hud.hide()
-	_results.open()
+	_recorder.stop()
+	_results.open(not _recorder.highlights().is_empty())
 
 
 func _record_section() -> String:
@@ -189,6 +198,18 @@ func _set_upright(car: Car) -> void:
 	var ground: Vector3 = car.global_position
 	ground.y = arena.global_position.y
 	car.place_at(Transform3D(Basis(Vector3.UP, atan2(forward.x, forward.z)), ground))
+
+
+## Rejoue les meilleurs moments, puis revient aux résultats.
+func _show_replay() -> void:
+	_results.hide()
+	_wreck_camera.stop()
+	_skid_marks.hide()
+	if _replay.play(_recorder):
+		await _replay.finished
+	_skid_marks.show()
+	_camera.make_current()
+	_results.open(true)
 
 
 func _restart() -> void:

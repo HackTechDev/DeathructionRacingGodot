@@ -45,6 +45,13 @@ var wheels: Array[CarWheel] = []
 ## Dernier point touché, dans le repère de la voiture.
 var contact_point: Vector3 = Vector3.ZERO
 
+## Peinture, noircie quand la voiture est hors d'usage.
+var paint_color: Color:
+	get:
+		return _paint_material.albedo_color
+	set(value):
+		_paint_material.albedo_color = value
+
 var _scrape_distance: float = 0.0
 var _scrape_timer: float = 0.0
 var _paint_material: StandardMaterial3D
@@ -52,6 +59,8 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 
 @onready var damage: CarDamage = $CarDamage
 @onready var wheel_loss: CarWheelLoss = $CarWheelLoss
+@onready var wreckage: CarWreckage = $CarWreckage
+@onready var fire: CarFire = $CarFire
 
 
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
@@ -166,16 +175,22 @@ func renew_tires() -> void:
 ## Immobilise la voiture pour de bon et noircit sa carrosserie.
 func break_down() -> void:
 	is_held = true
-	_paint_material.albedo_color = body_color.darkened(0.8)
+	paint_color = body_color.darkened(0.8)
 	broke_down.emit()
 
 
 ## Répare une voiture hors d'usage.
 func recover() -> void:
 	is_held = false
-	_paint_material.albedo_color = body_color
+	paint_color = body_color
 	damage.repair()
 	recovered.emit()
+
+
+## Fumée et feu animés même quand le jeu est en pause, pour les ralentis.
+func set_effects_always_active(active: bool) -> void:
+	wreckage.set_always_active(active)
+	fire.process_mode = PROCESS_MODE_ALWAYS if active else PROCESS_MODE_INHERIT
 
 
 ## Retire la voiture de la piste. Son nœud reste, pour le classement.

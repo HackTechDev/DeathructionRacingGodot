@@ -123,7 +123,7 @@ func _set_radius(radius: float) -> void:
 func tear_off() -> void:
 	is_torn = true
 	_set_radius(_specs.wheel_radius * TORN_RADIUS_SHARE)
-	_show_parts(false)
+	show_parts(false)
 	reset()
 
 
@@ -132,10 +132,19 @@ func restore() -> void:
 		return
 	is_torn = false
 	_set_radius(_specs.wheel_radius)
-	_show_parts(true)
+	show_parts(true)
 
 
-func _show_parts(shown: bool) -> void:
+func are_parts_visible() -> bool:
+	return (get_child(0) as Node3D).visible
+
+
+## Pose d'un ralenti : distance roulée (m) et braquage (rad).
+func pose(rolled: float, steer: float) -> void:
+	basis = Basis(Vector3.UP, steer) * Basis(Vector3.RIGHT, rolled / _specs.wheel_radius)
+
+
+func show_parts(shown: bool) -> void:
 	for part: Node in get_children():
 		(part as Node3D).visible = shown
 

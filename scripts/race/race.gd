@@ -25,6 +25,7 @@ var _mode: RaceMode
 var _player_tracker: LapTracker
 var _cars: Array[Car] = []
 var _pit_crew: PitCrew
+var _recorder: ReplayRecorder
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
 
@@ -38,6 +39,7 @@ var _autopilot: AIController
 @onready var _countdown: Countdown = $Countdown
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _replay: ReplayPlayer = $Replay
 
 
 func _ready() -> void:
@@ -59,8 +61,10 @@ func _ready() -> void:
 	_ghost_run.setup(_player_tracker, track, RecordBook.id_of(config.track_scene))
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
+	_recorder = ReplayRecorder.new(player_car)
 	for car: Car in _cars:
 		_wreck_camera.watch(car)
+		_recorder.watch(car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
@@ -70,6 +74,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if phase != Phase.COUNTDOWN:
+		_recorder.update()
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
 		_ghost_run.update()
@@ -99,6 +104,7 @@ func _connect_signals() -> void:
 	_pause_menu.menu_requested.connect(_open_menu)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_results.restart_requested.connect(_restart)
+	_results.replay_requested.connect(_show_replay)
 	_results.menu_requested.connect(_open_menu)
 	_results.quit_requested.connect(get_tree().quit)
 
@@ -129,6 +135,7 @@ func _on_eliminated(tracker: LapTracker) -> void:
 
 
 func _on_player_finished(_total_time: float) -> void:
+	_recorder.mark_finish()
 	_end_race()
 
 
@@ -139,7 +146,20 @@ func _end_race() -> void:
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_hud.hide()
-	_results.open()
+	_recorder.stop()
+	_results.open(not _recorder.highlights().is_empty())
+
+
+## Rejoue les meilleurs moments, puis revient aux résultats.
+func _show_replay() -> void:
+	_results.hide()
+	_wreck_camera.stop()
+	_skid_marks.hide()
+	if _replay.play(_recorder):
+		await _replay.finished
+	_skid_marks.show()
+	_camera.make_current()
+	_results.open(true)
 
 
 func _restart() -> void:

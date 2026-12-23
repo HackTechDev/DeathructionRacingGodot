@@ -72,6 +72,24 @@ func _ready() -> void:
 	_damage.repaired.connect(_on_repaired)
 
 
+## Pièces que les dégâts peuvent déplacer ou arracher.
+func parts() -> Array[MeshInstance3D]:
+	return _rest_poses.keys()
+
+
+func is_smoking() -> bool:
+	return _smoke.emitting
+
+
+func show_smoke(shown: bool) -> void:
+	_smoke.emitting = shown
+
+
+## Fumée active même quand le jeu est en pause, pour les ralentis.
+func set_always_active(active: bool) -> void:
+	_smoke.process_mode = Node.PROCESS_MODE_ALWAYS if active else Node.PROCESS_MODE_INHERIT
+
+
 func _list_parts() -> void:
 	var extras: Array[Dictionary] = _body.extra_parts()
 	for zone: int in PARTS.size():

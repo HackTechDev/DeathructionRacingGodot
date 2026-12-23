@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Écran de fin : un titre et un tableau de quatre colonnes.
 
 signal restart_requested
+signal replay_requested
 signal menu_requested
 signal quit_requested
 
@@ -16,16 +17,20 @@ var _rows: Array[Array] = []
 @onready var _record_label: Label = %RecordLabel
 @onready var _table: GridContainer = %Table
 @onready var _restart_button: Button = %RestartButton
+@onready var _replay_button: Button = %ReplayButton
 
 
 func _ready() -> void:
 	hide()
 	_restart_button.pressed.connect(restart_requested.emit)
+	_replay_button.pressed.connect(replay_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 
 
-func open() -> void:
+## `has_replay` : il y a des moments forts à revoir.
+func open(has_replay: bool) -> void:
+	_replay_button.visible = has_replay
 	show()
 	_restart_button.grab_focus()
 

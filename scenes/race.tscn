@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/ghost/ghost_car.gd" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/cockpit.tscn" id="cockpit"]
 [ext_resource type="Script" path="res://scripts/camera/wreck_camera.gd" id="wreck"]
+[ext_resource type="PackedScene" path="res://scenes/replay.tscn" id="replay"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -67,3 +68,5 @@ script = ExtResource("wreck")
 [node name="ResultsScreen" parent="." instance=ExtResource("10")]
 
 [node name="PauseMenu" parent="." instance=ExtResource("11")]
+
+[node name="Replay" parent="." instance=ExtResource("replay")]
