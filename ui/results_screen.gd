@@ -12,6 +12,7 @@ const COLUMN_WIDTHS: Array[float] = [36.0, 150.0, 130.0, 130.0]
 var _rows: Array[Array] = []
 
 @onready var _title: Label = %Title
+@onready var _record_label: Label = %RecordLabel
 @onready var _table: GridContainer = %Table
 @onready var _restart_button: Button = %RestartButton
 
@@ -46,6 +47,12 @@ func show_results(
 		_fill_last_columns(row, mode.result_values(tracker))
 		for label: Label in row:
 			label.modulate = HIGHLIGHT if tracker == player else Color.WHITE
+
+
+## Rappelle le dernier record battu pendant la course.
+func show_new_record(lap_time: float) -> void:
+	_record_label.text = "Nouveau record du tour : %s" % TimeFormat.lap(lap_time)
+	_record_label.show()
 
 
 func _fill_last_columns(row: Array, texts: PackedStringArray) -> void:

@@ -6,7 +6,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [x] **1. Son** (effort moyen) : moteur lié au régime, crissement des pneus, chocs. Peut être synthétisé dans Godot, donc sans asset externe.
 - [x] **2. Traces de pneus et fumée** (effort faible) : rendre la glisse visible. `CarWheel` connaît déjà le glissement de chaque roue.
-- [ ] **3. Voiture fantôme et records sauvegardés** (effort moyen) : rejouer contre son meilleur tour.
+- [x] **3. Voiture fantôme et records sauvegardés** (effort moyen) : rejouer contre son meilleur tour.
 
 ## Donner son identité au jeu
 
@@ -37,5 +37,4 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Ordre conseillé
 
 1. Manette (n° 14), rapide à vérifier avec du matériel.
-2. Voiture fantôme et records (n° 3), pour donner envie de rejouer.
-3. IA moins parfaites (n° 11) : la difficulté est déjà réglable, restent les erreurs sous pression.
+2. IA moins parfaites (n° 11) : la difficulté est déjà réglable, restent les erreurs sous pression.

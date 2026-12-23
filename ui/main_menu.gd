@@ -32,6 +32,7 @@ var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
 var _track_descriptions: PackedStringArray = []
+var _track_signatures: PackedInt64Array = []
 var _track_lines: Array[PackedVector3Array] = []
 
 @onready var _mode_row: OptionRow = %ModeRow
@@ -45,6 +46,7 @@ var _track_lines: Array[PackedVector3Array] = []
 @onready var _damage_row: OptionRow = %DamageRow
 @onready var _outline: TrackOutline = %TrackOutline
 @onready var _track_text: Label = %TrackText
+@onready var _record_text: Label = %RecordText
 @onready var _car_text: Label = %CarText
 @onready var _showcase: CarShowcase = %CarShowcase
 @onready var _start_button: Button = %StartButton
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_apply_mode_rules()
 	_show_track()
 	_show_car()
+	_show_record()
 	_start_button.pressed.connect(_start)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
 	_start_button.grab_focus()
@@ -97,6 +100,7 @@ func _read_tracks() -> PackedStringArray:
 		var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
 		var length: float = curve.get_baked_length()
 		_track_descriptions.append("%s\n%.1f km" % [track.description, length / 1000.0])
+		_track_signatures.append(track.signature())
 		var points: PackedVector3Array = []
 		for i: int in PREVIEW_POINTS:
 			points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
@@ -112,6 +116,8 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_track()
 	elif row == _car_row or row == _color_row:
 		_show_car()
+	if row == _track_row or row == _car_row:
+		_show_record()
 
 
 ## Certains modes imposent des tours, des dégâts ou au moins un adversaire.
@@ -141,6 +147,29 @@ func _show_car() -> void:
 		layout = "4 roues motrices"
 	_car_text.text = "%s\n%d kg, %d N·m, %s" % [
 		specs.description, specs.mass, specs.max_torque, layout]
+
+
+## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
+func _show_record() -> void:
+	var index: int = _track_row.selected
+	var track_id: String = RecordBook.id_of(_tracks[index])
+	var selected_time: float = INF
+	var best_time: float = INF
+	var best_car: CarSpecs = null
+	for car: CarSpecs in _cars:
+		var record: LapRecording = RecordBook.load_record(
+				track_id, _track_signatures[index], RecordBook.id_of(car))
+		if not record:
+			continue
+		if car == _cars[_car_row.selected]:
+			selected_time = record.lap_time
+		if record.lap_time < best_time:
+			best_time = record.lap_time
+			best_car = car
+	_record_text.text = "Votre record : %s" % TimeFormat.lap(selected_time)
+	if best_car:
+		_record_text.text += "\nMeilleur temps : %s (%s)" % [
+			TimeFormat.lap(best_time), best_car.display_name]
 
 
 func _start() -> void:

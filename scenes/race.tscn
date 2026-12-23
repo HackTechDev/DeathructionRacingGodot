@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/effects/skid_marks.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/audio/countdown_beeps.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/ghost/ghost_run.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/ghost/ghost_car.gd" id="16"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -27,6 +29,13 @@ script = ExtResource("4")
 
 [node name="SkidMarks" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("12")
+
+[node name="GhostRun" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="GhostCar" type="Node3D" parent="GhostRun"]
+visible = false
+script = ExtResource("16")
 
 [node name="Countdown" type="Node" parent="."]
 script = ExtResource("9")

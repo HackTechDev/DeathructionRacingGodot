@@ -26,6 +26,7 @@ var _countdown_timer: float = 0.0
 @onready var _countdown: Label = %Countdown
 @onready var _minimap: Minimap = %Minimap
 @onready var _damage_indicator: DamageIndicator = %DamageIndicator
+@onready var _record_panel: RecordPanel = %RecordPanel
 @onready var _slipstream: Label = %Slipstream
 @onready var _message: Label = %Message
 
@@ -55,6 +56,10 @@ func set_standings(ranked: Array[LapTracker], mode: RaceMode) -> void:
 	_position_label.text = "%d/%d" % [ranked.find(_tracker) + 1, ranked.size()]
 	_standings.show_standings(ranked, _tracker, mode)
 	_position_label.modulate = THREAT_COLOR if mode.is_player_threatened() else Color.WHITE
+
+
+func show_record(record: LapRecording, delta: float) -> void:
+	_record_panel.show_record(record, delta)
 
 
 ## Affiche un chiffre du décompte, ou le signal de départ à 0.

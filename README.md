@@ -33,6 +33,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Antipatinage | F2 | |
 | Télémétrie | F3 | |
 | Couper le son | M | |
+| Afficher ou masquer le fantôme | G | |
 
 Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. La manette n'a pas encore été testée avec du matériel réel.
 
@@ -41,6 +42,12 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Classique :** le premier à l'arrivée gagne.
 - **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
 - **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
+
+## Fantôme et records
+
+Votre meilleur tour est conservé pour chaque voiture sur chaque circuit, tous modes confondus. Il est rejoué par une voiture fantôme translucide, sans collision, et le HUD affiche votre écart avec elle au même endroit de la piste.
+
+Les records sont rangés dans `user://records/`, le dossier de données du jeu ; supprimez un fichier pour effacer un record. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
 
 ## Contenu
 

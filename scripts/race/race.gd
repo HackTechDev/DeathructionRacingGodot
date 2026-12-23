@@ -32,6 +32,7 @@ var _autopilot: AIController
 @onready var _hud: Hud = $Hud
 @onready var _debug_overlay: DebugOverlay = $DebugOverlay
 @onready var _skid_marks: SkidMarks = $SkidMarks
+@onready var _ghost_run: GhostRun = $GhostRun
 @onready var _countdown: Countdown = $Countdown
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
@@ -51,6 +52,7 @@ func _ready() -> void:
 		else:
 			_add_opponent(slot, opponents.pop_front())
 	_mode.setup(trackers, _player_tracker)
+	_ghost_run.setup(_player_tracker, track, RecordBook.id_of(config.track_scene))
 	_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
@@ -63,11 +65,13 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.COUNTDOWN:
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
+		_ghost_run.update()
 		_mode.update(delta)
 	Slipstream.update(_cars)
 	for car: Car in _cars:
 		_skid_marks.track(car)
 	var ranked: Array[LapTracker] = _mode.ranked()
+	_hud.show_record(_ghost_run.record, _ghost_run.delta_to_record())
 	_hud.set_standings(ranked, _mode)
 	if phase == Phase.FINISHED:
 		_results.show_results(ranked, _player_tracker, _mode)
@@ -77,6 +81,7 @@ func _connect_signals() -> void:
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
+	_ghost_run.record_beaten.connect(_on_record_beaten)
 	_mode.announced.connect(_hud.show_message)
 	_mode.eliminated.connect(_on_eliminated)
 	_mode.respawn_needed.connect(_put_back)
@@ -93,6 +98,11 @@ func _start_race() -> void:
 	_hud.show_countdown(0)
 	for tracker: LapTracker in trackers:
 		tracker.car.is_held = false
+
+
+func _on_record_beaten(lap_time: float) -> void:
+	_hud.show_message("Nouveau record !\n%s" % TimeFormat.lap(lap_time))
+	_results.show_new_record(lap_time)
 
 
 func _on_eliminated(tracker: LapTracker) -> void:

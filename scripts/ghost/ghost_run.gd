@@ -1,0 +1,96 @@
+class_name GhostRun
+extends Node
+## Enregistre les tours du joueur et rejoue le meilleur sous forme de fantôme.
+
+signal record_beaten(lap_time: float)
+
+const SAMPLE_INTERVAL: float = 0.05
+
+## Choix du joueur, conservé d'une course à l'autre.
+static var _is_ghost_wanted: bool = true
+
+## Meilleur tour connu, ou null.
+var record: LapRecording
+
+var _tracker: LapTracker
+var _track: Track
+var _track_id: String
+var _car_id: String
+var _current: LapRecording = LapRecording.new()
+## Distance depuis la ligne (m), négative avant le premier passage.
+var _distance: float = 0.0
+var _previous_offset: float = 0.0
+var _next_sample_time: float = 0.0
+
+@onready var _ghost: GhostCar = $GhostCar
+
+
+func setup(tracker: LapTracker, track: Track, track_id: String) -> void:
+	_tracker = tracker
+	_track = track
+	_track_id = track_id
+	_car_id = RecordBook.id_of(tracker.car.specs)
+	record = RecordBook.load_record(track_id, track.signature(), _car_id)
+	_previous_offset = tracker.offset
+	_distance = track.signed_distance(0.0, tracker.offset)
+	_ghost.copy_car(tracker.car)
+	_ghost.hide()
+	tracker.lap_completed.connect(_on_lap_completed)
+
+
+## Appelé à chaque tick de course, une fois le chrono à jour.
+func update() -> void:
+	if _tracker.is_finished or _tracker.is_out:
+		_ghost.hide()
+		return
+	_distance += _track.signed_distance(_previous_offset, _tracker.offset)
+	_previous_offset = _tracker.offset
+	if _tracker.lap_time >= _next_sample_time:
+		_add_sample(_tracker.lap_time)
+		_next_sample_time = _tracker.lap_time + SAMPLE_INTERVAL
+	_move_ghost()
+
+
+## Retard sur le record au même endroit (s), négatif en avance. NAN sans record.
+func delta_to_record() -> float:
+	return _tracker.lap_time - record.time_at(_distance) if record else NAN
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_ghost"):
+		_is_ghost_wanted = not _is_ghost_wanted
+
+
+func _add_sample(time: float) -> void:
+	_current.add(time, _distance, _tracker.car.global_transform)
+
+
+func _move_ghost() -> void:
+	var was_visible: bool = _ghost.visible
+	# Un fantôme arrivé avant le joueur disparaît à la ligne.
+	_ghost.visible = _is_ghost_wanted and record != null \
+			and _tracker.lap_time <= record.lap_time
+	if not _ghost.visible:
+		return
+	var pose: Transform3D = record.pose_at(_tracker.lap_time)
+	var has_jumped: bool = _ghost.global_position.distance_to(pose.origin) > 5.0
+	_ghost.global_transform = pose
+	if has_jumped or not was_visible:
+		_ghost.reset_physics_interpolation()
+	_ghost.fade_near(_tracker.car.global_position)
+
+
+func _on_lap_completed(_lap: int, time: float, _is_best: bool) -> void:
+	_distance = _track.line.length
+	# Le passage de la ligne tombe entre deux ticks : dernier point au temps exact.
+	if time > _next_sample_time - SAMPLE_INTERVAL:
+		_add_sample(time)
+	_current.lap_time = time
+	if not record or time < record.lap_time:
+		record = _current
+		RecordBook.save_record(_track_id, _track.signature(), _car_id, record)
+		record_beaten.emit(time)
+	_current = LapRecording.new()
+	_next_sample_time = 0.0
+	_previous_offset = _tracker.offset
+	_distance = _track.signed_distance(0.0, _tracker.offset)

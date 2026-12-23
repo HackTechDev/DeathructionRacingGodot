@@ -126,6 +126,18 @@ func checkpoint_offsets() -> PackedFloat32Array:
 	return offsets
 
 
+## Empreinte du tracé : elle change si la course n'est plus comparable.
+## Utilisable avant que le circuit soit dans la scène.
+func signature() -> int:
+	var curve: Curve3D = ($Centerline as Path3D).curve
+	var shape: PackedVector3Array = []
+	for i: int in curve.point_count:
+		shape.append(curve.get_point_position(i))
+		shape.append(curve.get_point_in(i))
+		shape.append(curve.get_point_out(i))
+	return hash([shape, road_width, curb_width, runoff_width])
+
+
 ## Distance de `from` à `to` par le plus court chemin sur la boucle, positive vers l'avant.
 func signed_distance(from: float, to: float) -> float:
 	return wrapf(to - from, -line.length * 0.5, line.length * 0.5)
