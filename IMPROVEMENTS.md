@@ -36,6 +36,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Ordre conseillé
 
-1. Son et traces de pneus (n° 1 et 2), qui changent beaucoup le ressenti pour un effort modéré.
-2. Destruction (n° 4), qui fera la personnalité du jeu.
-3. Menu principal et nouveaux circuits (n° 6 et 7).
+1. Manette (n° 14), rapide à vérifier avec du matériel.
+2. Voiture fantôme et records (n° 3), pour donner envie de rejouer.
+3. IA moins parfaites (n° 11) : la difficulté est déjà réglable, restent les erreurs sous pression.

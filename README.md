@@ -1,10 +1,10 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez deux voitures IA sur un circuit fermé, en trois tours.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs.
 
-Tous les visuels sont des formes simples générées dans Godot : le projet n'utilise aucun asset externe.
+Les visuels sont des formes simples générées dans Godot et les sons sont synthétisés : le projet n'utilise aucun asset externe.
 
-![Trois voitures dans le premier virage, avec le HUD et la mini-carte](docs/capture.png)
+![Course en mode Deathruction : deux voitures au contact dans l'herbe](docs/capture.png)
 
 ## Lancer le jeu
 
@@ -32,31 +32,50 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | ABS | F1 | |
 | Antipatinage | F2 | |
 | Télémétrie | F3 | |
+| Couper le son | M | |
 
 Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. La manette n'a pas encore été testée avec du matériel réel.
 
+## Modes de jeu
+
+- **Classique :** le premier à l'arrivée gagne.
+- **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
+- **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
+
 ## Contenu
 
-- **Conduite :** couple moteur selon le régime, boîte automatique à 5 rapports, transferts de charge, appui aérodynamique, ABS et antipatinage.
-- **Surfaces :** bitume, bordures et herbe, avec une adhérence calculée sous chaque roue.
-- **Circuit :** route, bordures et murs générés depuis une courbe modifiable dans l'éditeur.
-- **IA :** même voiture et même physique que le joueur, avec trajectoire, freinage anticipé et dépassements.
-- **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et écran de résultats.
+- **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
+- **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices.
+- **Dégâts :** tôle froissée et pièces arrachées, avec un effet sur la puissance, la direction et l'appui.
+- **Circuits :** trois tracés, modifiables dans l'éditeur.
+- **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté.
+- **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
+
+## Créer ou modifier un circuit
+
+1. Pour modifier un circuit, ouvrez une scène de `scenes/tracks/`. Pour en créer un, dupliquez-la d'abord : le nouveau fichier apparaîtra tout seul dans le menu.
+2. Sélectionnez le nœud `Centerline`. Dans la vue 3D, déplacez les points et leurs poignées, ou servez-vous de la barre d'outils de la courbe pour en ajouter ou en supprimer. Le circuit se reconstruit aussitôt. La courbe reste fermée et à plat : les circuits n'ont pas de relief.
+3. Sélectionnez le nœud racine pour changer le nom, la largeur, les murs ou la couleur du terrain. Le bouton **Arrondir toute la courbe** recalcule toutes les poignées, et **Inverser le sens** retourne le circuit. Ctrl+Z annule les deux.
+4. Si un triangle jaune apparaît sur la racine, survolez-le : il signale un virage trop serré, deux portions trop proches ou une grille de départ en virage.
+
+Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille.
 
 ## Régler le jeu
 
-| Fichier | Contenu |
+| Emplacement | Contenu |
 |---|---|
-| `resources/default_race.tres` | Circuit, nombre de tours, adversaires, place sur la grille |
-| `resources/default_car.tres` | Physique de la voiture |
-| `resources/drivers/` | Niveau et style de chaque IA |
-| `resources/surfaces/` | Adhérence des revêtements |
-| `scenes/track.tscn` | Tracé (nœud `Centerline`), largeur, murs |
+| `resources/cars/` | Physique, gabarit et solidité de chaque voiture |
+| `resources/drivers/` | Niveau, style et voiture de chaque IA |
+| `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
+| `scenes/tracks/` | Circuits |
+| `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
+
+Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
 
 ## Organisation
 
-- `scenes/` : voiture, circuit, course et terrain d'essai (`test_ground.tscn`)
-- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, course et caméra
+- `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)
+- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, course, effets, sons et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
 
