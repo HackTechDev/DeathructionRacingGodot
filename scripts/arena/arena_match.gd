@@ -48,6 +48,7 @@ func _ready() -> void:
 	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
+	($Environment as Daylight).apply(config.sky)
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	_rules = config.create_arena_rules()

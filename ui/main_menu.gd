@@ -34,12 +34,13 @@ const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 static var _remembered: Dictionary[StringName, int] = {
 	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6, &"ColorRow": 0,
 	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
-	&"TiresRow": 1,
+	&"TiresRow": 1, &"SkyRow": 1,
 }
 
 var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
+var _skies: Array[SkyPreset] = Catalog.skies()
 var _track_descriptions: PackedStringArray = []
 var _track_signatures: PackedInt64Array = []
 var _track_lines: Array[PackedVector3Array] = []
@@ -60,6 +61,7 @@ var _arena_names: PackedStringArray = []
 @onready var _difficulty_row: OptionRow = %DifficultyRow
 @onready var _damage_row: OptionRow = %DamageRow
 @onready var _tires_row: OptionRow = %TiresRow
+@onready var _sky_row: OptionRow = %SkyRow
 @onready var _outline: TrackOutline = %TrackOutline
 @onready var _track_text: Label = %TrackText
 @onready var _record_text: Label = %RecordText
@@ -83,6 +85,7 @@ func _ready() -> void:
 	_apply_mode_rules()
 	_show_track()
 	_show_car()
+	_showcase.show_sky(_skies[_sky_row.selected])
 	_show_record()
 	_start_button.pressed.connect(_start)
 	(%SetupButton as Button).pressed.connect(func() -> void:
@@ -98,7 +101,7 @@ func _ready() -> void:
 
 func _rows() -> Array[OptionRow]:
 	return [_mode_row, _track_row, _car_row, _color_row, _laps_row, _opponents_row,
-			_difficulty_row, _damage_row, _tires_row]
+			_difficulty_row, _damage_row, _tires_row, _sky_row]
 
 
 func _fill_rows() -> void:
@@ -121,6 +124,10 @@ func _fill_rows() -> void:
 	_difficulty_row.options = DIFFICULTY_NAMES
 	_damage_row.options = DAMAGE_NAMES
 	_tires_row.options = TIRE_NAMES
+	var skies: PackedStringArray = []
+	for sky: SkyPreset in _skies:
+		skies.append(sky.display_name)
+	_sky_row.options = skies
 
 
 ## Relève nom, description et tracé de chaque circuit, sans l'installer dans la scène.
@@ -163,7 +170,9 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_track()
 	elif row == _car_row or row == _color_row:
 		_show_car()
-	if row != _color_row and row != _laps_row and row != _damage_row \
+	elif row == _sky_row:
+		_showcase.show_sky(_skies[index])
+	if row != _sky_row and row != _color_row and row != _laps_row and row != _damage_row \
 			and row != _tires_row:
 		_show_record()
 
@@ -271,6 +280,7 @@ func _build_config() -> RaceConfig:
 		config.arena_scene = _arenas[_track_row.selected]
 	else:
 		config.track_scene = _tracks[_track_row.selected]
+	config.sky = _skies[_sky_row.selected]
 	config.lap_count = LAP_CHOICES[_laps_row.selected]
 	var model: CarSpecs = _cars[_car_row.selected]
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)

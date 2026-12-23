@@ -17,6 +17,9 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION }
 ## Multiplie l'usure des pneus. 0 = pneus inusables. Sans effet en arène.
 @export_range(0.0, 5.0, 0.1) var tire_wear: float = 1.0
 
+## Moment de la journée. Vide = celui de la scène.
+@export var sky: SkyPreset
+
 @export_group("Pilotes")
 @export var player_name: String = "Vous"
 @export var player_color: Color = Color(0.8, 0.1, 0.1)

@@ -16,6 +16,10 @@ func _process(delta: float) -> void:
 	_pivot.rotate_y(TURN_SPEED * delta)
 
 
+func show_sky(preset: SkyPreset) -> void:
+	($Environment as Daylight).apply(preset)
+
+
 func show_car(specs: CarSpecs, color: Color) -> void:
 	if _car:
 		_car.queue_free()

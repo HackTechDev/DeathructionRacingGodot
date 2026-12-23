@@ -49,6 +49,7 @@ func _ready() -> void:
 	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
+	($Environment as Daylight).apply(config.sky)
 	_mode = config.create_mode()
 	track = config.track_scene.instantiate()
 	add_child(track)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkyPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/sky_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Midi"
+order = 1
+sun_elevation = 35.0
+sun_azimuth = -37.0
+sun_color = Color(1, 1, 1, 1)
+sun_energy = 1.0
+sky_top_color = Color(0.385, 0.454, 0.55, 1)
+sky_horizon_color = Color(0.646, 0.656, 0.67, 1)
+ground_horizon_color = Color(0.65, 0.68, 0.72, 1)
+ground_bottom_color = Color(0.3, 0.32, 0.35, 1)
+sky_energy = 1.0
+fog_density = 0
+fog_color = Color(0.75, 0.78, 0.8, 1)
