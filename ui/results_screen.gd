@@ -56,9 +56,9 @@ func show_table(
 		_fill_row(i + 1, rows[i], HIGHLIGHT if i == highlighted else Color.WHITE)
 
 
-## Rappelle le dernier record battu pendant la course.
-func show_new_record(lap_time: float) -> void:
-	_record_label.text = "Nouveau record du tour : %s" % TimeFormat.lap(lap_time)
+## Ligne ajoutée sous le titre : un record battu, par exemple.
+func show_note(text: String) -> void:
+	_record_label.text = text
 	_record_label.show()
 
 

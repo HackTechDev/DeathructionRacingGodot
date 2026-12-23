@@ -35,6 +35,9 @@ func _ready() -> void:
 	_car.retired.connect(queue_free)
 	_car.broke_down.connect(_engine_load.stop)
 	_car.broke_down.connect(_engine_coast.stop)
+	if SoundBank.is_audible:
+		_car.recovered.connect(_engine_load.play)
+		_car.recovered.connect(_engine_coast.play)
 
 
 func _process(delta: float) -> void:

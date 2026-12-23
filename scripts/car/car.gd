@@ -10,6 +10,8 @@ signal teleported
 signal retired
 ## La voiture est hors d'usage, mais reste sur place.
 signal broke_down
+## Une voiture hors d'usage est réparée.
+signal recovered
 ## Choc : changement brutal de vitesse, dans le repère de la voiture (m/s).
 signal impacted(velocity_change: Vector3)
 ## Frottement contre un obstacle : distance (m) et côté, dans le repère de la voiture.
@@ -145,6 +147,14 @@ func break_down() -> void:
 	is_held = true
 	_paint_material.albedo_color = body_color.darkened(0.8)
 	broke_down.emit()
+
+
+## Répare une voiture hors d'usage.
+func recover() -> void:
+	is_held = false
+	_paint_material.albedo_color = body_color
+	damage.repair()
+	recovered.emit()
 
 
 ## Retire la voiture de la piste. Son nœud reste, pour le classement.

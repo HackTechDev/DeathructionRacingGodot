@@ -5,12 +5,13 @@ extends Node
 const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
-const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène"]
+const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
 	"À chaque tour, le dernier est éliminé.",
 	"Détruisez toutes les voitures. Elles vous fuient.",
+	"Toutes les voitures vous chassent. Survivez.",
 ]
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10]
 const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
@@ -34,6 +35,8 @@ static var _remembered: Dictionary[StringName, int] = {
 
 var _arena_name: String
 var _arena_description: String
+## Où trouver les records de chaque mode d'arène.
+var _arena_sections: Dictionary[int, String] = {}
 var _arena_line: PackedVector3Array = []
 var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
@@ -122,6 +125,10 @@ func _read_arena() -> void:
 	_arena_name = arena.display_name
 	_arena_description = arena.description
 	_arena_line = arena.outline()
+	for mode: RaceConfig.Mode in [RaceConfig.Mode.ARENA, RaceConfig.Mode.PREY]:
+		var config: RaceConfig = RaceConfig.new()
+		config.mode = mode
+		_arena_sections[mode] = ArenaRecords.section_of(config.create_arena_rules(), arena)
 	arena.free()
 
 
@@ -132,7 +139,7 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_track()
 	elif row == _car_row or row == _color_row:
 		_show_car()
-	if row == _track_row or row == _car_row or row == _mode_row:
+	if row != _color_row and row != _laps_row and row != _damage_row:
 		_show_record()
 
 
@@ -154,7 +161,7 @@ func _apply_mode_rules() -> void:
 
 
 func _is_arena() -> bool:
-	return _mode_row.selected == RaceConfig.Mode.ARENA
+	return _mode_row.selected in [RaceConfig.Mode.ARENA, RaceConfig.Mode.PREY]
 
 
 func _show_track() -> void:
@@ -181,8 +188,11 @@ func _show_car() -> void:
 
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
 func _show_record() -> void:
-	_record_text.visible = not _is_arena()
 	if _is_arena():
+		var config: RaceConfig = _build_config()
+		_record_text.text = "Record avec ces réglages :\n%s" % TimeFormat.lap(
+				ArenaRecords.load_time(_arena_sections[config.mode],
+				ArenaRecords.key_of(config, config.player_car)))
 		return
 	var index: int = _track_row.selected
 	var track_id: String = RecordBook.id_of(_tracks[index])
@@ -226,4 +236,5 @@ func _build_config() -> RaceConfig:
 		config.opponents.append(
 				_drivers[i].adjusted(DIFFICULTY_OFFSETS[_difficulty_row.selected]))
 	config.player_grid_slot = config.opponents.size()
+	config.difficulty = _difficulty_row.selected
 	return config

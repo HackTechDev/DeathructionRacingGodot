@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY }
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene
@@ -19,6 +19,8 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA }
 @export var player_car: CarSpecs
 ## Place du joueur sur la grille, 0 = pole position.
 @export_range(0, 19) var player_grid_slot: int = 2
+## Niveau choisi dans le menu. Sert à ranger les records en arène.
+@export var difficulty: int = 1
 ## Une voiture IA par profil.
 @export var opponents: Array[AIProfile] = []
 
@@ -30,6 +32,12 @@ func create_mode() -> RaceMode:
 		Mode.ELIMINATION:
 			return EliminationMode.new()
 	return RaceMode.new()
+
+
+func create_arena_rules() -> ArenaRules:
+	if mode == Mode.PREY:
+		return PreyRules.new()
+	return HuntRules.new()
 
 
 func car_count() -> int:

@@ -43,6 +43,9 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
 - **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
 - **Arène :** pas de circuit ni de tours. Détruisez toutes les voitures d'une piste close, le plus vite possible. Elles vous fuient, et paniquent parfois quand vous les serrez de près.
+- **Proie :** les rôles s'inversent dans la même arène. Toutes les voitures vous chassent, de plus en plus vite, et celles que vous poussez à la faute reviennent réparées. Survivez le plus longtemps possible.
+
+En arène, le meilleur temps est conservé pour chaque mode, voiture, nombre d'adversaires et difficulté. Modifier l'arène remet ses records à zéro.
 
 ## Fantôme et records
 

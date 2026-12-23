@@ -12,6 +12,7 @@ var _countdown_timer: float = 0.0
 @onready var _map: ArenaMap = %ArenaMap
 @onready var _wrecks_label: Label = %WrecksLabel
 @onready var _time_label: Label = %TimeLabel
+@onready var _record_label: Label = %RecordLabel
 @onready var _message: Label = %Message
 @onready var _countdown: Label = %Countdown
 
@@ -26,14 +27,18 @@ func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
 	_map.setup(arena, player, targets)
 
 
-func show_progress(elapsed: float, wrecks: int, total: int) -> void:
-	_wrecks_label.text = "%d/%d" % [wrecks, total]
+func show_record(time: float) -> void:
+	_record_label.text = TimeFormat.lap(time)
+
+
+func show_progress(elapsed: float, wrecks: String) -> void:
+	_wrecks_label.text = wrecks
 	_time_label.text = TimeFormat.lap(elapsed)
 
 
 ## Affiche un chiffre du décompte, ou le signal de départ à 0.
-func show_countdown(seconds_left: int) -> void:
-	_countdown.text = str(seconds_left) if seconds_left > 0 else "Cassez tout !"
+func show_countdown(seconds_left: int, start_text: String = "") -> void:
+	_countdown.text = str(seconds_left) if seconds_left > 0 else start_text
 	_countdown.show()
 	_countdown_timer = COUNTDOWN_DURATION
 

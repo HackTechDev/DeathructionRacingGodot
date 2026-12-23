@@ -45,6 +45,17 @@ func obstacles() -> Array[ArenaObstacle]:
 	return result
 
 
+## Empreinte de l'arène : elle change si les temps ne sont plus comparables.
+## Utilisable avant que l'arène soit dans la scène.
+func signature() -> int:
+	var layout: Array = [radius]
+	for child: Node in $Obstacles.get_children():
+		if child is ArenaObstacle:
+			var obstacle: ArenaObstacle = child
+			layout.append_array([obstacle.transform, obstacle.avoid_radius])
+	return hash(layout)
+
+
 ## Contour, pour les cartes.
 func outline() -> PackedVector3Array:
 	var points: PackedVector3Array = []

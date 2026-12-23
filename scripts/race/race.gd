@@ -102,7 +102,7 @@ func _start_race() -> void:
 
 func _on_record_beaten(lap_time: float) -> void:
 	_hud.show_message("Nouveau record !\n%s" % TimeFormat.lap(lap_time))
-	_results.show_new_record(lap_time)
+	_results.show_note("Nouveau record du tour : %s" % TimeFormat.lap(lap_time))
 
 
 func _on_eliminated(tracker: LapTracker) -> void:

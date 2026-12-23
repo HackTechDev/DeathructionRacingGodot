@@ -1,18 +1,13 @@
 class_name ArenaMatch
 extends Node3D
-## Partie en arène : le joueur doit détruire toutes les voitures, qui le fuient.
+## Partie en arène : installe les voitures, puis applique les règles du mode choisi.
 
-enum Phase { COUNTDOWN, HUNTING, FINISHED }
+enum Phase { COUNTDOWN, PLAYING, FINISHED }
 
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const RESULTS_DELAY: float = 2.5
-## Dégâts d'une cible percutée par le joueur, et dans les autres cas.
-const HIT_INTENSITY: float = 5.0
-const TARGET_INTENSITY: float = 0.4
-## Le joueur est renforcé : percuter est son métier.
-const PLAYER_INTENSITY: float = 0.15
-## Après un contact, les chocs suivants restent dus au joueur pendant ce temps (s).
-const BLAME_DURATION: float = 1.0
+## Distance libre exigée autour d'une voiture qui revient (m).
+const RESPAWN_CLEARANCE: float = 8.0
 
 ## Partie choisie dans le menu. Remplace `config` si elle existe.
 static var next_config: RaceConfig
@@ -24,14 +19,11 @@ static var next_config: RaceConfig
 var arena: Arena
 var player_car: Car
 var phase: Phase = Phase.COUNTDOWN
-var elapsed: float = 0.0
 
+var _rules: ArenaRules
 var _cars: Array[Car] = []
-var _targets: Array[Car] = []
-var _blame_timers: Dictionary[Car, float] = {}
-var _hits: Dictionary[Car, int] = {}
-## Moment de la destruction de chaque cible, dans l'ordre.
-var _wreck_times: Dictionary[Car, float] = {}
+var _opponents: Array[Car] = []
+var _record: float = INF
 
 @onready var _player: PlayerController = $PlayerController
 @onready var _camera: ChaseCamera = $ChaseCamera
@@ -48,37 +40,36 @@ func _ready() -> void:
 		config = next_config
 	arena = arena_scene.instantiate()
 	add_child(arena)
+	_rules = config.create_arena_rules()
 	player_car = _add_car(0, config.player_name, config.player_color, config.player_car)
-	player_car.damage.intensity = PLAYER_INTENSITY
-	player_car.damage.wrecked.connect(_on_player_wrecked)
 	_take_control(player_car, _player)
 	for i: int in config.opponents.size():
-		_add_target(i + 1, config.opponents[i])
+		_add_opponent(i + 1, config.opponents[i])
+	_rules.setup(player_car, _opponents)
 	_camera.follow(player_car)
 	_debug_overlay.car = player_car
-	_hud.setup(arena, player_car, _targets)
+	_hud.setup(arena, player_car, _opponents)
+	_record = ArenaRecords.load_time(_record_section(), _record_key())
+	_hud.show_record(_record)
 	_connect_signals()
 	_countdown.start()
 
 
-## S'exécute avant les voitures : leurs dégâts du tick utilisent la bonne intensité.
+## S'exécute avant les voitures, comme l'exigent les règles.
 func _physics_process(delta: float) -> void:
 	for car: Car in _cars:
 		_skid_marks.track(car)
-	for target: Car in _targets:
-		_blame_timers[target] -= delta
-		if player_car in target.get_colliding_bodies():
-			_blame_timers[target] = BLAME_DURATION
-		target.damage.intensity = \
-				HIT_INTENSITY if _blame_timers[target] > 0.0 else TARGET_INTENSITY
-	if phase == Phase.HUNTING:
-		elapsed += delta
-	_hud.show_progress(elapsed, _wreck_times.size(), _targets.size())
+	if phase == Phase.PLAYING:
+		_rules.update(delta)
+	_hud.show_progress(_rules.elapsed, _rules.wrecks_text())
 
 
 func _connect_signals() -> void:
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start)
+	_rules.announced.connect(_hud.show_message)
+	_rules.finished.connect(_finish)
+	_rules.respawn_needed.connect(_bring_back)
 	_pause_menu.restart_requested.connect(_restart)
 	_pause_menu.menu_requested.connect(_open_menu)
 	_pause_menu.quit_requested.connect(get_tree().quit)
@@ -88,23 +79,19 @@ func _connect_signals() -> void:
 
 
 func _start() -> void:
-	phase = Phase.HUNTING
-	_hud.show_countdown(0)
+	phase = Phase.PLAYING
+	_hud.show_countdown(0, _rules.start_text())
 	for car: Car in _cars:
 		car.is_held = false
 
 
-func _add_target(slot: int, profile: AIProfile) -> void:
-	var target: Car = _add_car(slot, profile.display_name, profile.color, profile.car)
-	_targets.append(target)
-	_blame_timers[target] = 0.0
-	_hits[target] = 0
-	target.damage.damaged.connect(_on_target_damaged.bind(target))
-	target.damage.wrecked.connect(_on_target_wrecked.bind(target))
-	var evader: EvaderController = EvaderController.new()
-	target.add_child(evader)
-	evader.setup(player_car, _cars, arena, profile)
-	_take_control(target, evader)
+func _add_opponent(slot: int, profile: AIProfile) -> void:
+	var car: Car = _add_car(slot, profile.display_name, profile.color, profile.car)
+	_opponents.append(car)
+	var pilot: ArenaPilot = _rules.create_pilot()
+	car.add_child(pilot)
+	pilot.setup(player_car, _cars, arena, profile)
+	_take_control(car, pilot)
 
 
 func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> Car:
@@ -125,49 +112,52 @@ func _take_control(car: Car, controller: CarController) -> void:
 	controller.respawn_requested.connect(_set_upright.bind(car))
 
 
-func _on_target_damaged(_amount: float, _direction: Vector3, target: Car) -> void:
-	if _blame_timers[target] > 0.0 and not _wreck_times.has(target):
-		_hits[target] += 1
-
-
-func _on_target_wrecked(target: Car) -> void:
-	if phase != Phase.HUNTING:
+func _finish(title: String, counts: bool) -> void:
+	# Le joueur et sa dernière cible peuvent se détruire dans le même choc.
+	if phase == Phase.FINISHED:
 		return
-	target.break_down()
-	_wreck_times[target] = elapsed
-	if _wreck_times.size() == _targets.size():
-		_finish("Arène nettoyée !")
-	else:
-		_hud.show_message("%s détruit !" % target.driver_name)
-
-
-func _on_player_wrecked() -> void:
-	if phase == Phase.HUNTING:
-		player_car.break_down()
-		_finish("Voiture détruite !")
-
-
-func _finish(title: String) -> void:
 	phase = Phase.FINISHED
 	_hud.show_message(title)
-	_results.show_table(title, ["", "Cible", "Détruite à", "Chocs"], _result_rows())
+	_results.show_table(title, _rules.result_headers(), _rules.result_rows())
+	_results.show_note("Temps : %s" % TimeFormat.lap(_rules.elapsed))
+	if counts and _rules.is_better(_rules.elapsed, _record):
+		ArenaRecords.save_time(_record_section(), _record_key(), _rules.elapsed)
+		_results.show_note("Nouveau record : %s" % TimeFormat.lap(_rules.elapsed))
+	elif is_finite(_record):
+		_results.show_note("Temps : %s   (record : %s)" % [
+			TimeFormat.lap(_rules.elapsed), TimeFormat.lap(_record)])
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_hud.hide()
 	_results.open()
 
 
-func _result_rows() -> Array[PackedStringArray]:
-	var rows: Array[PackedStringArray] = []
-	for target: Car in _wreck_times:
-		rows.append(PackedStringArray([str(rows.size() + 1), target.driver_name,
-				TimeFormat.lap(_wreck_times[target]), str(_hits[target])]))
-	for target: Car in _targets:
-		if not _wreck_times.has(target):
-			rows.append(PackedStringArray(
-					["", target.driver_name, "intacte" if _hits[target] == 0 else "en fuite",
-					str(_hits[target])]))
-	return rows
+func _record_section() -> String:
+	return ArenaRecords.section_of(_rules, arena)
+
+
+func _record_key() -> String:
+	return ArenaRecords.key_of(config, player_car.specs)
+
+
+## Remet une voiture en jeu au départ libre le plus éloigné du joueur.
+func _bring_back(car: Car) -> void:
+	var best: Transform3D = arena.spawn_transform(0, _cars.size())
+	var best_distance: float = -1.0
+	for i: int in _cars.size():
+		var place: Transform3D = arena.spawn_transform(i, _cars.size())
+		var distance: float = place.origin.distance_to(player_car.global_position)
+		if distance > best_distance and _is_free(place.origin, car):
+			best = place
+			best_distance = distance
+	car.place_at(best)
+
+
+func _is_free(place: Vector3, except: Car) -> bool:
+	for car: Car in _cars:
+		if car != except and car.global_position.distance_to(place) < RESPAWN_CLEARANCE:
+			return false
+	return true
 
 
 ## Redresse la voiture sur place, en gardant son cap.
