@@ -72,6 +72,7 @@ func _install_cockpit() -> void:
 	var body: CarBody = target.get_node("Body")
 	for path: String in GLASS_PARTS + body.see_through_parts:
 		(body.get_node(path) as MeshInstance3D).layers = GLASS_LAYER
+	target.batch.refresh()
 	_cockpit = cockpit_scene.instantiate()
 	target.add_child(_cockpit)
 	_cockpit.setup(target, body.transform * body.cockpit_eye)

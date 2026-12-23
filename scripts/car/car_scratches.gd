@@ -13,6 +13,8 @@ const LEFT_PARTS: PackedStringArray = [
 const RIGHT_PARTS: PackedStringArray = [
 	"DoorFrontRight", "DoorRearRight", "FenderFrontRight", "FenderRearRight", "Nose", "Tail",
 ]
+## Distingue les rayures des autres pièces.
+const SCRATCH_META: StringName = &"scratch"
 ## Au-delà, les plus anciennes disparaissent.
 const MAX_SCRATCHES: int = 90
 const SCRATCHES_PER_METER: float = 0.35
@@ -37,6 +39,7 @@ var _spark_timer: float = 0.0
 var _spark_place: Vector3
 
 @onready var _car: Car = get_parent()
+@onready var _batch: CarBatch = $"../CarBatch"
 @onready var _crumple: CarCrumple = $"../CarCrumple"
 @onready var _paint: Node3D = $"../Body/Paint"
 @onready var _sparks: GPUParticles3D = $Sparks
@@ -92,7 +95,9 @@ func _scratch(direction: Vector3) -> void:
 	scratch.material_override = bare_metal if randf() < 0.6 else dark_metal
 	scratch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	scratch.transform = _place_on(part, direction)
+	scratch.set_meta(SCRATCH_META, true)
 	part.add_child(scratch)
+	_batch.refresh_scratches()
 	_scratches.append(scratch)
 	if _scratches.size() > MAX_SCRATCHES:
 		var oldest: MeshInstance3D = _scratches.pop_front()
@@ -157,3 +162,4 @@ func _clear() -> void:
 		if is_instance_valid(scratch):
 			scratch.queue_free()
 	_scratches.clear()
+	_batch.refresh_scratches()

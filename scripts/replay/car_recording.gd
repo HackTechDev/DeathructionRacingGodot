@@ -175,6 +175,7 @@ func _panel_key(panel: MeshInstance3D) -> NodePath:
 
 
 func _apply_look(look: Dictionary) -> void:
+	car.batch.refresh()
 	for key: Variant in look:
 		if key is int:
 			car.wheels[key].show_parts(look[key])

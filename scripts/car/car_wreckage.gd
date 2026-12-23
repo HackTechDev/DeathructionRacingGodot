@@ -68,8 +68,8 @@ func _ready() -> void:
 	_smoke = smoke_scene.instantiate()
 	_smoke.process_material = _smoke.process_material.duplicate()
 	(_smoke.process_material as ParticleProcessMaterial).color = SMOKE_COLOR
-	_smoke.position = _body.engine_position
-	_body.add_child(_smoke)
+	# Le feu est déjà placé sur le moteur.
+	$"../CarFire".add_child(_smoke)
 	_damage.battered.connect(_on_battered)
 	_damage.repaired.connect(_on_repaired)
 
@@ -133,7 +133,9 @@ func _on_battered(amount: float, direction: Vector3) -> void:
 
 ## Faux si la pièce est partie avec celle qui la porte.
 func _is_mount_present(part: MeshInstance3D) -> bool:
-	return (part.get_parent() as Node3D).visible
+	var mount: Node3D = part.get_parent()
+	# La carrosserie entière est toujours masquée : CarBatch la dessine.
+	return mount == _body or mount.visible
 
 
 ## Part du choc reçue selon la distance, le long de la voiture, au point d'impact.

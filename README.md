@@ -136,7 +136,8 @@ Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans 
 
 1. Dans l'éditeur, faites un clic droit sur `scenes/bodies/berline.tscn`, puis « Nouvelle scène héritée ». Déplacez, masquez ou ajoutez des pièces, sans renommer celles d'origine. Une pièce sans matériau prend la couleur de la voiture.
 2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur, celle de l'équipement et la liste des pièces ajoutées qui peuvent s'arracher.
-3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
+3. Les pièces sont réunies au lancement en un maillage par matériau (`CarBatch`). Réutilisez les matériaux de `resources/materials/` : chaque matériau de plus coûte un dessin. Un script qui modifie une pièce doit ensuite appeler `car.batch.refresh()`.
+4. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
 
 ## Exporter le jeu
 
@@ -161,7 +162,7 @@ Ouvrez ensuite http://localhost:8000 : un navigateur refuse de lancer le jeu dir
 
 Différences avec la version Linux :
 
-- Le jeu est plus lent : il démarre en qualité graphique basse. Sur un ordinateur modeste, une course à trois voitures reste fluide ; les arènes et les courses à six passent au ralenti.
+- Le jeu est plus lent : il démarre en qualité graphique basse. Sur un ordinateur modeste, il peut passer au ralenti dans les carambolages : réduisez alors le nombre d'adversaires.
 - Les bandes et les numéros des voitures ne s'affichent pas.
 - Les photos arrivent dans les téléchargements du navigateur.
 - Records et options restent dans le navigateur, et disparaissent si l'on efface ses données.

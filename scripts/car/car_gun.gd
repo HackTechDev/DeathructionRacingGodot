@@ -65,7 +65,7 @@ func _ready() -> void:
 
 ## Vrai tant que l'arme tient à la voiture.
 func is_working() -> bool:
-	return _barrels != null and _barrels.is_visible_in_tree()
+	return _barrels != null and _car.is_visible_in_tree() and _car.batch.is_attached(_barrels)
 
 
 ## Pour un ralenti : les tirs filmés se voient malgré la pause, sans en tirer d'autres.
@@ -92,6 +92,7 @@ func _physics_process(delta: float) -> void:
 		is_overheated = is_overheated and heat > COOLED_HEAT
 		return
 	_barrels.rotate_object_local(Vector3.BACK, BARREL_SPIN * delta)
+	_car.batch.turn_barrels()
 	if _timer <= 0.0:
 		_timer = SHOT_INTERVAL
 		heat = minf(heat + HEAT_PER_SHOT, 1.0)

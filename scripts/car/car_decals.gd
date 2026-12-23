@@ -10,7 +10,6 @@ const STRIPE_WIDTH: float = 1.7
 const STRIPE_FLOOR: float = 0.35
 const STRIPE_CEILING: float = 2.1
 const STRIPE_LENGTH: float = 5.0
-const RIM_PARTS: PackedStringArray = ["Rim", "Spoke1", "Spoke2", "Spoke3", "Hub"]
 
 var _items: Array[Decal] = []
 
@@ -67,5 +66,4 @@ func _tint_rims(wheels: Array[CarWheel], tint: Color) -> void:
 	material.metallic = 0.6
 	material.roughness = 0.35
 	for wheel: CarWheel in wheels:
-		for part: String in RIM_PARTS:
-			(wheel.get_node(part) as MeshInstance3D).material_override = material
+		(wheel.get_node(^"Rim") as MeshInstance3D).material_override = material

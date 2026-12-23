@@ -73,6 +73,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var fire: CarFire = $CarFire
 @onready var boost: CarBoost = $CarBoost
 @onready var gun: CarGun = $CarGun
+@onready var batch: CarBatch = $CarBatch
 @onready var _decals: CarDecals = $CarDecals
 
 
@@ -411,4 +412,6 @@ func _paint() -> void:
 			part.material_override = _paint_material
 	for node: Node in $Body/Paint.find_children("*", "MeshInstance3D", true, false):
 		(node as MeshInstance3D).layers |= CarDecals.PAINT_LAYER
+	batch.refresh()
+	batch.flush()
 	_show_livery()

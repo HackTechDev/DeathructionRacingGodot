@@ -16,10 +16,11 @@ func copy_car(car: Car) -> void:
 	_material.albedo_color = Color(COLOR, OPACITY)
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	car.batch.flush()
 	var to_car: Transform3D = car.global_transform.affine_inverse()
 	for node: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var source: MeshInstance3D = node
-		if not source.is_visible_in_tree():
+		if not source.is_visible_in_tree() or not source.mesh:
 			continue
 		var part: MeshInstance3D = MeshInstance3D.new()
 		part.mesh = source.mesh

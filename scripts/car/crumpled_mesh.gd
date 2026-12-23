@@ -95,6 +95,7 @@ func build() -> ArrayMesh:
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _material)
+	mesh.set_meta(MeshMerger.ARRAYS_META, [vertices, normals])
 	return mesh
 
 
