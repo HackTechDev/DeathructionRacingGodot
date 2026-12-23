@@ -4,6 +4,8 @@ extends Node
 
 ## Une zone a été touchée. `direction` : d'où vient le choc, dans le repère de la voiture.
 signal damaged(amount: float, direction: Vector3)
+## Même choc, pour l'aspect seul : une voiture solide peut perdre son blindage.
+signal battered(strain: float, direction: Vector3)
 signal repaired
 ## La voiture n'a plus de solidité.
 signal wrecked
@@ -87,7 +89,8 @@ func _on_impacted(velocity_change: Vector3) -> void:
 	# Une portière plie bien avant un pare-chocs.
 	var weakness: float = lerpf(1.0, specs.side_weakness, absf(direction.x))
 	var excess: float = velocity_change.length() - specs.impact_tolerance / weakness
-	_apply(excess * specs.fragility * weakness * intensity, direction)
+	var amount: float = excess * specs.fragility * weakness * intensity
+	_apply(amount, direction, excess * specs.shedding * weakness)
 
 
 func _on_scraped(distance: float, direction: Vector3) -> void:
@@ -99,12 +102,14 @@ func receive(amount: float, direction: Vector3) -> void:
 	_apply(amount, direction)
 
 
-func _apply(amount: float, direction: Vector3) -> void:
+## `strain` : effet sur l'aspect, s'il dépasse celui des dégâts.
+func _apply(amount: float, direction: Vector3, strain: float = 0.0) -> void:
 	if amount <= 0.0:
 		return
 	var was_wrecked: bool = health() <= 0.0
 	_absorb(amount, direction)
 	damaged.emit(amount, direction)
+	battered.emit(maxf(amount, strain), direction)
 	_check_health(was_wrecked)
 
 

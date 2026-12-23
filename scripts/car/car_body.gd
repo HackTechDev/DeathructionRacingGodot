@@ -31,7 +31,8 @@ extends Node3D
 @export var cabin_center: Vector3 = Vector3(0.0, 1.02, -0.25)
 
 @export_group("Pièces ajoutées")
-## Chemin de la pièce, et dégâts à l'avant qui l'arrachent.
+## Chemin de la pièce, et dégâts à l'avant qui l'arrachent. Une pièce d'origine peut y
+## figurer aussi, pour changer sa résistance.
 @export var front_parts: Dictionary[String, float] = {}
 @export var rear_parts: Dictionary[String, float] = {}
 ## Ces pièces souffrent des chocs de leur côté.

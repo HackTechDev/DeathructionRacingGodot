@@ -71,7 +71,7 @@ Les records sont rangés dans `user://records/`, dans le dossier de données du 
 ## Avant et pendant la course
 
 - **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
-- **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe.
+- **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi.
 - **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Autour des dégâts, en bas de l'écran, quatre repères montrent leur état.
 - **Stands :** ils sont à droite, juste après la ligne de départ. Arrêtez-vous entre la ligne jaune et le mur : la voiture repart avec des pneus neufs et réparée, après 2,5 secondes ou plus selon les dégâts. Les IA s'y arrêtent aussi, sauf en Deathruction et en Élimination.
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.

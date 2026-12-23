@@ -112,6 +112,9 @@ extends Resource
 @export_range(1.0, 5.0, 0.1) var side_weakness: float = 2.2
 ## Dégâts par mètre de frottement contre un mur ou une voiture.
 @export_range(0.0, 0.02, 0.0005) var scrape_fragility: float = 0.003
+## Tôle froissée et pièces arrachées par m/s de choc, quel que soit le mode de jeu.
+## 0 = elles suivent les dégâts réels.
+@export_range(0.0, 0.2, 0.005) var shedding: float = 0.0
 
 ## Dégâts reçus près d'une roue qui l'arrachent.
 @export_range(0.1, 5.0, 0.05) var wheel_strength: float = 0.8

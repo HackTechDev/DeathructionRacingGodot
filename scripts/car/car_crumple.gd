@@ -27,7 +27,7 @@ var _timer: float = 0.0
 func _ready() -> void:
 	_list_panels($"../Body")
 	var damage: CarDamage = $"../CarDamage"
-	damage.damaged.connect(_on_damaged)
+	damage.battered.connect(_on_battered)
 	damage.repaired.connect(_restore)
 
 
@@ -77,7 +77,7 @@ func _list_panels(parent: Node) -> void:
 				_detail_rests[detail] = detail.position
 
 
-func _on_damaged(amount: float, direction: Vector3) -> void:
+func _on_battered(amount: float, direction: Vector3) -> void:
 	if amount < MIN_AMOUNT or _timer > 0.0:
 		return
 	_timer = INTERVAL

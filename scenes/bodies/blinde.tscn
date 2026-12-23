@@ -263,7 +263,10 @@ gun_barrels = NodePath("Paint/Nose/Gun/Barrels")
 gun_muzzle = Vector3(0, 0.86, 2.5)
 cabin_size = Vector3(1.0, 0.45, 1.7)
 cabin_center = Vector3(0, 1.0, -0.2)
-rear_parts = Dictionary[String, float]({"Paint/FinLeft": 0.4, "Paint/FinRight": 0.4, "Turbine": 0.95})
+front_parts = Dictionary[String, float]({"HeadlightLeft": 0.35, "HeadlightRight": 0.35, "Paint/Nose/PlateLeft": 0.4, "Paint/Nose/PlateRight": 0.4, "Paint/Nose/CannonLeft": 0.7, "Paint/Nose/CannonRight": 0.7, "Paint/FenderFrontLeft": 1.0, "Paint/FenderFrontRight": 1.0, "Paint/Hood/Ridge": 1.2, "Paint/Nose/Gun": 3.2, "Paint/Nose": 4.5, "Paint/Hood": 4.5})
+rear_parts = Dictionary[String, float]({"Paint/FinLeft/Flap": 0.3, "Paint/FinRight/Flap": 0.3, "Paint/FinLeft": 0.6, "Paint/FinRight": 0.6, "Paint/FenderRearLeft/Plate": 0.6, "Paint/FenderRearRight/Plate": 0.6, "Paint/FenderRearLeft": 1.8, "Paint/FenderRearRight": 1.8, "Paint/Trunk": 2.4, "Paint/Tail": 2.4, "Turbine": 3.0})
+left_parts = Dictionary[String, float]({"Paint/DoorFrontLeft/PlateFront": 0.35, "Paint/DoorFrontLeft/PlateRear": 0.5, "Paint/DoorFrontLeft/Accent": 0.3, "Paint/FenderRearLeft/Plate": 0.45, "Paint/FenderRearLeft/Accent": 0.3, "ArmUpperLeft": 0.9, "Paint/DoorFrontLeft": 1.6, "Paint/FenderFrontLeft": 1.1, "Paint/FenderRearLeft": 1.8})
+right_parts = Dictionary[String, float]({"Paint/DoorFrontRight/PlateFront": 0.35, "Paint/DoorFrontRight/PlateRear": 0.5, "Paint/DoorFrontRight/Accent": 0.3, "Paint/FenderRearRight/Plate": 0.45, "Paint/FenderRearRight/Accent": 0.3, "ArmUpperRight": 0.9, "Paint/DoorFrontRight": 1.6, "Paint/FenderFrontRight": 1.1, "Paint/FenderRearRight": 1.8})
 
 [node name="Structure" parent="."]
 visible = false

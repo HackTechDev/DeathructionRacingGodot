@@ -50,6 +50,8 @@ const SMOKE_COLOR: Color = Color(0.12, 0.12, 0.13)
 @export var smoke_scene: PackedScene
 
 var _rest_poses: Dictionary[MeshInstance3D, Transform3D] = {}
+## Place de chaque pièce le long de la voiture (m).
+var _places: Dictionary[MeshInstance3D, float] = {}
 ## Dégâts propres à chaque pièce : les plus proches du choc souffrent davantage.
 var _strains: Dictionary[MeshInstance3D, float] = {}
 ## Pièces de cette carrosserie : celles de PARTS qu'elle montre, et les siennes.
@@ -68,7 +70,7 @@ func _ready() -> void:
 	(_smoke.process_material as ParticleProcessMaterial).color = SMOKE_COLOR
 	_smoke.position = _body.engine_position
 	_body.add_child(_smoke)
-	_damage.damaged.connect(_on_damaged)
+	_damage.battered.connect(_on_battered)
 	_damage.repaired.connect(_on_repaired)
 
 
@@ -93,24 +95,25 @@ func set_always_active(active: bool) -> void:
 func _list_parts() -> void:
 	var extras: Array[Dictionary] = _body.extra_parts()
 	for zone: int in PARTS.size():
-		var candidates: Dictionary = PARTS[zone].merged(extras[zone])
+		var candidates: Dictionary = PARTS[zone].merged(extras[zone], true)
 		var kept: Dictionary = {}
 		for path: String in candidates:
 			var part: MeshInstance3D = _body.get_node(path)
 			if part.visible:
 				kept[path] = candidates[path]
 				_rest_poses[part] = part.transform
+				_places[part] = _body.to_local(part.global_position).z * _body.scale.z
 		_parts.append(kept)
 
 
-func _on_damaged(amount: float, direction: Vector3) -> void:
+func _on_battered(amount: float, direction: Vector3) -> void:
 	for zone: int in _parts.size():
 		var exposure: float = direction.dot(CarDamage.DIRECTIONS[zone])
 		if exposure <= 0.1:
 			continue
 		for path: String in _parts[zone]:
 			var part: MeshInstance3D = _body.get_node(path)
-			if not part.visible:
+			if not part.visible or not _is_mount_present(part):
 				continue
 			var received: float = amount * exposure * exposure * _share_of(part)
 			_strains[part] = _strains.get(part, 0.0) + received
@@ -118,7 +121,9 @@ func _on_damaged(amount: float, direction: Vector3) -> void:
 			if _strains[part] >= resistance:
 				_detach(part, direction)
 				continue
-			_dent(part, direction, received)
+			# Une pièce posée sur une autre suit déjà la tôle de celle-ci.
+			if not part.get_parent() is MeshInstance3D:
+				_dent(part, direction, received)
 			if DOORS.has(path) and _strains[part] > resistance * DOOR_OPENING_SHARE:
 				_open_door(part)
 	var front: float = _damage.levels[CarDamage.Zone.FRONT]
@@ -126,9 +131,14 @@ func _on_damaged(amount: float, direction: Vector3) -> void:
 	_smoke.amount_ratio = clampf(front, 0.2, 1.0)
 
 
+## Faux si la pièce est partie avec celle qui la porte.
+func _is_mount_present(part: MeshInstance3D) -> bool:
+	return (part.get_parent() as Node3D).visible
+
+
 ## Part du choc reçue selon la distance, le long de la voiture, au point d'impact.
 func _share_of(part: MeshInstance3D) -> float:
-	var gap: float = absf(_rest_poses[part].origin.z * _body.scale.z - _car.contact_point.z)
+	var gap: float = absf(_places[part] - _car.contact_point.z)
 	return lerpf(1.2, MIN_SHARE, clampf(gap / IMPACT_REACH, 0.0, 1.0))
 
 
