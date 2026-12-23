@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scripts/effects/skid_marks.gd" id="12"]
 [ext_resource type="Script" path="res://scripts/audio/countdown_beeps.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="14"]
-[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/arenas/classique.tscn" id="15"]
 
 [node name="ArenaMatch" type="Node3D"]
 script = ExtResource("1")

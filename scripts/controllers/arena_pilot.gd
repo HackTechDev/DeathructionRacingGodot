@@ -140,7 +140,7 @@ func _collision_cost(time: float) -> float:
 
 ## Distance libre autour d'une position future, négative en cas de choc.
 func _free_margin(car: Car, place: Vector3, time: float) -> float:
-	var margin: float = _arena.radius - Vector2(place.x, place.z).length() - CAR_RADIUS
+	var margin: float = _arena.wall_margin(place) - CAR_RADIUS
 	for i: int in _obstacle_places.size():
 		margin = minf(margin,
 				place.distance_to(_obstacle_places[i]) - _obstacle_radii[i] - CAR_RADIUS)

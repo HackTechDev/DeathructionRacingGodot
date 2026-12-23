@@ -70,5 +70,5 @@ func _judge_path(car: Car, candidate: float) -> Vector2:
 		cost += maxf(COMFORT_MARGIN - margin, 0.0) * TIGHT_COST / path.size()
 		var gap: float = path[i].distance_to(_rival_place_at(time))
 		cost += maxf(SAFE_DISTANCE - gap, 0.0) / path.size() * 2.0
-	cost += EDGE_COST * pow(path[-1].length() / _arena.radius, 4.0)
+	cost += EDGE_COST * pow(path[-1].length() / _arena.extent_towards(path[-1]), 4.0)
 	return Vector2(cost, INF)

@@ -39,9 +39,9 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [x] **16. Records en arène** (effort faible) : meilleur temps de nettoyage selon la voiture et le nombre d'adversaires.
 - [x] **17. Mode « Proie »** (effort faible) : les rôles s'inversent, toutes les voitures vous chassent et il faut survivre. `EvaderController` et `Hunter` offrent déjà les deux comportements.
-- [ ] **18. Vagues** (effort moyen) : des adversaires de plus en plus nombreux et solides, sans réparation entre les vagues.
+- [x] **18. Vagues** (effort moyen) : des adversaires de plus en plus nombreux et solides, sans réparation entre les vagues.
 - [ ] **19. Bonus à ramasser** (effort moyen) : réparation, turbo, blindage ou onde de choc, posés dans l'arène.
-- [ ] **20. Autres arènes** (effort faible) : grande, étroite, en étoile. Avec un choix dans le menu, comme pour les circuits.
+- [x] **20. Autres arènes** (effort faible) : grande, étroite, en étoile. Avec un choix dans le menu, comme pour les circuits.
 - [ ] **21. Caméra d'épave** (effort faible) : bref ralenti et plan large quand une voiture est détruite.
 - [ ] **22. Roues arrachées et incendie** (effort moyen) : une roue perdue changerait vraiment la conduite, puisque chaque roue a sa propre physique.
 
@@ -67,6 +67,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Ordre conseillé
 
 1. Manette (n° 14), rapide à vérifier avec du matériel.
-2. Vagues et autres arènes (n° 18 et 20) : elles réutilisent les règles et les records existants.
+2. Bonus à ramasser (n° 19) : une réparation à aller chercher donnerait un vrai dilemme en Vagues et en Proie.
 3. Vues de caméra et caméra d'épave (n° 31 et 21), pour mieux profiter des dégâts.
 4. Écran d'options puis version téléchargeable (n° 30 et 34), avant de faire essayer le jeu à d'autres.

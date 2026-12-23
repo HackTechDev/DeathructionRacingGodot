@@ -2,10 +2,12 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES }
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene
+## Arène des modes sans circuit. Vide = celle de la scène.
+@export var arena_scene: PackedScene
 @export_range(1, 50) var lap_count: int = 3
 
 ## Multiplie les dégâts subis par toutes les voitures. 0 = aucun dégât.
@@ -35,8 +37,11 @@ func create_mode() -> RaceMode:
 
 
 func create_arena_rules() -> ArenaRules:
-	if mode == Mode.PREY:
-		return PreyRules.new()
+	match mode:
+		Mode.PREY:
+			return PreyRules.new()
+		Mode.WAVES:
+			return WaveRules.new()
 	return HuntRules.new()
 
 

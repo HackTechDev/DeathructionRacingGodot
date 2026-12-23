@@ -47,8 +47,8 @@ func start_text() -> String:
 	return "Survivez !"
 
 
-func is_better(time: float, record: float) -> bool:
-	return time > record or not is_finite(record)
+func is_better(value: float, record: float) -> bool:
+	return value > record or not is_finite(record)
 
 
 func result_headers() -> PackedStringArray:

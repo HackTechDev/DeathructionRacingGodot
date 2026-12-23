@@ -5,13 +5,15 @@ extends Node
 const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
-const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie"]
+const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
+	"Vagues"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
 	"À chaque tour, le dernier est éliminé.",
 	"Détruisez toutes les voitures. Elles vous fuient.",
 	"Toutes les voitures vous chassent. Survivez.",
+	"Des attaquants toujours plus nombreux, et aucune réparation.",
 ]
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10]
 const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
@@ -27,23 +29,22 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
-	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6, &"ColorRow": 0, &"LapsRow": 2,
-	&"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
+	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6, &"ColorRow": 0,
+	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 }
 
-@export var arena_scene: PackedScene
-
-var _arena_name: String
-var _arena_description: String
-## Où trouver les records de chaque mode d'arène.
-var _arena_sections: Dictionary[int, String] = {}
-var _arena_line: PackedVector3Array = []
 var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
 var _track_descriptions: PackedStringArray = []
 var _track_signatures: PackedInt64Array = []
 var _track_lines: Array[PackedVector3Array] = []
+var _track_names: PackedStringArray = []
+var _arenas: Array[PackedScene] = Catalog.arenas()
+var _arena_descriptions: PackedStringArray = []
+var _arena_signatures: PackedInt64Array = []
+var _arena_lines: Array[PackedVector3Array] = []
+var _arena_names: PackedStringArray = []
 
 @onready var _mode_row: OptionRow = %ModeRow
 @onready var _mode_text: Label = %ModeText
@@ -65,8 +66,12 @@ var _track_lines: Array[PackedVector3Array] = []
 func _ready() -> void:
 	_fill_rows()
 	for row: OptionRow in _rows():
+		if row == _track_row:
+			continue
 		row.selected = clampi(_remembered.get(row.name, 0), 0, row.options.size() - 1)
 		row.option_changed.connect(_on_option_changed.bind(row))
+	_track_row.option_changed.connect(_on_option_changed.bind(_track_row))
+	_fill_track_row()
 	_apply_mode_rules()
 	_show_track()
 	_show_car()
@@ -83,8 +88,8 @@ func _rows() -> Array[OptionRow]:
 
 func _fill_rows() -> void:
 	_mode_row.options = MODE_NAMES
-	_track_row.options = _read_tracks()
-	_read_arena()
+	_track_names = _read_tracks()
+	_arena_names = _read_arenas()
 	var car_names: PackedStringArray = []
 	for car: CarSpecs in _cars:
 		car_names.append(car.display_name)
@@ -120,20 +125,23 @@ func _read_tracks() -> PackedStringArray:
 	return names
 
 
-func _read_arena() -> void:
-	var arena: Arena = arena_scene.instantiate()
-	_arena_name = arena.display_name
-	_arena_description = arena.description
-	_arena_line = arena.outline()
-	for mode: RaceConfig.Mode in [RaceConfig.Mode.ARENA, RaceConfig.Mode.PREY]:
-		var config: RaceConfig = RaceConfig.new()
-		config.mode = mode
-		_arena_sections[mode] = ArenaRecords.section_of(config.create_arena_rules(), arena)
-	arena.free()
+func _read_arenas() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for scene: PackedScene in _arenas:
+		var arena: Arena = scene.instantiate()
+		names.append(arena.display_name)
+		_arena_descriptions.append(
+				"%s\n%d m de diamètre" % [arena.description, roundi(arena.radius * 2.0)])
+		_arena_signatures.append(arena.signature())
+		_arena_lines.append(arena.outline())
+		arena.free()
+	return names
 
 
 func _on_option_changed(index: int, row: OptionRow) -> void:
-	_remembered[row.name] = index
+	_remembered[_track_key() if row == _track_row else row.name] = index
+	if row == _mode_row:
+		_fill_track_row()
 	_apply_mode_rules()
 	if row == _track_row or row == _mode_row:
 		_show_track()
@@ -150,7 +158,7 @@ func _apply_mode_rules() -> void:
 	if mode != RaceConfig.Mode.CLASSIC and _opponents_row.selected == 0:
 		_opponents_row.selected = 1
 		_remembered[_opponents_row.name] = 1
-	_track_row.locked_text = _arena_name if _is_arena() else ""
+	_opponents_row.locked_text = "Par vagues" if mode == RaceConfig.Mode.WAVES else ""
 	_laps_row.locked_text = ""
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
@@ -161,17 +169,26 @@ func _apply_mode_rules() -> void:
 
 
 func _is_arena() -> bool:
-	return _mode_row.selected in [RaceConfig.Mode.ARENA, RaceConfig.Mode.PREY]
+	return _mode_row.selected >= RaceConfig.Mode.ARENA
+
+
+## La même ligne propose les circuits ou les arènes, selon le mode.
+func _fill_track_row() -> void:
+	_track_row.title = "Arène" if _is_arena() else "Circuit"
+	_track_row.options = _arena_names if _is_arena() else _track_names
+	_track_row.selected = clampi(
+			_remembered.get(_track_key(), 0), 0, _track_row.options.size() - 1)
+
+
+func _track_key() -> StringName:
+	return &"ArenaRow" if _is_arena() else _track_row.name
 
 
 func _show_track() -> void:
 	_outline.has_start_line = not _is_arena()
-	if _is_arena():
-		_outline.show_line(_arena_line)
-		_track_text.text = _arena_description
-		return
-	_outline.show_line(_track_lines[_track_row.selected])
-	_track_text.text = _track_descriptions[_track_row.selected]
+	var index: int = _track_row.selected
+	_outline.show_line(_arena_lines[index] if _is_arena() else _track_lines[index])
+	_track_text.text = _arena_descriptions[index] if _is_arena() else _track_descriptions[index]
 
 
 func _show_car() -> void:
@@ -190,9 +207,12 @@ func _show_car() -> void:
 func _show_record() -> void:
 	if _is_arena():
 		var config: RaceConfig = _build_config()
-		_record_text.text = "Record avec ces réglages :\n%s" % TimeFormat.lap(
-				ArenaRecords.load_time(_arena_sections[config.mode],
-				ArenaRecords.key_of(config, config.player_car)))
+		var rules: ArenaRules = config.create_arena_rules()
+		var record: float = ArenaRecords.load_score(
+				ArenaRecords.section_of(rules, _arena_signatures[_track_row.selected]),
+				ArenaRecords.key_of(config, config.player_car))
+		_record_text.text = "Record avec ces réglages :\n%s : %s" % [
+			rules.score_name(), rules.format_score(record)]
 		return
 	var index: int = _track_row.selected
 	var track_id: String = RecordBook.id_of(_tracks[index])
@@ -227,12 +247,18 @@ func _start() -> void:
 func _build_config() -> RaceConfig:
 	var config: RaceConfig = RaceConfig.new()
 	config.mode = _mode_row.selected as RaceConfig.Mode
-	config.track_scene = _tracks[_track_row.selected]
+	if _is_arena():
+		config.arena_scene = _arenas[_track_row.selected]
+	else:
+		config.track_scene = _tracks[_track_row.selected]
 	config.lap_count = LAP_CHOICES[_laps_row.selected]
 	config.player_car = _cars[_car_row.selected]
 	config.player_color = COLORS[_color_row.selected]
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
-	for i: int in _opponents_row.selected:
+	var opponent_count: int = _opponents_row.selected
+	if config.mode == RaceConfig.Mode.WAVES:
+		opponent_count = _drivers.size()
+	for i: int in opponent_count:
 		config.opponents.append(
 				_drivers[i].adjusted(DIFFICULTY_OFFSETS[_difficulty_row.selected]))
 	config.player_grid_slot = config.opponents.size()

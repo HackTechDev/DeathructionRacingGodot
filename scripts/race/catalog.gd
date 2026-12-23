@@ -3,13 +3,22 @@ extends RefCounted
 ## Contenu disponible. Un fichier ajouté dans l'un de ces dossiers apparaît dans le menu.
 
 const TRACKS_FOLDER: String = "res://scenes/tracks/"
+const ARENAS_FOLDER: String = "res://scenes/arenas/"
 const CARS_FOLDER: String = "res://resources/cars/"
 const DRIVERS_FOLDER: String = "res://resources/drivers/"
 
 
 static func tracks() -> Array[PackedScene]:
+	return _scenes(TRACKS_FOLDER)
+
+
+static func arenas() -> Array[PackedScene]:
+	return _scenes(ARENAS_FOLDER)
+
+
+static func _scenes(folder: String) -> Array[PackedScene]:
 	var result: Array[PackedScene] = []
-	for path: String in _files(TRACKS_FOLDER):
+	for path: String in _files(folder):
 		var scene: PackedScene = load(path) as PackedScene
 		if scene:
 			result.append(scene)

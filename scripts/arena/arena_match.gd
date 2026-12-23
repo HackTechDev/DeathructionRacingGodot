@@ -8,11 +8,14 @@ const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 const RESULTS_DELAY: float = 2.5
 ## Distance libre exigée autour d'une voiture qui revient (m).
 const RESPAWN_CLEARANCE: float = 8.0
+## Emplacements comparés pour ce retour.
+const RESPAWN_CHOICES: int = 12
 
 ## Partie choisie dans le menu. Remplace `config` si elle existe.
 static var next_config: RaceConfig
 
 @export var config: RaceConfig
+## Arène jouée si `config` n'en précise pas.
 @export var arena_scene: PackedScene
 @export var car_scene: PackedScene
 
@@ -38,19 +41,19 @@ var _record: float = INF
 func _ready() -> void:
 	if next_config:
 		config = next_config
-	arena = arena_scene.instantiate()
+	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	_rules = config.create_arena_rules()
 	player_car = _add_car(0, config.player_name, config.player_color, config.player_car)
 	_take_control(player_car, _player)
-	for i: int in config.opponents.size():
-		_add_opponent(i + 1, config.opponents[i])
+	for i: int in _rules.starting_opponents(config.opponents.size()):
+		_add_opponent()
 	_rules.setup(player_car, _opponents)
 	_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.setup(arena, player_car, _opponents)
-	_record = ArenaRecords.load_time(_record_section(), _record_key())
-	_hud.show_record(_record)
+	_record = ArenaRecords.load_score(_record_section(), _record_key())
+	_hud.show_record(_rules.format_score(_record))
 	_connect_signals()
 	_countdown.start()
 
@@ -61,7 +64,7 @@ func _physics_process(delta: float) -> void:
 		_skid_marks.track(car)
 	if phase == Phase.PLAYING:
 		_rules.update(delta)
-	_hud.show_progress(_rules.elapsed, _rules.wrecks_text())
+	_hud.show_progress(_rules.elapsed, _rules.wrecks_title(), _rules.wrecks_text())
 
 
 func _connect_signals() -> void:
@@ -70,6 +73,7 @@ func _connect_signals() -> void:
 	_rules.announced.connect(_hud.show_message)
 	_rules.finished.connect(_finish)
 	_rules.respawn_needed.connect(_bring_back)
+	_rules.opponent_needed.connect(_on_opponent_needed)
 	_pause_menu.restart_requested.connect(_restart)
 	_pause_menu.menu_requested.connect(_open_menu)
 	_pause_menu.quit_requested.connect(get_tree().quit)
@@ -85,13 +89,25 @@ func _start() -> void:
 		car.is_held = false
 
 
-func _add_opponent(slot: int, profile: AIProfile) -> void:
-	var car: Car = _add_car(slot, profile.display_name, profile.color, profile.car)
+## Fait entrer l'adversaire suivant de la liste.
+func _add_opponent() -> Car:
+	var profile: AIProfile = config.opponents[_opponents.size()]
+	var car: Car = _add_car(_cars.size(), profile.display_name, profile.color, profile.car)
 	_opponents.append(car)
 	var pilot: ArenaPilot = _rules.create_pilot()
 	car.add_child(pilot)
 	pilot.setup(player_car, _cars, arena, profile)
 	_take_control(car, pilot)
+	return car
+
+
+func _on_opponent_needed() -> void:
+	if _opponents.size() == config.opponents.size():
+		return
+	var car: Car = _add_opponent()
+	_rules.watch(car)
+	_bring_back(car)
+	car.is_held = false
 
 
 func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> Car:
@@ -119,13 +135,14 @@ func _finish(title: String, counts: bool) -> void:
 	phase = Phase.FINISHED
 	_hud.show_message(title)
 	_results.show_table(title, _rules.result_headers(), _rules.result_rows())
-	_results.show_note("Temps : %s" % TimeFormat.lap(_rules.elapsed))
-	if counts and _rules.is_better(_rules.elapsed, _record):
-		ArenaRecords.save_time(_record_section(), _record_key(), _rules.elapsed)
-		_results.show_note("Nouveau record : %s" % TimeFormat.lap(_rules.elapsed))
+	var score: float = _rules.score()
+	var note: String = "%s : %s" % [_rules.score_name(), _rules.format_score(score)]
+	if counts and _rules.is_better(score, _record):
+		ArenaRecords.save_score(_record_section(), _record_key(), score)
+		note = "Nouveau record : %s" % _rules.format_score(score)
 	elif is_finite(_record):
-		_results.show_note("Temps : %s   (record : %s)" % [
-			TimeFormat.lap(_rules.elapsed), TimeFormat.lap(_record)])
+		note += "   (record : %s)" % _rules.format_score(_record)
+	_results.show_note(note)
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_hud.hide()
@@ -133,7 +150,7 @@ func _finish(title: String, counts: bool) -> void:
 
 
 func _record_section() -> String:
-	return ArenaRecords.section_of(_rules, arena)
+	return ArenaRecords.section_of(_rules, arena.signature())
 
 
 func _record_key() -> String:
@@ -142,10 +159,10 @@ func _record_key() -> String:
 
 ## Remet une voiture en jeu au départ libre le plus éloigné du joueur.
 func _bring_back(car: Car) -> void:
-	var best: Transform3D = arena.spawn_transform(0, _cars.size())
+	var best: Transform3D = arena.spawn_transform(0, RESPAWN_CHOICES)
 	var best_distance: float = -1.0
-	for i: int in _cars.size():
-		var place: Transform3D = arena.spawn_transform(i, _cars.size())
+	for i: int in RESPAWN_CHOICES:
+		var place: Transform3D = arena.spawn_transform(i, RESPAWN_CHOICES)
 		var distance: float = place.origin.distance_to(player_car.global_position)
 		if distance > best_distance and _is_free(place.origin, car):
 			best = place

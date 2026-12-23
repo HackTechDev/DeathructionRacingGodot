@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/arena/block.tscn" id="5"]
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("6")
+shader_parameter/ground_color = Color(0.42, 0.43, 0.46, 1)
+shader_parameter/line_color = Color(0.62, 0.63, 0.66, 1)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1")
+display_name = "Cage"
+description = "Minuscule et presque nue : le choc est inévitable."
+radius = 38.0
+wall_height = 2.4
+wall_colors = PackedColorArray(0.95, 0.75, 0.05, 1, 0.08, 0.08, 0.08, 1)
+ground_material = SubResource("ground")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="Obstacles" instance=ExtResource("4")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 2.07, 0, 7.73)
+
+[node name="Pillar2" parent="Obstacles" instance=ExtResource("4")]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 5.66, 0, -5.66)
+
+[node name="Pillar3" parent="Obstacles" instance=ExtResource("4")]
+transform = Transform3D(-0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, -0.25882, -7.73, 0, -2.07)

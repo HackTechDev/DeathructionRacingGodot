@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
@@ -8,7 +8,6 @@
 [ext_resource type="PackedScene" path="res://scenes/car.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="9"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
@@ -25,7 +24,6 @@ size = Vector3(100, 1, 100)
 
 [node name="MainMenu" type="Node"]
 script = ExtResource("1")
-arena_scene = ExtResource("9")
 
 [node name="CarShowcase" type="Node3D" parent="."]
 unique_name_in_owner = true

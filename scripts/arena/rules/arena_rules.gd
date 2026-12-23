@@ -5,9 +5,12 @@ extends RefCounted
 ## Message court pour le joueur.
 @warning_ignore("unused_signal")
 signal announced(text: String)
-## La partie est terminée. `counts` : le temps peut devenir un record.
+## La partie est terminée. `counts` : le score peut devenir un record.
 @warning_ignore("unused_signal")
 signal finished(title: String, counts: bool)
+## Un adversaire de plus doit entrer en jeu, s'il en reste.
+@warning_ignore("unused_signal")
+signal opponent_needed
 @warning_ignore("unused_signal")
 signal respawn_needed(car: Car)
 
@@ -31,10 +34,15 @@ func setup(player: Car, opponents: Array[Car]) -> void:
 	_opponents = opponents
 	player.damage.wrecked.connect(_on_player_wrecked)
 	for car: Car in opponents:
-		_hits[car] = 0
-		_blame_timers[car] = 0.0
-		car.damage.damaged.connect(_on_opponent_damaged.bind(car))
-		car.damage.wrecked.connect(_on_opponent_wrecked.bind(car))
+		watch(car)
+
+
+## Suit un adversaire, présent au départ ou arrivé en cours de partie.
+func watch(car: Car) -> void:
+	_hits[car] = 0
+	_blame_timers[car] = 0.0
+	car.damage.damaged.connect(_on_opponent_damaged.bind(car))
+	car.damage.wrecked.connect(_on_opponent_wrecked.bind(car))
 
 
 ## Appelé avant les voitures : leurs dégâts du tick utilisent la bonne intensité.
@@ -56,16 +64,39 @@ func create_pilot() -> ArenaPilot:
 	return null
 
 
+## Nombre d'adversaires au départ, parmi ceux disponibles.
+func starting_opponents(available: int) -> int:
+	return available
+
+
 func start_text() -> String:
 	return "Partez !"
+
+
+func wrecks_title() -> String:
+	return "Épaves"
 
 
 func wrecks_text() -> String:
 	return str(_wreck_count)
 
 
-func is_better(time: float, record: float) -> bool:
-	return time < record
+## Résultat du joueur, comparé au record.
+func score() -> float:
+	return elapsed
+
+
+func score_name() -> String:
+	return "Temps"
+
+
+func format_score(value: float) -> String:
+	return TimeFormat.lap(value)
+
+
+## `record` est infini s'il n'y en a pas encore.
+func is_better(value: float, record: float) -> bool:
+	return value < record
 
 
 func result_headers() -> PackedStringArray:

@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs, et vous pouvez les chasser dans une arène.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs, et vous pouvez les chasser, les fuir ou leur résister dans quatre arènes.
 
 Les visuels sont des formes simples générées dans Godot et les sons sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -43,9 +43,10 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
 - **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
 - **Arène :** pas de circuit ni de tours. Détruisez toutes les voitures d'une piste close, le plus vite possible. Elles vous fuient, et paniquent parfois quand vous les serrez de près.
-- **Proie :** les rôles s'inversent dans la même arène. Toutes les voitures vous chassent, de plus en plus vite, et celles que vous poussez à la faute reviennent réparées. Survivez le plus longtemps possible.
+- **Proie :** les rôles s'inversent. Toutes les voitures vous chassent, de plus en plus vite, et celles que vous poussez à la faute reviennent réparées. Survivez le plus longtemps possible.
+- **Vagues :** des attaquants de plus en plus nombreux, solides et rapides, et aucune réparation pour vous. Détruisez-en le plus possible.
 
-En arène, le meilleur temps est conservé pour chaque mode, voiture, nombre d'adversaires et difficulté. Modifier l'arène remet ses records à zéro.
+Les trois derniers modes se jouent dans l'une des quatre arènes : Ronde, Cage (minuscule), Stade (immense) ou Étoile (cinq branches). Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.
 
 ## Fantôme et records
 
@@ -71,9 +72,12 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille.
 
-## Modifier l'arène
+## Créer ou modifier une arène
 
-Ouvrez `scenes/arena/arena.tscn`. Le rayon et la hauteur de l'enceinte se règlent sur le nœud racine. Sous `Obstacles`, déplacez, dupliquez ou supprimez les piliers et les blocs : les voitures les contournent d'après leur `avoid_radius`.
+Les arènes sont dans `scenes/arenas/`. Dupliquez-en une pour en créer une nouvelle : elle apparaît dans le menu.
+
+- Sur le nœud racine, réglez le nom, le rayon, l'enceinte et le nombre de branches (0 pour une arène ronde).
+- Sous `Obstacles`, déplacez, dupliquez ou supprimez les piliers et les blocs : les voitures les contournent d'après leur `avoid_radius`. Laissez libre une bande de 20 m le long de l'enceinte, où les voitures démarrent.
 
 ## Régler le jeu
 
@@ -84,6 +88,7 @@ Ouvrez `scenes/arena/arena.tscn`. Le rayon et la hauteur de l'enceinte se règle
 | `resources/drivers/` | Niveau, sang-froid, style et voiture de chaque IA |
 | `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
 | `scenes/tracks/` | Circuits |
+| `scenes/arenas/` | Arènes |
 | `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
 
 Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.

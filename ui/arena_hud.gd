@@ -10,6 +10,7 @@ var _countdown_timer: float = 0.0
 
 @onready var _dashboard: Dashboard = %Dashboard
 @onready var _map: ArenaMap = %ArenaMap
+@onready var _wrecks_title: Label = %WrecksTitle
 @onready var _wrecks_label: Label = %WrecksLabel
 @onready var _time_label: Label = %TimeLabel
 @onready var _record_label: Label = %RecordLabel
@@ -27,11 +28,12 @@ func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
 	_map.setup(arena, player, targets)
 
 
-func show_record(time: float) -> void:
-	_record_label.text = TimeFormat.lap(time)
+func show_record(text: String) -> void:
+	_record_label.text = text
 
 
-func show_progress(elapsed: float, wrecks: String) -> void:
+func show_progress(elapsed: float, title: String, wrecks: String) -> void:
+	_wrecks_title.text = title
 	_wrecks_label.text = wrecks
 	_time_label.text = TimeFormat.lap(elapsed)
 

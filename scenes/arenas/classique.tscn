@@ -1,35 +1,18 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/arena/block.tscn" id="5"]
-
-[sub_resource type="Shader" id="grid_shader"]
-code = "shader_type spatial;
-varying vec3 world;
-void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-float grid(float size, float width) {
-	vec2 cell = abs(fract(world.xz / size - 0.5) - 0.5) * size;
-	vec2 blur = fwidth(world.xz);
-	vec2 line = 1.0 - smoothstep(vec2(width), vec2(width) + blur, cell);
-	return max(line.x, line.y) * clamp(size * 0.3 / max(blur.x, blur.y), 0.0, 1.0);
-}
-void fragment() {
-	float line = max(grid(5.0, 0.04) * 0.35, grid(25.0, 0.1) * 0.7);
-	ALBEDO = mix(vec3(0.23, 0.2, 0.18), vec3(0.5, 0.45, 0.4), line);
-	ROUGHNESS = 0.95;
-}
-"
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
 
 [sub_resource type="ShaderMaterial" id="grid"]
-shader = SubResource("grid_shader")
+shader = ExtResource("6")
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("1")
+display_name = "Ronde"
 description = "Piste close semée d'obstacles : personne ne sort avant la fin."
 ground_material = SubResource("grid")
 
