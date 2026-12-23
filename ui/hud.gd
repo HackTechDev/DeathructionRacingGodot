@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Affichage de course du joueur.
 
 const MESSAGE_DURATION: float = 3.5
+## Rappel des touches : pendant le décompte et les premiers mètres.
+const HELP_DURATION: float = 7.0
 const COUNTDOWN_DURATION: float = 1.0
 ## Usure à partir de laquelle le joueur est prévenu.
 const WEAR_WARNING: float = 0.7
@@ -64,10 +66,17 @@ func show_countdown(seconds_left: int) -> void:
 	_countdown_timer = COUNTDOWN_DURATION
 
 
-func show_message(text: String) -> void:
+## Touches de l'équipement, si la voiture en a un.
+func show_gear_help(specs: CarSpecs) -> void:
+	var text: String = GearIndicator.help_text(specs)
+	if text:
+		show_message(text, HELP_DURATION)
+
+
+func show_message(text: String, duration: float = MESSAGE_DURATION) -> void:
 	_message.text = text
 	_message.show()
-	_message_timer = MESSAGE_DURATION
+	_message_timer = duration
 
 
 ## Temps restant avant de repartir des stands, 0 = pas à l'arrêt.

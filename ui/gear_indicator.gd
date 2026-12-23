@@ -14,6 +14,22 @@ var _car: Car
 @onready var _gun_bar: ProgressBar = %GunBar
 
 
+## Rappel des touches de l'équipement, vide si la voiture n'en a pas.
+static func help_text(specs: CarSpecs) -> String:
+	var lines: PackedStringArray = []
+	if specs.bullet_damage > 0.0:
+		lines.append(_help_line(&"fire", "tirer"))
+	if specs.boost_force > 0.0:
+		lines.append(_help_line(&"boost", "turbo"))
+	if specs.jump_speed > 0.0:
+		lines.append(_help_line(&"jump", "sauter"))
+	return "     ".join(lines)
+
+
+static func _help_line(action: StringName, effect: String) -> String:
+	return "%s : %s" % [" ou ".join(Settings.key_names(action)), effect]
+
+
 func follow(car: Car) -> void:
 	_car = car
 	(%BoostRow as Control).visible = car.boost.has_boost()

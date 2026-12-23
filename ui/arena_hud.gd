@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Affichage d'une partie en arène.
 
 const MESSAGE_DURATION: float = 2.5
+## Rappel des touches : pendant le décompte et les premiers mètres.
+const HELP_DURATION: float = 7.0
 const COUNTDOWN_DURATION: float = 1.0
 
 var _message_timer: float = 0.0
@@ -45,10 +47,17 @@ func show_countdown(seconds_left: int, start_text: String = "") -> void:
 	_countdown_timer = COUNTDOWN_DURATION
 
 
-func show_message(text: String) -> void:
+## Touches de l'équipement, si la voiture en a un.
+func show_gear_help(specs: CarSpecs) -> void:
+	var text: String = GearIndicator.help_text(specs)
+	if text:
+		show_message(text, HELP_DURATION)
+
+
+func show_message(text: String, duration: float = MESSAGE_DURATION) -> void:
 	_message.text = text
 	_message.show()
-	_message_timer = MESSAGE_DURATION
+	_message_timer = duration
 
 
 func _process(delta: float) -> void:

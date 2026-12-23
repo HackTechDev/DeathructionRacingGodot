@@ -20,6 +20,12 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"photo": "Mode photo", &"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
 	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
 }
+## Nom français des touches que Godot nomme en anglais.
+const KEY_NAMES: Dictionary[String, String] = {
+	"Up": "Haut", "Down": "Bas", "Left": "Gauche", "Right": "Droite", "Space": "Espace",
+	"Shift": "Maj", "Enter": "Entrée", "Escape": "Échap", "Backspace": "Retour",
+	"Delete": "Suppr", "CapsLock": "Verr. maj",
+}
 ## Nœuds à prévenir quand la qualité change, par leur méthode `apply_quality`.
 const QUALITY_GROUP: StringName = &"graphics_quality"
 
@@ -136,7 +142,8 @@ static func key_name(event: InputEventKey) -> String:
 		key = event.physical_keycode
 		if DisplayServer.get_name() != "headless":
 			key = DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
-	return OS.get_keycode_string(key)
+	var text: String = OS.get_keycode_string(key)
+	return KEY_NAMES.get(text, text)
 
 
 static func _read() -> void:

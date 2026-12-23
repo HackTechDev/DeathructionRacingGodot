@@ -79,6 +79,7 @@ func _ready() -> void:
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
 	_connect_signals()
+	_hud.show_gear_help(player_car.specs)
 	_countdown.start()
 
 

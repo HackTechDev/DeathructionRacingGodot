@@ -66,6 +66,7 @@ func _ready() -> void:
 	_record = ArenaRecords.load_score(_record_section(), _record_key())
 	_hud.show_record(_rules.format_score(_record))
 	_connect_signals()
+	_hud.show_gear_help(player_car.specs)
 	_countdown.start()
 
 
