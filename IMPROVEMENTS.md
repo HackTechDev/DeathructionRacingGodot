@@ -35,7 +35,38 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [ ] **14. Manette** : conduite et menus n'ont pas encore été testés avec du matériel réel.
 
+## Nouvelles idées : arène et destruction
+
+- [ ] **16. Records en arène** (effort faible) : meilleur temps de nettoyage selon la voiture et le nombre d'adversaires.
+- [ ] **17. Mode « Proie »** (effort faible) : les rôles s'inversent, toutes les voitures vous chassent et il faut survivre. `EvaderController` et `Hunter` offrent déjà les deux comportements.
+- [ ] **18. Vagues** (effort moyen) : des adversaires de plus en plus nombreux et solides, sans réparation entre les vagues.
+- [ ] **19. Bonus à ramasser** (effort moyen) : réparation, turbo, blindage ou onde de choc, posés dans l'arène.
+- [ ] **20. Autres arènes** (effort faible) : grande, étroite, en étoile. Avec un choix dans le menu, comme pour les circuits.
+- [ ] **21. Caméra d'épave** (effort faible) : bref ralenti et plan large quand une voiture est détruite.
+- [ ] **22. Roues arrachées et incendie** (effort moyen) : une roue perdue changerait vraiment la conduite, puisque chaque roue a sa propre physique.
+
+## Nouvelles idées : conduite
+
+- [ ] **23. Pluie** (effort moyen) : adhérence réduite, flaques, gerbes d'eau. Les revêtements sont déjà des ressources réglables.
+- [ ] **24. Relief** (effort élevé) : côtes, bosses et virages relevés. Il faudrait revoir la génération du circuit et le profil de vitesse des IA, qui supposent un sol plat.
+- [ ] **25. Usure des pneus et stands** (effort élevé) : pour des courses longues avec un peu de stratégie.
+- [ ] **26. Boîte manuelle** (effort faible) : passage des rapports au clavier ou à la manette.
+- [ ] **27. Réglages de la voiture** (effort moyen) : appui, freinage, rapports et motricité, modifiables avant la course.
+
+## Nouvelles idées : contenu et confort
+
+- [ ] **28. Championnat** (effort moyen) : plusieurs courses à la suite, points cumulés et progression sauvegardée.
+- [ ] **29. Course de nuit** (effort moyen) : vrais phares et feux de freinage qui s'allument.
+- [ ] **30. Écran d'options** (effort moyen) : volumes, qualité graphique et touches modifiables, conservés entre les parties.
+- [ ] **31. Vues de caméra** (effort faible) : capot, habitacle et regard vers l'arrière.
+- [ ] **32. Ralenti de fin de course** (effort moyen) : revoir les meilleurs moments. L'enregistrement du fantôme peut servir de base.
+- [ ] **33. Décor** (effort moyen) : tribunes, arbres, panneaux et bâtiments, toujours en formes simples.
+- [ ] **34. Version téléchargeable** (effort faible) : exécutables Linux et Windows, publiés sur GitHub.
+- [ ] **35. Tests automatiques** (effort moyen) : garder dans le dépôt les courses simulées qui servent aujourd'hui de vérification ponctuelle.
+
 ## Ordre conseillé
 
 1. Manette (n° 14), rapide à vérifier avec du matériel.
-2. Écran partagé (n° 12), pour jouer à deux sur la même machine.
+2. Mode « Proie » et records en arène (n° 17 et 16) : beaucoup de jeu en plus pour peu de travail.
+3. Vues de caméra et caméra d'épave (n° 31 et 21), pour mieux profiter des dégâts.
+4. Écran d'options puis version téléchargeable (n° 30 et 34), avant de faire essayer le jeu à d'autres.
