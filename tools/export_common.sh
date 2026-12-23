@@ -47,6 +47,10 @@ prepare_export() {
 	work="$(mktemp -d)"
 	trap 'rm -rf -- "$work"' EXIT
 	log="$work/godot.log"
+
+	# Sans ce fichier, Godot importerait les images déjà exportées comme des ressources du jeu.
+	mkdir -p export
+	touch export/.gdignore
 }
 
 require_template() {
