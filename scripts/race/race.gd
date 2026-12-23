@@ -51,7 +51,7 @@ func _ready() -> void:
 		config = next_config
 	($Environment as Daylight).apply(config.sky)
 	_mode = config.create_mode()
-	track = config.track_scene.instantiate()
+	track = config.create_track()
 	add_child(track)
 	_pit_crew = PitCrew.new(track.pit_lane)
 	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
@@ -62,7 +62,7 @@ func _ready() -> void:
 		else:
 			_add_opponent(slot, opponents.pop_front())
 	_mode.setup(trackers, _player_tracker)
-	_ghost_run.setup(_player_tracker, track, RecordBook.id_of(config.track_scene))
+	_ghost_run.setup(_player_tracker, track, config.track_id())
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
 	_recorder = ReplayRecorder.new(player_car)

@@ -193,6 +193,27 @@ custom_minimum_size = Vector2(208, 240)
 layout_mode = 2
 script = ExtResource("4")
 
+[node name="NumberPanel" type="VBoxContainer" parent="Interface/Root/Track/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="TrackNumber" type="SpinBox" parent="Interface/Root/Track/Column/NumberPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Le même numéro donne toujours le même circuit : partagez-le."
+min_value = 1.0
+max_value = 999999.0
+value = 1.0
+rounded = true
+alignment = 1
+prefix = "N°"
+
+[node name="NewTrackButton" type="Button" parent="Interface/Root/Track/Column/NumberPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Autre tracé"
+
 [node name="TrackText" type="Label" parent="Interface/Root/Track/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(208, 0)

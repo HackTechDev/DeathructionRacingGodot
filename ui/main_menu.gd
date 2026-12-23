@@ -25,6 +25,11 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 const TIRE_NAMES: PackedStringArray = ["Inusables", "Normaux", "Fragiles"]
 const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
+## Ligne ajoutée après les circuits du dossier.
+const RANDOM_TRACK_NAME: String = "Aléatoire"
+
+## Numéro du circuit aléatoire, conservé lui aussi. 0 = pas encore tiré.
+static var _track_number: int = 0
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
 	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6,
@@ -57,6 +62,8 @@ var _arena_names: PackedStringArray = []
 @onready var _tires_row: OptionRow = %TiresRow
 @onready var _sky_row: OptionRow = %SkyRow
 @onready var _outline: TrackOutline = %TrackOutline
+@onready var _number_panel: Control = %NumberPanel
+@onready var _number_box: SpinBox = %TrackNumber
 @onready var _track_text: Label = %TrackText
 @onready var _record_text: Label = %RecordText
 @onready var _car_text: Label = %CarText
@@ -79,6 +86,11 @@ func _ready() -> void:
 	_track_row.option_changed.connect(_on_option_changed.bind(_track_row))
 	_fill_track_row()
 	_apply_mode_rules()
+	_number_box.max_value = TrackGenerator.MAX_NUMBER
+	_number_box.value_changed.connect(func(value: float) -> void:
+		_draw_random_track(roundi(value)))
+	(%NewTrackButton as Button).pressed.connect(func() -> void:
+		_draw_random_track(_any_number()))
 	_show_track()
 	_show_car()
 	_showcase.show_sky(_skies[_sky_row.selected])
@@ -139,16 +151,40 @@ func _read_tracks() -> PackedStringArray:
 	for scene: PackedScene in _tracks:
 		var track: Track = scene.instantiate()
 		names.append(track.display_name)
-		var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
-		var length: float = curve.get_baked_length()
-		_track_descriptions.append("%s\n%.1f km" % [track.description, length / 1000.0])
-		_track_signatures.append(track.signature())
-		var points: PackedVector3Array = []
-		for i: int in PREVIEW_POINTS:
-			points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
-		_track_lines.append(points)
-		track.free()
+		_track_descriptions.append("")
+		_track_signatures.append(0)
+		_track_lines.append(PackedVector3Array())
+		_describe_track(track, names.size() - 1)
+	names.append(RANDOM_TRACK_NAME)
+	_track_descriptions.append("")
+	_track_signatures.append(0)
+	_track_lines.append(PackedVector3Array())
 	return names
+
+
+## Relève ce que le menu montre d'un circuit, puis libère celui-ci.
+func _describe_track(track: Track, index: int) -> void:
+	var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
+	var length: float = curve.get_baked_length()
+	_track_descriptions[index] = ("%s\n%.1f km" % [track.description, length / 1000.0]).strip_edges()
+	_track_signatures[index] = track.signature()
+	var points: PackedVector3Array = []
+	for i: int in PREVIEW_POINTS:
+		points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
+	_track_lines[index] = points
+	track.free()
+
+
+func _is_random_track() -> bool:
+	return not _is_arena() and _track_row.selected == _tracks.size()
+
+
+func _draw_random_track(number: int) -> void:
+	_track_number = clampi(number, 1, TrackGenerator.MAX_NUMBER)
+	_number_box.set_value_no_signal(_track_number)
+	_describe_track(TrackGenerator.generate(_track_number), _tracks.size())
+	_show_track()
+	_show_record()
 
 
 func _read_arenas() -> PackedStringArray:
@@ -216,9 +252,17 @@ func _track_key() -> StringName:
 
 func _show_track() -> void:
 	_outline.has_start_line = not _is_arena()
+	_number_panel.visible = _is_random_track()
 	var index: int = _track_row.selected
+	if _is_random_track() and _track_lines[index].is_empty():
+		_draw_random_track(_track_number if _track_number > 0 else _any_number())
+		return
 	_outline.show_line(_arena_lines[index] if _is_arena() else _track_lines[index])
 	_track_text.text = _arena_descriptions[index] if _is_arena() else _track_descriptions[index]
+
+
+func _any_number() -> int:
+	return randi_range(1, TrackGenerator.MAX_NUMBER)
 
 
 func _show_car() -> void:
@@ -247,7 +291,8 @@ func _show_record() -> void:
 			rules.score_name(), rules.format_score(record)]
 		return
 	var index: int = _track_row.selected
-	var track_id: String = RecordBook.id_of(_tracks[index])
+	var track_id: String = RaceConfig.random_track_id(_track_number) if _is_random_track() \
+			else RecordBook.id_of(_tracks[index])
 	var selected_time: float = INF
 	var best_time: float = INF
 	var best_car: CarSpecs = null
@@ -281,6 +326,8 @@ func _build_config() -> RaceConfig:
 	config.mode = _mode_row.selected as RaceConfig.Mode
 	if _is_arena():
 		config.arena_scene = _arenas[_track_row.selected]
+	elif _is_random_track():
+		config.track_number = _track_number
 	else:
 		config.track_scene = _tracks[_track_row.selected]
 	config.sky = _skies[_sky_row.selected]
