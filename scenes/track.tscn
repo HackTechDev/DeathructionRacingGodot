@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/surfaces/curb.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/surfaces/grass.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/track/pit_lane.gd" id="pit"]
+[ext_resource type="Script" path="res://scripts/scenery/track_scenery.gd" id="scenery"]
 
 [sub_resource type="Curve3D" id="curve"]
 _data = {
@@ -214,3 +215,6 @@ pixel_size = 0.012
 text = "STANDS"
 font_size = 80
 outline_size = 0
+
+[node name="Scenery" type="Node3D" parent="."]
+script = ExtResource("scenery")

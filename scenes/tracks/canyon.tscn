@@ -19,3 +19,8 @@ ground_color = Color(0.72, 0.52, 0.33, 1)
 
 [node name="Centerline" parent="." index="0"]
 curve = SubResource("curve")
+
+[node name="Scenery" parent="."]
+landscape = 1
+tree_count = 340
+building_count = 14

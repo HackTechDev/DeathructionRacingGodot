@@ -23,8 +23,11 @@ const SPAWN_MARGIN: float = 14.0
 @export_range(0.5, 6.0, 0.1, "suffix:m") var wall_height: float = 1.6: set = _set_wall_height
 @export var wall_colors: PackedColorArray = [Color(0.75, 0.16, 0.1), Color(0.85, 0.85, 0.85)]
 @export var ground_material: Material
+## Gradins et mâts d'éclairage autour de l'enceinte.
+@export var has_scenery: bool = true: set = _set_has_scenery
 
 var _is_rebuild_queued: bool = false
+var _scenery: ArenaScenery
 
 @onready var _ground: SurfaceBody = $Ground
 @onready var _walls: StaticBody3D = $Walls
@@ -116,6 +119,17 @@ func _rebuild() -> void:
 	_add_shape(_ground, Vector3(side, GROUND_DEPTH, side),
 			Transform3D(Basis.IDENTITY, Vector3.DOWN * GROUND_DEPTH * 0.5))
 	_build_walls()
+	_build_scenery()
+
+
+func _build_scenery() -> void:
+	if _scenery:
+		_scenery.free()
+		_scenery = null
+	if has_scenery:
+		_scenery = ArenaScenery.new()
+		add_child(_scenery)
+		_scenery.build(radius + WALL_THICKNESS, wall_colors)
 
 
 func _build_walls() -> void:
@@ -191,4 +205,9 @@ func _set_branch_depth(value: float) -> void:
 
 func _set_wall_height(value: float) -> void:
 	wall_height = value
+	_queue_rebuild()
+
+
+func _set_has_scenery(value: bool) -> void:
+	has_scenery = value
 	_queue_rebuild()
