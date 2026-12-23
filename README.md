@@ -54,7 +54,7 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
 - **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices. La carrosserie se modifie pièce par pièce dans `scenes/car.tscn`.
-- **Dégâts :** tôle froissée et pièces arrachées, avec un effet sur la puissance, la direction et l'appui.
+- **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles.
 - **Circuits :** trois tracés, modifiables dans l'éditeur.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.

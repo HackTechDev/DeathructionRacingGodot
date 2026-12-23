@@ -13,7 +13,6 @@ const TARGET_INTENSITY: float = 0.4
 const PLAYER_INTENSITY: float = 0.15
 ## Après un contact, les chocs suivants restent dus au joueur pendant ce temps (s).
 const BLAME_DURATION: float = 1.0
-const CONTACTS_REPORTED: int = 8
 
 ## Partie choisie dans le menu. Remplace `config` si elle existe.
 static var next_config: RaceConfig
@@ -97,8 +96,6 @@ func _start() -> void:
 
 func _add_target(slot: int, profile: AIProfile) -> void:
 	var target: Car = _add_car(slot, profile.display_name, profile.color, profile.car)
-	target.contact_monitor = true
-	target.max_contacts_reported = CONTACTS_REPORTED
 	_targets.append(target)
 	_blame_timers[target] = 0.0
 	_hits[target] = 0

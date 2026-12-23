@@ -12,9 +12,15 @@ signal retired
 signal broke_down
 ## Choc : changement brutal de vitesse, dans le repère de la voiture (m/s).
 signal impacted(velocity_change: Vector3)
+## Frottement contre un obstacle : distance (m) et côté, dans le repère de la voiture.
+signal scraped(distance: float, direction: Vector3)
 
 ## Au-delà de ce changement en un tick, ce n'est plus la conduite (m/s).
 const IMPACT_THRESHOLD: float = 1.0
+## Vitesse de glissement à partir de laquelle la tôle s'use (m/s).
+const SCRAPE_SPEED: float = 2.0
+## Les frottements sont regroupés sur cette durée (s).
+const SCRAPE_INTERVAL: float = 0.25
 
 @export var specs: CarSpecs
 @export var body_color: Color = Color(0.8, 0.1, 0.1)
@@ -34,6 +40,11 @@ var slipstream: float = 0.0
 
 var wheels: Array[CarWheel] = []
 
+## Dernier point touché, dans le repère de la voiture.
+var contact_point: Vector3 = Vector3.ZERO
+
+var _scrape_distance: float = 0.0
+var _scrape_timer: float = 0.0
 var _paint_material: StandardMaterial3D
 var _previous_velocity: Vector3 = Vector3.ZERO
 
@@ -74,6 +85,42 @@ func _physics_process(delta: float) -> void:
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
 	_apply_aerodynamics()
+
+
+## Relève les contacts de la carrosserie, juste avant _physics_process().
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var slide: float = 0.0
+	var point: Vector3 = Vector3.ZERO
+	var count: int = 0
+	for i: int in state.get_contact_count():
+		var normal: Vector3 = state.get_contact_local_normal(i)
+		# Le sol, sous une voiture retournée, n'est pas un obstacle.
+		if absf(normal.y) > 0.7:
+			continue
+		var velocity: Vector3 = state.get_contact_local_velocity_at_position(i) \
+				- state.get_contact_collider_velocity_at_position(i)
+		slide = maxf(slide, velocity.slide(normal).length())
+		point += to_local(state.get_contact_local_position(i))
+		count += 1
+	if count > 0:
+		contact_point = point / count
+		if slide > SCRAPE_SPEED:
+			_scrape_distance += slide * state.step
+	_scrape_timer -= state.step
+	if _scrape_timer <= 0.0:
+		_scrape_timer = SCRAPE_INTERVAL
+		if _scrape_distance > 0.0:
+			scraped.emit(_scrape_distance, _side_of(contact_point))
+			_scrape_distance = 0.0
+
+
+## Face de la voiture la plus proche d'un point : avant, arrière, gauche ou droite.
+func _side_of(point: Vector3) -> Vector3:
+	var half_width: float = specs.track_width * 0.5
+	var half_length: float = specs.wheelbase * 0.8
+	if absf(point.x) / half_width > absf(point.z) / half_length:
+		return Vector3(signf(point.x), 0.0, 0.0)
+	return Vector3(0.0, 0.0, signf(point.z))
 
 
 ## Pose la voiture, immobile, sur un point du sol. L'axe +Z du repère donne l'avant.

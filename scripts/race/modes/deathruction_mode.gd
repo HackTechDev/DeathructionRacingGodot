@@ -14,7 +14,6 @@ const REPAIR_DELAY: float = 3.0
 const BLAME_DURATION: float = 4.0
 ## Sous ce nombre de points, un choc ne mérite pas de message.
 const ANNOUNCE_THRESHOLD: float = 8.0
-const CONTACTS_REPORTED: int = 8
 
 var points: Dictionary[LapTracker, float] = {}
 var wrecks: Dictionary[LapTracker, int] = {}
@@ -37,9 +36,6 @@ func setup(trackers: Array[LapTracker], player: LapTracker) -> void:
 		_by_car[tracker.car] = tracker
 		_velocities_now[tracker.car] = Vector3.ZERO
 		tracker.car.damage.intensity = DAMAGE_INTENSITY
-		# Pour savoir qui touche qui au moment du choc.
-		tracker.car.contact_monitor = true
-		tracker.car.max_contacts_reported = CONTACTS_REPORTED
 		tracker.car.damage.damaged.connect(_on_damaged.bind(tracker))
 		tracker.car.damage.wrecked.connect(_on_wrecked.bind(tracker))
 		tracker.finished.connect(_on_finished.bind(tracker))

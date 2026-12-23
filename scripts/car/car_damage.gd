@@ -24,6 +24,7 @@ var levels: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
 
 func _ready() -> void:
 	_car.impacted.connect(_on_impacted)
+	_car.scraped.connect(_on_scraped)
 
 
 ## Solidité restante, de 1 à 0.
@@ -62,13 +63,23 @@ func drag_factor() -> float:
 
 
 func _on_impacted(velocity_change: Vector3) -> void:
-	var excess: float = velocity_change.length() - _car.specs.impact_tolerance
-	var amount: float = excess * _car.specs.fragility * intensity
+	var specs: CarSpecs = _car.specs
+	# La vitesse change à l'opposé du côté touché.
+	var direction: Vector3 = -velocity_change.normalized()
+	# Une portière plie bien avant un pare-chocs.
+	var weakness: float = lerpf(1.0, specs.side_weakness, absf(direction.x))
+	var excess: float = velocity_change.length() - specs.impact_tolerance / weakness
+	_apply(excess * specs.fragility * weakness * intensity, direction)
+
+
+func _on_scraped(distance: float, direction: Vector3) -> void:
+	_apply(distance * _car.specs.scrape_fragility * intensity, direction)
+
+
+func _apply(amount: float, direction: Vector3) -> void:
 	if amount <= 0.0:
 		return
 	var was_wrecked: bool = health() <= 0.0
-	# La vitesse change à l'opposé du côté touché.
-	var direction: Vector3 = -velocity_change.normalized()
 	var overflow: float = 0.0
 	for zone: int in levels.size():
 		var exposure: float = maxf(direction.dot(DIRECTIONS[zone]), 0.0)

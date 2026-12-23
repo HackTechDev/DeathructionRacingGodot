@@ -4,18 +4,40 @@ extends Node
 ## Enfant d'une voiture.
 
 ## Pièces de chaque zone, dans l'ordre de CarDamage.Zone, avec les dégâts qui les arrachent.
+## Une pièce peut souffrir de deux côtés : les ailes, par exemple.
 const PARTS: Array[Dictionary] = [
 	{
-		"Splitter": 0.2, "HeadlightLeft": 0.3, "HeadlightRight": 0.35,
-		"Paint/Nose": 0.6, "Paint/FendersFront": 0.85,
+		"Splitter": 0.2, "HeadlightLeft": 0.3, "HeadlightRight": 0.3, "Paint/Nose": 0.6,
+		"Windshield": 0.7, "Paint/FenderFrontLeft": 0.8, "Paint/FenderFrontRight": 0.8,
+		"Paint/Hood": 0.9,
 	},
 	{
-		"TailLightLeft": 0.25, "TailLightRight": 0.3, "WingPosts": 0.45, "Paint/Wing": 0.45,
-		"Paint/Tail": 0.7, "Paint/FendersRear": 0.9,
+		"TailLightLeft": 0.25, "TailLightRight": 0.25, "WingPosts": 0.45, "Paint/Wing": 0.45,
+		"RearWindow": 0.6, "Paint/Tail": 0.7, "Paint/FenderRearLeft": 0.85,
+		"Paint/FenderRearRight": 0.85, "Paint/Trunk": 0.9,
 	},
-	{"Paint/SideLeft": 0.55},
-	{"Paint/SideRight": 0.55},
+	{
+		"Paint/MirrorLeft": 0.08, "WindowFrontLeft": 0.25, "WindowRearLeft": 0.25,
+		"Paint/SkirtLeft": 0.35, "Paint/DoorFrontLeft": 0.55, "Paint/DoorRearLeft": 0.55,
+		"Paint/FenderFrontLeft": 0.7, "Paint/FenderRearLeft": 0.7,
+	},
+	{
+		"Paint/MirrorRight": 0.08, "WindowFrontRight": 0.25, "WindowRearRight": 0.25,
+		"Paint/SkirtRight": 0.35, "Paint/DoorFrontRight": 0.55, "Paint/DoorRearRight": 0.55,
+		"Paint/FenderFrontRight": 0.7, "Paint/FenderRearRight": 0.7,
+	},
 ]
+## Portières : charnière à l'avant, à cette distance du milieu (m).
+const HINGES: Dictionary[String, float] = {
+	"Paint/DoorFrontLeft": 0.44, "Paint/DoorFrontRight": 0.44,
+	"Paint/DoorRearLeft": 0.4, "Paint/DoorRearRight": 0.4,
+}
+## Une portière s'entrouvre à cette part des dégâts qui l'arrachent.
+const DOOR_OPENING_SHARE: float = 0.55
+const DOOR_ANGLE: float = 0.45
+## Distance au point d'impact où une pièce ne reçoit plus que le minimum (m).
+const IMPACT_REACH: float = 1.7
+const MIN_SHARE: float = 0.25
 const DEBRIS_LAYER: int = 4
 const WORLD_LAYER: int = 1
 const DEBRIS_MASS: float = 8.0
@@ -29,6 +51,8 @@ const SMOKE_COLOR: Color = Color(0.12, 0.12, 0.13)
 @export var smoke_scene: PackedScene
 
 var _rest_poses: Dictionary[MeshInstance3D, Transform3D] = {}
+## Dégâts propres à chaque pièce : les plus proches du choc souffrent davantage.
+var _strains: Dictionary[MeshInstance3D, float] = {}
 var _smoke: GPUParticles3D
 
 @onready var _car: Car = get_parent()
@@ -59,16 +83,36 @@ func _on_damaged(amount: float, direction: Vector3) -> void:
 			var part: MeshInstance3D = _body.get_node(path)
 			if not part.visible:
 				continue
-			if _damage.levels[zone] >= PARTS[zone][path]:
+			var received: float = amount * exposure * exposure * _share_of(part)
+			_strains[part] = _strains.get(part, 0.0) + received
+			var resistance: float = PARTS[zone][path]
+			if _strains[part] >= resistance:
 				_detach(part, direction)
-			else:
-				_dent(part, direction, amount * exposure)
+				continue
+			_dent(part, direction, received)
+			if HINGES.has(path) and _strains[part] > resistance * DOOR_OPENING_SHARE:
+				_open_door(part, HINGES[path])
 	var front: float = _damage.levels[CarDamage.Zone.FRONT]
 	_smoke.emitting = front > SMOKE_START or _damage.health() <= 0.0
 	_smoke.amount_ratio = clampf(front, 0.2, 1.0)
 
 
+## Part du choc reçue selon la distance, le long de la voiture, au point d'impact.
+func _share_of(part: MeshInstance3D) -> float:
+	var gap: float = absf(_rest_poses[part].origin.z * _body.scale.z - _car.contact_point.z)
+	return lerpf(1.2, MIN_SHARE, clampf(gap / IMPACT_REACH, 0.0, 1.0))
+
+
+## Entrouvre une portière autour de sa charnière.
+func _open_door(part: MeshInstance3D, hinge: float) -> void:
+	var rest: Transform3D = _rest_poses[part]
+	var turn: Basis = Basis(Vector3.UP, -signf(rest.origin.x) * DOOR_ANGLE)
+	var pivot: Vector3 = Vector3(0.0, 0.0, hinge)
+	part.transform = Transform3D(turn, rest.origin + pivot - turn * pivot)
+
+
 func _on_repaired() -> void:
+	_strains.clear()
 	for part: MeshInstance3D in _rest_poses:
 		part.transform = _rest_poses[part]
 		part.visible = true

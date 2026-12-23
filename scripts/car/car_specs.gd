@@ -104,6 +104,11 @@ extends Resource
 ## Choc encaissé sans dommage.
 @export_range(0.0, 10.0, 0.1, "suffix:m/s") var impact_tolerance: float = 2.0
 
+## Fragilité des flancs par rapport à l'avant et à l'arrière. Divise aussi leur tolérance.
+@export_range(1.0, 5.0, 0.1) var side_weakness: float = 2.2
+## Dégâts par mètre de frottement contre un mur ou une voiture.
+@export_range(0.0, 0.02, 0.0005) var scrape_fragility: float = 0.003
+
 @export_group("Aides")
 @export var abs_enabled: bool = true
 @export var traction_control_enabled: bool = true
