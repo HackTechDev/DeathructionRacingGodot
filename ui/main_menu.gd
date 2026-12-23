@@ -6,7 +6,7 @@ const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
-	"Vagues"]
+	"Vagues", "Démolition totale"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -14,6 +14,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Détruisez toutes les voitures. Elles vous fuient.",
 	"Toutes les voitures vous chassent. Survivez.",
 	"Des attaquants toujours plus nombreux, et aucune réparation.",
+	"Chacun pour soi : la dernière voiture qui roule gagne.",
 ]
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
