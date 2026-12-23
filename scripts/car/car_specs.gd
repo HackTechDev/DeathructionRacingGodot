@@ -113,6 +113,9 @@ extends Resource
 ## Dégâts par mètre de frottement contre un mur ou une voiture.
 @export_range(0.0, 0.02, 0.0005) var scrape_fragility: float = 0.003
 
+## Dégâts reçus près d'une roue qui l'arrachent.
+@export_range(0.1, 5.0, 0.05) var wheel_strength: float = 0.8
+
 @export_group("Aides")
 @export var abs_enabled: bool = true
 @export var traction_control_enabled: bool = true

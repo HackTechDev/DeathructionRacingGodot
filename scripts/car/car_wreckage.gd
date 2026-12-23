@@ -66,7 +66,7 @@ func _ready() -> void:
 	_smoke = smoke_scene.instantiate()
 	_smoke.process_material = _smoke.process_material.duplicate()
 	(_smoke.process_material as ParticleProcessMaterial).color = SMOKE_COLOR
-	_smoke.position = Vector3(0.0, 0.85, 1.5)
+	_smoke.position = _body.engine_position
 	_body.add_child(_smoke)
 	_damage.damaged.connect(_on_damaged)
 	_damage.repaired.connect(_on_repaired)

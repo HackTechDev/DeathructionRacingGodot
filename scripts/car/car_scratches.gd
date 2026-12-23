@@ -34,6 +34,7 @@ const SPARK_DURATION: float = 0.3
 var _scratches: Array[MeshInstance3D] = []
 var _blade: BoxMesh = BoxMesh.new()
 var _spark_timer: float = 0.0
+var _spark_place: Vector3
 
 @onready var _car: Car = get_parent()
 @onready var _paint: Node3D = $"../Body/Paint"
@@ -50,12 +51,18 @@ func _physics_process(delta: float) -> void:
 	_spark_timer -= delta
 	_sparks.emitting = _spark_timer > 0.0
 	if _sparks.emitting:
-		_sparks.global_position = _car.to_global(_car.contact_point)
+		_sparks.global_position = _spark_place
+
+
+## Fait jaillir des étincelles d'un point du monde.
+func spark_at(place: Vector3) -> void:
+	_spark_timer = SPARK_DURATION
+	_spark_place = place
 
 
 func _on_scraped(distance: float, direction: Vector3) -> void:
 	if distance > SPARK_DISTANCE:
-		_spark_timer = SPARK_DURATION
+		spark_at(_car.to_global(_car.contact_point))
 	if _car.damage.intensity <= 0.0:
 		return
 	var count: int = clampi(

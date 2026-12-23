@@ -19,6 +19,7 @@ track_width = 1.72
 inertia = Vector3(2500, 2700, 720)
 engine_sound_pitch = 0.7
 fragility = 0.03
+wheel_strength = 0.95
 max_torque = 560.0
 max_rpm = 6400.0
 upshift_rpm = Vector2(3300, 6100)

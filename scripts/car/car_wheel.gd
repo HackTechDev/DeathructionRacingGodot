@@ -17,6 +17,9 @@ const SLIP_SPEED_FLOOR: float = 3.0
 ## Glissement, en multiples du pic, où le pneu a perdu toute l'adhérence qu'il peut perdre.
 const FULL_SLIDE: float = 5.0
 const SOLVER_STEPS: int = 14
+## Roue arrachée : le moyeu frotte le sol.
+const TORN_RADIUS_SHARE: float = 0.4
+const TORN_GRIP: float = 0.4
 
 @export var is_front: bool = false
 
@@ -34,6 +37,9 @@ var slip_ratio: float = 0.0
 var applied_force: float = 0.0
 ## Vitesse à laquelle la gomme frotte sur le sol (m/s), nulle si le pneu adhère.
 var slide_speed: float = 0.0
+
+## Arrachée par un choc : le moyeu traîne au sol et n'avance ni ne freine plus.
+var is_torn: bool = false
 
 var _specs: CarSpecs
 var _tire_grip: float = 1.0
@@ -72,11 +78,8 @@ func setup(specs: CarSpecs) -> void:
 			axle_z if is_front else -axle_z)
 	position = _hard_point
 	use_as_steering = is_front
-	wheel_radius = specs.wheel_radius
 	wheel_rest_length = specs.suspension_rest_length
-	_ray_scale = (wheel_rest_length + wheel_radius) / (wheel_rest_length + 2.0 * wheel_radius)
-	suspension_travel = specs.suspension_travel * _ray_scale
-	suspension_stiffness = _stiffness / _ray_scale
+	_set_radius(specs.wheel_radius)
 	suspension_max_force = specs.mass * 40.0
 	damping_compression = specs.compression_damping * sqrt(_stiffness)
 	damping_relaxation = specs.rebound_damping * sqrt(_stiffness)
@@ -96,6 +99,34 @@ func setup(specs: CarSpecs) -> void:
 		(part as Node3D).transform.basis = stretch * (part as Node3D).basis
 
 
+## Le rayon peut changer en cours de route : la suspension s'y adapte.
+func _set_radius(radius: float) -> void:
+	wheel_radius = radius
+	_ray_scale = (wheel_rest_length + wheel_radius) / (wheel_rest_length + 2.0 * wheel_radius)
+	suspension_travel = _specs.suspension_travel * _ray_scale
+	suspension_stiffness = _stiffness / _ray_scale
+
+
+func tear_off() -> void:
+	is_torn = true
+	_set_radius(_specs.wheel_radius * TORN_RADIUS_SHARE)
+	_show_parts(false)
+	reset()
+
+
+func restore() -> void:
+	if not is_torn:
+		return
+	is_torn = false
+	_set_radius(_specs.wheel_radius)
+	_show_parts(true)
+
+
+func _show_parts(shown: bool) -> void:
+	for part: Node in get_children():
+		(part as Node3D).visible = shown
+
+
 func reset() -> void:
 	spin = 0.0
 	slip_ratio = 0.0
@@ -106,7 +137,7 @@ func reset() -> void:
 func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
-	grip = _tire_grip * (surface.grip if surface else 1.0)
+	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0)
 	var xform: Transform3D = car.global_transform
 	if not is_in_contact():
 		load_force = 0.0
@@ -135,6 +166,10 @@ func rolling_force() -> float:
 func apply_torque(
 		drive: float, brake_torque: float, inertia: float, aid_limit: float, delta: float
 ) -> void:
+	if is_torn:
+		drive = 0.0
+		brake_torque = INF
+		aid_limit = INF
 	# Sans aide, ne pas multiplier : roue en l'air, 0 × INF donnerait NaN.
 	if is_finite(aid_limit):
 		var allowed: float = grip * load_force * aid_limit * wheel_radius
@@ -162,6 +197,8 @@ func _update_load(xform: Transform3D, contact: Vector3, rebound: float, mass: fl
 ## Rotation à la fin du tick, où couples et réaction du sol s'équilibrent. Résolution
 ## implicite par dichotomie : le pneu est trop raide pour un calcul direct.
 func _solve_spin(drive: float, brake_torque: float, inertia_rate: float) -> float:
+	if is_inf(brake_torque):
+		return 0.0
 	var free_spin: float = spin + drive / inertia_rate
 	# Couple que le frein doit retenir pour garder la roue bloquée.
 	var push: float = inertia_rate * free_spin - wheel_radius * _tire_force(0.0)
@@ -203,6 +240,10 @@ func _slide_share(amount: float) -> float:
 
 ## Laisse à l'effort latéral ce que l'effort en long n'utilise pas, et mesure la glisse.
 func _share_grip() -> void:
+	if is_torn:
+		wheel_friction_slip = grip
+		slide_speed = 0.0
+		return
 	var available: float = grip * load_force
 	if available < 1.0:
 		slide_speed = 0.0

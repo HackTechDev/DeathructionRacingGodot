@@ -7,17 +7,24 @@ signal damaged(amount: float, direction: Vector3)
 signal repaired
 ## La voiture n'a plus de solidité.
 signal wrecked
+signal caught_fire
 
 enum Zone { FRONT, REAR, LEFT, RIGHT }
 
 const DIRECTIONS: Array[Vector3] = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]
 ## Somme des dégâts de zone qui met la voiture hors d'usage.
 const WRECK_TOTAL: float = 2.0
+## Solidité sous laquelle la voiture prend feu.
+const FIRE_HEALTH: float = 0.2
+## Dégâts du feu par seconde, à intensité normale.
+const FIRE_DAMAGE: float = 0.02
 
 ## Multiplie les dégâts reçus. 0 = voiture indestructible.
 var intensity: float = 1.0
 ## Dégâts par zone, de 0 (intacte) à 1 (détruite).
 var levels: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
+
+var is_burning: bool = false
 
 @onready var _car: Car = get_parent()
 
@@ -25,6 +32,14 @@ var levels: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
 func _ready() -> void:
 	_car.impacted.connect(_on_impacted)
 	_car.scraped.connect(_on_scraped)
+
+
+## Le feu ronge la voiture jusqu'à sa destruction ou sa réparation.
+func _physics_process(delta: float) -> void:
+	if is_burning and health() > 0.0 and not _car.is_held:
+		var engine: Vector3 = (_car.get_node("Body") as CarBody).engine_position
+		_absorb(FIRE_DAMAGE * minf(intensity, 1.0) * delta, Vector3(0.0, 0.0, signf(engine.z)))
+		_check_health(false)
 
 
 ## Solidité restante, de 1 à 0.
@@ -35,6 +50,7 @@ func health() -> float:
 
 func repair() -> void:
 	levels.fill(0.0)
+	is_burning = false
 	repaired.emit()
 
 
@@ -80,6 +96,13 @@ func _apply(amount: float, direction: Vector3) -> void:
 	if amount <= 0.0:
 		return
 	var was_wrecked: bool = health() <= 0.0
+	_absorb(amount, direction)
+	damaged.emit(amount, direction)
+	_check_health(was_wrecked)
+
+
+## Répartit des dégâts entre les zones.
+func _absorb(amount: float, direction: Vector3) -> void:
 	var overflow: float = 0.0
 	for zone: int in levels.size():
 		var exposure: float = maxf(direction.dot(DIRECTIONS[zone]), 0.0)
@@ -87,7 +110,12 @@ func _apply(amount: float, direction: Vector3) -> void:
 		levels[zone] = minf(level, 1.0)
 		overflow += maxf(level - 1.0, 0.0)
 	_spread(overflow)
-	damaged.emit(amount, direction)
+
+
+func _check_health(was_wrecked: bool) -> void:
+	if not is_burning and health() <= FIRE_HEALTH:
+		is_burning = true
+		caught_fire.emit()
 	if not was_wrecked and health() <= 0.0:
 		wrecked.emit()
 

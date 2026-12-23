@@ -51,6 +51,7 @@ var _paint_material: StandardMaterial3D
 var _previous_velocity: Vector3 = Vector3.ZERO
 
 @onready var damage: CarDamage = $CarDamage
+@onready var wheel_loss: CarWheelLoss = $CarWheelLoss
 
 
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,

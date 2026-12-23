@@ -22,6 +22,7 @@ track_width = 1.72
 inertia = Vector3(4100, 4200, 1300)
 engine_sound_pitch = 0.75
 fragility = 0.018
+wheel_strength = 1.2
 impact_tolerance = 2.8
 side_weakness = 1.6
 max_torque = 520.0

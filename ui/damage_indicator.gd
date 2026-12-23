@@ -17,6 +17,12 @@ func follow(damage: CarDamage) -> void:
 	queue_redraw()
 
 
+## Le feu ronge la voiture sans choc.
+func _process(_delta: float) -> void:
+	if _damage and _damage.is_burning:
+		queue_redraw()
+
+
 func _draw() -> void:
 	if not _damage:
 		return

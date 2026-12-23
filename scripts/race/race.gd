@@ -192,8 +192,9 @@ func _respawn(tracker: LapTracker, requester: CarController) -> void:
 
 
 ## Replace une voiture à l'arrêt sur la piste, sans lui faire gagner de terrain.
-## Recule tant que la place est occupée.
+## Recule tant que la place est occupée. Les roues perdues sont remontées.
 func _put_back(tracker: LapTracker) -> void:
+	tracker.car.wheel_loss.restore()
 	var offset: float = tracker.respawn_offset()
 	for attempt: int in trackers.size():
 		if _is_free(track.ground_transform(offset).origin, tracker.car):

@@ -8,6 +8,9 @@ extends Node3D
 ## Hauteur ajoutée sous la carrosserie et ses collisions (m).
 @export_range(0.0, 0.5, 0.01, "suffix:m") var lift: float = 0.0
 
+## Moteur : départ de la fumée et du feu.
+@export var engine_position: Vector3 = Vector3(0.0, 0.85, 1.5)
+
 @export_group("Points de vue")
 ## Yeux du conducteur, vue du capot, et regard vers l'arrière.
 @export var cockpit_eye: Vector3 = Vector3(0.3, 1.06, -0.15)

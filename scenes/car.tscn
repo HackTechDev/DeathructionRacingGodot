@@ -12,6 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="berline"]
 [ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
 [ext_resource type="Material" path="res://resources/materials/rim.tres" id="mat_rim"]
+[ext_resource type="Script" path="res://scripts/car/car_wheel_loss.gd" id="loss"]
+[ext_resource type="PackedScene" path="res://scenes/car_fire.tscn" id="fire"]
 
 [sub_resource type="CylinderMesh" id="m45"]
 material = ExtResource("mat_rim")
@@ -291,3 +293,8 @@ lifetime = 0.45
 randomness = 0.4
 process_material = SubResource("spark_process")
 draw_pass_1 = SubResource("spark_mesh")
+
+[node name="CarWheelLoss" type="Node" parent="."]
+script = ExtResource("loss")
+
+[node name="CarFire" parent="." instance=ExtResource("fire")]
