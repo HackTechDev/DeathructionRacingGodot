@@ -122,6 +122,7 @@ func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> 
 		car.specs = specs
 	add_child(car)
 	_cars.append(car)
+	car.damage.intensity = config.damage_intensity
 	car.place_at(track.grid_transform(slot))
 	car.is_held = true
 	var tracker: LapTracker = LapTracker.new(car, track, config.lap_count)

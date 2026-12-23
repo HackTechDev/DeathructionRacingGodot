@@ -19,6 +19,7 @@ wheelbase = 2.25
 track_width = 1.45
 inertia = Vector3(1000, 1050, 330)
 engine_sound_pitch = 1.25
+fragility = 0.05
 max_torque = 215.0
 max_rpm = 7600.0
 upshift_rpm = Vector2(4000, 7300)

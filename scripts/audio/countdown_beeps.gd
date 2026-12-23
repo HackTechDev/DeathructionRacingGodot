@@ -11,5 +11,7 @@ func _ready() -> void:
 
 
 func _play(frequency: float, duration: float) -> void:
+	if not SoundBank.is_audible:
+		return
 	stream = SoundBank.beep(frequency, duration)
 	play()

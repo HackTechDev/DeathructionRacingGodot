@@ -1,0 +1,77 @@
+class_name CarDamage
+extends Node
+## État de la voiture, zone par zone, et ses effets sur la conduite. Enfant d'une voiture.
+
+## Une zone a été touchée. `direction` : d'où vient le choc, dans le repère de la voiture.
+signal damaged(amount: float, direction: Vector3)
+signal repaired
+## La voiture n'a plus de solidité.
+signal wrecked
+
+enum Zone { FRONT, REAR, LEFT, RIGHT }
+
+const DIRECTIONS: Array[Vector3] = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]
+## Somme des dégâts de zone qui met la voiture hors d'usage.
+const WRECK_TOTAL: float = 2.0
+
+## Multiplie les dégâts reçus. 0 = voiture indestructible.
+var intensity: float = 1.0
+## Dégâts par zone, de 0 (intacte) à 1 (détruite).
+var levels: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0]
+
+@onready var _car: Car = get_parent()
+
+
+func _ready() -> void:
+	_car.impacted.connect(_on_impacted)
+
+
+## Solidité restante, de 1 à 0.
+func health() -> float:
+	var total: float = levels[0] + levels[1] + levels[2] + levels[3]
+	return clampf(1.0 - total / WRECK_TOTAL, 0.0, 1.0)
+
+
+func repair() -> void:
+	levels.fill(0.0)
+	repaired.emit()
+
+
+## Part de puissance restante : le moteur est à l'avant.
+func engine_factor() -> float:
+	return 1.0 - 0.4 * levels[Zone.FRONT]
+
+
+## Part du braquage restante.
+func steering_factor() -> float:
+	return 1.0 - 0.3 * maxf(levels[Zone.FRONT], maxf(levels[Zone.LEFT], levels[Zone.RIGHT]))
+
+
+## Tirage de la direction vers le côté le plus abîmé (radians, positif à gauche).
+func steering_pull() -> float:
+	return deg_to_rad(1.2) * (levels[Zone.LEFT] - levels[Zone.RIGHT])
+
+
+## Part d'appui restante : l'aileron est à l'arrière.
+func downforce_factor() -> float:
+	return 1.0 - 0.6 * levels[Zone.REAR]
+
+
+func drag_factor() -> float:
+	return 1.0 + 0.25 * levels[Zone.FRONT]
+
+
+func _on_impacted(velocity_change: Vector3) -> void:
+	var excess: float = velocity_change.length() - _car.specs.impact_tolerance
+	var amount: float = excess * _car.specs.fragility * intensity
+	if amount <= 0.0:
+		return
+	var was_wrecked: bool = health() <= 0.0
+	# La vitesse change à l'opposé du côté touché.
+	var direction: Vector3 = -velocity_change.normalized()
+	for zone: int in levels.size():
+		var exposure: float = maxf(direction.dot(DIRECTIONS[zone]), 0.0)
+		levels[zone] = minf(levels[zone] + amount * exposure * exposure, 1.0)
+	damaged.emit(amount, direction)
+	if not was_wrecked and health() <= 0.0:
+		wrecked.emit()

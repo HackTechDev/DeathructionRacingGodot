@@ -31,6 +31,8 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 
 var wheels: Array[CarWheel] = []
 
+@onready var damage: CarDamage = $CarDamage
+
 
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
 ## juste après cet appel : il faut donc les régler ici, et non dans _ready().
@@ -61,6 +63,7 @@ func _physics_process(delta: float) -> void:
 		controller.update(self, delta)
 	var throttle: float = controller.throttle if controller else 0.0
 	var brake_input: float = controller.brake if controller else 0.0
+	drivetrain.power_factor = damage.engine_factor()
 	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
@@ -108,8 +111,10 @@ func _update_steering(steer_input: float, delta: float) -> void:
 		var slip_angle: float = atan2(linear_velocity.dot(global_basis.x), forward_speed)
 		if slip_angle * steer_input > 0.0:
 			limit = minf(limit + absf(slip_angle), deg_to_rad(specs.max_steer_angle))
+	var pull: float = damage.steering_pull() if absf(forward_speed) > 2.0 else 0.0
 	steering = move_toward(
-			steering, steer_input * limit, deg_to_rad(specs.steer_rate) * delta)
+			steering, steer_input * limit * damage.steering_factor() + pull,
+			deg_to_rad(specs.steer_rate) * delta)
 
 
 func _update_wheels(handbrake: float, delta: float) -> void:
@@ -177,20 +182,27 @@ func _aid_limit() -> float:
 
 func _apply_aerodynamics() -> void:
 	var speed: float = linear_velocity.length()
-	var drag: float = specs.drag_coefficient * (1.0 - specs.slipstream_effect * slipstream)
+	var drag: float = specs.drag_coefficient * (1.0 - specs.slipstream_effect * slipstream) \
+			* damage.drag_factor()
 	apply_central_force(-linear_velocity * speed * drag)
 	var downforce: Vector3 = -global_basis.y \
-			* specs.downforce_coefficient * forward_speed * forward_speed
+			* specs.downforce_coefficient * damage.downforce_factor() \
+			* forward_speed * forward_speed
 	var front_z: float = specs.wheelbase * (1.0 - specs.front_weight_ratio)
 	var rear_z: float = -specs.wheelbase * specs.front_weight_ratio
 	apply_force(downforce * specs.front_downforce_ratio, global_basis.z * front_z)
 	apply_force(downforce * (1.0 - specs.front_downforce_ratio), global_basis.z * rear_z)
 
 
-func _scale_body() -> void:
-	($Body as Node3D).scale = specs.body_scale
+## Masque les pièces que ce modèle n'a pas.
+func hide_missing_parts() -> void:
 	for part: String in ["Body/Paint/Wing", "Body/WingPosts"]:
 		(get_node(part) as Node3D).visible = specs.has_wing
+
+
+func _scale_body() -> void:
+	($Body as Node3D).scale = specs.body_scale
+	hide_missing_parts()
 	for child: Node in get_children():
 		var collision: CollisionShape3D = child as CollisionShape3D
 		if collision:

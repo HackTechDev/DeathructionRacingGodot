@@ -98,6 +98,7 @@ toggle_sound={
 
 3d_physics/layer_1="Monde"
 3d_physics/layer_2="Voitures"
+3d_physics/layer_3="Débris"
 
 [physics]
 

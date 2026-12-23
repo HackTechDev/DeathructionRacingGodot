@@ -68,7 +68,7 @@ func _update_tires(delta: float) -> void:
 
 
 func _on_impacted(velocity_change: Vector3) -> void:
-	if _since_impact < IMPACT_INTERVAL:
+	if _since_impact < IMPACT_INTERVAL or not SoundBank.is_audible:
 		return
 	_since_impact = 0.0
 	var strength: float = clampf(velocity_change.length() / FULL_IMPACT, 0.05, 1.0)
@@ -84,8 +84,7 @@ func _add_player(stream: AudioStream, playing: bool) -> AudioStreamPlayer3D:
 	player.max_distance = 250.0
 	player.volume_db = -80.0
 	add_child(player)
-	# Sans affichage, personne n'écoute, et Godot laisserait ces lectures ouvertes en quittant.
-	if playing and DisplayServer.get_name() != "headless":
+	if playing and SoundBank.is_audible:
 		# Départ décalé : deux voitures identiques ne jouent pas à l'unisson.
 		player.play(randf() * stream.get_length())
 	return player

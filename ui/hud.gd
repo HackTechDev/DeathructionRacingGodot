@@ -24,6 +24,7 @@ var _countdown_timer: float = 0.0
 @onready var _standings: StandingsPanel = %Standings
 @onready var _countdown: Label = %Countdown
 @onready var _minimap: Minimap = %Minimap
+@onready var _damage_indicator: DamageIndicator = %DamageIndicator
 @onready var _slipstream: Label = %Slipstream
 @onready var _message: Label = %Message
 
@@ -40,6 +41,7 @@ func follow(tracker: LapTracker) -> void:
 	_car = tracker.car
 	_tachometer.max_rpm = _car.specs.max_rpm
 	_tachometer.red_rpm = _car.specs.upshift_rpm.y
+	_damage_indicator.follow(_car.damage)
 	tracker.lap_completed.connect(_on_lap_completed)
 	tracker.finished.connect(_on_finished)
 

@@ -98,6 +98,12 @@ extends Resource
 @export_range(0.0, 5.0, 0.01) var downforce_coefficient: float = 0.8
 @export_range(0.0, 1.0, 0.01) var front_downforce_ratio: float = 0.45
 
+@export_group("Solidité")
+## Dégâts par m/s de choc au-delà de la tolérance. Plus haut = plus fragile.
+@export_range(0.0, 0.2, 0.005) var fragility: float = 0.04
+## Choc encaissé sans dommage.
+@export_range(0.0, 10.0, 0.1, "suffix:m/s") var impact_tolerance: float = 2.0
+
 @export_group("Aides")
 @export var abs_enabled: bool = true
 @export var traction_control_enabled: bool = true

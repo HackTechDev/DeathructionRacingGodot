@@ -23,6 +23,8 @@ var engine_brake_torque: float = 0.0
 var driven_inertia: float = 0.0
 ## Pédale de frein effective : les pédales s'inversent en marche arrière.
 var brake_pedal: float = 0.0
+## Part de puissance disponible, réduite par les dégâts.
+var power_factor: float = 1.0
 
 var _specs: CarSpecs
 var _shift_timer: float = 0.0
@@ -71,7 +73,8 @@ func update(
 	var is_engaged: bool = _shift_timer <= 0.0
 	drive_torque = 0.0
 	if is_engaged and wheel_rpm < _specs.max_rpm:
-		drive_torque = gas * _specs.torque_at(target_rpm) * ratio * _specs.efficiency
+		drive_torque = gas * _specs.torque_at(target_rpm) * ratio \
+				* _specs.efficiency * power_factor
 		if reversing:
 			drive_torque = -drive_torque
 	engine_brake_torque = (1.0 - gas) * _specs.engine_brake_torque * ratio \

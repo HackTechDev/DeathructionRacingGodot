@@ -8,6 +8,9 @@ const ENGINE_RPM: float = 3000.0
 const CYLINDERS: int = 4
 const ENGINE_CYCLES: int = 6
 
+## Faux sans affichage : personne n'écoute, et Godot laisserait des lectures ouvertes
+## en quittant.
+static var is_audible: bool = DisplayServer.get_name() != "headless"
 static var _cache: Dictionary[String, AudioStreamWAV] = {}
 
 

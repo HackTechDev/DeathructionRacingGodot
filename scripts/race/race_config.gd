@@ -5,6 +5,9 @@ extends Resource
 @export var track_scene: PackedScene
 @export_range(1, 50) var lap_count: int = 3
 
+## Multiplie les dégâts subis par toutes les voitures. 0 = aucun dégât.
+@export_range(0.0, 3.0, 0.1) var damage_intensity: float = 1.0
+
 @export_group("Pilotes")
 @export var player_name: String = "Vous"
 @export var player_color: Color = Color(0.8, 0.1, 0.1)
