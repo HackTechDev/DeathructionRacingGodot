@@ -254,5 +254,8 @@ func _paint() -> void:
 	_paint_material.albedo_color = body_color
 	_paint_material.metallic = 0.3
 	_paint_material.roughness = 0.35
-	for part: Node in $Body/Paint.get_children():
-		(part as MeshInstance3D).material_override = _paint_material
+	# Une pièce dont le maillage n'a pas de matériau prend la couleur de la voiture.
+	for node: Node in $Body.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node
+		if not part.mesh.surface_get_material(0):
+			part.material_override = _paint_material

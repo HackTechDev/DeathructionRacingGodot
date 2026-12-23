@@ -4,7 +4,7 @@ Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en G
 
 Les visuels sont des formes simples générées dans Godot et les sons sont synthétisés : le projet n'utilise aucun asset externe.
 
-![Course en mode Deathruction : deux voitures au contact dans l'herbe](docs/capture.png)
+![Course en mode Deathruction : peloton au contact dans le premier virage](docs/capture.png)
 
 ## Lancer le jeu
 
@@ -53,7 +53,7 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 ## Contenu
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
-- **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices.
+- **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices. La carrosserie se modifie pièce par pièce dans `scenes/car.tscn`.
 - **Dégâts :** tôle froissée et pièces arrachées, avec un effet sur la puissance, la direction et l'appui.
 - **Circuits :** trois tracés, modifiables dans l'éditeur.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.

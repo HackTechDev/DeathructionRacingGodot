@@ -97,13 +97,13 @@ func _detach(part: MeshInstance3D, direction: Vector3) -> void:
 	debris.collision_mask = WORLD_LAYER
 	var pose: Transform3D = part.global_transform
 	var size_ratio: Vector3 = pose.basis.get_scale()
-	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.mesh = part.mesh
-	mesh.material_override = part.material_override
-	mesh.scale = size_ratio
+	# Avec ses enfants : les détails partent avec la pièce.
+	var mesh: MeshInstance3D = part.duplicate(0)
+	mesh.visible = true
+	mesh.transform = Transform3D(Basis.from_scale(size_ratio), Vector3.ZERO)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
-	box.size = (part.mesh as BoxMesh).size * size_ratio
+	box.size = part.get_aabb().size * size_ratio
 	shape.shape = box
 	debris.add_child(mesh)
 	debris.add_child(shape)
