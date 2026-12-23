@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CarSpecs" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(0.35, 0.85), 0.9, 0.9, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.78), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+display_name = "Titan"
+description = "Lourde et très puissante : imbattable en ligne droite, délicate en virage."
+body_scale = Vector3(1.08, 1.06, 1.1)
+mass = 1550.0
+center_of_mass_height = 0.46
+front_weight_ratio = 0.53
+wheelbase = 2.85
+track_width = 1.72
+inertia = Vector3(2500, 2700, 720)
+max_torque = 560.0
+max_rpm = 6400.0
+upshift_rpm = Vector2(3300, 6100)
+downshift_rpm = Vector2(1500, 3500)
+engine_inertia = 0.2
+final_drive = 3.3
+brake_force = 21000.0
+handbrake_force = 15000.0
+wheel_radius = 0.36
+wheel_inertia = 1.8
+front_grip = 1.07
+rear_grip = 1.2
+drag_coefficient = 0.47
+downforce_coefficient = 0.7
+torque_curve = SubResource("torque")

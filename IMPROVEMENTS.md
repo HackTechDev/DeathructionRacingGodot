@@ -17,7 +17,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [ ] **6. Menu principal** (effort moyen) : choix du circuit, du nombre de tours et de la difficulté.
 - [ ] **7. Autres circuits** (effort faible) : copier `scenes/track.tscn` et modifier la courbe `Centerline`.
-- [ ] **8. Plusieurs voitures** (effort moyen) : légère, puissante, à traction avant. Aujourd'hui, toutes partagent `resources/default_car.tres` et la propulsion arrière est fixée dans le code.
+- [x] **8. Plusieurs voitures** (effort moyen) : légère, puissante, à traction avant. Aujourd'hui, toutes partagent `resources/default_car.tres` et la propulsion arrière est fixée dans le code.
 
 ## Approfondir la conduite
 

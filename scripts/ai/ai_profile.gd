@@ -4,6 +4,8 @@ extends Resource
 
 @export var display_name: String = "IA"
 @export var color: Color = Color(0.1, 0.3, 0.8)
+## Voiture du pilote. Vide = celle de la scène.
+@export var car: CarSpecs
 
 @export_group("Niveau")
 ## Part de l'adhérence utilisée en virage.

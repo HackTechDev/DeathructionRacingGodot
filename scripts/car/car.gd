@@ -39,6 +39,7 @@ func _ready() -> void:
 	traction_control_enabled = specs.traction_control_enabled
 	mass = specs.mass
 	inertia = specs.inertia
+	_scale_body()
 	_align_body_to_center_of_mass()
 	_paint()
 
@@ -166,6 +167,20 @@ func _apply_aerodynamics() -> void:
 	var rear_z: float = -specs.wheelbase * specs.front_weight_ratio
 	apply_force(downforce * specs.front_downforce_ratio, global_basis.z * front_z)
 	apply_force(downforce * (1.0 - specs.front_downforce_ratio), global_basis.z * rear_z)
+
+
+func _scale_body() -> void:
+	($Body as Node3D).scale = specs.body_scale
+	for part: String in ["Body/Paint/Wing", "Body/WingPosts"]:
+		(get_node(part) as Node3D).visible = specs.has_wing
+	for child: Node in get_children():
+		var collision: CollisionShape3D = child as CollisionShape3D
+		if collision:
+			# Copie : la forme est partagée entre toutes les voitures.
+			var box: BoxShape3D = collision.shape.duplicate()
+			box.size *= specs.body_scale
+			collision.shape = box
+			collision.position *= specs.body_scale
 
 
 ## Dans la scène, la carrosserie est posée au sol et centrée entre les essieux.

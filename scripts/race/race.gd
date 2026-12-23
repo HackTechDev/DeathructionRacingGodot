@@ -92,14 +92,15 @@ func _restart() -> void:
 
 
 func _add_player(slot: int) -> void:
-	_player_tracker = _add_car(slot, config.player_name, config.player_color)
+	_player_tracker = _add_car(
+			slot, config.player_name, config.player_color, config.player_car)
 	player_car = _player_tracker.car
 	_autopilot = _create_ai(_player_tracker, AIProfile.new())
 	_take_control(_player_tracker, _player)
 
 
 func _add_opponent(slot: int, profile: AIProfile) -> void:
-	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.color)
+	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.color, profile.car)
 	_take_control(tracker, _create_ai(tracker, profile))
 
 
@@ -110,10 +111,12 @@ func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
 	return ai
 
 
-func _add_car(slot: int, driver_name: String, color: Color) -> LapTracker:
+func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> LapTracker:
 	var car: Car = car_scene.instantiate()
 	car.driver_name = driver_name
 	car.body_color = color
+	if specs:
+		car.specs = specs
 	add_child(car)
 	_cars.append(car)
 	car.place_at(track.grid_transform(slot))

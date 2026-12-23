@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/car/car.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/car/car_wheel.gd" id="2"]
-[ext_resource type="Resource" path="res://resources/default_car.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/cars/sprint.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="glass"]
 albedo_color = Color(0.05, 0.07, 0.1, 1)

@@ -2,6 +2,13 @@ class_name CarSpecs
 extends Resource
 ## Tous les réglages physiques d'une voiture. Unités SI sauf mention contraire.
 
+@export_group("Présentation")
+@export var display_name: String = "Voiture"
+@export_multiline var description: String = ""
+## Échelle de la carrosserie et de ses collisions. Les essieux se règlent dans Châssis.
+@export var body_scale: Vector3 = Vector3.ONE
+@export var has_wing: bool = true
+
 @export_group("Châssis")
 @export_range(500.0, 3000.0, 10.0, "suffix:kg") var mass: float = 1200.0
 ## Hauteur du centre de gravité au-dessus du sol. Plus bas = moins de roulis.

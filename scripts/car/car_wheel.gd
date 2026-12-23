@@ -84,7 +84,10 @@ func setup(specs: CarSpecs) -> void:
 	_tire_grip = specs.front_grip if is_front else specs.rear_grip
 	grip = _tire_grip
 	wheel_friction_slip = grip
-	var tire_mesh: CylinderMesh = ($Tire as MeshInstance3D).mesh
+	# Copie : le maillage est partagé entre toutes les voitures.
+	var tire: MeshInstance3D = $Tire
+	var tire_mesh: CylinderMesh = tire.mesh.duplicate()
+	tire.mesh = tire_mesh
 	tire_mesh.top_radius = specs.wheel_radius
 	tire_mesh.bottom_radius = specs.wheel_radius
 
