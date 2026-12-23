@@ -4,6 +4,8 @@ Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en G
 
 Tous les visuels sont des formes simples générées dans Godot : le projet n'utilise aucun asset externe.
 
+![Trois voitures dans le premier virage, avec le HUD et la mini-carte](docs/capture.png)
+
 ## Lancer le jeu
 
 Il faut [Godot 4.7](https://godotengine.org/download) ou plus récent, en version standard (sans .NET).
@@ -57,3 +59,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - `scripts/` : code, réparti entre voiture, commandes, IA, circuit, course et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
+
+## Licence
+
+Distribué sous [licence MIT](LICENSE).
