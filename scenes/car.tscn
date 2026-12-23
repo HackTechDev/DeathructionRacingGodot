@@ -1,7 +1,9 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/car/car.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/car/car_wheel.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/effects/tire_smoke.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/tire_puff.tscn" id="5"]
 [ext_resource type="Resource" path="res://resources/cars/sprint.tres" id="3"]
 
 [sub_resource type="StandardMaterial3D" id="glass"]
@@ -241,3 +243,7 @@ mesh = SubResource("spoke")
 [node name="SpokeB" type="MeshInstance3D" parent="WheelRearRight"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 mesh = SubResource("spoke")
+
+[node name="TireSmoke" type="Node" parent="."]
+script = ExtResource("4")
+puff_scene = ExtResource("5")

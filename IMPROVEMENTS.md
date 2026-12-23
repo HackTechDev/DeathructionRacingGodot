@@ -5,7 +5,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## À faire en premier
 
 - [ ] **1. Son** (effort moyen) : moteur lié au régime, crissement des pneus, chocs. Peut être synthétisé dans Godot, donc sans asset externe.
-- [ ] **2. Traces de pneus et fumée** (effort faible) : rendre la glisse visible. `CarWheel` connaît déjà le glissement de chaque roue.
+- [x] **2. Traces de pneus et fumée** (effort faible) : rendre la glisse visible. `CarWheel` connaît déjà le glissement de chaque roue.
 - [ ] **3. Voiture fantôme et records sauvegardés** (effort moyen) : rejouer contre son meilleur tour.
 
 ## Donner son identité au jeu

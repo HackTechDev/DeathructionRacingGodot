@@ -8,6 +8,7 @@ const MARKER_COUNT: int = 9
 
 @onready var _car: Car = $Car
 @onready var _player: PlayerController = $PlayerController
+@onready var _skid_marks: SkidMarks = $SkidMarks
 @onready var _spawn: Marker3D = $Spawn
 
 
@@ -19,6 +20,10 @@ func _ready() -> void:
 		_add_post(Vector3(25.0, 0.0, 30.0 + i * CONE_SPACING), Color(1.0, 0.45, 0.05), 0.9)
 	for i: int in MARKER_COUNT:
 		_add_post(Vector3(-8.0, 0.0, i * MARKER_SPACING), Color(0.95, 0.95, 0.95), 1.6)
+
+
+func _physics_process(_delta: float) -> void:
+	_skid_marks.track(_car)
 
 
 ## Redresse la voiture sur place, en gardant son cap.

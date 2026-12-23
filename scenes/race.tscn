@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/race/race.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/default_race.tres" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/race/countdown.gd" id="9"]
 [ext_resource type="PackedScene" path="res://ui/results_screen.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="11"]
+[ext_resource type="Script" path="res://scripts/effects/skid_marks.gd" id="12"]
 
 [node name="Race" type="Node3D"]
 script = ExtResource("1")
@@ -21,6 +22,9 @@ car_scene = ExtResource("3")
 
 [node name="PlayerController" type="Node" parent="."]
 script = ExtResource("4")
+
+[node name="SkidMarks" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("12")
 
 [node name="Countdown" type="Node" parent="."]
 script = ExtResource("9")

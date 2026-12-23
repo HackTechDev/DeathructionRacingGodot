@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_ground.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/car.tscn" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/camera/chase_camera.gd" id="4"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="6"]
+
+[ext_resource type="Script" path="res://scripts/effects/skid_marks.gd" id="7"]
 
 [sub_resource type="Shader" id="grid_shader"]
 code = "shader_type spatial;
@@ -77,6 +79,9 @@ mesh = SubResource("wall_mesh")
 
 [node name="Shape" type="CollisionShape3D" parent="WallRight"]
 shape = SubResource("wall_shape")
+
+[node name="SkidMarks" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("7")
 
 [node name="Spawn" type="Marker3D" parent="."]
 

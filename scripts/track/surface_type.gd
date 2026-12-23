@@ -8,3 +8,7 @@ extends Resource
 @export_range(0.05, 1.5, 0.01) var grip: float = 1.0
 ## Multiplie la résistance au roulement.
 @export_range(0.0, 30.0, 0.1) var rolling_resistance: float = 1.0
+@export_group("Effets")
+## Couleur des traces laissées par un pneu qui glisse.
+@export var mark_color: Color = Color(0.02, 0.02, 0.02)
+@export var smoke_color: Color = Color(0.85, 0.85, 0.87)

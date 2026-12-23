@@ -26,6 +26,7 @@ var _autopilot: AIController
 @onready var _camera: ChaseCamera = $ChaseCamera
 @onready var _hud: Hud = $Hud
 @onready var _debug_overlay: DebugOverlay = $DebugOverlay
+@onready var _skid_marks: SkidMarks = $SkidMarks
 @onready var _countdown: Countdown = $Countdown
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
@@ -54,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
 	Slipstream.update(_cars)
+	for car: Car in _cars:
+		_skid_marks.track(car)
 	var ranked: Array[LapTracker] = Standings.ranked(trackers)
 	_hud.set_standings(ranked)
 	if phase == Phase.FINISHED:
