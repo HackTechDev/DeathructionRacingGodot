@@ -81,6 +81,11 @@ func wrecks_text() -> String:
 	return str(_wreck_count)
 
 
+## Vrai si la partie finie est gagnée. Les modes de survie n'ont pas de vainqueur.
+func is_victory() -> bool:
+	return false
+
+
 ## Résultat du joueur, comparé au record.
 func score() -> float:
 	return elapsed

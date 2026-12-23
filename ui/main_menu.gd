@@ -72,6 +72,7 @@ var _arena_names: PackedStringArray = []
 @onready var _options: OptionsScreen = $OptionsScreen
 @onready var _setup_screen: SetupScreen = $SetupScreen
 @onready var _workshop: WorkshopScreen = $WorkshopScreen
+@onready var _stats_screen: StatsScreen = $StatsScreen
 @onready var _interface: CanvasLayer = $Interface
 
 
@@ -109,6 +110,8 @@ func _ready() -> void:
 	_workshop.closed.connect(func() -> void:
 		_interface.show()
 		_start_button.grab_focus())
+	(%StatsButton as Button).pressed.connect(_stats_screen.open)
+	_stats_screen.closed.connect(_start_button.grab_focus)
 	(%OptionsButton as Button).pressed.connect(_options.open)
 	_options.closed.connect(_start_button.grab_focus)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)

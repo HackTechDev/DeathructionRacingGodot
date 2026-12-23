@@ -51,6 +51,10 @@ func create_pilot() -> ArenaPilot:
 	return BrawlerController.new()
 
 
+func is_victory() -> bool:
+	return _player not in _losers
+
+
 func start_text() -> String:
 	return "Chacun pour soi !"
 

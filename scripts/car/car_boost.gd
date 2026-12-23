@@ -4,6 +4,7 @@ extends Node3D
 
 ## Les flammes du turbo s'allument ou s'éteignent.
 signal flame_changed
+signal jumped
 
 ## Réserve nécessaire pour rallumer un turbo vidé.
 const RESTART_CHARGE: float = 0.25
@@ -103,6 +104,7 @@ func _update_jump(is_pressed: bool, delta: float) -> void:
 		jump_charge = 0.0
 		_is_jumping = true
 		_car.linear_velocity += Vector3.UP * _car.specs.jump_speed
+		jumped.emit()
 	elif _is_jumping:
 		if grounded > 0 and jump_charge * _car.specs.jump_recharge_time > 0.3:
 			_is_jumping = false

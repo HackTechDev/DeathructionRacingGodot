@@ -43,6 +43,7 @@ var _recorder: ReplayRecorder
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _replay: ReplayPlayer = $Replay
 @onready var _ambience: Ambience = $Ambience
+@onready var _stats: StatsTracker = $StatsTracker
 
 
 func _ready() -> void:
@@ -81,6 +82,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _connect_signals() -> void:
+	_stats.unlocked.connect(_on_achievement)
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start)
 	_rules.announced.connect(_hud.show_message)
@@ -99,6 +101,7 @@ func _connect_signals() -> void:
 func _start() -> void:
 	phase = Phase.PLAYING
 	_ambience.start()
+	_stats.start(player_car)
 	_hud.show_countdown(0, _rules.start_text())
 	for car: Car in _cars:
 		car.is_held = false
@@ -109,11 +112,16 @@ func _add_opponent() -> Car:
 	var profile: AIProfile = config.opponents[_opponents.size()]
 	var car: Car = _add_car(_cars.size(), profile.display_name, profile.livery(), profile.car)
 	_opponents.append(car)
+	_stats.watch(car)
 	var pilot: ArenaPilot = _rules.create_pilot()
 	car.add_child(pilot)
 	pilot.setup(player_car, _cars, arena, profile)
 	_take_control(car, pilot)
 	return car
+
+
+func _on_achievement(achievement: Achievement) -> void:
+	_hud.show_message("Succès !\n%s" % achievement.title)
 
 
 func _on_opponent_needed() -> void:
@@ -161,10 +169,12 @@ func _finish(title: String, counts: bool) -> void:
 	var note: String = "%s : %s" % [_rules.score_name(), _rules.format_score(score)]
 	if counts and _rules.is_better(score, _record):
 		ArenaRecords.save_score(_record_section(), _record_key(), score)
+		_stats.count_record()
 		note = "Nouveau record : %s" % _rules.format_score(score)
 	elif is_finite(_record):
 		note += "   (record : %s)" % _rules.format_score(_record)
 	_results.show_note(note)
+	_stats.finish(_rules.is_victory())
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_ambience.stop()

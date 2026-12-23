@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/camera/wreck_camera.gd" id="wreck"]
 [ext_resource type="PackedScene" path="res://scenes/replay.tscn" id="replay"]
 [ext_resource type="PackedScene" path="res://scenes/ambience.tscn" id="ambience"]
+[ext_resource type="Script" path="res://scripts/stats/stats_tracker.gd" id="stats"]
 
 [node name="ArenaMatch" type="Node3D"]
 script = ExtResource("1")
@@ -66,3 +67,6 @@ script = ExtResource("wreck")
 [node name="Replay" parent="." instance=ExtResource("replay")]
 
 [node name="Ambience" parent="." instance=ExtResource("ambience")]
+
+[node name="StatsTracker" type="Node" parent="."]
+script = ExtResource("stats")

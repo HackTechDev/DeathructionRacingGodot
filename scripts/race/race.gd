@@ -44,6 +44,7 @@ var _autopilot: AIController
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _replay: ReplayPlayer = $Replay
 @onready var _ambience: Ambience = $Ambience
+@onready var _stats: StatsTracker = $StatsTracker
 
 
 func _ready() -> void:
@@ -72,6 +73,8 @@ func _ready() -> void:
 		_wreck_camera.watch(car)
 		_recorder.watch(car)
 		_ambience.watch(car)
+		if car != player_car:
+			_stats.watch(car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
@@ -101,6 +104,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _connect_signals() -> void:
+	_stats.unlocked.connect(_on_achievement)
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
@@ -121,12 +125,18 @@ func _connect_signals() -> void:
 func _start_race() -> void:
 	phase = Phase.RACING
 	_ambience.start()
+	_stats.start(player_car)
 	_hud.show_countdown(0)
 	for tracker: LapTracker in trackers:
 		tracker.car.is_held = false
 
 
+func _on_achievement(achievement: Achievement) -> void:
+	_hud.show_message("Succès !\n%s" % achievement.title)
+
+
 func _on_record_beaten(lap_time: float) -> void:
+	_stats.count_record()
 	_hud.show_message("Nouveau record !\n%s" % TimeFormat.lap(lap_time))
 	_results.show_note("Nouveau record du tour : %s" % TimeFormat.lap(lap_time))
 
@@ -153,6 +163,8 @@ func _on_player_finished(_total_time: float) -> void:
 ## La course du joueur est terminée ; les autres continuent derrière les résultats.
 func _end_race() -> void:
 	phase = Phase.FINISHED
+	# Seul en piste, finir premier n'est pas une victoire.
+	_stats.finish(trackers.size() > 1 and _mode.ranked()[0] == _player_tracker)
 	_take_control(_player_tracker, _autopilot)
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false

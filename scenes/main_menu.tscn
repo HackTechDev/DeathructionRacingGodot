@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
 [ext_resource type="PackedScene" path="res://ui/setup_screen.tscn" id="setup"]
 [ext_resource type="PackedScene" path="res://ui/workshop_screen.tscn" id="workshop"]
+[ext_resource type="PackedScene" path="res://ui/stats_screen.tscn" id="stats"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
@@ -162,6 +163,12 @@ text = "Démarrer"
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="StatsButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Succès"
+
 [node name="OptionsButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -281,3 +288,5 @@ text = "Réglages"
 script = ExtResource("music")
 tune = 0
 level = -7.0
+
+[node name="StatsScreen" parent="." instance=ExtResource("stats")]

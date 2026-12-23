@@ -20,6 +20,10 @@ func create_pilot() -> ArenaPilot:
 	return EvaderController.new()
 
 
+func is_victory() -> bool:
+	return _wreck_count == _opponents.size()
+
+
 func start_text() -> String:
 	return "Cassez tout !"
 
