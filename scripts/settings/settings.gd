@@ -32,7 +32,8 @@ const QUALITY_GROUP: StringName = &"graphics_quality"
 static var volumes: Dictionary[String, int] = {
 	"master": 10, "engines": 10, "effects": 10, "music": 6,
 }
-static var quality: Quality = Quality.MEDIUM
+## Un navigateur dessine bien plus lentement : il part de la qualité basse.
+static var quality: Quality = Quality.LOW if OS.has_feature("web") else Quality.MEDIUM
 static var is_fullscreen: bool = false
 static var has_vsync: bool = true
 
@@ -140,7 +141,8 @@ static func key_name(event: InputEventKey) -> String:
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.key_label
 	if event.physical_keycode != KEY_NONE:
 		key = event.physical_keycode
-		if DisplayServer.get_name() != "headless":
+		# Un navigateur ne dit pas ce qui est gravé sur les touches.
+		if DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 			key = DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
 	var text: String = OS.get_keycode_string(key)
 	return KEY_NAMES.get(text, text)

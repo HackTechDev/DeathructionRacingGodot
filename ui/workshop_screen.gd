@@ -24,6 +24,11 @@ func _ready() -> void:
 	_stripe_tint_row.options = CarLivery.TINT_NAMES
 	_rim_row.options = CarLivery.TINT_NAMES
 	_number_box.max_value = CarLivery.MAX_NUMBER
+	# Le moteur de rendu du web n'affiche pas les décalcomanies.
+	var has_decals: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	_stripe_row.visible = has_decals
+	_stripe_tint_row.visible = has_decals
+	(%NumberBox.get_parent() as Control).visible = has_decals
 	for slider: HSlider in _sliders:
 		slider.value_changed.connect(_on_changed.unbind(1))
 	for row: OptionRow in [_stripe_row, _stripe_tint_row, _rim_row] as Array[OptionRow]:

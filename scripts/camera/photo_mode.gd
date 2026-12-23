@@ -130,12 +130,26 @@ func _take_photo() -> void:
 	# Le mode a pu être fermé pendant l'attente.
 	if is_processing():
 		_screen.show()
-	var path: String = _new_path()
-	var error: Error = image.save_png(path)
-	_help.text = "Photo enregistrée :\n%s" % path if error == OK \
-			else "Photo non enregistrée : %s" % error_string(error)
+	_help.text = _download(image) if OS.has_feature("web") else _save(image)
 	_flash.modulate.a = 0.8
 	create_tween().tween_property(_flash, ^"modulate:a", 0.0, 0.35)
+
+
+func _save(image: Image) -> String:
+	var path: String = _new_path()
+	var error: Error = image.save_png(path)
+	return "Photo enregistrée :\n%s" % path if error == OK \
+			else "Photo non enregistrée : %s" % error_string(error)
+
+
+func _download(image: Image) -> String:
+	JavaScriptBridge.download_buffer(image.save_png_to_buffer(), _file_name(), "image/png")
+	return "Photo envoyée au navigateur :\nvoir les téléchargements"
+
+
+func _file_name() -> String:
+	var stamp: String = Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
+	return "photo_%s_%03d.png" % [stamp, Time.get_ticks_msec() % 1000]
 
 
 ## Dans le dossier Images, sinon dans les données du jeu.
@@ -145,5 +159,4 @@ func _new_path() -> String:
 	if not folder or DirAccess.make_dir_recursive_absolute(folder) != OK:
 		folder = ProjectSettings.globalize_path("user://photos")
 		DirAccess.make_dir_recursive_absolute(folder)
-	var stamp: String = Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
-	return folder.path_join("photo_%s_%03d.png" % [stamp, Time.get_ticks_msec() % 1000])
+	return folder.path_join(_file_name())

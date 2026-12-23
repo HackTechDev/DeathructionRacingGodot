@@ -138,13 +138,33 @@ Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans 
 2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur, celle de l'équipement et la liste des pièces ajoutées qui peuvent s'arracher.
 3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
 
-## Exporter pour Linux
+## Exporter le jeu
+
+Les modèles d'exportation de votre version de Godot doivent être installés (Éditeur > Gérer les modèles d'exportation). `GODOT` est inutile si `godot` est dans le PATH. Avec `--debug`, les scripts exportent une version de débogage.
+
+### Linux
 
 ```sh
 GODOT=/chemin/vers/godot tools/export_linux.sh
 ```
 
-Le script crée dans `export/linux/` un exécutable autonome et une archive à partager, après avoir vérifié que le jeu démarre. `GODOT` est inutile si `godot` est dans le PATH. Les modèles d'exportation de votre version de Godot doivent être installés (Éditeur > Gérer les modèles d'exportation). `--debug` exporte une version de débogage.
+Le script crée dans `export/linux/` un exécutable autonome et une archive à partager, après avoir vérifié que le jeu démarre.
+
+### Web
+
+```sh
+GODOT=/chemin/vers/godot tools/export_web.sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory export/web/DeathructionRacing
+```
+
+Ouvrez ensuite http://localhost:8000 : un navigateur refuse de lancer le jeu directement depuis le disque. Le script crée dans `export/web/` un dossier à héberger et une archive zip prête pour itch.io. Aucun réglage particulier du serveur n'est nécessaire.
+
+Différences avec la version Linux :
+
+- Le jeu est plus lent : il démarre en qualité graphique basse. Sur un ordinateur modeste, une course à trois voitures reste fluide ; les arènes et les courses à six passent au ralenti.
+- Les bandes et les numéros des voitures ne s'affichent pas.
+- Les photos arrivent dans les téléchargements du navigateur.
+- Records et options restent dans le navigateur, et disparaissent si l'on efface ses données.
 
 ## Organisation
 

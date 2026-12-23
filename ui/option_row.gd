@@ -4,6 +4,9 @@ extends Button
 
 signal option_changed(index: int)
 
+## Les triangles viennent d'une police du système, absente dans un navigateur.
+static var _format: String = "%s      ‹  %s  ›" if OS.has_feature("web") else "%s      ◀  %s  ▶"
+
 @export var title: String = ""
 @export var options: PackedStringArray = []: set = _set_options
 
@@ -46,7 +49,7 @@ func _refresh() -> void:
 		text = "%s      %s" % [title, locked_text]
 		return
 	var value: String = options[selected] if selected < options.size() else ""
-	text = "%s      ◀  %s  ▶" % [title, value]
+	text = _format % [title, value]
 
 
 func _set_options(value: PackedStringArray) -> void:

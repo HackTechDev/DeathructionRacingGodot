@@ -115,6 +115,8 @@ func _ready() -> void:
 	(%OptionsButton as Button).pressed.connect(_options.open)
 	_options.closed.connect(_start_button.grab_focus)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
+	# Un jeu ne peut pas fermer l'onglet du navigateur.
+	(%QuitButton as Button).visible = not OS.has_feature("web")
 	_start_button.grab_focus()
 
 

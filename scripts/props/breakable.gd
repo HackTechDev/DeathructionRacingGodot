@@ -16,6 +16,8 @@ const PIECE_LIFETIME: float = 8.0
 const SOUND_RANGE: float = 120.0
 ## Écart horizontal sous lequel un objet plus haut est posé sur celui-ci (m).
 const STACK_REACH: float = 1.0
+## Distance au-delà de laquelle l'objet n'est plus dessiné en qualité basse (m).
+const LOW_QUALITY_RANGE: float = 70.0
 
 ## Vitesse perdue par la voiture. Sous 1 m/s, le choc n'abîme pas la tôle.
 @export_range(0.0, 0.9, 0.05, "suffix:m/s") var slowdown: float = 0.5
@@ -30,7 +32,15 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group(GROUP)
+	add_to_group(Settings.QUALITY_GROUP)
+	apply_quality()
 	body_entered.connect(_on_body_entered)
+
+
+func apply_quality() -> void:
+	for piece: MeshInstance3D in pieces():
+		piece.visibility_range_end = LOW_QUALITY_RANGE \
+				if Settings.quality == Settings.Quality.LOW else 0.0
 
 
 ## Morceaux de l'objet intact.

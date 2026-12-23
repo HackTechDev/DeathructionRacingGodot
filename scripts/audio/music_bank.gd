@@ -1,7 +1,8 @@
 class_name MusicBank
 extends RefCounted
 ## Musiques en boucle, composées note par note. Le calcul prend environ une seconde : il
-## se fait à part, sans bloquer le jeu, et une seule fois par lancement.
+## se fait à part, sans bloquer le jeu, et une seule fois par lancement. Sur le web, qui
+## n'a pas de fils d'exécution, il avance un peu à chaque image.
 
 enum Tune { MENU, RACE }
 
@@ -20,6 +21,11 @@ const MENU_CHORDS: Array[Array] = [
 const RACE_RIFF: PackedInt32Array = [0, -1, 1, 2, -1, 1, 0, 2, -1, 0, 1, -1, 2, 1, -1, 2]
 const MENU_RIFF: PackedInt32Array = [0, -1, -1, 1, -1, -1, 2, -1, 1, -1, -1, 2, -1, -1, 1, -1]
 
+## Temps de calcul par image quand il n'y a pas de fils d'exécution (ms).
+const SLICE: int = 6
+
+static var _has_threads: bool = OS.has_feature("threads")
+static var _slice_start: int = 0
 static var _streams: Dictionary[int, AudioStreamWAV] = {}
 static var _tasks: Dictionary[int, int] = {}
 
@@ -29,16 +35,31 @@ static func request(tune: Tune) -> AudioStreamWAV:
 	if _streams.has(tune):
 		return _streams[tune]
 	if not _tasks.has(tune):
-		_tasks[tune] = WorkerThreadPool.add_task(_compose.bind(tune))
-	elif WorkerThreadPool.is_task_completed(_tasks[tune]):
+		if _has_threads:
+			_tasks[tune] = WorkerThreadPool.add_task(_compose.bind(tune))
+		else:
+			_tasks[tune] = 0
+			_compose(tune)
+	elif _has_threads and WorkerThreadPool.is_task_completed(_tasks[tune]):
 		WorkerThreadPool.wait_for_task_completion(_tasks[tune])
 		return _streams[tune]
 	return null
 
 
 static func _compose(tune: Tune) -> void:
-	var samples: PackedFloat32Array = _race() if tune == Tune.RACE else _menu()
+	var samples: PackedFloat32Array = await _race() if tune == Tune.RACE else await _menu()
 	_streams[tune] = SoundBank.to_stream(samples, true)
+	# Le menu laisse le temps de préparer la musique de la course.
+	if not _has_threads and tune == Tune.MENU:
+		request(Tune.RACE)
+
+
+## Rend la main au jeu si le calcul a assez duré. Sans effet dans un fil séparé.
+static func _breathe() -> void:
+	if _has_threads or Time.get_ticks_msec() - _slice_start < SLICE:
+		return
+	await (Engine.get_main_loop() as SceneTree).process_frame
+	_slice_start = Time.get_ticks_msec()
 
 
 static func _race() -> PackedFloat32Array:
@@ -53,6 +74,7 @@ static func _race() -> PackedFloat32Array:
 		var chord: Array = RACE_CHORDS[bar % RACE_CHORDS.size()]
 		var bass: PackedFloat32Array = _pluck(chord[0] as int, 0.19, 9.0, 6)
 		for step: int in 16:
+			await _breathe()
 			var at: int = start + floori(step * beat / 4.0)
 			if step % 4 == 0:
 				_add(mix, kick, at, 0.9)
@@ -63,9 +85,9 @@ static func _race() -> PackedFloat32Array:
 				_add(mix, bass, at, 0.5)
 		# La seconde moitié ajoute la mélodie.
 		if bar >= RACE_CHORDS.size():
-			_add_riff(mix, start, beat, chord, RACE_RIFF, 24, 0.2)
+			await _add_riff(mix, start, beat, chord, RACE_RIFF, 24, 0.2)
 		else:
-			_add_riff(mix, start, beat, chord, MENU_RIFF, 12, 0.16)
+			await _add_riff(mix, start, beat, chord, MENU_RIFF, 12, 0.16)
 	return mix
 
 
@@ -77,10 +99,12 @@ static func _menu() -> PackedFloat32Array:
 		var start: int = bar * BEATS_PER_BAR * beat
 		var chord: Array = MENU_CHORDS[bar % MENU_CHORDS.size()]
 		for note: int in chord:
+			await _breathe()
 			_add(mix, _pad(note + 12, float(beat) * BEATS_PER_BAR / RATE), start, 0.16)
 		for half: int in 2:
+			await _breathe()
 			_add(mix, _pluck(chord[0] as int, 0.9, 3.0, 3), start + half * beat * 2, 0.4)
-		_add_riff(mix, start, beat, chord, MENU_RIFF, 24, 0.14 if bar < 4 else 0.2)
+		await _add_riff(mix, start, beat, chord, MENU_RIFF, 24, 0.14 if bar < 4 else 0.2)
 	return mix
 
 
@@ -90,9 +114,11 @@ static func _add_riff(
 ) -> void:
 	var notes: Array[PackedFloat32Array] = []
 	for note: int in chord:
+		await _breathe()
 		notes.append(_pluck(note + transpose, 0.3, 10.0, 4))
 	for step: int in riff.size():
 		if riff[step] >= 0:
+			await _breathe()
 			_add(mix, notes[riff[step]], start + floori(step * beat / 4.0), gain)
 
 
