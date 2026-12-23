@@ -1,6 +1,6 @@
 class_name CarWreckage
 extends Node
-## Aspect des dégâts : tôle froissée, pièces qui se détachent, fumée du moteur.
+## Aspect des dégâts : pièces déplacées, puis détachées, fumée du moteur.
 ## Enfant d'une voiture.
 
 ## Pièces de chaque zone, dans l'ordre de CarDamage.Zone, avec les dégâts qui les arrachent.
@@ -42,8 +42,8 @@ const WORLD_LAYER: int = 1
 const DEBRIS_MASS: float = 8.0
 const DEBRIS_LIFETIME: float = 10.0
 ## Déplacement et rotation maximaux d'une pièce encore attachée.
-const MAX_DENT: float = 0.14
-const MAX_TWIST: float = 0.3
+const MAX_DENT: float = 0.06
+const MAX_TWIST: float = 0.16
 const SMOKE_START: float = 0.5
 const SMOKE_COLOR: Color = Color(0.12, 0.12, 0.13)
 

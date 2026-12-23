@@ -60,6 +60,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var damage: CarDamage = $CarDamage
 @onready var wheel_loss: CarWheelLoss = $CarWheelLoss
 @onready var wreckage: CarWreckage = $CarWreckage
+@onready var crumple: CarCrumple = $CarCrumple
 @onready var fire: CarFire = $CarFire
 
 

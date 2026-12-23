@@ -37,6 +37,7 @@ var _spark_timer: float = 0.0
 var _spark_place: Vector3
 
 @onready var _car: Car = get_parent()
+@onready var _crumple: CarCrumple = $"../CarCrumple"
 @onready var _paint: Node3D = $"../Body/Paint"
 @onready var _sparks: GPUParticles3D = $Sparks
 
@@ -120,7 +121,7 @@ func _find_part(direction: Vector3) -> MeshInstance3D:
 
 ## Pose d'une rayure sur la face inclinée d'une pièce, dans le repère de celle-ci.
 func _place_on(part: MeshInstance3D, direction: Vector3) -> Transform3D:
-	var box: TaperedBoxMesh = part.mesh as TaperedBoxMesh
+	var box: TaperedBoxMesh = _crumple.original_mesh(part) as TaperedBoxMesh
 	var is_side: bool = direction.x != 0.0
 	var side: float = direction.x + direction.z
 	var ratio: float = randf_range(0.08, 0.92)
@@ -147,7 +148,8 @@ func _place_on(part: MeshInstance3D, direction: Vector3) -> Transform3D:
 			normal * RELIEF, tilt * up * width, tilt * normal.cross(up) * length)
 	var place: Vector3 = direction.abs() * out + axis * along
 	place.y = (ratio - 0.5) * box.height
-	return Transform3D(basis, place)
+	# Sur une tôle déjà froissée, la rayure suit le creux.
+	return Transform3D(basis, place + _crumple.offset_at(part, place))
 
 
 func _clear() -> void:

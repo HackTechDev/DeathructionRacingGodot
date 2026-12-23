@@ -16,8 +16,8 @@ const FACE_CORNERS: PackedInt32Array = [
 
 func _create_mesh_array() -> Array:
 	var corners: PackedVector3Array = []
-	corners.append_array(_ring(bottom_size, Vector2.ZERO, -height * 0.5))
-	corners.append_array(_ring(top_size, top_offset, height * 0.5))
+	corners.append_array(ring(bottom_size, Vector2.ZERO, -height * 0.5))
+	corners.append_array(ring(top_size, top_offset, height * 0.5))
 	var vertices: PackedVector3Array = []
 	var normals: PackedVector3Array = []
 	var tangents: PackedFloat32Array = []
@@ -47,7 +47,8 @@ func _create_mesh_array() -> Array:
 	return arrays
 
 
-func _ring(size: Vector2, offset: Vector2, y: float) -> PackedVector3Array:
+## Quatre coins d'un rectangle horizontal.
+static func ring(size: Vector2, offset: Vector2, y: float) -> PackedVector3Array:
 	var half: Vector2 = size * 0.5
 	return [
 		Vector3(offset.x - half.x, y, offset.y - half.y),

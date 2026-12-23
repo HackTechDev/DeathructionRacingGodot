@@ -22,6 +22,7 @@ var _change_times: PackedInt32Array = []
 var _changes: Array[Dictionary] = []
 var _look: Dictionary = {}
 var _is_dirty: bool = true
+var _panel_keys: Dictionary[MeshInstance3D, NodePath] = {}
 
 ## Lecture : changements déjà appliqués, et état à rétablir ensuite.
 var _applied: int = 0
@@ -140,6 +141,8 @@ func _read_look() -> Dictionary:
 	var look: Dictionary = {}
 	for part: MeshInstance3D in car.wreckage.parts():
 		look[part] = [part.transform, part.visible]
+	for panel: MeshInstance3D in car.crumple.panels():
+		look[_panel_key(panel)] = car.crumple.state_of(panel)
 	look[&"visible"] = car.visible
 	look[&"color"] = car.paint_color
 	look[&"smoke"] = car.wreckage.is_smoking()
@@ -149,10 +152,19 @@ func _read_look() -> Dictionary:
 	return look
 
 
+## La tôle d'un panneau change plus souvent que sa pose : elle est rangée à part.
+func _panel_key(panel: MeshInstance3D) -> NodePath:
+	if not _panel_keys.has(panel):
+		_panel_keys[panel] = car.get_path_to(panel)
+	return _panel_keys[panel]
+
+
 func _apply_look(look: Dictionary) -> void:
 	for key: Variant in look:
 		if key is int:
 			car.wheels[key].show_parts(look[key])
+		elif key is NodePath:
+			car.crumple.show_state(car.get_node(key), look[key])
 		elif key is StringName:
 			_apply_property(key, look[key])
 		else:
