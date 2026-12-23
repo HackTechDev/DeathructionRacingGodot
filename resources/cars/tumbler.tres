@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bodies/blinde.tscn" id="2"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(0.35, 0.85), 0.9, 0.9, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.78), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+body_scene = ExtResource("2")
+display_name = "Tumbler"
+description = "Blindé à turbine : énorme, puissant et presque indestructible, mais pataud."
+body_scale = Vector3(1.22, 1.0, 1.1)
+has_wing = false
+mass = 2400.0
+center_of_mass_height = 0.5
+front_weight_ratio = 0.46
+wheelbase = 2.95
+track_width = 2.05
+inertia = Vector3(4200, 4600, 1500)
+engine_sound_pitch = 0.55
+fragility = 0.014
+impact_tolerance = 3.0
+side_weakness = 1.4
+max_torque = 900.0
+max_rpm = 6000.0
+upshift_rpm = Vector2(3100, 5700)
+downshift_rpm = Vector2(1400, 3300)
+engine_inertia = 0.28
+differential_lock = 700.0
+final_drive = 3.6
+brake_force = 32000.0
+front_brake_ratio = 0.55
+handbrake_force = 24000.0
+wheel_radius = 0.46
+tire_width = Vector2(0.36, 0.62)
+wheel_inertia = 4.0
+suspension_rest_length = 0.32
+suspension_travel = 0.24
+front_stiffness = 42.0
+rear_stiffness = 42.0
+front_grip = 1.03
+rear_grip = 1.16
+drag_coefficient = 0.85
+downforce_coefficient = 0.6
+torque_curve = SubResource("torque")

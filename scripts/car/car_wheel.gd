@@ -90,6 +90,10 @@ func setup(specs: CarSpecs) -> void:
 	tire.mesh = tire_mesh
 	tire_mesh.top_radius = specs.wheel_radius
 	tire_mesh.bottom_radius = specs.wheel_radius
+	var width: float = specs.tire_width.x if is_front else specs.tire_width.y
+	var stretch: Basis = Basis.from_scale(Vector3(width / tire_mesh.height, 1.0, 1.0))
+	for part: Node in get_children():
+		(part as Node3D).transform.basis = stretch * (part as Node3D).basis
 
 
 func reset() -> void:
