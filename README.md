@@ -4,14 +4,16 @@ Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en G
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
-![Course en mode Deathruction : peloton au contact dans le premier virage](docs/capture.png)
+![Course en mode Deathruction au coucher du soleil, dans le premier virage](docs/capture.png)
 
 | | |
 |---|---|
-| ![La Tumbler encerclée dans l'arène Ronde](docs/arene.jpg) | ![Arrivée aux stands du circuit Canyon](docs/stands.jpg) |
-| **Mode Proie :** la Tumbler face à toutes les autres | **Stands :** pneus neufs et réparations |
-| ![Course vue depuis l'habitacle](docs/habitacle.jpg) | ![Ralenti d'une voiture détruite, en feu contre le mur](docs/ralenti.jpg) |
-| **Vue habitacle :** le volant suit la direction | **Ralenti :** les meilleurs moments après l'arrivée |
+| ![La Tumbler, turbo allumé, fonce sur une voiture dans une arène](docs/arene.jpg) | ![Voiture à l'arrêt aux stands du circuit Canyon](docs/stands.jpg) |
+| **Démolition totale :** la Tumbler, turbo allumé | **Stands :** pneus neufs et réparations |
+| ![Course dans la brume vue depuis l'habitacle](docs/habitacle.jpg) | ![Ralenti d'une voiture en feu percutée par la Tumbler](docs/ralenti.jpg) |
+| **Vue habitacle :** dans la brume, sur un circuit aléatoire | **Ralenti :** les meilleurs moments après l'arrivée |
+| ![Menu principal avec le tracé d'un circuit aléatoire](docs/menu.jpg) | ![Atelier : couleur, bandes, jantes et numéro](docs/atelier.jpg) |
+| **Menu :** un numéro à partager pour chaque circuit aléatoire | **Atelier :** une décoration par voiture |
 
 ## Lancer le jeu
 
