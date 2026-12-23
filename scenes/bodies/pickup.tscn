@@ -166,6 +166,8 @@ material = ExtResource("mat_lamp")
 size = Vector3(0.16, 0.1, 0.05)
 
 [node name="Body" instance=ExtResource("base")]
+cockpit_eye = Vector3(0.32, 1.1, 0.0)
+hood_eye = Vector3(0, 1.12, 1.2)
 lift = 0.12
 cabin_size = Vector3(1.35, 0.55, 1.6)
 cabin_center = Vector3(0, 1.05, -0.05)

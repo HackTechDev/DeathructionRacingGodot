@@ -140,6 +140,9 @@ radial_segments = 10
 rings = 1
 
 [node name="Body" instance=ExtResource("base")]
+cockpit_eye = Vector3(0.28, 1.2, -0.15)
+hood_eye = Vector3(0, 1.05, 1.0)
+see_through_parts = PackedStringArray("SteeringWheel")
 lift = 0.14
 cabin_size = Vector3(1.2, 0.6, 1.5)
 cabin_center = Vector3(0, 1.05, -0.25)

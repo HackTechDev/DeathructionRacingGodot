@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/arena/arena_match.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/default_race.tres" id="2"]
@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/audio/countdown_beeps.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="14"]
 [ext_resource type="PackedScene" path="res://scenes/arenas/classique.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/cockpit.tscn" id="cockpit"]
+[ext_resource type="Script" path="res://scripts/camera/wreck_camera.gd" id="wreck"]
 
 [node name="ArenaMatch" type="Node3D"]
 script = ExtResource("1")
@@ -44,6 +46,12 @@ script = ExtResource("14")
 current = true
 far = 2000.0
 script = ExtResource("5")
+cockpit_scene = ExtResource("cockpit")
+
+[node name="WreckCamera" type="Camera3D" parent="."]
+far = 2000.0
+fov = 60.0
+script = ExtResource("wreck")
 
 [node name="ArenaHud" parent="." instance=ExtResource("8")]
 

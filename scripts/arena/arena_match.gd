@@ -30,6 +30,7 @@ var _record: float = INF
 
 @onready var _player: PlayerController = $PlayerController
 @onready var _camera: ChaseCamera = $ChaseCamera
+@onready var _wreck_camera: WreckCamera = $WreckCamera
 @onready var _hud: ArenaHud = $ArenaHud
 @onready var _debug_overlay: DebugOverlay = $DebugOverlay
 @onready var _skid_marks: SkidMarks = $SkidMarks
@@ -50,6 +51,7 @@ func _ready() -> void:
 		_add_opponent()
 	_rules.setup(player_car, _opponents)
 	_camera.follow(player_car)
+	_wreck_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.setup(arena, player_car, _opponents)
 	_record = ArenaRecords.load_score(_record_section(), _record_key())
@@ -118,6 +120,7 @@ func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> 
 		car.specs = specs
 	add_child(car)
 	_cars.append(car)
+	_wreck_camera.watch(car)
 	car.place_at(arena.spawn_transform(slot, config.car_count()))
 	car.is_held = true
 	return car

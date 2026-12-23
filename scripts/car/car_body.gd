@@ -8,6 +8,14 @@ extends Node3D
 ## Hauteur ajoutée sous la carrosserie et ses collisions (m).
 @export_range(0.0, 0.5, 0.01, "suffix:m") var lift: float = 0.0
 
+@export_group("Points de vue")
+## Yeux du conducteur, vue du capot, et regard vers l'arrière.
+@export var cockpit_eye: Vector3 = Vector3(0.3, 1.06, -0.15)
+@export var hood_eye: Vector3 = Vector3(0.0, 1.16, 0.95)
+@export var rear_eye: Vector3 = Vector3(0.0, 1.0, -2.25)
+## Pièces à effacer depuis l'habitacle, en plus du vitrage.
+@export var see_through_parts: PackedStringArray = []
+
 @export_group("Collision de l'habitacle")
 @export var cabin_size: Vector3 = Vector3(1.3, 0.45, 1.7)
 @export var cabin_center: Vector3 = Vector3(0.0, 1.02, -0.25)

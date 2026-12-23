@@ -29,6 +29,7 @@ var _autopilot: AIController
 
 @onready var _player: PlayerController = $PlayerController
 @onready var _camera: ChaseCamera = $ChaseCamera
+@onready var _wreck_camera: WreckCamera = $WreckCamera
 @onready var _hud: Hud = $Hud
 @onready var _debug_overlay: DebugOverlay = $DebugOverlay
 @onready var _skid_marks: SkidMarks = $SkidMarks
@@ -54,6 +55,9 @@ func _ready() -> void:
 	_mode.setup(trackers, _player_tracker)
 	_ghost_run.setup(_player_tracker, track, RecordBook.id_of(config.track_scene))
 	_camera.follow(player_car)
+	_wreck_camera.follow(player_car)
+	for car: Car in _cars:
+		_wreck_camera.watch(car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)

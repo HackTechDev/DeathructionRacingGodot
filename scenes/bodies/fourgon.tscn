@@ -107,6 +107,9 @@ top_offset = Vector2(0.015, 0.02)
 height = 0.86
 
 [node name="Body" instance=ExtResource("base")]
+cockpit_eye = Vector3(0.36, 1.32, 0.3)
+hood_eye = Vector3(0, 1.1, 1.65)
+rear_eye = Vector3(0, 1.3, -2.3)
 lift = 0.05
 cabin_size = Vector3(1.55, 0.95, 3.0)
 cabin_center = Vector3(0, 1.25, -0.55)
