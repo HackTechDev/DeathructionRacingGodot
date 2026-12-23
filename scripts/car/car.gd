@@ -34,6 +34,8 @@ const SCRAPE_INTERVAL: float = 0.25
 @export var specs: CarSpecs
 @export var body_color: Color = Color(0.8, 0.1, 0.1)
 
+## Bandes, numéro et jantes. À donner avant l'entrée dans la scène.
+var livery: CarLivery = CarLivery.new()
 var driver_name: String = ""
 var controller: CarController
 ## Voiture immobilisée aux freins, commandes ignorées (grille de départ).
@@ -71,6 +73,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var fire: CarFire = $CarFire
 @onready var boost: CarBoost = $CarBoost
 @onready var gun: CarGun = $CarGun
+@onready var _decals: CarDecals = $CarDecals
 
 
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
@@ -383,6 +386,19 @@ func _align_body_to_center_of_mass() -> void:
 			(child as Node3D).position += offset
 
 
+## Repeint la voiture, si elle n'est pas hors d'usage.
+func repaint(new_livery: CarLivery) -> void:
+	livery = new_livery
+	body_color = livery.color
+	paint_color = body_color
+	_show_livery()
+
+
+func _show_livery() -> void:
+	_decals.position = Vector3.ZERO
+	_decals.show_livery(livery, $Body as CarBody, wheels)
+
+
 func _paint() -> void:
 	_paint_material = StandardMaterial3D.new()
 	_paint_material.albedo_color = body_color
@@ -393,3 +409,6 @@ func _paint() -> void:
 		var part: MeshInstance3D = node
 		if not part.mesh.surface_get_material(0):
 			part.material_override = _paint_material
+	for node: Node in $Body/Paint.find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).layers |= CarDecals.PAINT_LAYER
+	_show_livery()

@@ -11,6 +11,11 @@ extends Node3D
 ## Moteur : départ de la fumée et du feu.
 @export var engine_position: Vector3 = Vector3(0.0, 0.85, 1.5)
 
+@export_group("Numéro")
+## Centre et diamètre du numéro peint sur le flanc gauche ; le droit est symétrique.
+@export var number_center: Vector3 = Vector3(0.75, 0.6, 0.5)
+@export_range(0.2, 1.2, 0.01, "suffix:m") var number_size: float = 0.46
+
 @export_group("Équipement")
 ## Sortie des flammes du turbo.
 @export var exhaust_position: Vector3 = Vector3(0.0, 0.5, -2.2)

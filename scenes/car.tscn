@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/car/car_crumple.gd" id="crumple"]
 [ext_resource type="PackedScene" path="res://scenes/car_boost.tscn" id="boost"]
 [ext_resource type="PackedScene" path="res://scenes/car_gun.tscn" id="gun"]
+[ext_resource type="Script" path="res://scripts/car/car_decals.gd" id="decals"]
 
 [sub_resource type="CylinderMesh" id="m45"]
 material = ExtResource("mat_rim")
@@ -308,3 +309,6 @@ script = ExtResource("loss")
 [node name="CarBoost" parent="." instance=ExtResource("boost")]
 
 [node name="CarGun" parent="." instance=ExtResource("gun")]
+
+[node name="CarDecals" type="Node3D" parent="."]
+script = ExtResource("decals")

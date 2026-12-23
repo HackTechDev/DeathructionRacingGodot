@@ -20,12 +20,13 @@ func show_sky(preset: SkyPreset) -> void:
 	($Environment as Daylight).apply(preset)
 
 
-func show_car(specs: CarSpecs, color: Color) -> void:
+func show_car(specs: CarSpecs, livery: CarLivery) -> void:
 	if _car:
 		_car.queue_free()
 	_car = car_scene.instantiate()
 	_car.specs = specs
-	_car.body_color = color
+	_car.livery = livery
+	_car.body_color = livery.color
 	_car.is_held = true
 	# Le menu reste silencieux.
 	_car.get_node("CarAudio").free()
@@ -33,3 +34,7 @@ func show_car(specs: CarSpecs, color: Color) -> void:
 	_car.place_at(Transform3D.IDENTITY)
 	# Recule la caméra pour les voitures longues.
 	_pivot.scale = Vector3.ONE * maxf(1.0, specs.body_scale.z * LENGTH_MARGIN)
+
+
+func repaint(livery: CarLivery) -> void:
+	_car.repaint(livery)

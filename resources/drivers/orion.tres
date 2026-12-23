@@ -7,6 +7,9 @@
 script = ExtResource("1")
 display_name = "Orion"
 color = Color(0.95, 0.7, 0.05, 1)
+race_number = 13
+stripe = 2
+stripe_tint = 0
 car = ExtResource("2")
 cornering_usage = 0.77
 braking_usage = 0.64

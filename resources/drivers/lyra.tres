@@ -7,6 +7,9 @@
 script = ExtResource("1")
 display_name = "Lyra"
 color = Color(0.5, 0.15, 0.75, 1)
+race_number = 22
+stripe = 0
+stripe_tint = 0
 car = ExtResource("2")
 cornering_usage = 0.8
 braking_usage = 0.68

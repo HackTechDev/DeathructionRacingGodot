@@ -52,7 +52,7 @@ func _ready() -> void:
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	_rules = config.create_arena_rules()
-	player_car = _add_car(0, config.player_name, config.player_color, config.player_car)
+	player_car = _add_car(0, config.player_name, config.livery_of_player(), config.player_car)
 	_take_control(player_car, _player)
 	for i: int in _rules.starting_opponents(config.opponents.size()):
 		_add_opponent()
@@ -105,7 +105,7 @@ func _start() -> void:
 ## Fait entrer l'adversaire suivant de la liste.
 func _add_opponent() -> Car:
 	var profile: AIProfile = config.opponents[_opponents.size()]
-	var car: Car = _add_car(_cars.size(), profile.display_name, profile.color, profile.car)
+	var car: Car = _add_car(_cars.size(), profile.display_name, profile.livery(), profile.car)
 	_opponents.append(car)
 	var pilot: ArenaPilot = _rules.create_pilot()
 	car.add_child(pilot)
@@ -123,10 +123,11 @@ func _on_opponent_needed() -> void:
 	car.is_held = false
 
 
-func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> Car:
+func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
 	var car: Car = car_scene.instantiate()
 	car.driver_name = driver_name
-	car.body_color = color
+	car.livery = livery
+	car.body_color = livery.color
 	if specs:
 		car.specs = specs
 	add_child(car)

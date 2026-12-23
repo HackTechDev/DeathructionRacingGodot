@@ -17,11 +17,6 @@ const MODE_TEXTS: PackedStringArray = [
 	"Chacun pour soi : la dernière voiture qui roule gagne.",
 ]
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
-const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
-const COLORS: Array[Color] = [
-	Color(0.8, 0.1, 0.1), Color(0.1, 0.3, 0.85), Color(0.15, 0.6, 0.2),
-	Color(0.95, 0.45, 0.05), Color(0.9, 0.9, 0.92), Color(0.06, 0.06, 0.07),
-]
 const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
 ## Ajouté à la part d'adhérence utilisée par les IA.
 const DIFFICULTY_OFFSETS: Array[float] = [-0.09, 0.0, 0.08]
@@ -32,7 +27,7 @@ const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
-	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6, &"ColorRow": 0,
+	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6,
 	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 	&"TiresRow": 1, &"SkyRow": 1,
 }
@@ -55,7 +50,6 @@ var _arena_names: PackedStringArray = []
 @onready var _mode_text: Label = %ModeText
 @onready var _track_row: OptionRow = %TrackRow
 @onready var _car_row: OptionRow = %CarRow
-@onready var _color_row: OptionRow = %ColorRow
 @onready var _laps_row: OptionRow = %LapsRow
 @onready var _opponents_row: OptionRow = %OpponentsRow
 @onready var _difficulty_row: OptionRow = %DifficultyRow
@@ -70,6 +64,8 @@ var _arena_names: PackedStringArray = []
 @onready var _start_button: Button = %StartButton
 @onready var _options: OptionsScreen = $OptionsScreen
 @onready var _setup_screen: SetupScreen = $SetupScreen
+@onready var _workshop: WorkshopScreen = $WorkshopScreen
+@onready var _interface: CanvasLayer = $Interface
 
 
 func _ready() -> void:
@@ -93,6 +89,14 @@ func _ready() -> void:
 	_setup_screen.closed.connect(func() -> void:
 		_show_car()
 		_start_button.grab_focus())
+	(%WorkshopButton as Button).pressed.connect(func() -> void:
+		# La voiture reste visible à côté de l'atelier.
+		_interface.hide()
+		_workshop.open(_cars[_car_row.selected]))
+	_workshop.livery_changed.connect(_showcase.repaint)
+	_workshop.closed.connect(func() -> void:
+		_interface.show()
+		_start_button.grab_focus())
 	(%OptionsButton as Button).pressed.connect(_options.open)
 	_options.closed.connect(_start_button.grab_focus)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
@@ -100,7 +104,7 @@ func _ready() -> void:
 
 
 func _rows() -> Array[OptionRow]:
-	return [_mode_row, _track_row, _car_row, _color_row, _laps_row, _opponents_row,
+	return [_mode_row, _track_row, _car_row, _laps_row, _opponents_row,
 			_difficulty_row, _damage_row, _tires_row, _sky_row]
 
 
@@ -112,7 +116,6 @@ func _fill_rows() -> void:
 	for car: CarSpecs in _cars:
 		car_names.append(car.display_name)
 	_car_row.options = car_names
-	_color_row.options = COLOR_NAMES
 	var laps: PackedStringArray = []
 	for count: int in LAP_CHOICES:
 		laps.append(str(count))
@@ -168,11 +171,11 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 	_apply_mode_rules()
 	if row == _track_row or row == _mode_row:
 		_show_track()
-	elif row == _car_row or row == _color_row:
+	elif row == _car_row:
 		_show_car()
 	elif row == _sky_row:
 		_showcase.show_sky(_skies[index])
-	if row != _sky_row and row != _color_row and row != _laps_row and row != _damage_row \
+	if row != _sky_row and row != _laps_row and row != _damage_row \
 			and row != _tires_row:
 		_show_record()
 
@@ -220,7 +223,7 @@ func _show_track() -> void:
 
 func _show_car() -> void:
 	var specs: CarSpecs = _cars[_car_row.selected]
-	_showcase.show_car(specs, COLORS[_color_row.selected])
+	_showcase.show_car(specs, Settings.load_livery(RecordBook.id_of(specs)))
 	var layout: String = "propulsion"
 	if specs.front_drive_ratio >= 1.0:
 		layout = "traction"
@@ -284,7 +287,7 @@ func _build_config() -> RaceConfig:
 	config.lap_count = LAP_CHOICES[_laps_row.selected]
 	var model: CarSpecs = _cars[_car_row.selected]
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
-	config.player_color = COLORS[_color_row.selected]
+	config.player_livery = Settings.load_livery(RecordBook.id_of(model))
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
 	config.tire_wear = TIRE_WEARS[_tires_row.selected]
 	var opponent_count: int = _opponents_row.selected

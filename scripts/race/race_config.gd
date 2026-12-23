@@ -25,6 +25,8 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION }
 @export var player_color: Color = Color(0.8, 0.1, 0.1)
 ## Voiture du joueur. Vide = celle de la scène.
 @export var player_car: CarSpecs
+## Décoration choisie à l'atelier, qui remplace `player_color`.
+var player_livery: CarLivery
 ## Place du joueur sur la grille, 0 = pole position.
 @export_range(0, 19) var player_grid_slot: int = 2
 ## Niveau choisi dans le menu. Sert à ranger les records en arène.
@@ -51,6 +53,14 @@ func create_arena_rules() -> ArenaRules:
 		Mode.DEMOLITION:
 			return DemolitionRules.new()
 	return HuntRules.new()
+
+
+func livery_of_player() -> CarLivery:
+	if player_livery:
+		return player_livery
+	var livery: CarLivery = CarLivery.new()
+	livery.color = player_color
+	return livery
 
 
 func car_count() -> int:

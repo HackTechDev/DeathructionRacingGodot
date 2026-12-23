@@ -7,6 +7,9 @@
 script = ExtResource("1")
 display_name = "Rigel"
 color = Color(0.15, 0.65, 0.25, 1)
+race_number = 4
+stripe = 3
+stripe_tint = 1
 car = ExtResource("2")
 cornering_usage = 0.81
 braking_usage = 0.66

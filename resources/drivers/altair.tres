@@ -7,6 +7,9 @@
 script = ExtResource("1")
 display_name = "Altaïr"
 color = Color(0.9, 0.9, 0.92, 1)
+race_number = 7
+stripe = 1
+stripe_tint = 3
 car = ExtResource("2")
 cornering_usage = 0.83
 braking_usage = 0.7

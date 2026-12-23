@@ -7,6 +7,9 @@
 script = ExtResource("1")
 display_name = "Vega"
 color = Color(0.08, 0.3, 0.85, 1)
+race_number = 58
+stripe = 4
+stripe_tint = 1
 car = ExtResource("2")
 cornering_usage = 0.86
 braking_usage = 0.74
