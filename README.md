@@ -87,6 +87,14 @@ Ouvrez `scenes/arena/arena.tscn`. Le rayon et la hauteur de l'enceinte se règle
 
 Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
 
+## Exporter pour Linux
+
+```sh
+GODOT=/chemin/vers/godot tools/export_linux.sh
+```
+
+Le script crée dans `export/linux/` un exécutable autonome et une archive à partager, après avoir vérifié que le jeu démarre. `GODOT` est inutile si `godot` est dans le PATH. Les modèles d'exportation de votre version de Godot doivent être installés (Éditeur > Gérer les modèles d'exportation). `--debug` exporte une version de débogage.
+
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)

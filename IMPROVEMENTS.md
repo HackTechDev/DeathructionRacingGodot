@@ -61,7 +61,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 - [ ] **31. Vues de caméra** (effort faible) : capot, habitacle et regard vers l'arrière.
 - [ ] **32. Ralenti de fin de course** (effort moyen) : revoir les meilleurs moments. L'enregistrement du fantôme peut servir de base.
 - [ ] **33. Décor** (effort moyen) : tribunes, arbres, panneaux et bâtiments, toujours en formes simples.
-- [ ] **34. Version téléchargeable** (effort faible) : exécutables Linux et Windows, publiés sur GitHub.
+- [ ] **34. Version téléchargeable** (effort faible) : exécutables Linux et Windows, publiés sur GitHub. L'export Linux est prêt (`tools/export_linux.sh`) ; restent Windows et la publication.
 - [ ] **35. Tests automatiques** (effort moyen) : garder dans le dépôt les courses simulées qui servent aujourd'hui de vérification ponctuelle.
 
 ## Ordre conseillé
