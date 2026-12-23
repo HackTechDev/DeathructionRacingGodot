@@ -128,6 +128,7 @@ func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> 
 	_cars.append(car)
 	if not _recorder:
 		_recorder = ReplayRecorder.new(car)
+		_recorder.watch_props(get_tree())
 	_recorder.watch(car)
 	_wreck_camera.watch(car)
 	car.place_at(arena.spawn_transform(slot, config.car_count()))

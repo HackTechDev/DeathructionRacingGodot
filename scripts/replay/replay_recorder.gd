@@ -16,6 +16,7 @@ const IMPACT_SCORE: float = 4.0
 const PLAYER_BONUS: float = 1.4
 
 var recordings: Array[CarRecording] = []
+var props: PropsRecording = PropsRecording.new()
 ## Durée d'un échantillon (s).
 var step: float = float(TICKS_PER_SAMPLE) / Engine.physics_ticks_per_second
 
@@ -34,6 +35,11 @@ func watch(car: Car) -> void:
 	recordings.append(CarRecording.new(car, _count))
 	car.impacted.connect(_on_impacted.bind(car))
 	car.damage.wrecked.connect(_on_wrecked.bind(car))
+
+
+func watch_props(tree: SceneTree) -> void:
+	for prop: Node in tree.get_nodes_in_group(Breakable.GROUP):
+		props.watch(prop as Breakable, sample_count)
 
 
 ## À appeler à chaque tick physique, une fois la partie lancée.

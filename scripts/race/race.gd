@@ -62,6 +62,7 @@ func _ready() -> void:
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
 	_recorder = ReplayRecorder.new(player_car)
+	_recorder.watch_props(get_tree())
 	for car: Car in _cars:
 		_wreck_camera.watch(car)
 		_recorder.watch(car)

@@ -46,6 +46,7 @@ func play(recorder: ReplayRecorder) -> bool:
 		recording.begin()
 		recording.car.set_effects_always_active(true)
 		recording.part_lost.connect(_on_part_lost)
+	recorder.props.shattered.connect(_on_prop_shattered)
 	_screen.show()
 	_camera.make_current()
 	set_process(true)
@@ -62,6 +63,8 @@ func stop() -> void:
 		recording.part_lost.disconnect(_on_part_lost)
 		recording.car.set_effects_always_active(false)
 		recording.finish()
+	_recorder.props.shattered.disconnect(_on_prop_shattered)
+	_recorder.props.finish()
 	_screen.hide()
 	get_tree().paused = false
 	finished.emit()
@@ -90,6 +93,7 @@ func _process(delta: float) -> void:
 		return
 	for recording: CarRecording in _recorder.recordings:
 		recording.play_to(_index)
+	_recorder.props.play_to(_index)
 	for debris: ReplayDebris in _debris:
 		debris.advance(film_delta)
 	if gap >= 0.0 and not _is_boomed:
@@ -114,6 +118,7 @@ func _show_moment(number: int) -> void:
 	_index = maxf(moment.index - LEAD_TIME / _recorder.step, 0.0)
 	_title.text = moment.title
 	_counter.text = "%d / %d" % [number + 1, _moments.size()]
+	_recorder.props.seek(_index)
 	var spot: Vector3 = Vector3.ZERO
 	for recording: CarRecording in _recorder.recordings:
 		recording.seek(_index)
@@ -123,9 +128,18 @@ func _show_moment(number: int) -> void:
 
 
 func _on_part_lost(car: Car, part: MeshInstance3D) -> void:
+	_throw(part, _velocity_of(car), car.global_position.y - car.specs.center_of_mass_height)
+
+
+func _on_prop_shattered(prop: Breakable, velocity: Vector3) -> void:
+	for piece: MeshInstance3D in prop.pieces():
+		_throw(piece, velocity, prop.global_position.y)
+
+
+func _throw(part: MeshInstance3D, velocity: Vector3, ground: float) -> void:
 	var debris: ReplayDebris = ReplayDebris.new()
 	add_child(debris)
-	debris.throw(part, _velocity_of(car), car.global_position.y - car.specs.center_of_mass_height)
+	debris.throw(part, velocity, ground)
 	_debris.append(debris)
 
 

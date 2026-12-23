@@ -61,11 +61,13 @@ var _problems: PackedStringArray = []
 @onready var _grass: SurfaceBody = $Grass
 @onready var _gantry: Node3D = $Gantry
 @onready var _scenery: TrackScenery = $Scenery
+@onready var _props: TrackProps = $Props
 
 
 func _ready() -> void:
 	_centerline.curve_changed.connect(_queue_rebuild)
 	_scenery.changed.connect(_queue_rebuild)
+	_props.changed.connect(_queue_rebuild)
 	rebuild()
 
 
@@ -99,6 +101,7 @@ func rebuild() -> void:
 	_fit_grass()
 	_place_gantry(_wall_distance() + 1.0)
 	_scenery.build(line, _wall_distance() + 0.4, pit_lane)
+	_props.build(line, half + curb_width, _wall_distance())
 	if Engine.is_editor_hint():
 		_problems = TrackTools.find_problems(line, half, _wall_distance())
 		_problems.append_array(TrackTools.find_pit_problems(line, pit_start, pit_length))

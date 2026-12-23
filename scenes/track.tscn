@@ -7,6 +7,10 @@
 [ext_resource type="Resource" path="res://resources/surfaces/grass.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/track/pit_lane.gd" id="pit"]
 [ext_resource type="Script" path="res://scripts/scenery/track_scenery.gd" id="scenery"]
+[ext_resource type="PackedScene" path="res://scenes/props/pneus.tscn" id="pneus"]
+[ext_resource type="PackedScene" path="res://scenes/props/chevron.tscn" id="chevron"]
+[ext_resource type="PackedScene" path="res://scenes/props/cone.tscn" id="cone"]
+[ext_resource type="Script" path="res://scripts/props/track_props.gd" id="props"]
 
 [sub_resource type="Curve3D" id="curve"]
 _data = {
@@ -218,3 +222,9 @@ outline_size = 0
 
 [node name="Scenery" type="Node3D" parent="."]
 script = ExtResource("scenery")
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("props")
+tire_stack = ExtResource("pneus")
+chevron = ExtResource("chevron")
+cone = ExtResource("cone")

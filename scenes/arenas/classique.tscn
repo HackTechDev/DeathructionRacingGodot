@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/arena/block.tscn" id="5"]
 [ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/props/caisse.tscn" id="caisse"]
+[ext_resource type="PackedScene" path="res://scenes/props/pneus.tscn" id="pneus"]
+[ext_resource type="PackedScene" path="res://scenes/props/barriere.tscn" id="barriere"]
 
 [sub_resource type="ShaderMaterial" id="grid"]
 shader = ExtResource("6")
@@ -47,3 +50,62 @@ transform = Transform3D(-0.49757, 0, -0.86742, 0, 1, 0, 0.86742, 0, -0.49757, -1
 
 [node name="Block4" parent="Obstacles" instance=ExtResource("5")]
 transform = Transform3D(0.86742, 0, -0.49757, 0, 1, 0, 0.49757, 0, 0.86742, -34.57, 0, 12.62)
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Crate1" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(0.9967, 0, -0.0808, 0, 1, 0, 0.0808, 0, 0.9967, 4.3833, 0, -31.2727)
+
+[node name="Crate2" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(0.9967, 0, -0.0808, 0, 1, 0, 0.0808, 0, 0.9967, 5.679, 0, -31.1677)
+
+[node name="Crate3" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(0.9967, 0, -0.0808, 0, 1, 0, 0.0808, 0, 0.9967, 5.0312, 1.13, -31.2202)
+
+[node name="TireStack4" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.9445, 0, -0.3286, 0, 1, 0, 0.3286, 0, 0.9445, 0.6834, 0, 23.4906)
+
+[node name="TireStack5" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.9445, 0, -0.3286, 0, 1, 0, 0.3286, 0, 0.9445, 1.595, 0, 23.9136)
+
+[node name="TireStack6" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.9445, 0, -0.3286, 0, 1, 0, 0.3286, 0, 0.9445, 2.5724, 0, 24.1477)
+
+[node name="Barrier7" parent="Props" instance=ExtResource("barriere")]
+transform = Transform3D(0.7603, 0, 0.6496, 0, 1, 0, -0.6496, 0, 0.7603, -29.1516, 0, -10.185)
+
+[node name="Barrier8" parent="Props" instance=ExtResource("barriere")]
+transform = Transform3D(0.7603, 0, 0.6496, 0, 1, 0, -0.6496, 0, 0.7603, -27.1748, 0, -11.8739)
+
+[node name="Crate9" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.8858, 0, 0.464, 0, 1, 0, -0.464, 0, -0.8858, 21.0482, 0, 16.1194)
+
+[node name="Crate10" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.8858, 0, 0.464, 0, 1, 0, -0.464, 0, -0.8858, 19.8967, 0, 15.5162)
+
+[node name="Crate11" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.8858, 0, 0.464, 0, 1, 0, -0.464, 0, -0.8858, 20.4725, 1.13, 15.8178)
+
+[node name="TireStack12" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.661, 0, 0.7504, 0, 1, 0, -0.7504, 0, 0.661, 20.5316, 0, -12.145)
+
+[node name="TireStack13" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.661, 0, 0.7504, 0, 1, 0, -0.7504, 0, 0.661, 21.2677, 0, -12.8293)
+
+[node name="TireStack14" parent="Props" instance=ExtResource("pneus")]
+transform = Transform3D(0.661, 0, 0.7504, 0, 1, 0, -0.7504, 0, 0.661, 21.8536, 0, -13.6458)
+
+[node name="Barrier15" parent="Props" instance=ExtResource("barriere")]
+transform = Transform3D(-0.3829, 0, 0.9238, 0, 1, 0, -0.9238, 0, -0.3829, -3.9501, 0, 4.1187)
+
+[node name="Barrier16" parent="Props" instance=ExtResource("barriere")]
+transform = Transform3D(-0.3829, 0, 0.9238, 0, 1, 0, -0.9238, 0, -0.3829, -4.9456, 0, 1.7169)
+
+[node name="Crate17" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.7227, 0, -0.6912, 0, 1, 0, 0.6912, 0, -0.7227, -0.1896, 0, -12.1942)
+
+[node name="Crate18" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.7227, 0, -0.6912, 0, 1, 0, 0.6912, 0, -0.7227, -1.1291, 0, -11.2956)
+
+[node name="Crate19" parent="Props" instance=ExtResource("caisse")]
+transform = Transform3D(-0.7227, 0, -0.6912, 0, 1, 0, 0.6912, 0, -0.7227, -0.6594, 1.13, -11.7449)
