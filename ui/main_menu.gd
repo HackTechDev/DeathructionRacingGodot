@@ -27,7 +27,7 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
-	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 2, &"ColorRow": 0, &"LapsRow": 2,
+	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6, &"ColorRow": 0, &"LapsRow": 2,
 	&"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 }
 

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bodies/fourgon.tscn" id="2"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(0.35, 0.85), 0.9, 0.9, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.78), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+body_scene = ExtResource("2")
+display_name = "Cargo"
+description = "Fourgon de livraison : lent et haut perché, mais presque indestructible."
+body_scale = Vector3(1.04, 1.05, 1.12)
+has_wing = false
+mass = 2150.0
+center_of_mass_height = 0.58
+front_weight_ratio = 0.56
+wheelbase = 2.9
+track_width = 1.72
+inertia = Vector3(4100, 4200, 1300)
+engine_sound_pitch = 0.75
+fragility = 0.018
+impact_tolerance = 2.8
+side_weakness = 1.6
+max_torque = 520.0
+max_rpm = 5400.0
+upshift_rpm = Vector2(2800, 5100)
+downshift_rpm = Vector2(1300, 3000)
+engine_inertia = 0.22
+front_drive_ratio = 1.0
+final_drive = 3.7
+brake_force = 28000.0
+front_brake_ratio = 0.65
+handbrake_force = 17000.0
+wheel_radius = 0.35
+wheel_inertia = 1.9
+suspension_rest_length = 0.27
+suspension_travel = 0.2
+front_grip = 1.05
+rear_grip = 1.12
+drag_coefficient = 0.75
+downforce_coefficient = 0.3
+torque_curve = SubResource("torque")

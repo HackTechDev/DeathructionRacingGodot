@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bodies/buggy.tscn" id="2"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(0.35, 0.85), 0.9, 0.9, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.78), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+body_scene = ExtResource("2")
+display_name = "Dune"
+description = "Buggy ultraléger à grandes suspensions : vif, nerveux et vite cassé."
+body_scale = Vector3(0.98, 1.0, 0.95)
+has_wing = false
+mass = 760.0
+center_of_mass_height = 0.46
+front_weight_ratio = 0.42
+wheelbase = 2.45
+track_width = 1.72
+inertia = Vector3(900, 980, 340)
+engine_sound_pitch = 1.35
+fragility = 0.06
+max_torque = 215.0
+max_rpm = 7800.0
+upshift_rpm = Vector2(4200, 7500)
+downshift_rpm = Vector2(1900, 4500)
+engine_inertia = 0.08
+differential_lock = 300.0
+final_drive = 4.3
+brake_force = 10800.0
+front_brake_ratio = 0.56
+handbrake_force = 8000.0
+wheel_radius = 0.38
+wheel_inertia = 1.4
+suspension_rest_length = 0.36
+suspension_travel = 0.28
+front_stiffness = 32.0
+rear_stiffness = 32.0
+front_grip = 1.04
+rear_grip = 1.17
+drag_coefficient = 0.5
+downforce_coefficient = 0.3
+torque_curve = SubResource("torque")

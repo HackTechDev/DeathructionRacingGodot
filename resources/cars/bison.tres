@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bodies/pickup.tscn" id="2"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(0.35, 0.85), 0.9, 0.9, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.78), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+body_scene = ExtResource("2")
+display_name = "Bison"
+description = "Pick-up à quatre roues motrices : lourd, haut et très solide."
+body_scale = Vector3(1.07, 1.05, 1.15)
+has_wing = false
+mass = 1900.0
+center_of_mass_height = 0.55
+front_weight_ratio = 0.55
+wheelbase = 3.0
+track_width = 1.74
+inertia = Vector3(3300, 3500, 900)
+engine_sound_pitch = 0.65
+fragility = 0.022
+impact_tolerance = 2.6
+side_weakness = 1.8
+max_torque = 600.0
+max_rpm = 5800.0
+upshift_rpm = Vector2(3000, 5500)
+downshift_rpm = Vector2(1400, 3200)
+engine_inertia = 0.22
+front_drive_ratio = 0.4
+differential_lock = 500.0
+final_drive = 3.5
+brake_force = 25000.0
+handbrake_force = 18000.0
+wheel_radius = 0.4
+wheel_inertia = 2.4
+suspension_rest_length = 0.32
+suspension_travel = 0.24
+front_stiffness = 38.0
+rear_stiffness = 36.0
+front_grip = 1.02
+rear_grip = 1.1
+drag_coefficient = 0.6
+downforce_coefficient = 0.4
+torque_curve = SubResource("torque")

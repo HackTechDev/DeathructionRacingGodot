@@ -3,6 +3,7 @@ extends Node3D
 ## Présente une voiture dans le menu, la caméra tournant autour.
 
 const TURN_SPEED: float = 0.35
+const LENGTH_MARGIN: float = 1.08
 
 @export var car_scene: PackedScene
 
@@ -26,3 +27,5 @@ func show_car(specs: CarSpecs, color: Color) -> void:
 	_car.get_node("CarAudio").free()
 	add_child(_car)
 	_car.place_at(Transform3D.IDENTITY)
+	# Recule la caméra pour les voitures longues.
+	_pivot.scale = Vector3.ONE * maxf(1.0, specs.body_scale.z * LENGTH_MARGIN)

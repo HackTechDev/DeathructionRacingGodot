@@ -56,7 +56,7 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 ## Contenu
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
-- **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices. La carrosserie se modifie pièce par pièce dans `scenes/car.tscn`.
+- **Voitures :** huit modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), un coupé (Mistral), un pick-up (Bison), un fourgon (Cargo) et un buggy (Dune).
 - **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles.
 - **Circuits :** trois tracés, modifiables dans l'éditeur.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
@@ -80,12 +80,19 @@ Ouvrez `scenes/arena/arena.tscn`. Le rayon et la hauteur de l'enceinte se règle
 | Emplacement | Contenu |
 |---|---|
 | `resources/cars/` | Physique, gabarit et solidité de chaque voiture |
+| `scenes/bodies/` | Carrosseries |
 | `resources/drivers/` | Niveau, sang-froid, style et voiture de chaque IA |
 | `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
 | `scenes/tracks/` | Circuits |
 | `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
 
 Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
+
+### Créer un modèle de voiture
+
+1. Dans l'éditeur, faites un clic droit sur `scenes/bodies/berline.tscn`, puis « Nouvelle scène héritée ». Déplacez, masquez ou ajoutez des pièces, sans renommer celles d'origine. Une pièce sans matériau prend la couleur de la voiture.
+2. Sur la racine, réglez la collision de l'habitacle et la liste des pièces ajoutées qui peuvent s'arracher.
+3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique.
 
 ## Exporter pour Linux
 

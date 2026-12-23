@@ -5,6 +5,8 @@ extends Resource
 @export_group("Présentation")
 @export var display_name: String = "Voiture"
 @export_multiline var description: String = ""
+## Carrosserie, à la racine de type CarBody. Vide = celle de `car.tscn`.
+@export var body_scene: PackedScene
 ## Échelle de la carrosserie et de ses collisions. Les essieux se règlent dans Châssis.
 @export var body_scale: Vector3 = Vector3.ONE
 @export var has_wing: bool = true

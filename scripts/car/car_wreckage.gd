@@ -27,11 +27,10 @@ const PARTS: Array[Dictionary] = [
 		"Paint/FenderFrontRight": 0.7, "Paint/FenderRearRight": 0.7,
 	},
 ]
-## Portières : charnière à l'avant, à cette distance du milieu (m).
-const HINGES: Dictionary[String, float] = {
-	"Paint/DoorFrontLeft": 0.44, "Paint/DoorFrontRight": 0.44,
-	"Paint/DoorRearLeft": 0.4, "Paint/DoorRearRight": 0.4,
-}
+## Pièces montées sur une charnière, à leur bord avant.
+const DOORS: PackedStringArray = [
+	"Paint/DoorFrontLeft", "Paint/DoorFrontRight", "Paint/DoorRearLeft", "Paint/DoorRearRight",
+]
 ## Une portière s'entrouvre à cette part des dégâts qui l'arrachent.
 const DOOR_OPENING_SHARE: float = 0.55
 const DOOR_ANGLE: float = 0.45
@@ -53,18 +52,17 @@ const SMOKE_COLOR: Color = Color(0.12, 0.12, 0.13)
 var _rest_poses: Dictionary[MeshInstance3D, Transform3D] = {}
 ## Dégâts propres à chaque pièce : les plus proches du choc souffrent davantage.
 var _strains: Dictionary[MeshInstance3D, float] = {}
+## Pièces de cette carrosserie : celles de PARTS qu'elle montre, et les siennes.
+var _parts: Array[Dictionary] = []
 var _smoke: GPUParticles3D
 
 @onready var _car: Car = get_parent()
-@onready var _body: Node3D = $"../Body"
+@onready var _body: CarBody = $"../Body"
 @onready var _damage: CarDamage = $"../CarDamage"
 
 
 func _ready() -> void:
-	for zone: Dictionary in PARTS:
-		for path: String in zone:
-			var part: MeshInstance3D = _body.get_node(path)
-			_rest_poses[part] = part.transform
+	_list_parts()
 	_smoke = smoke_scene.instantiate()
 	_smoke.process_material = _smoke.process_material.duplicate()
 	(_smoke.process_material as ParticleProcessMaterial).color = SMOKE_COLOR
@@ -74,24 +72,37 @@ func _ready() -> void:
 	_damage.repaired.connect(_on_repaired)
 
 
-func _on_damaged(amount: float, direction: Vector3) -> void:
+func _list_parts() -> void:
+	var extras: Array[Dictionary] = _body.extra_parts()
 	for zone: int in PARTS.size():
+		var candidates: Dictionary = PARTS[zone].merged(extras[zone])
+		var kept: Dictionary = {}
+		for path: String in candidates:
+			var part: MeshInstance3D = _body.get_node(path)
+			if part.visible:
+				kept[path] = candidates[path]
+				_rest_poses[part] = part.transform
+		_parts.append(kept)
+
+
+func _on_damaged(amount: float, direction: Vector3) -> void:
+	for zone: int in _parts.size():
 		var exposure: float = direction.dot(CarDamage.DIRECTIONS[zone])
 		if exposure <= 0.1:
 			continue
-		for path: String in PARTS[zone]:
+		for path: String in _parts[zone]:
 			var part: MeshInstance3D = _body.get_node(path)
 			if not part.visible:
 				continue
 			var received: float = amount * exposure * exposure * _share_of(part)
 			_strains[part] = _strains.get(part, 0.0) + received
-			var resistance: float = PARTS[zone][path]
+			var resistance: float = _parts[zone][path]
 			if _strains[part] >= resistance:
 				_detach(part, direction)
 				continue
 			_dent(part, direction, received)
-			if HINGES.has(path) and _strains[part] > resistance * DOOR_OPENING_SHARE:
-				_open_door(part, HINGES[path])
+			if DOORS.has(path) and _strains[part] > resistance * DOOR_OPENING_SHARE:
+				_open_door(part)
 	var front: float = _damage.levels[CarDamage.Zone.FRONT]
 	_smoke.emitting = front > SMOKE_START or _damage.health() <= 0.0
 	_smoke.amount_ratio = clampf(front, 0.2, 1.0)
@@ -104,10 +115,10 @@ func _share_of(part: MeshInstance3D) -> float:
 
 
 ## Entrouvre une portière autour de sa charnière.
-func _open_door(part: MeshInstance3D, hinge: float) -> void:
+func _open_door(part: MeshInstance3D) -> void:
 	var rest: Transform3D = _rest_poses[part]
 	var turn: Basis = Basis(Vector3.UP, -signf(rest.origin.x) * DOOR_ANGLE)
-	var pivot: Vector3 = Vector3(0.0, 0.0, hinge)
+	var pivot: Vector3 = Vector3(0.0, 0.0, part.get_aabb().size.z * 0.5)
 	part.transform = Transform3D(turn, rest.origin + pivot - turn * pivot)
 
 

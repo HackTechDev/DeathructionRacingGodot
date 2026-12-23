@@ -1,0 +1,263 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
+[ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
+[ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
+[ext_resource type="Material" path="res://resources/materials/rim.tres" id="mat_rim"]
+[ext_resource type="Material" path="res://resources/materials/interior.tres" id="mat_interior"]
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("tapered")
+material = ExtResource("mat_interior")
+bottom_size = Vector2(1.54, 1.78)
+top_size = Vector2(1.36, 1.08)
+top_offset = Vector2(0, -0.35)
+height = 0.89
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("tapered")
+material = ExtResource("mat_glass")
+bottom_size = Vector2(1.623, 0.012)
+top_size = Vector2(1.007, 0.012)
+top_offset = Vector2(-0.308, 0)
+height = 0.7872
+
+[sub_resource type="BoxMesh" id="b2"]
+size = Vector3(0.07, 1.1359, 0.07)
+
+[sub_resource type="BoxMesh" id="b3"]
+size = Vector3(0.07, 0.8945, 0.07)
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("tapered")
+material = ExtResource("mat_glass")
+bottom_size = Vector2(1.4784, 0.012)
+top_size = Vector2(1.3056, 0.012)
+top_offset = Vector2(0, 0)
+height = 0.9964
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("tapered")
+material = ExtResource("mat_glass")
+bottom_size = Vector2(1.4784, 0.012)
+top_size = Vector2(1.3056, 0.012)
+top_offset = Vector2(0, 0)
+height = 0.7832
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.47, 1.21)
+top_size = Vector2(1.29, 0.99)
+top_offset = Vector2(0, 0)
+height = 0.07
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.5, 0.6)
+top_size = Vector2(1.4, 0.42)
+top_offset = Vector2(0, -0.09)
+height = 0.16
+
+[sub_resource type="PrimitiveMesh" id="b8"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.6, 1.74)
+top_size = Vector2(1.44, 1.7)
+top_offset = Vector2(0, 0.02)
+height = 1
+
+[sub_resource type="BoxMesh" id="b9"]
+material = ExtResource("mat_dark")
+size = Vector3(0.03, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="b10"]
+size = Vector3(0.03, 0.025, 1.6)
+
+[sub_resource type="PrimitiveMesh" id="b11"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.72, 0.06)
+top_size = Vector2(0.67, 0.05)
+top_offset = Vector2(-0.015, 0.02)
+height = 0.86
+
+[sub_resource type="BoxMesh" id="b12"]
+material = ExtResource("mat_glass")
+size = Vector3(0.46, 0.3, 0.02)
+
+[sub_resource type="BoxMesh" id="b13"]
+material = ExtResource("mat_rim")
+size = Vector3(0.03, 0.16, 0.03)
+
+[sub_resource type="PrimitiveMesh" id="b14"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.2, 0.1)
+top_size = Vector2(0.18, 0.08)
+top_offset = Vector2(0, 0)
+height = 0.24
+
+[sub_resource type="BoxMesh" id="b15"]
+material = ExtResource("mat_glass")
+size = Vector3(0.15, 0.18, 0.01)
+
+[sub_resource type="PrimitiveMesh" id="b16"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.72, 0.06)
+top_size = Vector2(0.67, 0.05)
+top_offset = Vector2(0.015, 0.02)
+height = 0.86
+
+[node name="Body" instance=ExtResource("base")]
+lift = 0.05
+cabin_size = Vector3(1.55, 0.95, 3.0)
+cabin_center = Vector3(0, 1.25, -0.55)
+rear_parts = Dictionary[String, float]({"Paint/RearDoorLeft": 0.55, "Paint/RearDoorRight": 0.55, "Paint/Cargo": 2.0})
+
+[node name="Cabin" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.215, 0.53)
+mesh = SubResource("b0")
+
+[node name="WindowFrontLeft" parent="."]
+transform = Transform3D(0, -0.1006, -0.9949, 0, 0.9949, -0.1006, 1, 0, 0, 0.7369, 1.2162, 0.5165)
+mesh = SubResource("b1")
+
+[node name="PillarALeft" parent="Cabin"]
+transform = Transform3D(0.9969, -0.0792, 0, 0.0623, 0.7835, 0.6182, -0.049, -0.6163, 0.786, 0.725, 0, 0.54)
+mesh = SubResource("b2")
+
+[node name="PillarBLeft" parent="Cabin"]
+transform = Transform3D(0.9949, -0.1006, 0, 0.1006, 0.9949, 0, 0, 0, 1, 0.725, 0, -0.86)
+mesh = SubResource("b3")
+
+[node name="PillarCLeft" parent="Cabin"]
+transform = Transform3D(0.9949, -0.1006, 0, 0.1006, 0.9949, 0, 0, 0, 1, 0.725, 0, -0.89)
+mesh = SubResource("b3")
+
+[node name="WindowFrontRight" parent="."]
+transform = Transform3D(0, 0.1006, -0.9949, 0, 0.9949, 0.1006, 1, 0, 0, -0.7369, 1.2162, 0.5165)
+mesh = SubResource("b1")
+
+[node name="PillarARight" parent="Cabin"]
+transform = Transform3D(0.9969, 0.0792, 0, -0.0623, 0.7835, 0.6182, 0.049, -0.6163, 0.786, -0.725, 0, 0.54)
+mesh = SubResource("b2")
+
+[node name="PillarBRight" parent="Cabin"]
+transform = Transform3D(0.9949, 0.1006, 0, -0.1006, 0.9949, 0, 0, 0, 1, -0.725, 0, -0.86)
+mesh = SubResource("b3")
+
+[node name="PillarCRight" parent="Cabin"]
+transform = Transform3D(0.9949, 0.1006, 0, -0.1006, 0.9949, 0, 0, 0, 1, -0.725, 0, -0.89)
+mesh = SubResource("b3")
+
+[node name="Windshield" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.786, 0.6182, 0, -0.6182, 0.786, 0, 1.2224, 1.0794)
+mesh = SubResource("b4")
+
+[node name="RearWindow" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.215, -0.372)
+mesh = SubResource("b5")
+
+[node name="Roof" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.685, 0.18)
+mesh = SubResource("b6")
+
+[node name="WindowRearLeft" parent="."]
+visible = false
+
+[node name="WindowRearRight" parent="."]
+visible = false
+
+[node name="Trunk" parent="Paint"]
+visible = false
+
+[node name="Antenna" parent="Paint/Roof"]
+visible = false
+
+[node name="Scoop" parent="Paint/Hood"]
+visible = false
+
+[node name="ScoopMouth" parent="Paint/Hood"]
+visible = false
+
+[node name="VentLeft" parent="Paint/Hood"]
+visible = false
+
+[node name="VentRight" parent="Paint/Hood"]
+visible = false
+
+[node name="RearWindow" parent="."]
+visible = false
+
+[node name="Splitter" parent="."]
+visible = false
+
+[node name="Hood" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 1.68)
+mesh = SubResource("b7")
+
+[node name="Cargo" type="MeshInstance3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, -1.23)
+mesh = SubResource("b8")
+
+[node name="RailLeft" type="MeshInstance3D" parent="Paint/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.795, -0.05, -0.1)
+cast_shadow = 0
+mesh = SubResource("b9")
+
+[node name="PanelLeft" type="MeshInstance3D" parent="Paint/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.782, -0.28, -0.1)
+cast_shadow = 0
+mesh = SubResource("b10")
+
+[node name="RearDoorLeft" type="MeshInstance3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37, 1.2, -2.12)
+mesh = SubResource("b11")
+
+[node name="Glass" type="MeshInstance3D" parent="Paint/RearDoorLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.01, 0.2, -0.025)
+cast_shadow = 0
+mesh = SubResource("b12")
+
+[node name="Handle" type="MeshInstance3D" parent="Paint/RearDoorLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, -0.12, -0.04)
+cast_shadow = 0
+mesh = SubResource("b13")
+
+[node name="MirrorLeft" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.93, 1.05, 0.98)
+mesh = SubResource("b14")
+
+[node name="MirrorGlass" parent="Paint/MirrorLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+mesh = SubResource("b15")
+
+[node name="RailRight" type="MeshInstance3D" parent="Paint/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.795, -0.05, -0.1)
+cast_shadow = 0
+mesh = SubResource("b9")
+
+[node name="PanelRight" type="MeshInstance3D" parent="Paint/Cargo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.782, -0.28, -0.1)
+cast_shadow = 0
+mesh = SubResource("b10")
+
+[node name="RearDoorRight" type="MeshInstance3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37, 1.2, -2.12)
+mesh = SubResource("b16")
+
+[node name="Glass" type="MeshInstance3D" parent="Paint/RearDoorRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.2, -0.025)
+cast_shadow = 0
+mesh = SubResource("b12")
+
+[node name="Handle" type="MeshInstance3D" parent="Paint/RearDoorRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, -0.12, -0.04)
+cast_shadow = 0
+mesh = SubResource("b13")
+
+[node name="MirrorRight" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.93, 1.05, 0.98)
+mesh = SubResource("b14")
+
+[node name="MirrorGlass" parent="Paint/MirrorRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.05)
+mesh = SubResource("b15")

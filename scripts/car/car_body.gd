@@ -1,0 +1,26 @@
+class_name CarBody
+extends Node3D
+## Carrosserie d'un modèle. Posée au sol et centrée entre les essieux, avant vers +Z.
+##
+## Pour en créer une : hériter de `berline.tscn`, puis déplacer, masquer ou ajouter des
+## pièces. Les pièces d'origine gardent leur nom, dont dépendent les dégâts.
+
+## Hauteur ajoutée sous la carrosserie et ses collisions (m).
+@export_range(0.0, 0.5, 0.01, "suffix:m") var lift: float = 0.0
+
+@export_group("Collision de l'habitacle")
+@export var cabin_size: Vector3 = Vector3(1.3, 0.45, 1.7)
+@export var cabin_center: Vector3 = Vector3(0.0, 1.02, -0.25)
+
+@export_group("Pièces ajoutées")
+## Chemin de la pièce, et dégâts à l'avant qui l'arrachent.
+@export var front_parts: Dictionary[String, float] = {}
+@export var rear_parts: Dictionary[String, float] = {}
+## Ces pièces souffrent des chocs de leur côté.
+@export var left_parts: Dictionary[String, float] = {}
+@export var right_parts: Dictionary[String, float] = {}
+
+
+## Pièces ajoutées, dans l'ordre de CarDamage.Zone.
+func extra_parts() -> Array[Dictionary]:
+	return [front_parts, rear_parts, left_parts, right_parts]

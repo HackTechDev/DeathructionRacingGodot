@@ -56,6 +56,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
 ## juste après cet appel : il faut donc les régler ici, et non dans _ready().
 func _enter_tree() -> void:
+	_install_body()
 	wheels = [$WheelFrontLeft, $WheelFrontRight, $WheelRearLeft, $WheelRearRight]
 	for wheel: CarWheel in wheels:
 		wheel.setup(specs)
@@ -273,6 +274,19 @@ func _apply_aerodynamics() -> void:
 	apply_force(downforce * (1.0 - specs.front_downforce_ratio), global_basis.z * rear_z)
 
 
+## Remplace la carrosserie de la scène par celle du modèle, avant que ses dégâts la lisent.
+func _install_body() -> void:
+	var current: CarBody = $Body
+	if not specs.body_scene or current.scene_file_path == specs.body_scene.resource_path:
+		return
+	remove_child(current)
+	current.free()
+	var body: CarBody = specs.body_scene.instantiate()
+	body.name = "Body"
+	add_child(body)
+	move_child(body, 0)
+
+
 ## Masque les pièces que ce modèle n'a pas.
 func hide_missing_parts() -> void:
 	for part: String in ["Body/Paint/Wing", "Body/WingPosts"]:
@@ -280,8 +294,14 @@ func hide_missing_parts() -> void:
 
 
 func _scale_body() -> void:
-	($Body as Node3D).scale = specs.body_scale
+	var body: CarBody = $Body
+	body.scale = specs.body_scale
+	body.position.y = body.lift
 	hide_missing_parts()
+	var cabin: CollisionShape3D = $CabinShape
+	cabin.shape = cabin.shape.duplicate()
+	(cabin.shape as BoxShape3D).size = body.cabin_size
+	cabin.position = body.cabin_center
 	for child: Node in get_children():
 		var collision: CollisionShape3D = child as CollisionShape3D
 		if collision:
@@ -289,7 +309,7 @@ func _scale_body() -> void:
 			var box: BoxShape3D = collision.shape.duplicate()
 			box.size *= specs.body_scale
 			collision.shape = box
-			collision.position *= specs.body_scale
+			collision.position = collision.position * specs.body_scale + Vector3.UP * body.lift
 
 
 ## Dans la scène, la carrosserie est posée au sol et centrée entre les essieux.
