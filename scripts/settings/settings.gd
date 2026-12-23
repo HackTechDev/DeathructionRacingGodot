@@ -15,6 +15,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"throttle": "Accélérer", &"brake": "Freiner", &"steer_left": "Gauche",
 	&"steer_right": "Droite", &"handbrake": "Frein à main", &"respawn": "Replacer",
 	&"change_view": "Changer de vue", &"look_back": "Regarder derrière",
+	&"boost": "Turbo", &"jump": "Sauter", &"fire": "Tirer",
 	&"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
 	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
 }

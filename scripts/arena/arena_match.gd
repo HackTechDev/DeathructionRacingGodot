@@ -10,6 +10,8 @@ const RESULTS_DELAY: float = 2.5
 const RESPAWN_CLEARANCE: float = 8.0
 ## Emplacements comparés pour ce retour.
 const RESPAWN_CHOICES: int = 12
+## Une voiture passée par-dessus l'enceinte revient après ce temps (s).
+const OUTSIDE_DELAY: float = 1.5
 
 ## Partie choisie dans le menu. Remplace `config` si elle existe.
 static var next_config: RaceConfig
@@ -27,6 +29,7 @@ var _rules: ArenaRules
 var _cars: Array[Car] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
+var _outside_times: Dictionary[Car, float] = {}
 var _recorder: ReplayRecorder
 
 @onready var _player: PlayerController = $PlayerController
@@ -71,6 +74,7 @@ func _physics_process(delta: float) -> void:
 		_recorder.update()
 	if phase == Phase.PLAYING:
 		_rules.update(delta)
+		_catch_escapees(delta)
 	_hud.show_progress(_rules.elapsed, _rules.wrecks_title(), _rules.wrecks_text())
 
 
@@ -182,6 +186,16 @@ func _bring_back(car: Car) -> void:
 			best = place
 			best_distance = distance
 	car.place_at(best)
+
+
+func _catch_escapees(delta: float) -> void:
+	for car: Car in _cars:
+		var is_outside: bool = not car.is_held \
+				and arena.wall_margin(arena.to_local(car.global_position)) < 0.0
+		_outside_times[car] = _outside_times.get(car, 0.0) + delta if is_outside else 0.0
+		if _outside_times[car] > OUTSIDE_DELAY:
+			_outside_times[car] = 0.0
+			_bring_back(car)
 
 
 func _is_free(place: Vector3, except: Car) -> bool:

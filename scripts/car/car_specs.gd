@@ -116,6 +116,17 @@ extends Resource
 ## Dégâts reçus près d'une roue qui l'arrachent.
 @export_range(0.1, 5.0, 0.05) var wheel_strength: float = 0.8
 
+@export_group("Équipement")
+## Poussée du turbo. 0 = pas de turbo.
+@export_range(0.0, 60000.0, 500.0, "suffix:N") var boost_force: float = 0.0
+@export_range(0.5, 20.0, 0.1, "suffix:s") var boost_duration: float = 3.0
+@export_range(0.5, 60.0, 0.5, "suffix:s") var boost_recharge_time: float = 10.0
+## Vitesse verticale donnée par un saut. 0 = pas de saut.
+@export_range(0.0, 12.0, 0.1, "suffix:m/s") var jump_speed: float = 0.0
+@export_range(0.5, 60.0, 0.5, "suffix:s") var jump_recharge_time: float = 6.0
+## Dégâts d'une balle de la mitrailleuse. 0 = pas d'arme.
+@export_range(0.0, 0.2, 0.001) var bullet_damage: float = 0.0
+
 @export_group("Aides")
 @export var abs_enabled: bool = true
 @export var traction_control_enabled: bool = true

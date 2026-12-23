@@ -8,6 +8,8 @@ enum Phase { COUNTDOWN, RACING, FINISHED }
 const RESPAWN_CLEARANCE: float = 7.0
 ## Temps laissé pour savourer l'arrivée avant les résultats (s).
 const RESULTS_DELAY: float = 2.5
+## Une voiture passée par-dessus un mur est replacée après ce temps (s).
+const OUTSIDE_DELAY: float = 1.5
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 
 ## Course choisie dans le menu. Remplace `config` si elle existe.
@@ -26,6 +28,7 @@ var _player_tracker: LapTracker
 var _cars: Array[Car] = []
 var _pit_crew: PitCrew
 var _recorder: ReplayRecorder
+var _outside_times: Dictionary[LapTracker, float] = {}
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
 
@@ -78,6 +81,7 @@ func _physics_process(delta: float) -> void:
 		_recorder.update()
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
+		_catch_escapees(delta)
 		_ghost_run.update()
 		_mode.update(delta)
 		_pit_crew.update(trackers, delta)
@@ -236,6 +240,17 @@ func _put_back(tracker: LapTracker) -> void:
 			break
 		offset -= RESPAWN_CLEARANCE
 	tracker.car.place_at(track.ground_transform(offset))
+
+
+func _catch_escapees(delta: float) -> void:
+	for tracker: LapTracker in trackers:
+		var car: Car = tracker.car
+		var is_outside: bool = not car.is_held and not car.is_retired \
+				and not track.is_inside(car.global_position, tracker.offset)
+		_outside_times[tracker] = _outside_times.get(tracker, 0.0) + delta if is_outside else 0.0
+		if _outside_times[tracker] > OUTSIDE_DELAY:
+			_outside_times[tracker] = 0.0
+			_put_back(tracker)
 
 
 func _is_free(place: Vector3, except: Car) -> bool:

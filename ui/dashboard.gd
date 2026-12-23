@@ -11,6 +11,7 @@ var _car: Car
 @onready var _gear_label: Label = %GearLabel
 @onready var _damage_indicator: DamageIndicator = %DamageIndicator
 @onready var _slipstream: Label = %Slipstream
+@onready var _gear_indicator: GearIndicator = %Gear
 
 
 func follow(car: Car) -> void:
@@ -18,6 +19,7 @@ func follow(car: Car) -> void:
 	_tachometer.max_rpm = car.specs.max_rpm
 	_tachometer.red_rpm = car.specs.upshift_rpm.y
 	_damage_indicator.follow(car)
+	_gear_indicator.follow(car)
 
 
 func _process(_delta: float) -> void:

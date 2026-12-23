@@ -17,6 +17,13 @@ signal impacted(velocity_change: Vector3)
 ## Frottement contre un obstacle : distance (m) et côté, dans le repère de la voiture.
 signal scraped(distance: float, direction: Vector3)
 
+## Une autre voiture lui tire dessus. `amount` : dégâts à venir.
+signal shot(attacker: Car, amount: float)
+
+## Groupe de toutes les voitures.
+const GROUP: StringName = &"cars"
+## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
+const MAX_BULLET_INTENSITY: float = 1.5
 ## Au-delà de ce changement en un tick, ce n'est plus la conduite (m/s).
 const IMPACT_THRESHOLD: float = 1.0
 ## Vitesse de glissement à partir de laquelle la tôle s'use (m/s).
@@ -62,6 +69,8 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var wreckage: CarWreckage = $CarWreckage
 @onready var crumple: CarCrumple = $CarCrumple
 @onready var fire: CarFire = $CarFire
+@onready var boost: CarBoost = $CarBoost
+@onready var gun: CarGun = $CarGun
 
 
 ## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
@@ -74,6 +83,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	drivetrain = Drivetrain.new(specs)
 	abs_enabled = specs.abs_enabled
 	traction_control_enabled = specs.traction_control_enabled
@@ -173,6 +183,15 @@ func renew_tires() -> void:
 	wheel_loss.restore()
 
 
+## Encaisse une balle. `place` : dans le repère du monde.
+func take_bullet(attacker: Car, place: Vector3, bullet_damage: float) -> void:
+	contact_point = to_local(place)
+	var amount: float = bullet_damage * minf(damage.intensity, MAX_BULLET_INTENSITY) \
+			* specs.fragility / CarDamage.USUAL_FRAGILITY
+	shot.emit(attacker, amount)
+	damage.receive(amount, _side_of(contact_point))
+
+
 ## Immobilise la voiture pour de bon et noircit sa carrosserie.
 func break_down() -> void:
 	is_held = true
@@ -188,10 +207,12 @@ func recover() -> void:
 	recovered.emit()
 
 
-## Fumée et feu animés même quand le jeu est en pause, pour les ralentis.
+## Fumée, feu, turbo et tirs animés même quand le jeu est en pause, pour les ralentis.
 func set_effects_always_active(active: bool) -> void:
 	wreckage.set_always_active(active)
 	fire.process_mode = PROCESS_MODE_ALWAYS if active else PROCESS_MODE_INHERIT
+	boost.set_always_active(active)
+	gun.set_always_active(active)
 
 
 ## Retire la voiture de la piste. Son nœud reste, pour le classement.

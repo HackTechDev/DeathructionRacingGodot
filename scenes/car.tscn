@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://scripts/car/car_wheel_loss.gd" id="loss"]
 [ext_resource type="PackedScene" path="res://scenes/car_fire.tscn" id="fire"]
 [ext_resource type="Script" path="res://scripts/car/car_crumple.gd" id="crumple"]
+[ext_resource type="PackedScene" path="res://scenes/car_boost.tscn" id="boost"]
+[ext_resource type="PackedScene" path="res://scenes/car_gun.tscn" id="gun"]
 
 [sub_resource type="CylinderMesh" id="m45"]
 material = ExtResource("mat_rim")
@@ -302,3 +304,7 @@ draw_pass_1 = SubResource("spark_mesh")
 script = ExtResource("loss")
 
 [node name="CarFire" parent="." instance=ExtResource("fire")]
+
+[node name="CarBoost" parent="." instance=ExtResource("boost")]
+
+[node name="CarGun" parent="." instance=ExtResource("gun")]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/dashboard.gd" id="1"]
 [ext_resource type="Script" path="res://ui/tachometer.gd" id="2"]
 [ext_resource type="Script" path="res://ui/damage_indicator.gd" id="3"]
+[ext_resource type="Script" path="res://ui/gear_indicator.gd" id="gear"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 bg_color = Color(0.04, 0.05, 0.07, 0.62)
@@ -118,3 +119,85 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(62, 110)
 layout_mode = 2
 script = ExtResource("3")
+
+[node name="Gear" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -490.0
+offset_top = -112.0
+offset_right = -326.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("panel")
+script = ExtResource("gear")
+
+[node name="Rows" type="VBoxContainer" parent="Gear"]
+layout_mode = 2
+alignment = 1
+
+[node name="BoostRow" type="HBoxContainer" parent="Gear/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Gear/Rows/BoostRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Turbo"
+
+[node name="BoostBar" type="ProgressBar" parent="Gear/Rows/BoostRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+show_percentage = false
+
+[node name="JumpRow" type="HBoxContainer" parent="Gear/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Gear/Rows/JumpRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Saut"
+
+[node name="JumpBar" type="ProgressBar" parent="Gear/Rows/JumpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+show_percentage = false
+
+[node name="GunRow" type="HBoxContainer" parent="Gear/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Gear/Rows/GunRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Tir"
+
+[node name="GunBar" type="ProgressBar" parent="Gear/Rows/GunRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.01
+show_percentage = false

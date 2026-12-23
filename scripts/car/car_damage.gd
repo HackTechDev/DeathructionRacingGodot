@@ -14,6 +14,8 @@ enum Zone { FRONT, REAR, LEFT, RIGHT }
 const DIRECTIONS: Array[Vector3] = [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]
 ## Somme des dégâts de zone qui met la voiture hors d'usage.
 const WRECK_TOTAL: float = 2.0
+## Fragilité d'une berline ordinaire, référence des dégâts des balles.
+const USUAL_FRAGILITY: float = 0.04
 ## Solidité sous laquelle la voiture prend feu.
 const FIRE_HEALTH: float = 0.2
 ## Dégâts du feu par seconde, à intensité normale.
@@ -90,6 +92,11 @@ func _on_impacted(velocity_change: Vector3) -> void:
 
 func _on_scraped(distance: float, direction: Vector3) -> void:
 	_apply(distance * _car.specs.scrape_fragility * intensity, direction)
+
+
+## Reçoit des dégâts sans choc, déjà calculés.
+func receive(amount: float, direction: Vector3) -> void:
+	_apply(amount, direction)
 
 
 func _apply(amount: float, direction: Vector3) -> void:

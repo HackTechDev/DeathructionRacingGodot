@@ -37,6 +37,7 @@ func setup(trackers: Array[LapTracker], player: LapTracker) -> void:
 		_velocities_now[tracker.car] = Vector3.ZERO
 		tracker.car.damage.intensity = DAMAGE_INTENSITY
 		tracker.car.damage.damaged.connect(_on_damaged.bind(tracker))
+		tracker.car.shot.connect(_on_shot.bind(tracker))
 		tracker.car.damage.wrecked.connect(_on_wrecked.bind(tracker))
 		tracker.finished.connect(_on_finished.bind(tracker))
 
@@ -104,6 +105,16 @@ func _on_damaged(amount: float, _direction: Vector3, victim: LapTracker) -> void
 		_blame_timers[victim] = BLAME_DURATION
 		if attacker == _player and gain >= ANNOUNCE_THRESHOLD:
 			announced.emit("+%d  %s" % [roundi(gain), victim.car.driver_name])
+
+
+## Une balle rapporte autant que les mêmes dégâts par choc.
+func _on_shot(shooter: Car, amount: float, victim: LapTracker) -> void:
+	var attacker: LapTracker = _by_car[shooter]
+	if attacker.is_finished or _repair_timers.has(victim):
+		return
+	points[attacker] += amount * POINTS_PER_DAMAGE
+	_last_attackers[victim] = attacker
+	_blame_timers[victim] = BLAME_DURATION
 
 
 ## Part de responsabilité : qui fonçait sur l'autre juste avant le choc ?

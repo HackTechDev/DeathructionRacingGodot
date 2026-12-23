@@ -11,6 +11,13 @@ extends Node3D
 ## Moteur : départ de la fumée et du feu.
 @export var engine_position: Vector3 = Vector3(0.0, 0.85, 1.5)
 
+@export_group("Équipement")
+## Sortie des flammes du turbo.
+@export var exhaust_position: Vector3 = Vector3(0.0, 0.5, -2.2)
+## Canons tournants de la mitrailleuse, et point de départ des balles.
+@export var gun_barrels: NodePath
+@export var gun_muzzle: Vector3 = Vector3(0.0, 0.7, 2.2)
+
 @export_group("Points de vue")
 ## Yeux du conducteur, vue du capot, et regard vers l'arrière.
 @export var cockpit_eye: Vector3 = Vector3(0.3, 1.06, -0.15)

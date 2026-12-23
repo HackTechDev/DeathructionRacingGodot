@@ -31,6 +31,9 @@ func update(car: Car, delta: float) -> void:
 	var brake_target: float = Input.get_action_strength("brake")
 	var steer_target: float = Input.get_axis("steer_right", "steer_left")
 	handbrake = Input.get_action_strength("handbrake")
+	boost = Input.is_action_pressed("boost")
+	jump = Input.is_action_pressed("jump")
+	fire = Input.is_action_pressed("fire")
 	if _using_gamepad:
 		throttle = throttle_target
 		brake = brake_target

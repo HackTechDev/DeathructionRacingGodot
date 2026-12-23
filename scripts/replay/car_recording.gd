@@ -22,10 +22,14 @@ var _change_times: PackedInt32Array = []
 var _changes: Array[Dictionary] = []
 var _look: Dictionary = {}
 var _is_dirty: bool = true
+## Balles tirées : numéro d'échantillon, puis arguments de `CarGun.show_shot`.
+var _shot_times: PackedInt32Array = []
+var _shots: Array[Array] = []
 var _panel_keys: Dictionary[MeshInstance3D, NodePath] = {}
 
 ## Lecture : changements déjà appliqués, et état à rétablir ensuite.
 var _applied: int = 0
+var _shots_shown: int = 0
 var _live_look: Dictionary = {}
 var _live_pose: Transform3D
 
@@ -34,9 +38,10 @@ func _init(filmed_car: Car, start: int) -> void:
 	car = filmed_car
 	_start = start
 	for change: Signal in [car.damage.repaired, car.damage.caught_fire, car.broke_down,
-			car.recovered, car.retired, car.teleported] as Array[Signal]:
+			car.recovered, car.retired, car.teleported, car.boost.flame_changed] as Array[Signal]:
 		change.connect(_mark_dirty)
 	car.damage.damaged.connect(_mark_dirty.unbind(2))
+	car.gun.fired.connect(_on_fired)
 
 
 func record(step: float) -> void:
@@ -71,6 +76,7 @@ func finish() -> void:
 ## Montre la voiture à un instant quelconque.
 func seek(index: float) -> void:
 	_applied = 0
+	_shots_shown = _shot_times.bsearch(ceili(index))
 	_advance(index, false)
 	_move(index)
 
@@ -79,6 +85,9 @@ func seek(index: float) -> void:
 func play_to(index: float) -> void:
 	_advance(index, true)
 	_move(index)
+	while _shots_shown < _shots.size() and _shot_times[_shots_shown] <= index:
+		car.gun.show_shot.callv(_shots[_shots_shown])
+		_shots_shown += 1
 
 
 func _advance(index: float, is_playing: bool) -> void:
@@ -119,6 +128,11 @@ func _pose_at(index: float) -> Transform3D:
 			_positions[first].lerp(_positions[next], weight))
 
 
+func _on_fired(muzzle: Vector3, end: Vector3, has_hit: bool) -> void:
+	_shot_times.append(_start + _positions.size())
+	_shots.append([muzzle, end, has_hit])
+
+
 func _mark_dirty() -> void:
 	_is_dirty = true
 
@@ -147,6 +161,7 @@ func _read_look() -> Dictionary:
 	look[&"color"] = car.paint_color
 	look[&"smoke"] = car.wreckage.is_smoking()
 	look[&"fire"] = car.fire.is_burning()
+	look[&"boost"] = car.boost.has_flame()
 	for i: int in car.wheels.size():
 		look[i] = car.wheels[i].are_parts_visible()
 	return look
@@ -183,3 +198,5 @@ func _apply_property(property: StringName, value: Variant) -> void:
 			car.wreckage.show_smoke(value)
 		&"fire":
 			car.fire.set_burning(value)
+		&"boost":
+			car.boost.show_flame(value)

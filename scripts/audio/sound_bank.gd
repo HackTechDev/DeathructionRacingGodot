@@ -42,6 +42,10 @@ static func impact() -> AudioStreamWAV:
 	return _cached("impact", _impact_samples, false)
 
 
+static func gunshot() -> AudioStreamWAV:
+	return _cached("gunshot", _gunshot_samples, false)
+
+
 static func beep(frequency: float, duration: float) -> AudioStreamWAV:
 	return _cached("beep_%d_%d" % [frequency, duration * 1000.0], func() -> PackedFloat32Array:
 		return _beep_samples(frequency, duration), false)
@@ -92,6 +96,19 @@ static func _impact_samples() -> PackedFloat32Array:
 		value += random.randf_range(-1.0, 1.0) * exp(-time * 28.0)
 		for partial: float in [410.0, 673.0, 1130.0] as Array[float]:
 			value += sin(TAU * partial * time) * exp(-time * 13.0) * 0.16
+		samples.append(value)
+	return samples
+
+
+## Claquement sec, puis souffle grave très court.
+static func _gunshot_samples() -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 11
+	var samples: PackedFloat32Array = []
+	for i: int in roundi(0.16 * SAMPLE_RATE):
+		var time: float = float(i) / SAMPLE_RATE
+		var value: float = random.randf_range(-1.0, 1.0) * exp(-time * 55.0)
+		value += sin(TAU * (150.0 - 500.0 * time) * time) * exp(-time * 38.0) * 0.9
 		samples.append(value)
 	return samples
 
