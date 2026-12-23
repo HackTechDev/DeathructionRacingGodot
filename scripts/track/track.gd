@@ -1,0 +1,228 @@
+@tool
+class_name Track
+extends Node3D
+## Circuit généré depuis la courbe du nœud `Centerline`.
+##
+## Le premier point de la courbe est la ligne de départ. Dans l'éditeur, le circuit
+## se reconstruit à chaque modification. Le terrain est plat : garder les points à y = 0.
+
+const GRASS_MARGIN: float = 250.0
+## Hauteurs (m) : la route dépasse de peu l'herbe, sans marche sensible pour les roues.
+const ROAD_HEIGHT: float = 0.03
+const CURB_HEIGHT: float = 0.055
+
+@export_range(6.0, 30.0, 0.5, "suffix:m") var road_width: float = 12.0: set = _set_road_width
+@export_range(0.2, 3.0, 0.1, "suffix:m") var curb_width: float = 0.9: set = _set_curb_width
+## Bande d'herbe entre la bordure et le mur.
+@export_range(0.0, 30.0, 0.5, "suffix:m") var runoff_width: float = 6.0: set = _set_runoff_width
+@export_range(0.5, 5.0, 0.1, "suffix:m") var wall_height: float = 1.1: set = _set_wall_height
+## Longueur des tronçons générés.
+@export_range(0.5, 10.0, 0.5, "suffix:m") var segment_length: float = 2.0: set = _set_segment_length
+## Rayon sous lequel les bordures deviennent rouges et blanches.
+@export_range(20.0, 500.0, 5.0, "suffix:m") var curb_radius: float = 150.0: set = _set_curb_radius
+
+@export_group("Course")
+## Distance visée entre deux checkpoints.
+@export_range(20.0, 300.0, 5.0, "suffix:m") var checkpoint_spacing: float = 80.0
+@export_group("Grille de départ")
+@export_range(4.0, 20.0, 0.5, "suffix:m") var grid_spacing: float = 8.0
+@export_range(0.0, 6.0, 0.1, "suffix:m") var grid_side_offset: float = 2.8
+
+var line: TrackLine
+
+var _rebuild_queued: bool = false
+
+@onready var _centerline: Path3D = $Centerline
+@onready var _road: SurfaceBody = $Road
+@onready var _curbs: SurfaceBody = $Curbs
+@onready var _walls: StaticBody3D = $Walls
+@onready var _grass: SurfaceBody = $Grass
+@onready var _gantry: Node3D = $Gantry
+
+
+func _ready() -> void:
+	_centerline.curve_changed.connect(_queue_rebuild)
+	rebuild()
+
+
+func rebuild() -> void:
+	_rebuild_queued = false
+	if not _centerline.curve or _centerline.curve.point_count < 3:
+		return
+	line = TrackLine.new(_centerline.curve, segment_length)
+	var half: float = road_width * 0.5
+	_build_road(half)
+	_build_curbs(half)
+	_build_walls(_wall_distance())
+	_fit_grass()
+	_place_gantry(_wall_distance() + 1.0)
+
+
+## Emplacement au sol, face à la piste. `side` : écart vers la gauche (m).
+func ground_transform(offset: float, side: float = 0.0) -> Transform3D:
+	var forward: Vector3 = line.direction_at(offset)
+	var left: Vector3 = Vector3.UP.cross(forward).normalized()
+	var ground: Vector3 = line.position_at(offset) + left * side + Vector3.UP * ROAD_HEIGHT
+	return global_transform * Transform3D(Basis(left, Vector3.UP, forward), ground)
+
+
+## Place sur la grille : 0 = pole position. Les places alternent gauche et droite.
+func grid_transform(slot: int) -> Transform3D:
+	var side: float = grid_side_offset if slot % 2 == 0 else -grid_side_offset
+	return ground_transform(-(slot + 1) * grid_spacing, side)
+
+
+func offset_of(world_position: Vector3) -> float:
+	return line.closest_offset(to_local(world_position))
+
+
+## Variante rapide pour suivre une voiture dont on connaît l'offset précédent.
+func offset_near(world_position: Vector3, hint: float) -> float:
+	return line.closest_offset_near(to_local(world_position), hint)
+
+
+## Distances des checkpoints, régulièrement espacés. Le premier est la ligne de départ.
+func checkpoint_offsets() -> PackedFloat32Array:
+	var count: int = maxi(roundi(line.length / checkpoint_spacing), 3)
+	var offsets: PackedFloat32Array = []
+	for i: int in count:
+		offsets.append(line.length * i / count)
+	return offsets
+
+
+## Distance de `from` à `to` par le plus court chemin sur la boucle, positive vers l'avant.
+func signed_distance(from: float, to: float) -> float:
+	return wrapf(to - from, -line.length * 0.5, line.length * 0.5)
+
+
+## Écart d'une position au milieu de piste, à l'offset donné. Positif vers la gauche.
+func lateral_of(world_position: Vector3, offset: float) -> float:
+	return (to_local(world_position) - line.position_at(offset)).dot(line.left_at(offset))
+
+
+## Vrai si la position est entre les murs, à la hauteur de l'offset donné.
+func is_inside(world_position: Vector3, offset: float) -> bool:
+	var gap: Vector3 = to_local(world_position) - line.position_at(offset)
+	return Vector2(gap.x, gap.z).length() <= _wall_distance()
+
+
+func _wall_distance() -> float:
+	return road_width * 0.5 + curb_width + runoff_width
+
+
+func _build_road(half: float) -> void:
+	var profile: PackedVector2Array = [Vector2(half, ROAD_HEIGHT), Vector2(-half, ROAD_HEIGHT)]
+	_set_meshes(_road, [TrackStrip.build(line, profile, _plain_color)])
+	var material: ShaderMaterial = _road.get_node("Mesh0").material_override
+	material.set_shader_parameter("half_width", half)
+	material.set_shader_parameter("track_length", line.length)
+
+
+func _build_curbs(half: float) -> void:
+	var left: PackedVector2Array = [
+		Vector2(half + curb_width, 0.0),
+		Vector2(half + curb_width * 0.7, CURB_HEIGHT),
+		Vector2(half, ROAD_HEIGHT),
+	]
+	_set_meshes(_curbs, [
+		TrackStrip.build(line, left, _curb_color),
+		TrackStrip.build(line, TrackStrip.mirrored(left), _curb_color),
+	])
+
+
+func _build_walls(inner: float) -> void:
+	var left: PackedVector2Array = [
+		Vector2(inner + 0.4, 0.0),
+		Vector2(inner + 0.4, wall_height),
+		Vector2(inner, wall_height),
+		Vector2(inner, 0.0),
+	]
+	_set_meshes(_walls, [
+		TrackStrip.build(line, left, _wall_color),
+		TrackStrip.build(line, TrackStrip.mirrored(left), _wall_color),
+	])
+
+
+## Affecte à un corps ses maillages (Mesh0, Mesh1…) et les collisions identiques.
+func _set_meshes(body: StaticBody3D, meshes: Array[ArrayMesh]) -> void:
+	for i: int in meshes.size():
+		(body.get_node("Mesh%d" % i) as MeshInstance3D).mesh = meshes[i]
+		(body.get_node("Shape%d" % i) as CollisionShape3D).shape = meshes[i].create_trimesh_shape()
+
+
+func _fit_grass() -> void:
+	var bounds: AABB = AABB(line.positions[0], Vector3.ZERO)
+	for point: Vector3 in line.positions:
+		bounds = bounds.expand(point)
+	var size: Vector2 = Vector2(bounds.size.x, bounds.size.z) + Vector2.ONE * GRASS_MARGIN * 2.0
+	var center: Vector3 = bounds.get_center()
+	_grass.position = Vector3(center.x, 0.0, center.z)
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = size
+	(_grass.get_node("Mesh0") as MeshInstance3D).mesh = plane
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(size.x, 10.0, size.y)
+	var shape: CollisionShape3D = _grass.get_node("Shape0")
+	shape.shape = box
+	shape.position.y = -5.0
+
+
+## Portique au-dessus de la ligne de départ, poteaux derrière les murs.
+func _place_gantry(half_span: float) -> void:
+	var forward: Vector3 = line.direction_at(0.0)
+	_gantry.transform = Transform3D(
+			Basis(Vector3.UP.cross(forward).normalized(), Vector3.UP, forward), line.position_at(0.0))
+	($Gantry/PostLeft as Node3D).position.x = half_span
+	($Gantry/PostRight as Node3D).position.x = -half_span
+	($Gantry/Beam as Node3D).scale.x = half_span * 2.0
+
+
+func _plain_color(_index: int) -> Color:
+	return Color.WHITE
+
+
+func _curb_color(index: int) -> Color:
+	if line.max_curvature_around(index, 12.0) < 1.0 / curb_radius:
+		return Color(0.5, 0.5, 0.5)
+	return Color(0.8, 0.06, 0.05) if index % 2 == 0 else Color(0.95, 0.95, 0.95)
+
+
+func _wall_color(index: int) -> Color:
+	return Color(0.75, 0.77, 0.8) if index % 8 < 4 else Color(0.2, 0.32, 0.55)
+
+
+## Regroupe les modifications d'une même image en une seule reconstruction.
+func _queue_rebuild() -> void:
+	if is_node_ready() and not _rebuild_queued:
+		_rebuild_queued = true
+		rebuild.call_deferred()
+
+
+func _set_road_width(value: float) -> void:
+	road_width = value
+	_queue_rebuild()
+
+
+func _set_curb_width(value: float) -> void:
+	curb_width = value
+	_queue_rebuild()
+
+
+func _set_runoff_width(value: float) -> void:
+	runoff_width = value
+	_queue_rebuild()
+
+
+func _set_wall_height(value: float) -> void:
+	wall_height = value
+	_queue_rebuild()
+
+
+func _set_segment_length(value: float) -> void:
+	segment_length = value
+	_queue_rebuild()
+
+
+func _set_curb_radius(value: float) -> void:
+	curb_radius = value
+	_queue_rebuild()

@@ -1,0 +1,39 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/race/race.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/default_race.tres" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/controllers/player_controller.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/camera/chase_camera.gd" id="5"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="8"]
+[ext_resource type="Script" path="res://scripts/race/countdown.gd" id="9"]
+[ext_resource type="PackedScene" path="res://ui/results_screen.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="11"]
+
+[node name="Race" type="Node3D"]
+script = ExtResource("1")
+config = ExtResource("2")
+car_scene = ExtResource("3")
+
+[node name="Environment" parent="." instance=ExtResource("7")]
+
+[node name="PlayerController" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Countdown" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+current = true
+far = 2000.0
+script = ExtResource("5")
+
+[node name="Hud" parent="." instance=ExtResource("8")]
+
+[node name="DebugOverlay" parent="." instance=ExtResource("6")]
+
+[node name="ResultsScreen" parent="." instance=ExtResource("10")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11")]

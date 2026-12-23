@@ -1,0 +1,31 @@
+class_name PauseMenu
+extends CanvasLayer
+## Menu de pause. Reste actif pendant que le reste du jeu est arrêté.
+
+signal restart_requested
+signal quit_requested
+
+## Faux quand un autre écran a la main, comme les résultats.
+var enabled: bool = true
+
+@onready var _resume_button: Button = %ResumeButton
+
+
+func _ready() -> void:
+	hide()
+	_resume_button.pressed.connect(_set_paused.bind(false))
+	(%RestartButton as Button).pressed.connect(restart_requested.emit)
+	(%QuitButton as Button).pressed.connect(quit_requested.emit)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if enabled and event.is_action_pressed("pause"):
+		_set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+
+
+func _set_paused(paused: bool) -> void:
+	get_tree().paused = paused
+	visible = paused
+	if paused:
+		_resume_button.grab_focus()

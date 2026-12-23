@@ -1,0 +1,107 @@
+class_name ChaseCamera
+extends Camera3D
+## Caméra de poursuite. Ne suit que le cap et la hauteur lissés de la voiture,
+## jamais son tangage ni son roulis : la suspension ne la fait pas trembler.
+
+@export var target: Car
+@export_range(2.0, 15.0, 0.1, "suffix:m") var distance: float = 5.8
+@export_range(0.5, 8.0, 0.1, "suffix:m") var height: float = 2.3
+@export_range(0.0, 20.0, 0.5, "suffix:m") var look_ahead: float = 6.0
+@export_range(0.0, 3.0, 0.1, "suffix:m") var look_height: float = 0.8
+@export_group("Lissage")
+@export var heading_response: float = 6.0
+@export var height_response: float = 6.0
+@export var zoom_response: float = 3.0
+@export_group("Champ de vision")
+@export_range(30.0, 110.0, 1.0, "suffix:°") var base_fov: float = 65.0
+@export_range(30.0, 110.0, 1.0, "suffix:°") var max_fov: float = 80.0
+@export_range(10.0, 100.0, 1.0, "suffix:m/s") var max_fov_speed: float = 60.0
+@export_group("Obstacles")
+@export_flags_3d_physics var obstacle_mask: int = 1
+@export_range(0.1, 1.0, 0.05, "suffix:m") var probe_radius: float = 0.35
+
+var _heading: float = 0.0
+var _base_height: float = 0.0
+## Part de la distance libre d'obstacle, entre la voiture et la caméra.
+var _free_ratio: float = 1.0
+var _ratio: float = 1.0
+var _probe: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var sphere: SphereShape3D = SphereShape3D.new()
+	sphere.radius = probe_radius
+	_probe.shape = sphere
+	_probe.collision_mask = obstacle_mask
+	if target:
+		follow(target)
+
+
+## Change de voiture suivie.
+func follow(car: Car) -> void:
+	if target and target.teleported.is_connected(snap):
+		target.teleported.disconnect(snap)
+	target = car
+	target.teleported.connect(snap)
+	snap()
+
+
+## Rejoint immédiatement sa position derrière la voiture.
+func snap() -> void:
+	_heading = _target_heading(target.global_transform)
+	_base_height = target.global_position.y
+	_ratio = 1.0
+	_free_ratio = 1.0
+	fov = base_fov
+
+
+func _physics_process(_delta: float) -> void:
+	if not target:
+		return
+	var pivot: Vector3 = _pivot(target.global_position)
+	_probe.transform = Transform3D(Basis.IDENTITY, pivot)
+	_probe.motion = _offset()
+	_free_ratio = get_world_3d().direct_space_state.cast_motion(_probe)[0]
+
+
+func _process(delta: float) -> void:
+	if not target:
+		return
+	var xform: Transform3D = target.get_global_transform_interpolated()
+	_heading = lerp_angle(_heading, _target_heading(xform), _smoothing(heading_response, delta))
+	_base_height = lerpf(_base_height, xform.origin.y, _smoothing(height_response, delta))
+	# Se rapproche aussitôt devant un obstacle, recule en douceur ensuite.
+	_ratio = minf(_free_ratio, lerpf(_ratio, _free_ratio, _smoothing(zoom_response, delta)))
+
+	var pivot: Vector3 = _pivot(xform.origin)
+	var look_target: Vector3 = pivot + _direction() * look_ahead
+	look_target.y = _base_height + look_height
+	look_at_from_position(pivot + _offset() * _ratio, look_target)
+
+	var speed_ratio: float = clampf(target.linear_velocity.length() / max_fov_speed, 0.0, 1.0)
+	fov = lerpf(fov, lerpf(base_fov, max_fov, speed_ratio), _smoothing(zoom_response, delta))
+
+
+func _pivot(car_position: Vector3) -> Vector3:
+	return Vector3(car_position.x, _base_height + 1.0, car_position.z)
+
+
+func _offset() -> Vector3:
+	return -_direction() * distance + Vector3.UP * (height - 1.0)
+
+
+func _direction() -> Vector3:
+	return Vector3(sin(_heading), 0.0, cos(_heading))
+
+
+func _target_heading(xform: Transform3D) -> float:
+	var forward: Vector3 = xform.basis.z
+	# Voiture à la verticale : son cap n'a plus de sens, on garde le précédent.
+	if Vector2(forward.x, forward.z).length() < 0.2:
+		return _heading
+	return atan2(forward.x, forward.z)
+
+
+func _smoothing(response: float, delta: float) -> float:
+	return 1.0 - exp(-response * delta)

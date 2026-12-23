@@ -1,0 +1,99 @@
+class_name CarSpecs
+extends Resource
+## Tous les réglages physiques d'une voiture. Unités SI sauf mention contraire.
+
+@export_group("Châssis")
+@export_range(500.0, 3000.0, 10.0, "suffix:kg") var mass: float = 1200.0
+## Hauteur du centre de gravité au-dessus du sol. Plus bas = moins de roulis.
+@export_range(0.2, 1.0, 0.01, "suffix:m") var center_of_mass_height: float = 0.42
+## Part du poids sur l'essieu avant.
+@export_range(0.35, 0.65, 0.01) var front_weight_ratio: float = 0.5
+@export_range(1.5, 4.0, 0.01, "suffix:m") var wheelbase: float = 2.6
+@export_range(1.0, 2.2, 0.01, "suffix:m") var track_width: float = 1.6
+## Moments d'inertie : tangage (x), lacet (y), roulis (z).
+@export var inertia: Vector3 = Vector3(1700.0, 1800.0, 500.0)
+
+@export_group("Moteur")
+@export_range(50.0, 1000.0, 5.0, "suffix:N·m") var max_torque: float = 330.0
+## Fraction du couple maximal (y) selon régime / régime maximal (x).
+@export var torque_curve: Curve
+@export var idle_rpm: float = 900.0
+@export var max_rpm: float = 7000.0
+## Régime maintenu par l'embrayage au démarrage, pleins gaz.
+@export var launch_rpm: float = 3500.0
+## Couple de frein moteur au régime maximal, accélérateur relâché.
+@export_range(0.0, 200.0, 1.0, "suffix:N·m") var engine_brake_torque: float = 70.0
+
+@export_group("Transmission")
+@export var gear_ratios: Array[float] = [3.2, 2.15, 1.55, 1.18, 0.94]
+@export var reverse_ratio: float = 3.0
+@export var final_drive: float = 3.7
+@export_range(0.5, 1.0, 0.01) var efficiency: float = 0.9
+@export_range(0.0, 1.0, 0.01, "suffix:s") var shift_time: float = 0.2
+## Régimes de passage : x à faible charge, y pleins gaz.
+@export var upshift_rpm: Vector2 = Vector2(3800.0, 6700.0)
+@export var downshift_rpm: Vector2 = Vector2(1700.0, 4000.0)
+
+@export_group("Freins")
+## Force totale demandée aux 4 roues, pédale à fond.
+@export_range(0.0, 40000.0, 100.0, "suffix:N") var brake_force: float = 17000.0
+@export_range(0.0, 1.0, 0.01) var front_brake_ratio: float = 0.62
+## Force totale du frein à main, sur les roues arrière.
+@export_range(0.0, 20000.0, 100.0, "suffix:N") var handbrake_force: float = 12000.0
+@export_range(0.0, 0.05, 0.001) var rolling_resistance: float = 0.013
+
+@export_group("Direction")
+@export_range(5.0, 50.0, 0.5, "suffix:°") var max_steer_angle: float = 34.0
+## Angle maximal conservé à très haute vitesse.
+@export_range(1.0, 15.0, 0.1, "suffix:°") var min_steer_angle: float = 4.0
+## Vitesse à laquelle l'angle a perdu la moitié de sa plage.
+@export_range(5.0, 60.0, 0.5, "suffix:m/s") var steer_falloff_speed: float = 13.0
+## Vitesse de rotation des roues directrices.
+@export_range(20.0, 400.0, 5.0, "suffix:°/s") var steer_rate: float = 140.0
+
+@export_group("Suspension")
+@export_range(0.1, 0.6, 0.01, "suffix:m") var suspension_rest_length: float = 0.25
+@export_range(0.05, 0.4, 0.01, "suffix:m") var suspension_travel: float = 0.18
+@export_range(10.0, 200.0, 1.0) var front_stiffness: float = 48.0
+@export_range(10.0, 200.0, 1.0) var rear_stiffness: float = 45.0
+## 1 = amortissement critique.
+@export_range(0.05, 1.0, 0.01) var compression_damping: float = 0.4
+@export_range(0.05, 1.0, 0.01) var rebound_damping: float = 0.55
+
+@export_group("Pneus")
+@export_range(0.2, 0.6, 0.01, "suffix:m") var wheel_radius: float = 0.33
+## Adhérence (coefficient de friction). Avant < arrière = sous-virage.
+@export_range(0.1, 3.0, 0.01) var front_grip: float = 1.1
+@export_range(0.1, 3.0, 0.01) var rear_grip: float = 1.2
+## Souplesse latérale : plus haut = plus de dérive avant la limite, et plus de roulis.
+@export_range(0.1, 1.5, 0.05) var front_softness: float = 0.7
+@export_range(0.1, 1.5, 0.05) var rear_softness: float = 0.6
+## Part d'adhérence restante, roue bloquée ou qui patine : en long, puis en travers.
+@export_range(0.3, 1.0, 0.01) var slide_grip: float = 0.8
+@export_range(0.45, 1.0, 0.01) var slide_side_grip: float = 0.6
+
+@export_group("Aérodynamique")
+## Force = coefficient × vitesse².
+@export_range(0.0, 3.0, 0.01) var drag_coefficient: float = 0.42
+@export_range(0.0, 5.0, 0.01) var downforce_coefficient: float = 0.8
+@export_range(0.0, 1.0, 0.01) var front_downforce_ratio: float = 0.45
+
+@export_group("Aides")
+@export var abs_enabled: bool = true
+@export var traction_control_enabled: bool = true
+## Part de l'adhérence disponible que les aides s'autorisent à utiliser.
+@export_range(0.5, 1.0, 0.01) var aids_grip_usage: float = 0.93
+
+
+## Angle de braquage maximal (radians) à une vitesse donnée (m/s).
+func steer_limit(speed: float) -> float:
+	var ratio: float = speed / steer_falloff_speed
+	return deg_to_rad(lerpf(min_steer_angle, max_steer_angle, 1.0 / (1.0 + ratio * ratio)))
+
+
+## Couple moteur pleins gaz (N·m) à un régime donné.
+func torque_at(rpm: float) -> float:
+	if rpm >= max_rpm:
+		return 0.0
+	var fraction: float = torque_curve.sample_baked(rpm / max_rpm) if torque_curve else 1.0
+	return max_torque * fraction

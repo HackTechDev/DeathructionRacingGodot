@@ -1,0 +1,20 @@
+class_name AIProfile
+extends Resource
+## Caractère d'un pilote IA. Ne modifie que sa conduite, jamais la physique de sa voiture.
+
+@export var display_name: String = "IA"
+@export var color: Color = Color(0.1, 0.3, 0.8)
+
+@export_group("Niveau")
+## Part de l'adhérence utilisée en virage.
+@export_range(0.5, 1.0, 0.01) var cornering_usage: float = 0.9
+## Part de l'adhérence utilisée au freinage.
+@export_range(0.4, 1.0, 0.01) var braking_usage: float = 0.75
+## Vitesse d'appui sur l'accélérateur, par seconde.
+@export_range(0.5, 10.0, 0.1) var throttle_rate: float = 3.0
+
+@export_group("Trajectoire")
+## 0 = milieu de piste, 1 = toute la largeur utile.
+@export_range(0.0, 1.0, 0.01) var line_amplitude: float = 0.9
+## Décalage constant, positif vers la gauche.
+@export_range(-2.0, 2.0, 0.1, "suffix:m") var line_offset: float = 0.0

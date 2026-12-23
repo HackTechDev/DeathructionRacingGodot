@@ -1,0 +1,257 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://ui/tachometer.gd" id="2"]
+[ext_resource type="Script" path="res://ui/standings_panel.gd" id="3"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.04, 0.05, 0.07, 0.62)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="alert"]
+bg_color = Color(0.8, 0.08, 0.06, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+
+[node name="Hud" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Status" type="PanelContainer" parent="Root"]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Grid" type="GridContainer" parent="Root/Status"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+columns = 2
+
+[node name="LapTitle" type="Label" parent="Root/Status/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Tour"
+
+[node name="PositionTitle" type="Label" parent="Root/Status/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Position"
+
+[node name="LapLabel" type="Label" parent="Root/Status/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "1/3"
+
+[node name="PositionLabel" type="Label" parent="Root/Status/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "1/1"
+
+[node name="Ranking" type="PanelContainer" parent="Root"]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 118.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Standings" type="GridContainer" parent="Root/Ranking"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 3
+script = ExtResource("3")
+
+[node name="Times" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = 16.0
+offset_right = -16.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Grid" type="GridContainer" parent="Root/Times"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+columns = 2
+
+[node name="CurrentTitle" type="Label" parent="Root/Times/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Tour en cours"
+
+[node name="CurrentLabel" type="Label" parent="Root/Times/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "-:--.---"
+horizontal_alignment = 2
+
+[node name="LastTitle" type="Label" parent="Root/Times/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Dernier tour"
+
+[node name="LastLabel" type="Label" parent="Root/Times/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "-:--.---"
+horizontal_alignment = 2
+
+[node name="BestTitle" type="Label" parent="Root/Times/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Meilleur tour"
+
+[node name="BestLabel" type="Label" parent="Root/Times/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "-:--.---"
+horizontal_alignment = 2
+
+[node name="TotalTitle" type="Label" parent="Root/Times/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "Temps total"
+
+[node name="TotalLabel" type="Label" parent="Root/Times/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "-:--.---"
+horizontal_alignment = 2
+
+[node name="Dashboard" type="Panel" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -226.0
+offset_top = -226.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Tachometer" type="Control" parent="Root/Dashboard"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
+
+[node name="Readout" type="VBoxContainer" parent="Root/Dashboard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+alignment = 1
+theme_override_constants/separation = -8
+
+[node name="GearLabel" type="Label" parent="Root/Dashboard/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 30
+text = "1"
+horizontal_alignment = 1
+
+[node name="SpeedLabel" type="Label" parent="Root/Dashboard/Readout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+text = "0"
+horizontal_alignment = 1
+
+[node name="SpeedUnit" type="Label" parent="Root/Dashboard/Readout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 15
+text = "km/h"
+horizontal_alignment = 1
+
+[node name="Center" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 130.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="WrongWay" type="PanelContainer" parent="Root/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("alert")
+
+[node name="Label" type="Label" parent="Root/Center/WrongWay"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Mauvais sens"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Root/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_font_sizes/font_size = 34
+text = ""
+horizontal_alignment = 1
+
+[node name="Countdown" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.35
+anchor_right = 1.0
+anchor_bottom = 0.35
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.75)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 120
+text = "3"
+horizontal_alignment = 1

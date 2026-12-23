@@ -1,0 +1,124 @@
+class_name AIController
+extends CarController
+## Pilote automatique. N'agit que par les commandes, avec la même physique que le joueur.
+
+## Marge entre le centre de la voiture et le bord de la route (m).
+const EDGE_MARGIN: float = 1.5
+const LOOK_AHEAD_BASE: float = 5.0
+const LOOK_AHEAD_TIME: float = 0.42
+## Compense la dérive des pneus avant.
+const STEER_GAIN: float = 1.12
+## Vitesse de changement de file (m/s).
+const LANE_CHANGE_RATE: float = 3.5
+## Décalage à partir duquel la voiture roule au rythme prudent du milieu de piste.
+const OFF_LINE_DISTANCE: float = 5.0
+const STUCK_SPEED: float = 1.5
+const STUCK_DELAY: float = 3.0
+## Rythme conservé une fois l'arrivée franchie.
+const COOL_DOWN_PACE: float = 0.75
+
+var _tracker: LapTracker
+var _track: Track
+var _profile: AIProfile
+var _traffic: Traffic
+var _racing_line: RacingLine
+var _line_speeds: SpeedProfile
+var _center_speeds: SpeedProfile
+var _limit: float = 0.0
+## Écart actuel par rapport à la trajectoire idéale, pour éviter les autres.
+var _shift: float = 0.0
+var _stuck_timer: float = 0.0
+
+
+func setup(
+		tracker: LapTracker, rivals: Array[LapTracker], track: Track, profile: AIProfile
+) -> void:
+	_tracker = tracker
+	_track = track
+	_profile = profile
+	_traffic = Traffic.new(tracker, rivals, track)
+	_limit = track.road_width * 0.5 - EDGE_MARGIN
+	_racing_line = RacingLine.new(
+			track.line, _limit, profile.line_amplitude, profile.line_offset)
+	var specs: CarSpecs = tracker.car.specs
+	_line_speeds = SpeedProfile.new(
+			_racing_line.curvatures, track.line.spacing, specs, profile)
+	_center_speeds = SpeedProfile.new(
+			track.line.curvatures, track.line.spacing, specs, profile)
+
+
+func update(car: Car, delta: float) -> void:
+	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
+	var aim_offset: float = _tracker.offset + look_ahead
+	var ideal: float = _racing_line.lateral_at(aim_offset)
+	_traffic.ideal_speed = _line_speeds.speed_at(_tracker.offset)
+	var lateral: float = _traffic.choose_lateral(ideal, _limit)
+	_shift = move_toward(_shift, lateral - ideal, LANE_CHANGE_RATE * delta)
+	_steer_toward(car, _track.ground_transform(aim_offset, ideal + _shift).origin)
+	_update_pedals(car, delta)
+	_watch_if_stuck(car, delta)
+
+
+## Poursuite : arc de cercle passant par la voiture et par le point visé.
+func _steer_toward(car: Car, target: Vector3) -> void:
+	var local: Vector3 = car.to_local(target)
+	var curvature: float = 2.0 * local.x / maxf(local.x * local.x + local.z * local.z, 1.0)
+	var angle: float = atan(car.specs.wheelbase * curvature) * STEER_GAIN
+	if local.z < 0.0:
+		angle = signf(local.x) * PI * 0.5
+	steering = clampf(angle / car.specs.steer_limit(absf(car.forward_speed)), -1.0, 1.0)
+
+
+func _update_pedals(car: Car, delta: float) -> void:
+	var speed: float = car.forward_speed
+	var target: float = _target_speed(_tracker.offset)
+	var error: float = target - speed
+	# Décélération prévue par le profil, pour freiner juste sans attendre d'être trop vite.
+	var step: float = maxf(speed * 0.1, 0.5)
+	var next: float = _target_speed(_tracker.offset + step)
+	var planned: float = (target * target - next * next) / (2.0 * step)
+	var full_braking: float = car.specs.brake_force / car.specs.mass
+	var brake_wanted: float = -error * 0.35
+	if planned > 1.0 and error < 1.0:
+		brake_wanted += planned / full_braking
+	brake = clampf(brake_wanted, 0.0, 1.0)
+	# À l'arrêt, un frein maintenu engagerait la marche arrière.
+	if speed < 2.0:
+		brake = 0.0
+
+	var throttle_wanted: float = clampf(error * 0.5, 0.0, _throttle_limit(car))
+	if brake > 0.0:
+		throttle_wanted = 0.0
+	throttle = minf(throttle_wanted, move_toward(throttle, 1.0, _profile.throttle_rate * delta))
+
+
+func _target_speed(offset: float) -> float:
+	var off_line: float = clampf(absf(_shift) / OFF_LINE_DISTANCE, 0.0, 1.0)
+	var speed: float = lerpf(
+			_line_speeds.speed_at(offset), _center_speeds.speed_at(offset), off_line)
+	if _tracker.is_finished:
+		speed *= COOL_DOWN_PACE
+	return minf(speed, _traffic.speed_limit)
+
+
+## Dose l'accélérateur : moins de gaz quand les pneus servent déjà à tourner.
+func _throttle_limit(car: Car) -> float:
+	if car.forward_speed < 5.0:
+		return 1.0
+	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	var lateral: float = absf(car.forward_speed * car.angular_velocity.dot(car.global_basis.y))
+	var usage: float = minf(lateral / (car.specs.rear_grip * gravity), 1.0)
+	var slip: float = absf(atan2(car.linear_velocity.dot(car.global_basis.x), car.forward_speed))
+	var stability: float = 1.0 - smoothstep(deg_to_rad(6.0), deg_to_rad(18.0), slip)
+	return clampf(sqrt(1.0 - usage * usage) + 0.15, 0.0, 1.0) * stability
+
+
+## Demande un replacement si la voiture est retournée, bloquée ou à contresens.
+func _watch_if_stuck(car: Car, delta: float) -> void:
+	var is_stuck: bool = car.linear_velocity.length() < STUCK_SPEED \
+			or car.global_basis.y.y < 0.3 or _tracker.is_wrong_way
+	_stuck_timer = _stuck_timer + delta if is_stuck else 0.0
+	if _stuck_timer > STUCK_DELAY:
+		_stuck_timer = 0.0
+		_shift = 0.0
+		respawn_requested.emit()

@@ -1,0 +1,164 @@
+class_name Car
+extends VehicleBody3D
+## Voiture commune au joueur et à l'IA : seul `controller` change.
+##
+## Repère de VehicleBody3D : avant = +Z, gauche du conducteur = +X.
+## `engine_force` > 0 fait avancer, `steering` > 0 fait tourner à gauche.
+
+signal teleported
+
+@export var specs: CarSpecs
+@export var body_color: Color = Color(0.8, 0.1, 0.1)
+
+var driver_name: String = ""
+var controller: CarController
+## Voiture immobilisée aux freins, commandes ignorées (grille de départ).
+var is_held: bool = false
+var drivetrain: Drivetrain
+var abs_enabled: bool = true
+var traction_control_enabled: bool = true
+## Vitesse le long de l'axe de la voiture (m/s), négative en marche arrière.
+var forward_speed: float = 0.0
+
+var wheels: Array[CarWheel] = []
+
+
+## VehicleBody3D mémorise la position des roues quand elles entrent dans l'arbre,
+## juste après cet appel : il faut donc les régler ici, et non dans _ready().
+func _enter_tree() -> void:
+	wheels = [$WheelFrontLeft, $WheelFrontRight, $WheelRearLeft, $WheelRearRight]
+	for wheel: CarWheel in wheels:
+		wheel.setup(specs)
+
+
+func _ready() -> void:
+	drivetrain = Drivetrain.new(specs)
+	abs_enabled = specs.abs_enabled
+	traction_control_enabled = specs.traction_control_enabled
+	mass = specs.mass
+	inertia = specs.inertia
+	_align_body_to_center_of_mass()
+	_paint()
+
+
+func _physics_process(delta: float) -> void:
+	forward_speed = linear_velocity.dot(global_basis.z)
+	if is_held:
+		_hold(delta)
+		return
+	if controller:
+		controller.update(self, delta)
+	var throttle: float = controller.throttle if controller else 0.0
+	var brake_input: float = controller.brake if controller else 0.0
+	drivetrain.update(throttle, brake_input, forward_speed, delta)
+	_update_steering(controller.steering if controller else 0.0, delta)
+	_update_wheels(controller.handbrake if controller else 0.0, delta)
+	_apply_aerodynamics()
+
+
+## Pose la voiture, immobile, sur un point du sol. L'axe +Z du repère donne l'avant.
+func place_at(ground: Transform3D) -> void:
+	var up: Vector3 = ground.basis.y.normalized()
+	global_transform = Transform3D(
+			ground.basis.orthonormalized(),
+			ground.origin + up * (specs.center_of_mass_height + 0.05))
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	steering = 0.0
+	drivetrain.reset()
+	reset_physics_interpolation()
+	teleported.emit()
+
+
+func _hold(delta: float) -> void:
+	drivetrain.update(0.0, 0.0, forward_speed, delta)
+	var max_brake: float = mass * 0.25 * absf(forward_speed) / delta
+	for wheel: CarWheel in wheels:
+		wheel.update_surface()
+		wheel.update_load(self)
+		wheel.apply_forces(0.0, specs.brake_force * 0.25, INF, max_brake, delta)
+
+
+func _update_steering(steer_input: float, delta: float) -> void:
+	var limit: float = specs.steer_limit(absf(forward_speed))
+	# En dérapage, autorise plus d'angle pour contre-braquer.
+	if forward_speed > 5.0:
+		var slip_angle: float = atan2(linear_velocity.dot(global_basis.x), forward_speed)
+		if slip_angle * steer_input > 0.0:
+			limit = minf(limit + absf(slip_angle), deg_to_rad(specs.max_steer_angle))
+	steering = move_toward(
+			steering, steer_input * limit, deg_to_rad(specs.steer_rate) * delta)
+
+
+func _update_wheels(handbrake: float, delta: float) -> void:
+	for wheel: CarWheel in wheels:
+		wheel.update_surface()
+		wheel.update_load(self)
+
+	var aid_limit: float = _aid_limit()
+	var max_brake: float = mass * 0.25 * absf(forward_speed) / delta
+	var pedal_force: float = drivetrain.brake_pedal * specs.brake_force * 0.5
+	for wheel: CarWheel in wheels:
+		var brake_force: float = wheel.rolling_force()
+		if wheel.is_front:
+			brake_force += pedal_force * specs.front_brake_ratio
+			wheel.apply_forces(
+					0.0, brake_force, aid_limit if abs_enabled else INF, max_brake, delta)
+			continue
+		brake_force += pedal_force * (1.0 - specs.front_brake_ratio)
+		brake_force += drivetrain.engine_brake_force * 0.5
+		var drive: float = drivetrain.drive_force * 0.5
+		var aid_active: bool = abs_enabled if brake_force > absf(drive) \
+				else traction_control_enabled
+		if handbrake > 0.0:
+			drive = 0.0
+			brake_force += handbrake * specs.handbrake_force * 0.5
+			aid_active = false
+		wheel.apply_forces(
+				drive, brake_force, aid_limit if aid_active else INF, max_brake, delta)
+
+
+## Part d'adhérence laissée à l'effort en long : diminue quand la voiture tourne.
+func _aid_limit() -> float:
+	var available: float = 0.0
+	for wheel: CarWheel in wheels:
+		available += wheel.grip * wheel.load_force
+	if available < 1.0:
+		return specs.aids_grip_usage
+	var lateral_force: float = mass * absf(forward_speed * angular_velocity.dot(global_basis.y))
+	var lateral_usage: float = minf(lateral_force / available, 0.95)
+	return specs.aids_grip_usage * sqrt(1.0 - lateral_usage * lateral_usage)
+
+
+func _apply_aerodynamics() -> void:
+	var speed: float = linear_velocity.length()
+	apply_central_force(-linear_velocity * speed * specs.drag_coefficient)
+	var downforce: Vector3 = -global_basis.y \
+			* specs.downforce_coefficient * forward_speed * forward_speed
+	var front_z: float = specs.wheelbase * (1.0 - specs.front_weight_ratio)
+	var rear_z: float = -specs.wheelbase * specs.front_weight_ratio
+	apply_force(downforce * specs.front_downforce_ratio, global_basis.z * front_z)
+	apply_force(downforce * (1.0 - specs.front_downforce_ratio), global_basis.z * rear_z)
+
+
+## Dans la scène, la carrosserie est posée au sol et centrée entre les essieux.
+## VehicleBody3D attend le centre de gravité à l'origine : on décale la carrosserie.
+func _align_body_to_center_of_mass() -> void:
+	var offset: Vector3 = Vector3(
+			0.0,
+			-specs.center_of_mass_height,
+			specs.wheelbase * (0.5 - specs.front_weight_ratio))
+	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+	center_of_mass = Vector3.ZERO
+	for child: Node in get_children():
+		if child is Node3D and child is not CarWheel:
+			(child as Node3D).position += offset
+
+
+func _paint() -> void:
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	paint.albedo_color = body_color
+	paint.metallic = 0.3
+	paint.roughness = 0.35
+	for part: Node in $Body/Paint.get_children():
+		(part as MeshInstance3D).material_override = paint

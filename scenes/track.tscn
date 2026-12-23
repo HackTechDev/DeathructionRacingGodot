@@ -1,0 +1,151 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/track/track.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/surfaces/curb.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/surfaces/grass.tres" id="5"]
+
+[sub_resource type="Curve3D" id="curve"]
+_data = {
+"points": PackedVector3Array(0, 0, -53.3333, 0, 0, 90, 0, 0, 0, 0, 0, -90, 0, 0, 33.14, 0, 0, 270, -33.14, 0, 0, 16.6667, 0, 0, 60, 0, 330, -16.6667, 0, 0, 33.14, 0, 0, 110, 0, 330, 0, 0, 33.14, 0, 0, -23.9, 170, 0, 270, 0, 0, 23.9, 0, 0, -5.409, 170, 0, 198.3, -3.246, 0, 4.327, 6.66667, 0, -8.86667, 175, 0, 183.3, -6.66667, 0, 8.86667, 3.246, 0, -4.327, 195, 0, 156.7, 0, 0, 5.409, 0, 0, -27.2333, 200, 0, 141.7, 0, 0, 27.2333, 0, 0, -16.57, 200, 0, 60, -16.57, 0, 0, 16, 0, 0, 230, 0, 30, -16, 0, 0, 17.67, 0, 0, 278, 0, 30, 0, 0, 17.67, 0, 0, -27.3333, 310, 0, -2, 0, 0, 27.3333, 0, 0, -8.837, 310, 0, -84, 8.837, 0, 0, -8.837, 0, 0, 294, 0, -100, 0, 0, -8.837, 0, 0, 10, 278, 0, -84, 0, 0, -10, 0, 0, 13.25, 278, 0, -54, 13.25, 0, 0, -38.6667, 0, 0, 254, 0, -30, 38.6667, 0, 0, -15.46, 0, 0, 138, 0, -30, 0, 0, 15.46, 0, 0, -31.3333, 110, 0, -58, 0, 0, 31.3333, 0, 0, -26.51, 110, 0, -152, 26.51, 0, 0, -7.33333, 0, 0, 62, 0, -200, 7.33333, 0, 0, -22.09, 0, 0, 40, 0, -200, 0, 0, -22.09, 0, 0, 53.3333, 0, 0, -160),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 24
+closed = true
+
+[sub_resource type="Shader" id="road_shader"]
+code = "shader_type spatial;
+uniform float half_width = 6.0;
+uniform float track_length = 1000.0;
+uniform vec3 asphalt : source_color = vec3(0.27, 0.27, 0.29);
+varying vec3 world;
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float side = abs(UV.x);
+	float along = UV.y > track_length * 0.5 ? UV.y - track_length : UV.y;
+	float blur = fwidth(UV.x);
+	float fade = clamp(1.0 - length(fwidth(world.xz)) * 4.0, 0.0, 1.0);
+	vec3 color = asphalt * (1.0 + (hash(floor(world.xz * 8.0)) - 0.5) * 0.25 * fade);
+	color *= 1.0 - 0.12 * step(0.5, fract(UV.y / 24.0));
+	float edge = smoothstep(half_width - 0.4 - blur, half_width - 0.4, side)
+			* (1.0 - smoothstep(half_width - 0.2, half_width - 0.2 + blur, side));
+	color = mix(color, vec3(0.85), edge);
+	if (abs(along) < 1.0) {
+		vec2 cell = floor(vec2(UV.x, along + 1.0));
+		color = mix(vec3(0.03), vec3(0.95), mod(cell.x + cell.y, 2.0));
+	}
+	ALBEDO = color;
+	ROUGHNESS = 0.9;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="road"]
+shader = SubResource("road_shader")
+
+[sub_resource type="Shader" id="grass_shader"]
+code = "shader_type spatial;
+varying vec3 world;
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	float fade = clamp(1.0 - length(fwidth(world.xz)) * 1.5, 0.0, 1.0);
+	float band = step(0.5, fract((world.x + world.z) / 20.0));
+	float noise = (hash(floor(world.xz * 2.0)) - 0.5) * fade;
+	ALBEDO = vec3(0.13, 0.27, 0.08) * (1.0 + band * 0.15 + noise * 0.35);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.1;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="grass"]
+shader = SubResource("grass_shader")
+
+[sub_resource type="StandardMaterial3D" id="painted"]
+vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="gantry"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("gantry")
+size = Vector3(0.5, 7, 0.5)
+
+[sub_resource type="BoxMesh" id="beam"]
+material = SubResource("gantry")
+size = Vector3(1, 1.2, 0.5)
+
+[node name="Track" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Centerline" type="Path3D" parent="."]
+curve = SubResource("curve")
+
+[node name="Road" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Mesh0" type="MeshInstance3D" parent="Road"]
+material_override = SubResource("road")
+
+[node name="Shape0" type="CollisionShape3D" parent="Road"]
+
+[node name="Curbs" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("4")
+
+[node name="Mesh0" type="MeshInstance3D" parent="Curbs"]
+material_override = SubResource("painted")
+
+[node name="Shape0" type="CollisionShape3D" parent="Curbs"]
+
+[node name="Mesh1" type="MeshInstance3D" parent="Curbs"]
+material_override = SubResource("painted")
+
+[node name="Shape1" type="CollisionShape3D" parent="Curbs"]
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Mesh0" type="MeshInstance3D" parent="Walls"]
+material_override = SubResource("painted")
+
+[node name="Shape0" type="CollisionShape3D" parent="Walls"]
+
+[node name="Mesh1" type="MeshInstance3D" parent="Walls"]
+material_override = SubResource("painted")
+
+[node name="Shape1" type="CollisionShape3D" parent="Walls"]
+
+[node name="Grass" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("5")
+
+[node name="Mesh0" type="MeshInstance3D" parent="Grass"]
+material_override = SubResource("grass")
+
+[node name="Shape0" type="CollisionShape3D" parent="Grass"]
+
+[node name="Gantry" type="Node3D" parent="."]
+
+[node name="PostLeft" type="MeshInstance3D" parent="Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+mesh = SubResource("post")
+
+[node name="PostRight" type="MeshInstance3D" parent="Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+mesh = SubResource("post")
+
+[node name="Beam" type="MeshInstance3D" parent="Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 0)
+mesh = SubResource("beam")

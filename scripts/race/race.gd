@@ -1,0 +1,145 @@
+class_name Race
+extends Node3D
+## Installe le circuit et les voitures, puis déroule la course du décompte à l'arrivée.
+
+enum Phase { COUNTDOWN, RACING, FINISHED }
+
+## Distance libre exigée autour d'une voiture replacée (m).
+const RESPAWN_CLEARANCE: float = 7.0
+## Temps laissé pour savourer l'arrivée avant les résultats (s).
+const RESULTS_DELAY: float = 2.5
+
+@export var config: RaceConfig
+@export var car_scene: PackedScene
+
+var track: Track
+var player_car: Car
+var trackers: Array[LapTracker] = []
+var phase: Phase = Phase.COUNTDOWN
+
+var _player_tracker: LapTracker
+## Prend la voiture du joueur en main après l'arrivée.
+var _autopilot: AIController
+
+@onready var _player: PlayerController = $PlayerController
+@onready var _camera: ChaseCamera = $ChaseCamera
+@onready var _hud: Hud = $Hud
+@onready var _debug_overlay: DebugOverlay = $DebugOverlay
+@onready var _countdown: Countdown = $Countdown
+@onready var _results: ResultsScreen = $ResultsScreen
+@onready var _pause_menu: PauseMenu = $PauseMenu
+
+
+func _ready() -> void:
+	track = config.track_scene.instantiate()
+	add_child(track)
+	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
+	var opponents: Array[AIProfile] = config.opponents.duplicate()
+	for slot: int in config.car_count():
+		if slot == player_slot:
+			_add_player(slot)
+		else:
+			_add_opponent(slot, opponents.pop_front())
+	_camera.follow(player_car)
+	_debug_overlay.car = player_car
+	_hud.follow(_player_tracker)
+	_connect_signals()
+	_countdown.start()
+
+
+func _physics_process(delta: float) -> void:
+	if phase != Phase.COUNTDOWN:
+		for tracker: LapTracker in trackers:
+			tracker.update(delta)
+	var ranked: Array[LapTracker] = Standings.ranked(trackers)
+	_hud.set_standings(ranked)
+	if phase == Phase.FINISHED:
+		_results.show_results(ranked, _player_tracker)
+
+
+func _connect_signals() -> void:
+	_countdown.ticked.connect(_hud.show_countdown)
+	_countdown.finished.connect(_start_race)
+	_player_tracker.finished.connect(_on_player_finished)
+	_pause_menu.restart_requested.connect(_restart)
+	_pause_menu.quit_requested.connect(get_tree().quit)
+	_results.restart_requested.connect(_restart)
+	_results.quit_requested.connect(get_tree().quit)
+
+
+func _start_race() -> void:
+	phase = Phase.RACING
+	_hud.show_countdown(0)
+	for tracker: LapTracker in trackers:
+		tracker.car.is_held = false
+
+
+func _on_player_finished(_total_time: float) -> void:
+	phase = Phase.FINISHED
+	_take_control(_player_tracker, _autopilot)
+	await get_tree().create_timer(RESULTS_DELAY, false).timeout
+	_pause_menu.enabled = false
+	_hud.hide()
+	_results.open()
+
+
+func _restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _add_player(slot: int) -> void:
+	_player_tracker = _add_car(slot, config.player_name, config.player_color)
+	player_car = _player_tracker.car
+	_autopilot = _create_ai(_player_tracker, AIProfile.new())
+	_take_control(_player_tracker, _player)
+
+
+func _add_opponent(slot: int, profile: AIProfile) -> void:
+	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.color)
+	_take_control(tracker, _create_ai(tracker, profile))
+
+
+func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
+	var ai: AIController = AIController.new()
+	tracker.car.add_child(ai)
+	ai.setup(tracker, trackers, track, profile)
+	return ai
+
+
+func _add_car(slot: int, driver_name: String, color: Color) -> LapTracker:
+	var car: Car = car_scene.instantiate()
+	car.driver_name = driver_name
+	car.body_color = color
+	add_child(car)
+	car.place_at(track.grid_transform(slot))
+	car.is_held = true
+	var tracker: LapTracker = LapTracker.new(car, track, config.lap_count)
+	trackers.append(tracker)
+	return tracker
+
+
+func _take_control(tracker: LapTracker, controller: CarController) -> void:
+	tracker.car.controller = controller
+	controller.respawn_requested.connect(_respawn.bind(tracker, controller))
+
+
+## Replace une voiture à l'arrêt sur la piste, sans lui faire gagner de terrain.
+## Recule tant que la place est occupée.
+func _respawn(tracker: LapTracker, requester: CarController) -> void:
+	if phase == Phase.COUNTDOWN or tracker.car.controller != requester:
+		return
+	var offset: float = tracker.respawn_offset()
+	for attempt: int in trackers.size():
+		if _is_free(track.ground_transform(offset).origin, tracker.car):
+			break
+		offset -= RESPAWN_CLEARANCE
+	tracker.car.place_at(track.ground_transform(offset))
+
+
+func _is_free(place: Vector3, except: Car) -> bool:
+	for tracker: LapTracker in trackers:
+		if tracker.car != except \
+				and tracker.car.global_position.distance_to(place) < RESPAWN_CLEARANCE:
+			return false
+	return true
