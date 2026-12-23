@@ -50,6 +50,7 @@ shader = SubResource("road_shader")
 
 [sub_resource type="Shader" id="grass_shader"]
 code = "shader_type spatial;
+uniform vec3 ground : source_color = vec3(0.4, 0.557, 0.314);
 varying vec3 world;
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -61,7 +62,7 @@ void fragment() {
 	float fade = clamp(1.0 - length(fwidth(world.xz)) * 1.5, 0.0, 1.0);
 	float band = step(0.5, fract((world.x + world.z) / 20.0));
 	float noise = (hash(floor(world.xz * 2.0)) - 0.5) * fade;
-	ALBEDO = vec3(0.13, 0.27, 0.08) * (1.0 + band * 0.15 + noise * 0.35);
+	ALBEDO = ground * (1.0 + band * 0.15 + noise * 0.35);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
 }

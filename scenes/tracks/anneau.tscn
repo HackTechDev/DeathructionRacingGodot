@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/track.tscn" id="1"]
+
+[sub_resource type="Curve3D" id="curve"]
+_data = {
+"points": PackedVector3Array(0, 0, -56.667, 0, 0, 56.667, 0, 0, 0, 0, 0, -56.667, 0, 0, 49.706, 0, 0, 170, -49.706, 0, 0, 6.6667, 0, 0, 90, 0, 260, -6.6667, 0, 0, 49.706, 0, 0, 110, 0, 260, 0, 0, 49.706, 0, 0, -22.786, 200, 0, 170, 0, 0, 22.786, 0, 0, -7.658, 200, 0, 101.64, -3.3824, 0, 6.8705, 7.239, 0, -14.704, 205.14, 0, 79.556, -7.239, 0, 14.704, 3.3824, 0, -6.8705, 226.86, 0, 35.444, 0, 0, 7.658, 0, 0, -59.453, 232, 0, 13.359, 0, 0, 59.453, 0, 0, -52.467, 232, 0, -165, 52.467, 0, 0, -15.667, 0, 0, 137, 0, -260, 15.667, 0, 0, -49.706, 0, 0, 90, 0, -260, 0, 0, -49.706, 0, 0, 56.667, 0, 0, -170),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+closed = true
+
+[node name="Anneau" instance=ExtResource("1")]
+display_name = "Anneau"
+description = "Grandes courbes rapides : la puissance et l'aspiration y règnent."
+road_width = 14.0
+checkpoint_spacing = 80.0
+
+[node name="Centerline" parent="." index="0"]
+curve = SubResource("curve")

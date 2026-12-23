@@ -3,13 +3,21 @@ class_name Track
 extends Node3D
 ## Circuit généré depuis la courbe du nœud `Centerline`.
 ##
-## Le premier point de la courbe est la ligne de départ. Dans l'éditeur, le circuit
-## se reconstruit à chaque modification. Le terrain est plat : garder les points à y = 0.
+## Pour l'éditer : sélectionner `Centerline` et déplacer, ajouter ou supprimer des points
+## dans la vue 3D. Le premier point est la ligne de départ. Le circuit se reconstruit
+## tout seul, et la courbe reste fermée et à plat. Les boutons de l'inspecteur de ce nœud
+## et ses avertissements aident à obtenir un tracé correct.
 
 const GRASS_MARGIN: float = 250.0
 ## Hauteurs (m) : la route dépasse de peu l'herbe, sans marche sensible pour les roues.
 const ROAD_HEIGHT: float = 0.03
 const CURB_HEIGHT: float = 0.055
+## Délai de reconstruction dans l'éditeur, pour rester fluide pendant un déplacement (s).
+const EDITOR_REBUILD_DELAY: float = 0.2
+
+## Nom affiché dans le menu.
+@export var display_name: String = "Circuit"
+@export_multiline var description: String = ""
 
 @export_range(6.0, 30.0, 0.5, "suffix:m") var road_width: float = 12.0: set = _set_road_width
 @export_range(0.2, 3.0, 0.1, "suffix:m") var curb_width: float = 0.9: set = _set_curb_width
@@ -21,6 +29,13 @@ const CURB_HEIGHT: float = 0.055
 ## Rayon sous lequel les bordures deviennent rouges et blanches.
 @export_range(20.0, 500.0, 5.0, "suffix:m") var curb_radius: float = 150.0: set = _set_curb_radius
 
+## Couleur du terrain autour de la piste.
+@export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
+
+@export_group("Édition")
+@export_tool_button("Arrondir toute la courbe", "Curve3D") var smooth_action: Callable = _smooth_curve
+@export_tool_button("Inverser le sens", "Reload") var reverse_action: Callable = _reverse_curve
+
 @export_group("Course")
 ## Distance visée entre deux checkpoints.
 @export_range(20.0, 300.0, 5.0, "suffix:m") var checkpoint_spacing: float = 80.0
@@ -31,6 +46,7 @@ const CURB_HEIGHT: float = 0.055
 var line: TrackLine
 
 var _rebuild_queued: bool = false
+var _problems: PackedStringArray = []
 
 @onready var _centerline: Path3D = $Centerline
 @onready var _road: SurfaceBody = $Road
@@ -45,10 +61,27 @@ func _ready() -> void:
 	rebuild()
 
 
+## La scène n'enregistre que la courbe et les réglages : tout le reste est généré.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_EDITOR_PRE_SAVE:
+		_clear_generated()
+	elif what == NOTIFICATION_EDITOR_POST_SAVE:
+		rebuild()
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return _problems
+
+
 func rebuild() -> void:
 	_rebuild_queued = false
-	if not _centerline.curve or _centerline.curve.point_count < 3:
+	var curve: Curve3D = _centerline.curve
+	if not curve or curve.point_count < 3:
+		_problems = ["La courbe de Centerline doit avoir au moins 3 points."]
+		update_configuration_warnings()
 		return
+	if Engine.is_editor_hint():
+		TrackTools.flatten(curve)
 	line = TrackLine.new(_centerline.curve, segment_length)
 	var half: float = road_width * 0.5
 	_build_road(half)
@@ -56,6 +89,9 @@ func rebuild() -> void:
 	_build_walls(_wall_distance())
 	_fit_grass()
 	_place_gantry(_wall_distance() + 1.0)
+	if Engine.is_editor_hint():
+		_problems = TrackTools.find_problems(line, half, _wall_distance())
+		update_configuration_warnings()
 
 
 ## Emplacement au sol, face à la piste. `side` : écart vers la gauche (m).
@@ -159,7 +195,9 @@ func _fit_grass() -> void:
 	_grass.position = Vector3(center.x, 0.0, center.z)
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
-	(_grass.get_node("Mesh0") as MeshInstance3D).mesh = plane
+	var ground: MeshInstance3D = _grass.get_node("Mesh0")
+	ground.mesh = plane
+	(ground.material_override as ShaderMaterial).set_shader_parameter("ground", ground_color)
 	var box: BoxShape3D = BoxShape3D.new()
 	box.size = Vector3(size.x, 10.0, size.y)
 	var shape: CollisionShape3D = _grass.get_node("Shape0")
@@ -191,11 +229,51 @@ func _wall_color(index: int) -> Color:
 	return Color(0.75, 0.77, 0.8) if index % 8 < 4 else Color(0.2, 0.32, 0.55)
 
 
+func _clear_generated() -> void:
+	for body: StaticBody3D in [_road, _curbs, _walls, _grass] as Array[StaticBody3D]:
+		for child: Node in body.get_children():
+			if child is MeshInstance3D:
+				(child as MeshInstance3D).mesh = null
+			elif child is CollisionShape3D:
+				(child as CollisionShape3D).shape = null
+	($Grass/Shape0 as Node3D).position = Vector3.ZERO
+	_grass.position = Vector3.ZERO
+	_gantry.transform = Transform3D.IDENTITY
+	($Gantry/PostLeft as Node3D).position.x = 0.0
+	($Gantry/PostRight as Node3D).position.x = 0.0
+	($Gantry/Beam as Node3D).scale.x = 1.0
+
+
 ## Regroupe les modifications d'une même image en une seule reconstruction.
 func _queue_rebuild() -> void:
-	if is_node_ready() and not _rebuild_queued:
-		_rebuild_queued = true
+	if not is_node_ready() or _rebuild_queued:
+		return
+	_rebuild_queued = true
+	if Engine.is_editor_hint():
+		get_tree().create_timer(EDITOR_REBUILD_DELAY).timeout.connect(rebuild)
+	else:
 		rebuild.call_deferred()
+
+
+func _smooth_curve() -> void:
+	_replace_curve("Arrondir le circuit", TrackTools.smoothed(_centerline.curve))
+
+
+func _reverse_curve() -> void:
+	_replace_curve("Inverser le circuit", TrackTools.reversed(_centerline.curve))
+
+
+## Change la courbe avec possibilité d'annuler (Ctrl+Z) dans l'éditeur.
+func _replace_curve(action: String, curve: Curve3D) -> void:
+	if not Engine.is_editor_hint():
+		_centerline.curve = curve
+		return
+	# Par son nom : EditorInterface n'existe pas dans un jeu exporté.
+	var undo: Object = Engine.get_singleton("EditorInterface").call("get_editor_undo_redo")
+	undo.call("create_action", action)
+	undo.call("add_do_property", _centerline, "curve", curve)
+	undo.call("add_undo_property", _centerline, "curve", _centerline.curve)
+	undo.call("commit_action")
 
 
 func _set_road_width(value: float) -> void:
@@ -225,4 +303,9 @@ func _set_segment_length(value: float) -> void:
 
 func _set_curb_radius(value: float) -> void:
 	curb_radius = value
+	_queue_rebuild()
+
+
+func _set_ground_color(value: Color) -> void:
+	ground_color = value
 	_queue_rebuild()
