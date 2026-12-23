@@ -40,6 +40,7 @@ var _record: float = INF
 
 
 func _ready() -> void:
+	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()

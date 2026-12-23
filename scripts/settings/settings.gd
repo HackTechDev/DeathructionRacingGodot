@@ -1,0 +1,147 @@
+class_name Settings
+extends RefCounted
+## Préférences du joueur, conservées entre les parties : son, image, touches et réglages
+## de chaque voiture.
+
+enum Quality { LOW, MEDIUM, HIGH }
+
+const PATH: String = "user://settings.cfg"
+const MAX_VOLUME: int = 10
+const BUSES: Dictionary[String, StringName] = {
+	"master": &"Master", "engines": &"Moteurs", "effects": &"Effets",
+}
+## Actions dont la touche peut changer, avec leur nom affiché.
+const ACTIONS: Dictionary[StringName, String] = {
+	&"throttle": "Accélérer", &"brake": "Freiner", &"steer_left": "Gauche",
+	&"steer_right": "Droite", &"handbrake": "Frein à main", &"respawn": "Replacer",
+	&"change_view": "Changer de vue", &"look_back": "Regarder derrière",
+	&"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
+	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
+}
+## Nœuds à prévenir quand la qualité change, par leur méthode `apply_quality`.
+const QUALITY_GROUP: StringName = &"graphics_quality"
+
+static var volumes: Dictionary[String, int] = {"master": 10, "engines": 10, "effects": 10}
+static var quality: Quality = Quality.MEDIUM
+static var is_fullscreen: bool = false
+static var has_vsync: bool = true
+
+static var _file: ConfigFile = ConfigFile.new()
+static var _is_loaded: bool = false
+
+
+## À appeler au lancement de chaque scène de jeu : seul le premier appel lit le fichier.
+static func prepare(tree: SceneTree) -> void:
+	if not _is_loaded:
+		_is_loaded = true
+		_read()
+		apply_volumes()
+		_apply_keys()
+	apply_video(tree)
+
+
+static func apply_volumes() -> void:
+	for key: String in volumes:
+		var level: float = float(volumes[key]) / MAX_VOLUME
+		# Au carré : l'oreille perçoit le volume de façon non linéaire.
+		AudioServer.set_bus_volume_db(
+				AudioServer.get_bus_index(BUSES[key]), linear_to_db(maxf(level * level, 0.0001)))
+
+
+static func apply_video(tree: SceneTree) -> void:
+	var viewport: Viewport = tree.root
+	viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
+	viewport.scaling_3d_scale = 0.7 if quality == Quality.LOW else 1.0
+	RenderingServer.directional_shadow_atlas_set_size(
+			4096 if quality == Quality.HIGH else 2048, true)
+	tree.call_group(QUALITY_GROUP, &"apply_quality")
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	if is_fullscreen != (mode == DisplayServer.WINDOW_MODE_FULLSCREEN):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen
+				else DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_vsync_mode(
+			DisplayServer.VSYNC_ENABLED if has_vsync else DisplayServer.VSYNC_DISABLED)
+
+
+static func save() -> void:
+	for key: String in volumes:
+		_file.set_value("audio", key, volumes[key])
+	_file.set_value("video", "quality", quality)
+	_file.set_value("video", "fullscreen", is_fullscreen)
+	_file.set_value("video", "vsync", has_vsync)
+	_file.set_value("video", "wreck_camera", WreckCamera.is_wanted)
+	var error: Error = _file.save(PATH)
+	if error != OK:
+		push_warning("Options non enregistrées : %s" % error_string(error))
+
+
+## Remplace les touches d'une action. La manette n'est pas touchée.
+static func bind_key(action: StringName, physical_key: Key) -> void:
+	_replace_key(action, physical_key)
+	_file.set_value("keys", action, physical_key)
+
+
+static func reset_keys() -> void:
+	InputMap.load_from_project_settings()
+	if _file.has_section("keys"):
+		_file.erase_section("keys")
+
+
+## Touches d'une action, telles qu'elles sont gravées sur le clavier du joueur.
+static func key_names(action: StringName) -> PackedStringArray:
+	var names: PackedStringArray = []
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			names.append(key_name(event as InputEventKey))
+	return names
+
+
+static func key_name(event: InputEventKey) -> String:
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.key_label
+	if event.physical_keycode != KEY_NONE:
+		key = event.physical_keycode
+		if DisplayServer.get_name() != "headless":
+			key = DisplayServer.keyboard_get_label_from_physical(event.physical_keycode)
+	return OS.get_keycode_string(key)
+
+
+static func _read() -> void:
+	# Fichier absent ou illisible : on garde les valeurs d'origine.
+	if _file.load(PATH) != OK:
+		_file.clear()
+		return
+	for key: String in volumes:
+		volumes[key] = clampi(_int("audio", key, volumes[key]), 0, MAX_VOLUME)
+	quality = clampi(_int("video", "quality", quality), 0, Quality.size() - 1) as Quality
+	is_fullscreen = _bool("video", "fullscreen", is_fullscreen)
+	has_vsync = _bool("video", "vsync", has_vsync)
+	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)
+
+
+static func _apply_keys() -> void:
+	for action: StringName in ACTIONS:
+		var key: int = _int("keys", action, KEY_NONE)
+		if key != KEY_NONE:
+			_replace_key(action, key as Key)
+
+
+static func _replace_key(action: StringName, physical_key: Key) -> void:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			InputMap.action_erase_event(action, event)
+	var key_event: InputEventKey = InputEventKey.new()
+	key_event.physical_keycode = physical_key
+	InputMap.action_add_event(action, key_event)
+
+
+## Le fichier peut avoir été modifié à la main : seul le bon type est accepté.
+static func _int(section: String, key: String, fallback: int) -> int:
+	var value: Variant = _file.get_value(section, key, fallback)
+	return value if value is int else fallback
+
+
+static func _bool(section: String, key: String, fallback: bool) -> bool:
+	var value: Variant = _file.get_value(section, key, fallback)
+	return value if value is bool else fallback

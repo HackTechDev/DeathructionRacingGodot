@@ -61,9 +61,11 @@ var _arena_names: PackedStringArray = []
 @onready var _car_text: Label = %CarText
 @onready var _showcase: CarShowcase = %CarShowcase
 @onready var _start_button: Button = %StartButton
+@onready var _options: OptionsScreen = $OptionsScreen
 
 
 func _ready() -> void:
+	Settings.prepare(get_tree())
 	_fill_rows()
 	for row: OptionRow in _rows():
 		if row == _track_row:
@@ -77,6 +79,8 @@ func _ready() -> void:
 	_show_car()
 	_show_record()
 	_start_button.pressed.connect(_start)
+	(%OptionsButton as Button).pressed.connect(_options.open)
+	_options.closed.connect(_start_button.grab_focus)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
 	_start_button.grab_focus()
 

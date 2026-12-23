@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/car.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="8"]
+[ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
@@ -85,7 +86,7 @@ alignment = 1
 [node name="Title" type="Label" parent="Interface/Root/Choices/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 32
 text = "Deathruction Racing"
 horizontal_alignment = 1
 
@@ -156,9 +157,20 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Démarrer"
 
-[node name="QuitButton" type="Button" parent="Interface/Root/Choices/Column"]
+[node name="Buttons" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="OptionsButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Options"
+
+[node name="QuitButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Quitter"
 
 [node name="Track" type="PanelContainer" parent="Interface/Root"]
@@ -216,3 +228,5 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="OptionsScreen" parent="." instance=ExtResource("options")]

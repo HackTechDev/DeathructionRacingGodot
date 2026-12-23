@@ -22,8 +22,10 @@ var _skid: float = 0.0
 var _since_impact: float = 1.0
 
 @onready var _car: Car = get_parent()
-@onready var _engine_load: AudioStreamPlayer3D = _add_player(SoundBank.engine_load(), true)
-@onready var _engine_coast: AudioStreamPlayer3D = _add_player(SoundBank.engine_coast(), true)
+@onready var _engine_load: AudioStreamPlayer3D = \
+		_add_player(SoundBank.engine_load(), true, &"Moteurs")
+@onready var _engine_coast: AudioStreamPlayer3D = \
+		_add_player(SoundBank.engine_coast(), true, &"Moteurs")
 @onready var _skid_player: AudioStreamPlayer3D = _add_player(SoundBank.skid(), true)
 @onready var _wind_player: AudioStreamPlayer3D = _add_player(SoundBank.wind(), true)
 @onready var _impact_player: AudioStreamPlayer3D = _add_player(SoundBank.impact(), false)
@@ -83,9 +85,12 @@ func _on_impacted(velocity_change: Vector3) -> void:
 	_impact_player.play()
 
 
-func _add_player(stream: AudioStream, playing: bool) -> AudioStreamPlayer3D:
+func _add_player(
+		stream: AudioStream, playing: bool, bus: StringName = &"Effets"
+) -> AudioStreamPlayer3D:
 	var player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 	player.stream = stream
+	player.bus = bus
 	player.unit_size = reach
 	player.max_distance = 250.0
 	player.volume_db = -80.0

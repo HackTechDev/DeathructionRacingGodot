@@ -1,0 +1,99 @@
+class_name OptionsScreen
+extends CanvasLayer
+## Options du jeu, ouvertes depuis le menu principal ou la pause. Appliquées aussitôt.
+
+signal closed
+
+const QUALITY_NAMES: PackedStringArray = ["Basse", "Moyenne", "Haute"]
+const SWITCH_NAMES: PackedStringArray = ["Non", "Oui"]
+const HELP_TEXT: String = "Cliquez sur une action, puis appuyez sur sa nouvelle touche."
+
+var _key_rows: Array[KeyRow] = []
+
+@onready var _rows: VBoxContainer = %Rows
+@onready var _keys: GridContainer = %Keys
+@onready var _message: Label = %Message
+@onready var _close_button: Button = %CloseButton
+
+
+func _ready() -> void:
+	hide()
+	_fill_rows()
+	for action: StringName in Settings.ACTIONS:
+		var row: KeyRow = KeyRow.new(action)
+		row.custom_minimum_size.x = 330.0
+		row.key_chosen.connect(_on_key_chosen.bind(row))
+		_keys.add_child(row)
+		_key_rows.append(row)
+	_close_button.pressed.connect(close)
+	(%ResetButton as Button).pressed.connect(_reset_keys)
+
+
+func open() -> void:
+	_message.text = HELP_TEXT
+	show()
+	_close_button.grab_focus()
+
+
+func close() -> void:
+	Settings.save()
+	hide()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and (event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _fill_rows() -> void:
+	var levels: PackedStringArray = []
+	for level: int in Settings.MAX_VOLUME + 1:
+		levels.append("%d %%" % (level * 10))
+	_add_volume("Volume général", "master", levels)
+	_add_volume("Moteurs", "engines", levels)
+	_add_volume("Effets", "effects", levels)
+	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
+		Settings.quality = index as Settings.Quality)
+	_add_row("Plein écran", SWITCH_NAMES, int(Settings.is_fullscreen), func(index: int) -> void:
+		Settings.is_fullscreen = index == 1)
+	_add_row("Synchro verticale", SWITCH_NAMES, int(Settings.has_vsync), func(index: int) -> void:
+		Settings.has_vsync = index == 1)
+	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
+		WreckCamera.is_wanted = index == 1)
+
+
+func _add_volume(title: String, key: String, levels: PackedStringArray) -> void:
+	_add_row(title, levels, Settings.volumes[key], func(index: int) -> void:
+		Settings.volumes[key] = index)
+
+
+func _add_row(title: String, options: PackedStringArray, index: int, change: Callable) -> void:
+	var row: OptionRow = OptionRow.new()
+	row.title = title
+	row.options = options
+	row.selected = index
+	row.option_changed.connect(func(value: int) -> void:
+		change.call(value)
+		Settings.apply_volumes()
+		Settings.apply_video(get_tree()))
+	_rows.add_child(row)
+
+
+func _on_key_chosen(event: InputEventKey, row: KeyRow) -> void:
+	var key_name: String = Settings.key_name(event)
+	for other: KeyRow in _key_rows:
+		if other != row and key_name in Settings.key_names(other.action):
+			_message.text = "« %s » sert déjà à : %s." % [key_name, Settings.ACTIONS[other.action]]
+			return
+	Settings.bind_key(row.action, event.physical_keycode)
+	_message.text = HELP_TEXT
+	row.refresh()
+
+
+func _reset_keys() -> void:
+	Settings.reset_keys()
+	_message.text = "Touches d'origine rétablies."
+	for row: KeyRow in _key_rows:
+		row.refresh()

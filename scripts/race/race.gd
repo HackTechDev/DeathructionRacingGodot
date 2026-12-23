@@ -40,6 +40,7 @@ var _autopilot: AIController
 
 
 func _ready() -> void:
+	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
 	_mode = config.create_mode()

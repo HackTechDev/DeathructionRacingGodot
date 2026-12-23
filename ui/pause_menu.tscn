@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -50,6 +51,12 @@ custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 text = "Recommencer"
 
+[node name="OptionsButton" type="Button" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "Options"
+
 [node name="MenuButton" type="Button" parent="Center/Panel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
@@ -61,3 +68,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 text = "Quitter"
+
+[node name="OptionsScreen" parent="." instance=ExtResource("options")]

@@ -13,6 +13,7 @@ const MARKER_COUNT: int = 9
 
 
 func _ready() -> void:
+	Settings.prepare(get_tree())
 	_car.controller = _player
 	_player.respawn_requested.connect(_respawn_car)
 	_car.place_at(_spawn.global_transform)

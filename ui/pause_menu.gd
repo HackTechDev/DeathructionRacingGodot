@@ -10,11 +10,14 @@ signal quit_requested
 var enabled: bool = true
 
 @onready var _resume_button: Button = %ResumeButton
+@onready var _options: OptionsScreen = $OptionsScreen
 
 
 func _ready() -> void:
 	hide()
 	_resume_button.pressed.connect(_set_paused.bind(false))
+	(%OptionsButton as Button).pressed.connect(_options.open)
+	_options.closed.connect(_resume_button.grab_focus)
 	(%RestartButton as Button).pressed.connect(restart_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
