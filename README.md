@@ -1,8 +1,8 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits, en course classique, à l'élimination ou à coups de pare-chocs, et vous pouvez les chasser, les fuir ou leur résister dans quatre arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur trois circuits ou sur des tracés aléatoires, en course classique, à l'élimination ou à coups de pare-chocs, et vous pouvez les chasser, les fuir ou leur résister dans quatre arènes.
 
-Les visuels sont des formes simples générées dans Godot et les sons sont synthétisés : le projet n'utilise aucun asset externe.
+Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
 ![Course en mode Deathruction : peloton au contact dans le premier virage](docs/capture.png)
 
@@ -40,6 +40,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Turbo (Tumbler) | Maj | X |
 | Sauter (Tumbler) | E | B |
 | Tirer à la mitrailleuse (Tumbler, maintenir) | X | Clic du stick droit |
+| Mode photo | P | |
 | Pause | Échap | Start |
 | ABS | F1 | |
 | Antipatinage | F2 | |
@@ -66,15 +67,21 @@ Les quatre derniers modes se jouent dans l'une des quatre arènes : Ronde, Cage 
 
 Votre meilleur tour est conservé pour chaque voiture sur chaque circuit, tous modes confondus. Il est rejoué par une voiture fantôme translucide, sans collision, et le HUD affiche votre écart avec elle au même endroit de la piste.
 
-Les records sont rangés dans `user://records/`, dans le dossier de données du jeu, et les options dans `user://settings.cfg`. Supprimez un fichier pour effacer son contenu. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
+Les records sont rangés dans `user://records/`, dans le dossier de données du jeu, les options et la décoration des voitures dans `user://settings.cfg`, et les statistiques dans `user://stats.cfg`. Supprimez un fichier pour effacer son contenu. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
 
 ## Avant et pendant la course
 
 - **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
-- **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi.
+- **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi. Les touches sont rappelées au départ.
+- **Atelier :** couleur, bandes, numéro et jantes, conservés pour chaque voiture.
+- **Ciel :** matin, midi, coucher de soleil ou brume.
+- **Circuit aléatoire :** dernier choix de la liste des circuits. Un même numéro donne toujours le même tracé : partagez-le pour courir sur le même. Chaque numéro a ses records et son fantôme.
 - **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Autour des dégâts, en bas de l'écran, quatre repères montrent leur état.
 - **Stands :** ils sont à droite, juste après la ligne de départ. Arrêtez-vous entre la ligne jaune et le mur : la voiture repart avec des pneus neufs et réparée, après 2,5 secondes ou plus selon les dégâts. Les IA s'y arrêtent aussi, sauf en Deathruction et en Élimination.
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
+- **Mode photo :** depuis la pause ou pendant un ralenti, avec caméra libre et zoom. Les images vont dans le dossier Images, sous `Deathruction Racing`.
+- **Ambiance :** le public réagit aux chocs près des tribunes et un speaker commente. La musique et le speaker se règlent dans les options.
+- **Succès :** douze défis et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
 - **Options :** volumes, qualité graphique, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse.
 
 ## Contenu
@@ -114,13 +121,14 @@ Les arènes sont dans `scenes/arenas/`. Dupliquez-en une pour en créer une nouv
 | `resources/cars/` | Physique, gabarit et solidité de chaque voiture |
 | `scenes/bodies/` | Carrosseries |
 | `resources/drivers/` | Niveau, sang-froid, style et voiture de chaque IA |
+| `resources/skies/` | Lumière, ciel et brume de chaque moment de la journée |
 | `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
 | `scenes/tracks/` | Circuits |
 | `scenes/arenas/` | Arènes |
 | `scenes/props/` | Objets destructibles |
 | `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
 
-Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
+Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans le menu.
 
 ### Créer un modèle de voiture
 
@@ -139,9 +147,14 @@ Le script crée dans `export/linux/` un exécutable autonome et une archive à p
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)
-- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, décor, objets destructibles, ralentis, options, effets, sons et caméra
+- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, décor, objets destructibles, ralentis, statistiques, options, effets, sons et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
+
+## Suite du projet
+
+- [FEATURES.md](FEATURES.md) : idées déjà réalisées
+- [IMPROVEMENTS.md](IMPROVEMENTS.md) : idées à venir
 
 ## Licence
 
