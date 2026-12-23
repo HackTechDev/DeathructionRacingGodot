@@ -43,6 +43,7 @@ func _ready() -> void:
 	_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
+	_hud.show_map(track, trackers)
 	_connect_signals()
 	_countdown.start()
 

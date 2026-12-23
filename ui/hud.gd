@@ -23,6 +23,7 @@ var _countdown_timer: float = 0.0
 @onready var _wrong_way: Control = %WrongWay
 @onready var _standings: StandingsPanel = %Standings
 @onready var _countdown: Label = %Countdown
+@onready var _minimap: Minimap = %Minimap
 @onready var _message: Label = %Message
 
 
@@ -40,6 +41,10 @@ func follow(tracker: LapTracker) -> void:
 	_tachometer.red_rpm = _car.specs.upshift_rpm.y
 	tracker.lap_completed.connect(_on_lap_completed)
 	tracker.finished.connect(_on_finished)
+
+
+func show_map(track: Track, trackers: Array[LapTracker]) -> void:
+	_minimap.setup(track, trackers, _tracker)
 
 
 func set_standings(ranked: Array[LapTracker]) -> void:
