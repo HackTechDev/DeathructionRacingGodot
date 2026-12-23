@@ -13,6 +13,8 @@ const DIFFERENTIAL_STIFFNESS: float = 25.0
 
 var gear: int = 1
 var rpm: float = 0.0
+## Accélérateur effectif, quel que soit le sens de marche.
+var gas: float = 0.0
 ## Couple moteur total aux roues (N·m), positif vers l'avant.
 var drive_torque: float = 0.0
 ## Couple de frein moteur total aux roues (N·m), toujours positif.
@@ -51,13 +53,13 @@ func update(
 ) -> void:
 	_update_direction(throttle, brake, speed, delta)
 	var reversing: bool = gear == REVERSE
-	var gas: float = brake if reversing else throttle
+	gas = brake if reversing else throttle
 	brake_pedal = throttle if reversing else brake
 
 	_shift_timer = maxf(_shift_timer - delta, 0.0)
 	_since_shift += delta
 	if not reversing:
-		_update_gear(gas, speed)
+		_update_gear(speed)
 
 	var wheel_rpm: float = absf(wheel_spin) / RPM_TO_RAD * _total_ratio(gear)
 	# Embrayage : au démarrage, le moteur tourne plus vite que les roues.
@@ -97,7 +99,7 @@ func _update_direction(throttle: float, brake: float, speed: float, delta: float
 		_change_gear(1 if gear == REVERSE else REVERSE)
 
 
-func _update_gear(gas: float, speed: float) -> void:
+func _update_gear(speed: float) -> void:
 	if _since_shift < MIN_TIME_BETWEEN_SHIFTS:
 		return
 	var current_rpm: float = _rpm_in_gear(gear, speed)

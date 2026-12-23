@@ -24,6 +24,8 @@ extends Resource
 @export_range(50.0, 1000.0, 5.0, "suffix:N·m") var max_torque: float = 330.0
 ## Fraction du couple maximal (y) selon régime / régime maximal (x).
 @export var torque_curve: Curve
+## Hauteur du son du moteur : plus bas = plus gros moteur.
+@export_range(0.4, 2.0, 0.05) var engine_sound_pitch: float = 1.0
 @export var idle_rpm: float = 900.0
 @export var max_rpm: float = 7000.0
 ## Régime maintenu par l'embrayage au démarrage, pleins gaz.

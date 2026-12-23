@@ -6,6 +6,11 @@ extends VehicleBody3D
 ## `engine_force` > 0 fait avancer, `steering` > 0 fait tourner à gauche.
 
 signal teleported
+## Choc : changement brutal de vitesse, dans le repère de la voiture (m/s).
+signal impacted(velocity_change: Vector3)
+
+## Au-delà de ce changement en un tick, ce n'est plus la conduite (m/s).
+const IMPACT_THRESHOLD: float = 1.0
 
 @export var specs: CarSpecs
 @export var body_color: Color = Color(0.8, 0.1, 0.1)
@@ -21,6 +26,8 @@ var traction_control_enabled: bool = true
 var forward_speed: float = 0.0
 ## Aspiration reçue, de 0 à 1. Fournie par la course.
 var slipstream: float = 0.0
+
+var _previous_velocity: Vector3 = Vector3.ZERO
 
 var wheels: Array[CarWheel] = []
 
@@ -46,6 +53,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	forward_speed = linear_velocity.dot(global_basis.z)
+	_detect_impact()
 	if is_held:
 		_hold(delta)
 		return
@@ -66,6 +74,7 @@ func place_at(ground: Transform3D) -> void:
 			ground.basis.orthonormalized(),
 			ground.origin + up * (specs.center_of_mass_height + 0.05))
 	linear_velocity = Vector3.ZERO
+	_previous_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	steering = 0.0
 	drivetrain.reset()
@@ -73,6 +82,15 @@ func place_at(ground: Transform3D) -> void:
 		wheel.reset()
 	reset_physics_interpolation()
 	teleported.emit()
+
+
+func _detect_impact() -> void:
+	var change: Vector3 = global_basis.inverse() * (linear_velocity - _previous_velocity)
+	_previous_velocity = linear_velocity
+	# Les atterrissages sont l'affaire de la suspension.
+	change.y = 0.0
+	if change.length() > IMPACT_THRESHOLD:
+		impacted.emit(change)
 
 
 func _hold(delta: float) -> void:

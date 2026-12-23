@@ -17,6 +17,7 @@ front_weight_ratio = 0.54
 wheelbase = 2.52
 track_width = 1.6
 inertia = Vector3(1850, 1950, 560)
+engine_sound_pitch = 0.9
 max_torque = 360.0
 front_drive_ratio = 0.45
 differential_lock = 500.0

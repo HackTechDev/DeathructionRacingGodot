@@ -1,0 +1,170 @@
+class_name SoundBank
+extends RefCounted
+## Sons du jeu, synthétisés au premier usage puis partagés entre les voitures.
+
+const SAMPLE_RATE: int = 22050
+## Régime auquel les boucles moteur sont enregistrées. Le lecteur ajuste la hauteur.
+const ENGINE_RPM: float = 3000.0
+const CYLINDERS: int = 4
+const ENGINE_CYCLES: int = 6
+
+static var _cache: Dictionary[String, AudioStreamWAV] = {}
+
+
+## Moteur en charge : explosions franches et riches en aigus.
+static func engine_load() -> AudioStreamWAV:
+	return _cached("engine_load", func() -> PackedFloat32Array:
+		return _engine_loop(38.0, [140.0, 310.0, 720.0], [1.0, 0.7, 0.35], 0.16), true)
+
+
+## Moteur au lever de pied : plus sourd.
+static func engine_coast() -> AudioStreamWAV:
+	return _cached("engine_coast", func() -> PackedFloat32Array:
+		return _engine_loop(60.0, [95.0, 210.0], [1.0, 0.35], 0.05), true)
+
+
+static func skid() -> AudioStreamWAV:
+	return _cached("skid", func() -> PackedFloat32Array:
+		var hiss: PackedFloat32Array = _band_noise(1.0, 1050.0, 7.0)
+		var body: PackedFloat32Array = _band_noise(1.0, 620.0, 4.0)
+		return _loopable(_mix(hiss, body, 0.5)), true)
+
+
+static func wind() -> AudioStreamWAV:
+	return _cached("wind", func() -> PackedFloat32Array:
+		return _loopable(_band_noise(1.6, 260.0, 0.8)), true)
+
+
+static func impact() -> AudioStreamWAV:
+	return _cached("impact", _impact_samples, false)
+
+
+static func beep(frequency: float, duration: float) -> AudioStreamWAV:
+	return _cached("beep_%d_%d" % [frequency, duration * 1000.0], func() -> PackedFloat32Array:
+		return _beep_samples(frequency, duration), false)
+
+
+static func _cached(key: String, synthesize: Callable, looping: bool) -> AudioStreamWAV:
+	if not _cache.has(key):
+		_cache[key] = _to_stream(synthesize.call(), looping)
+	return _cache[key]
+
+
+## Chaque cylindre produit une impulsion amortie, un peu différente des autres.
+## `decay` : amortissement ; `tones` et `levels` : résonances ; `grit` : part de bruit.
+static func _engine_loop(
+		decay: float, tones: Array[float], levels: Array[float], grit: float
+) -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 7
+	var firings: int = CYLINDERS * ENGINE_CYCLES
+	# Un cycle quatre temps dure deux tours.
+	var duration: float = ENGINE_CYCLES * 120.0 / ENGINE_RPM
+	var count: int = roundi(duration * SAMPLE_RATE)
+	var samples: PackedFloat32Array = []
+	samples.resize(count)
+	var tail: int = roundi(SAMPLE_RATE * 0.05)
+	for firing: int in firings:
+		var start: int = roundi(float(firing) / firings * count)
+		var cylinder_level: float = 1.0 + 0.14 * sin(firing % CYLINDERS * 2.3)
+		cylinder_level *= random.randf_range(0.94, 1.06)
+		for i: int in tail:
+			var time: float = float(i) / SAMPLE_RATE
+			var value: float = 0.0
+			for tone: int in tones.size():
+				value += sin(TAU * tones[tone] * time) * levels[tone]
+			value += random.randf_range(-1.0, 1.0) * grit * exp(-time * 160.0) * 4.0
+			# Repli en début de boucle : la fin s'enchaîne sans coupure.
+			samples[(start + i) % count] += value * cylinder_level * exp(-time * decay)
+	return samples
+
+
+static func _impact_samples() -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 3
+	var samples: PackedFloat32Array = []
+	for i: int in roundi(0.5 * SAMPLE_RATE):
+		var time: float = float(i) / SAMPLE_RATE
+		var value: float = sin(TAU * 68.0 * time) * exp(-time * 16.0) * 1.2
+		value += random.randf_range(-1.0, 1.0) * exp(-time * 28.0)
+		for partial: float in [410.0, 673.0, 1130.0] as Array[float]:
+			value += sin(TAU * partial * time) * exp(-time * 13.0) * 0.16
+		samples.append(value)
+	return samples
+
+
+static func _beep_samples(frequency: float, duration: float) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = []
+	for i: int in roundi(duration * SAMPLE_RATE):
+		var time: float = float(i) / SAMPLE_RATE
+		var fade: float = minf(time * 200.0, 1.0) * minf((duration - time) * 40.0, 1.0)
+		samples.append((sin(TAU * frequency * time) + sin(TAU * frequency * 2.0 * time) * 0.25) * fade)
+	return samples
+
+
+## Bruit blanc passé dans un filtre passe-bande résonant.
+static func _band_noise(duration: float, center: float, quality: float) -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = int(center)
+	var omega: float = TAU * center / SAMPLE_RATE
+	var alpha: float = sin(omega) / (2.0 * quality)
+	var gain: float = 1.0 / (1.0 + alpha)
+	var samples: PackedFloat32Array = []
+	var input_1: float = 0.0
+	var input_2: float = 0.0
+	var output_1: float = 0.0
+	var output_2: float = 0.0
+	for i: int in roundi(duration * SAMPLE_RATE):
+		var input: float = random.randf_range(-1.0, 1.0)
+		var output: float = gain * (alpha * (input - input_2)
+				+ 2.0 * cos(omega) * output_1 - (1.0 - alpha) * output_2)
+		input_2 = input_1
+		input_1 = input
+		output_2 = output_1
+		output_1 = output
+		samples.append(output)
+	return samples
+
+
+static func _mix(
+		first: PackedFloat32Array, second: PackedFloat32Array, second_level: float
+) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = first.duplicate()
+	for i: int in samples.size():
+		samples[i] += second[i] * second_level
+	return samples
+
+
+## Fond la fin dans le début pour que la boucle ne claque pas.
+static func _loopable(samples: PackedFloat32Array) -> PackedFloat32Array:
+	var overlap: int = floori(samples.size() / 8.0)
+	var count: int = samples.size() - overlap
+	var result: PackedFloat32Array = samples.slice(0, count)
+	for i: int in overlap:
+		var ratio: float = float(i) / overlap
+		result[i] = samples[i] * sqrt(ratio) + samples[count + i] * sqrt(1.0 - ratio)
+	return result
+
+
+## Normalise puis convertit en 16 bits.
+static func _to_stream(samples: PackedFloat32Array, looping: bool) -> AudioStreamWAV:
+	# Composante continue : inaudible, mais elle use la marge et claque au démarrage.
+	var mean: float = 0.0
+	if looping:
+		for sample: float in samples:
+			mean += sample / samples.size()
+	var peak: float = 0.001
+	for sample: float in samples:
+		peak = maxf(peak, absf(sample - mean))
+	var bytes: PackedByteArray = []
+	bytes.resize(samples.size() * 2)
+	for i: int in samples.size():
+		bytes.encode_s16(i * 2, roundi((samples[i] - mean) / peak * 29000.0))
+	var stream: AudioStreamWAV = AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.data = bytes
+	if looping:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = samples.size()
+	return stream

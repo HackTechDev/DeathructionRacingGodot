@@ -17,6 +17,7 @@ front_weight_ratio = 0.53
 wheelbase = 2.85
 track_width = 1.72
 inertia = Vector3(2500, 2700, 720)
+engine_sound_pitch = 0.7
 max_torque = 560.0
 max_rpm = 6400.0
 upshift_rpm = Vector2(3300, 6100)
