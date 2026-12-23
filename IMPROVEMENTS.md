@@ -23,7 +23,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [x] **9. Vraie rotation des roues** (effort élevé) : patinage visible et compte-tours qui s'emballe. `VehicleBody3D` ne le permet pas : il faut un modèle de pneu maison et refaire les réglages de conduite.
 - [x] **10. Aspiration** (effort faible) : moins de traînée derrière une voiture. Aiderait aussi les IA de rythme proche à se doubler.
-- [ ] **11. IA moins parfaites** (effort moyen) : petites erreurs sous pression et difficulté réglable.
+- [x] **11. IA moins parfaites** (effort moyen) : petites erreurs sous pression et difficulté réglable.
 
 ## Plus tard
 
@@ -37,4 +37,4 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Ordre conseillé
 
 1. Manette (n° 14), rapide à vérifier avec du matériel.
-2. IA moins parfaites (n° 11) : la difficulté est déjà réglable, restent les erreurs sous pression.
+2. Écran partagé (n° 12), pour jouer à deux sur la même machine.

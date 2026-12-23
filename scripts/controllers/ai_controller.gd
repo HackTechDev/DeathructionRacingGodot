@@ -14,6 +14,8 @@ const LANE_CHANGE_RATE: float = 3.5
 const ASSAULT_LANE_CHANGE_RATE: float = 9.0
 ## Décalage à partir duquel la voiture roule au rythme prudent du milieu de piste.
 const OFF_LINE_DISTANCE: float = 5.0
+## Débordement possible quand le pilote élargit par erreur (m) : jusqu'aux bordures.
+const WIDE_MARGIN: float = 1.5
 const STUCK_SPEED: float = 1.5
 const STUCK_DELAY: float = 3.0
 ## Rythme conservé une fois l'arrivée franchie.
@@ -23,6 +25,7 @@ var _tracker: LapTracker
 var _track: Track
 var _profile: AIProfile
 var _traffic: Traffic
+var _nerves: DriverNerves
 ## Vide si le pilote évite les contacts.
 var _hunter: Hunter
 var _prey: LapTracker
@@ -43,6 +46,7 @@ func setup(
 	_track = track
 	_profile = profile
 	_traffic = Traffic.new(tracker, rivals, track)
+	_nerves = DriverNerves.new(tracker, rivals, track, profile.composure)
 	_limit = track.road_width * 0.5 - EDGE_MARGIN
 	_racing_line = RacingLine.new(
 			track.line, _limit, profile.line_amplitude, profile.line_offset)
@@ -72,6 +76,10 @@ func update(car: Car, delta: float) -> void:
 		lateral = clampf(_prey.lateral, -_limit, _limit)
 		change_rate = ASSAULT_LANE_CHANGE_RATE
 		_traffic.speed_limit = INF
+	_nerves.update(_line_speeds, delta)
+	if _nerves.line_error != 0.0 and not _prey:
+		var wide_limit: float = _limit + WIDE_MARGIN
+		lateral = clampf(lateral + _nerves.line_error, -wide_limit, wide_limit)
 	_shift = move_toward(_shift, lateral - ideal, change_rate * delta)
 	_steer_toward(car, _track.ground_transform(aim_offset, ideal + _shift).origin)
 	_update_pedals(car, delta)
@@ -112,13 +120,15 @@ func _update_pedals(car: Car, delta: float) -> void:
 
 
 func _target_speed(offset: float) -> float:
+	# Freiner trop tard revient à se croire un peu plus loin du virage.
+	offset -= maxf(_tracker.car.forward_speed, 0.0) * _nerves.braking_delay
 	var off_line: float = clampf(absf(_shift) / OFF_LINE_DISTANCE, 0.0, 1.0)
 	var speed: float = lerpf(
 			_line_speeds.speed_at(offset), _center_speeds.speed_at(offset), off_line)
 	if _tracker.is_finished or _tracker.is_out:
 		speed *= COOL_DOWN_PACE
 	else:
-		speed *= _pace
+		speed *= _pace * _nerves.pace
 	return minf(speed, _traffic.speed_limit)
 
 

@@ -11,5 +11,6 @@ car = ExtResource("2")
 cornering_usage = 0.83
 braking_usage = 0.7
 throttle_rate = 3.2
+composure = 0.75
 line_amplitude = 0.9
 line_offset = 0.2

@@ -2,6 +2,9 @@ class_name AIProfile
 extends Resource
 ## Caractère d'un pilote IA. Ne modifie que sa conduite, jamais la physique de sa voiture.
 
+## Effet du décalage de difficulté sur le sang-froid.
+const COMPOSURE_SCALE: float = 2.5
+
 @export var display_name: String = "IA"
 @export var color: Color = Color(0.1, 0.3, 0.8)
 ## Voiture du pilote. Vide = celle de la scène.
@@ -14,6 +17,8 @@ extends Resource
 @export_range(0.4, 1.0, 0.01) var braking_usage: float = 0.75
 ## Vitesse d'appui sur l'accélérateur, par seconde.
 @export_range(0.5, 10.0, 0.1) var throttle_rate: float = 3.0
+## Sang-froid : 1 = ne se trompe jamais, 0 = craque dès qu'on le talonne.
+@export_range(0.0, 1.0, 0.01) var composure: float = 0.6
 
 @export_group("Trajectoire")
 ## 0 = milieu de piste, 1 = toute la largeur utile.
@@ -27,4 +32,5 @@ func adjusted(offset: float) -> AIProfile:
 	var copy: AIProfile = duplicate()
 	copy.cornering_usage = clampf(cornering_usage + offset, 0.5, 0.97)
 	copy.braking_usage = clampf(braking_usage + offset, 0.4, 0.9)
+	copy.composure = clampf(composure + offset * COMPOSURE_SCALE, 0.0, 1.0)
 	return copy

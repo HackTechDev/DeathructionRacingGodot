@@ -55,7 +55,7 @@ Les records sont rangés dans `user://records/`, le dossier de données du jeu ;
 - **Voitures :** quatre modèles, en traction, propulsion ou quatre roues motrices.
 - **Dégâts :** tôle froissée et pièces arrachées, avec un effet sur la puissance, la direction et l'appui.
 - **Circuits :** trois tracés, modifiables dans l'éditeur.
-- **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté.
+- **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
 
 ## Créer ou modifier un circuit
@@ -72,7 +72,7 @@ Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de
 | Emplacement | Contenu |
 |---|---|
 | `resources/cars/` | Physique, gabarit et solidité de chaque voiture |
-| `resources/drivers/` | Niveau, style et voiture de chaque IA |
+| `resources/drivers/` | Niveau, sang-froid, style et voiture de chaque IA |
 | `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
 | `scenes/tracks/` | Circuits |
 | `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
