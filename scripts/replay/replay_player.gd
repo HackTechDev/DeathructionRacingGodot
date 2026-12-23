@@ -25,10 +25,15 @@ var _debris: Array[ReplayDebris] = []
 @onready var _screen: CanvasLayer = $Screen
 @onready var _title: Label = %MomentTitle
 @onready var _counter: Label = %Counter
+@onready var _photo: PhotoMode = $PhotoMode
 @onready var _boom: AudioStreamPlayer = $Boom
 
 
 func _ready() -> void:
+	# Le film s'arrête le temps de la photo.
+	_photo.closed.connect(func() -> void:
+		set_process(true)
+		set_process_unhandled_input(true))
 	_screen.hide()
 	set_process(false)
 	set_process_unhandled_input(false)
@@ -75,6 +80,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		stop()
 	elif event.is_action_pressed("ui_accept"):
 		_show_next()
+	elif event.is_action_pressed("photo"):
+		set_process(false)
+		set_process_unhandled_input(false)
+		_photo.open()
 	else:
 		return
 	get_viewport().set_input_as_handled()

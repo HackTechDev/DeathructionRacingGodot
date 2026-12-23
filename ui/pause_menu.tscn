@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
+[ext_resource type="PackedScene" path="res://scenes/photo_mode.tscn" id="photo"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -51,6 +52,12 @@ custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
 text = "Recommencer"
 
+[node name="PhotoButton" type="Button" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "Mode photo"
+
 [node name="OptionsButton" type="Button" parent="Center/Panel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
@@ -70,3 +77,5 @@ layout_mode = 2
 text = "Quitter"
 
 [node name="OptionsScreen" parent="." instance=ExtResource("options")]
+
+[node name="PhotoMode" parent="." instance=ExtResource("photo")]

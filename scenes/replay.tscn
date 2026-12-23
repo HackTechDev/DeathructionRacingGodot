@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/replay/replay_player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/replay/replay_camera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/photo_mode.tscn" id="photo"]
 
 [node name="Replay" type="Node3D"]
 process_mode = 3
@@ -75,6 +76,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.7)
 theme_override_font_sizes/font_size = 18
-text = "Entrée : moment suivant      Échap : retour aux résultats"
+text = "P : photo      Entrée : moment suivant      Échap : retour aux résultats"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="PhotoMode" parent="." instance=ExtResource("photo")]
