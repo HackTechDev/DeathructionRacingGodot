@@ -22,7 +22,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Approfondir la conduite
 
 - [x] **9. Vraie rotation des roues** (effort élevé) : patinage visible et compte-tours qui s'emballe. `VehicleBody3D` ne le permet pas : il faut un modèle de pneu maison et refaire les réglages de conduite.
-- [ ] **10. Aspiration** (effort faible) : moins de traînée derrière une voiture. Aiderait aussi les IA de rythme proche à se doubler.
+- [x] **10. Aspiration** (effort faible) : moins de traînée derrière une voiture. Aiderait aussi les IA de rythme proche à se doubler.
 - [ ] **11. IA moins parfaites** (effort moyen) : petites erreurs sous pression et difficulté réglable.
 
 ## Plus tard

@@ -24,6 +24,7 @@ var _countdown_timer: float = 0.0
 @onready var _standings: StandingsPanel = %Standings
 @onready var _countdown: Label = %Countdown
 @onready var _minimap: Minimap = %Minimap
+@onready var _slipstream: Label = %Slipstream
 @onready var _message: Label = %Message
 
 
@@ -85,6 +86,7 @@ func _update_dashboard() -> void:
 	_speed_label.text = str(roundi(absf(_car.forward_speed) * MPS_TO_KMH))
 	_gear_label.text = "R" if drivetrain.gear == Drivetrain.REVERSE else str(drivetrain.gear)
 	_tachometer.rpm = drivetrain.rpm
+	_slipstream.modulate.a = smoothstep(0.1, 0.5, _car.slipstream)
 
 
 func _update_times() -> void:

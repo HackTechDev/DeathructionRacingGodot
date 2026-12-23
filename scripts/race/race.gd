@@ -18,6 +18,7 @@ var trackers: Array[LapTracker] = []
 var phase: Phase = Phase.COUNTDOWN
 
 var _player_tracker: LapTracker
+var _cars: Array[Car] = []
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
 
@@ -52,6 +53,7 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.COUNTDOWN:
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
+	Slipstream.update(_cars)
 	var ranked: Array[LapTracker] = Standings.ranked(trackers)
 	_hud.set_standings(ranked)
 	if phase == Phase.FINISHED:
@@ -113,6 +115,7 @@ func _add_car(slot: int, driver_name: String, color: Color) -> LapTracker:
 	car.driver_name = driver_name
 	car.body_color = color
 	add_child(car)
+	_cars.append(car)
 	car.place_at(track.grid_transform(slot))
 	car.is_held = true
 	var tracker: LapTracker = LapTracker.new(car, track, config.lap_count)

@@ -19,6 +19,8 @@ var abs_enabled: bool = true
 var traction_control_enabled: bool = true
 ## Vitesse le long de l'axe de la voiture (m/s), négative en marche arrière.
 var forward_speed: float = 0.0
+## Aspiration reçue, de 0 à 1. Fournie par la course.
+var slipstream: float = 0.0
 
 var wheels: Array[CarWheel] = []
 
@@ -156,7 +158,8 @@ func _aid_limit() -> float:
 
 func _apply_aerodynamics() -> void:
 	var speed: float = linear_velocity.length()
-	apply_central_force(-linear_velocity * speed * specs.drag_coefficient)
+	var drag: float = specs.drag_coefficient * (1.0 - specs.slipstream_effect * slipstream)
+	apply_central_force(-linear_velocity * speed * drag)
 	var downforce: Vector3 = -global_basis.y \
 			* specs.downforce_coefficient * forward_speed * forward_speed
 	var front_z: float = specs.wheelbase * (1.0 - specs.front_weight_ratio)

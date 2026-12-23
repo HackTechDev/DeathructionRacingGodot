@@ -84,6 +84,8 @@ extends Resource
 @export_group("Aérodynamique")
 ## Force = coefficient × vitesse².
 @export_range(0.0, 3.0, 0.01) var drag_coefficient: float = 0.42
+## Part de la traînée supprimée au plus près derrière une autre voiture.
+@export_range(0.0, 0.8, 0.05) var slipstream_effect: float = 0.45
 @export_range(0.0, 5.0, 0.01) var downforce_coefficient: float = 0.8
 @export_range(0.0, 1.0, 0.01) var front_downforce_ratio: float = 0.45
 
