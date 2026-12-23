@@ -122,6 +122,9 @@ extends Resource
 ## Part de l'adhérence disponible que les aides s'autorisent à utiliser.
 @export_range(0.5, 1.0, 0.01) var aids_grip_usage: float = 0.93
 
+## Modèle d'origine d'une voiture réglée par le joueur, sinon vide.
+var model: CarSpecs
+
 
 ## Angle de braquage maximal (radians) à une vitesse donnée (m/s).
 func steer_limit(speed: float) -> float:

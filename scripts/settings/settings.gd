@@ -65,6 +65,24 @@ static func apply_video(tree: SceneTree) -> void:
 			DisplayServer.VSYNC_ENABLED if has_vsync else DisplayServer.VSYNC_DISABLED)
 
 
+## Réglages enregistrés d'une voiture, ceux d'origine s'il n'y en a pas.
+static func load_setup(car_id: String) -> CarSetup:
+	var setup: CarSetup = CarSetup.new()
+	var saved: Variant = _file.get_value("setups", car_id, [])
+	if saved is Array and (saved as Array).size() == setup.levels.size():
+		for knob: int in setup.levels.size():
+			if saved[knob] is int:
+				setup.levels[knob] = clampi(saved[knob], -CarSetup.LIMIT, CarSetup.LIMIT)
+	return setup
+
+
+static func store_setup(car_id: String, setup: CarSetup) -> void:
+	if not setup.is_default():
+		_file.set_value("setups", car_id, setup.levels)
+	elif _file.has_section_key("setups", car_id):
+		_file.erase_section_key("setups", car_id)
+
+
 static func save() -> void:
 	for key: String in volumes:
 		_file.set_value("audio", key, volumes[key])

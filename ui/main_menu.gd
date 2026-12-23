@@ -62,6 +62,7 @@ var _arena_names: PackedStringArray = []
 @onready var _showcase: CarShowcase = %CarShowcase
 @onready var _start_button: Button = %StartButton
 @onready var _options: OptionsScreen = $OptionsScreen
+@onready var _setup_screen: SetupScreen = $SetupScreen
 
 
 func _ready() -> void:
@@ -79,6 +80,11 @@ func _ready() -> void:
 	_show_car()
 	_show_record()
 	_start_button.pressed.connect(_start)
+	(%SetupButton as Button).pressed.connect(func() -> void:
+		_setup_screen.open(_cars[_car_row.selected]))
+	_setup_screen.closed.connect(func() -> void:
+		_show_car()
+		_start_button.grab_focus())
 	(%OptionsButton as Button).pressed.connect(_options.open)
 	_options.closed.connect(_start_button.grab_focus)
 	(%QuitButton as Button).pressed.connect(get_tree().quit)
@@ -205,6 +211,8 @@ func _show_car() -> void:
 		layout = "4 roues motrices"
 	_car_text.text = "%s\n%d kg, %d N·m, %s" % [
 		specs.description, specs.mass, specs.max_torque, layout]
+	if not Settings.load_setup(RecordBook.id_of(specs)).is_default():
+		_car_text.text += ", réglages personnels"
 
 
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
@@ -256,7 +264,8 @@ func _build_config() -> RaceConfig:
 	else:
 		config.track_scene = _tracks[_track_row.selected]
 	config.lap_count = LAP_CHOICES[_laps_row.selected]
-	config.player_car = _cars[_car_row.selected]
+	var model: CarSpecs = _cars[_car_row.selected]
+	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
 	config.player_color = COLORS[_color_row.selected]
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
 	var opponent_count: int = _opponents_row.selected

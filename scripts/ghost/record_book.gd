@@ -46,8 +46,12 @@ static func save_record(
 	})
 
 
-## Nom court d'un circuit ou d'une voiture, tiré de son fichier.
+## Nom court d'un circuit ou d'une voiture, tiré de son fichier. Une voiture réglée par
+## le joueur garde le nom de son modèle.
 static func id_of(resource: Resource) -> String:
+	var specs: CarSpecs = resource as CarSpecs
+	if specs and specs.model:
+		resource = specs.model
 	return resource.resource_path.get_file().get_basename().validate_filename()
 
 

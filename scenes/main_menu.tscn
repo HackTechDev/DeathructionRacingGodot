@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
 [ext_resource type="Script" path="res://scripts/audio/sound_toggle.gd" id="8"]
 [ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
+[ext_resource type="PackedScene" path="res://ui/setup_screen.tscn" id="setup"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
@@ -161,6 +162,12 @@ text = "Démarrer"
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="SetupButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Réglages"
+
 [node name="OptionsButton" type="Button" parent="Interface/Root/Choices/Column/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -230,3 +237,5 @@ horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="OptionsScreen" parent="." instance=ExtResource("options")]
+
+[node name="SetupScreen" parent="." instance=ExtResource("setup")]
