@@ -19,7 +19,7 @@ func _ready() -> void:
 	for knob: int in CarSetup.NAMES.size():
 		var row: OptionRow = OptionRow.new()
 		row.title = CarSetup.NAMES[knob]
-		row.options = CarSetup.LEVELS[knob]
+		row.options = PackedStringArray(CarSetup.LEVELS[knob])
 		row.option_changed.connect(_on_level_changed.bind(knob))
 		row.focus_entered.connect(_show_hint.bind(knob))
 		row.mouse_entered.connect(_show_hint.bind(knob))

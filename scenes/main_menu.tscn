@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://ui/options_screen.tscn" id="options"]
 [ext_resource type="PackedScene" path="res://ui/setup_screen.tscn" id="setup"]
 [ext_resource type="PackedScene" path="res://ui/workshop_screen.tscn" id="workshop"]
+[ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
@@ -275,3 +276,8 @@ text = "Réglages"
 [node name="SetupScreen" parent="." instance=ExtResource("setup")]
 
 [node name="WorkshopScreen" parent="." instance=ExtResource("workshop")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+script = ExtResource("music")
+tune = 0
+level = -7.0

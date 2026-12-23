@@ -54,6 +54,9 @@ func _fill_rows() -> void:
 	_add_volume("Volume général", "master", levels)
 	_add_volume("Moteurs", "engines", levels)
 	_add_volume("Effets", "effects", levels)
+	_add_volume("Musique", "music", levels)
+	_add_row("Speaker", SWITCH_NAMES, int(Ambience.has_speaker), func(index: int) -> void:
+		Ambience.has_speaker = index == 1)
 	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
 		Settings.quality = index as Settings.Quality)
 	_add_row("Plein écran", SWITCH_NAMES, int(Settings.is_fullscreen), func(index: int) -> void:

@@ -43,6 +43,7 @@ var _autopilot: AIController
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _replay: ReplayPlayer = $Replay
+@onready var _ambience: Ambience = $Ambience
 
 
 func _ready() -> void:
@@ -70,6 +71,7 @@ func _ready() -> void:
 	for car: Car in _cars:
 		_wreck_camera.watch(car)
 		_recorder.watch(car)
+		_ambience.watch(car)
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
@@ -93,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	var ranked: Array[LapTracker] = _mode.ranked()
 	_hud.show_record(_ghost_run.record, _ghost_run.delta_to_record())
 	_hud.set_standings(ranked, _mode)
+	_ambience.follow_leader(ranked[0].car)
 	if phase == Phase.FINISHED:
 		_results.show_results(ranked, _player_tracker, _mode)
 
@@ -117,6 +120,7 @@ func _connect_signals() -> void:
 
 func _start_race() -> void:
 	phase = Phase.RACING
+	_ambience.start()
 	_hud.show_countdown(0)
 	for tracker: LapTracker in trackers:
 		tracker.car.is_held = false
@@ -142,6 +146,7 @@ func _on_eliminated(tracker: LapTracker) -> void:
 
 func _on_player_finished(_total_time: float) -> void:
 	_recorder.mark_finish()
+	_ambience.celebrate(player_car)
 	_end_race()
 
 
@@ -151,6 +156,7 @@ func _end_race() -> void:
 	_take_control(_player_tracker, _autopilot)
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
+	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()
 	_results.open(not _recorder.highlights().is_empty())

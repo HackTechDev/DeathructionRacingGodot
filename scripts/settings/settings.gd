@@ -9,6 +9,7 @@ const PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 10
 const BUSES: Dictionary[String, StringName] = {
 	"master": &"Master", "engines": &"Moteurs", "effects": &"Effets",
+	"music": &"Musique",
 }
 ## Actions dont la touche peut changer, avec leur nom affiché.
 const ACTIONS: Dictionary[StringName, String] = {
@@ -22,7 +23,9 @@ const ACTIONS: Dictionary[StringName, String] = {
 ## Nœuds à prévenir quand la qualité change, par leur méthode `apply_quality`.
 const QUALITY_GROUP: StringName = &"graphics_quality"
 
-static var volumes: Dictionary[String, int] = {"master": 10, "engines": 10, "effects": 10}
+static var volumes: Dictionary[String, int] = {
+	"master": 10, "engines": 10, "effects": 10, "music": 6,
+}
 static var quality: Quality = Quality.MEDIUM
 static var is_fullscreen: bool = false
 static var has_vsync: bool = true
@@ -100,6 +103,7 @@ static func save() -> void:
 	_file.set_value("video", "fullscreen", is_fullscreen)
 	_file.set_value("video", "vsync", has_vsync)
 	_file.set_value("video", "wreck_camera", WreckCamera.is_wanted)
+	_file.set_value("audio", "speaker", Ambience.has_speaker)
 	var error: Error = _file.save(PATH)
 	if error != OK:
 		push_warning("Options non enregistrées : %s" % error_string(error))
@@ -146,6 +150,7 @@ static func _read() -> void:
 	is_fullscreen = _bool("video", "fullscreen", is_fullscreen)
 	has_vsync = _bool("video", "vsync", has_vsync)
 	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)
+	Ambience.has_speaker = _bool("audio", "speaker", Ambience.has_speaker)
 
 
 static func _apply_keys() -> void:

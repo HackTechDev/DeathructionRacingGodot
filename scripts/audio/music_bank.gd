@@ -1,0 +1,160 @@
+class_name MusicBank
+extends RefCounted
+## Musiques en boucle, composées note par note. Le calcul prend environ une seconde : il
+## se fait à part, sans bloquer le jeu, et une seule fois par lancement.
+
+enum Tune { MENU, RACE }
+
+const RATE: int = SoundBank.SAMPLE_RATE
+const BEATS_PER_BAR: int = 4
+## Notes en demi-tons au-dessus du la grave (55 Hz) : la mineur dans les deux cas.
+const ROOT_FREQUENCY: float = 55.0
+## Tableaux ordinaires : Godot 4.7 relit mal un tableau compact dans une constante typée.
+const RACE_CHORDS: Array[Array] = [
+	[0, 3, 7], [0, 3, 7], [8, 12, 15], [10, 14, 17], [0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 11, 14],
+]
+const MENU_CHORDS: Array[Array] = [
+	[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17],
+]
+## Rang de la note jouée dans l'accord, par double croche ; -1 = silence.
+const RACE_RIFF: PackedInt32Array = [0, -1, 1, 2, -1, 1, 0, 2, -1, 0, 1, -1, 2, 1, -1, 2]
+const MENU_RIFF: PackedInt32Array = [0, -1, -1, 1, -1, -1, 2, -1, 1, -1, -1, 2, -1, -1, 1, -1]
+
+static var _streams: Dictionary[int, AudioStreamWAV] = {}
+static var _tasks: Dictionary[int, int] = {}
+
+
+## Lance la composition si elle n'est pas faite. Renvoie null tant qu'elle n'est pas prête.
+static func request(tune: Tune) -> AudioStreamWAV:
+	if _streams.has(tune):
+		return _streams[tune]
+	if not _tasks.has(tune):
+		_tasks[tune] = WorkerThreadPool.add_task(_compose.bind(tune))
+	elif WorkerThreadPool.is_task_completed(_tasks[tune]):
+		WorkerThreadPool.wait_for_task_completion(_tasks[tune])
+		return _streams[tune]
+	return null
+
+
+static func _compose(tune: Tune) -> void:
+	var samples: PackedFloat32Array = _race() if tune == Tune.RACE else _menu()
+	_streams[tune] = SoundBank.to_stream(samples, true)
+
+
+static func _race() -> PackedFloat32Array:
+	var beat: int = roundi(RATE * 60.0 / 134.0)
+	var bars: int = RACE_CHORDS.size() * 2
+	var mix: PackedFloat32Array = _silence(beat * BEATS_PER_BAR * bars)
+	var kick: PackedFloat32Array = _kick()
+	var snare: PackedFloat32Array = _noise_hit(0.14, 26.0)
+	var hat: PackedFloat32Array = _noise_hit(0.04, 90.0)
+	for bar: int in bars:
+		var start: int = bar * BEATS_PER_BAR * beat
+		var chord: Array = RACE_CHORDS[bar % RACE_CHORDS.size()]
+		var bass: PackedFloat32Array = _pluck(chord[0] as int, 0.19, 9.0, 6)
+		for step: int in 16:
+			var at: int = start + floori(step * beat / 4.0)
+			if step % 4 == 0:
+				_add(mix, kick, at, 0.9)
+			if step % 8 == 4:
+				_add(mix, snare, at, 0.38)
+			if step % 2 == 0:
+				_add(mix, hat, at, 0.16)
+				_add(mix, bass, at, 0.5)
+		# La seconde moitié ajoute la mélodie.
+		if bar >= RACE_CHORDS.size():
+			_add_riff(mix, start, beat, chord, RACE_RIFF, 24, 0.2)
+		else:
+			_add_riff(mix, start, beat, chord, MENU_RIFF, 12, 0.16)
+	return mix
+
+
+static func _menu() -> PackedFloat32Array:
+	var beat: int = roundi(RATE * 60.0 / 92.0)
+	var bars: int = MENU_CHORDS.size() * 2
+	var mix: PackedFloat32Array = _silence(beat * BEATS_PER_BAR * bars)
+	for bar: int in bars:
+		var start: int = bar * BEATS_PER_BAR * beat
+		var chord: Array = MENU_CHORDS[bar % MENU_CHORDS.size()]
+		for note: int in chord:
+			_add(mix, _pad(note + 12, float(beat) * BEATS_PER_BAR / RATE), start, 0.16)
+		for half: int in 2:
+			_add(mix, _pluck(chord[0] as int, 0.9, 3.0, 3), start + half * beat * 2, 0.4)
+		_add_riff(mix, start, beat, chord, MENU_RIFF, 24, 0.14 if bar < 4 else 0.2)
+	return mix
+
+
+static func _add_riff(
+		mix: PackedFloat32Array, start: int, beat: int, chord: Array,
+		riff: PackedInt32Array, transpose: int, gain: float
+) -> void:
+	var notes: Array[PackedFloat32Array] = []
+	for note: int in chord:
+		notes.append(_pluck(note + transpose, 0.3, 10.0, 4))
+	for step: int in riff.size():
+		if riff[step] >= 0:
+			_add(mix, notes[riff[step]], start + floori(step * beat / 4.0), gain)
+
+
+static func _silence(count: int) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = []
+	samples.resize(count)
+	# `resize` ne met pas à zéro.
+	samples.fill(0.0)
+	return samples
+
+
+## Ajoute une note ; ce qui dépasse la fin revient au début de la boucle.
+static func _add(mix: PackedFloat32Array, note: PackedFloat32Array, at: int, gain: float) -> void:
+	var count: int = mix.size()
+	for i: int in note.size():
+		mix[(at + i) % count] += note[i] * gain
+
+
+static func _frequency(note: int) -> float:
+	return ROOT_FREQUENCY * pow(2.0, note / 12.0)
+
+
+## Corde pincée : `partials` harmoniques qui s'éteignent d'autant plus vite.
+static func _pluck(
+		note: int, duration: float, decay: float, partials: int
+) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = _silence(roundi(duration * RATE))
+	var pulse: float = TAU * _frequency(note) / RATE
+	for i: int in samples.size():
+		var time: float = float(i) / RATE
+		var value: float = 0.0
+		for partial: int in range(1, partials + 1):
+			value += sin(pulse * partial * i) / partial * exp(-time * decay * (0.6 + 0.4 * partial))
+		samples[i] = value * minf(time * 300.0, 1.0) * minf((duration - time) * 60.0, 1.0)
+	return samples
+
+
+## Nappe : deux sons légèrement désaccordés, qui montent et descendent doucement.
+static func _pad(note: int, duration: float) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = _silence(roundi(duration * RATE))
+	var pulse: float = TAU * _frequency(note) / RATE
+	for i: int in samples.size():
+		var swell: float = sin(PI * i / samples.size())
+		samples[i] = (sin(pulse * i) + sin(pulse * 1.005 * i) + 0.3 * sin(pulse * 2.0 * i)) \
+				* sqrt(swell)
+	return samples
+
+
+static func _kick() -> PackedFloat32Array:
+	var samples: PackedFloat32Array = _silence(roundi(0.2 * RATE))
+	var phase: float = 0.0
+	for i: int in samples.size():
+		var time: float = float(i) / RATE
+		phase += TAU * (48.0 + 130.0 * exp(-time * 40.0)) / RATE
+		samples[i] = sin(phase) * exp(-time * 14.0)
+	return samples
+
+
+static func _noise_hit(duration: float, decay: float) -> PackedFloat32Array:
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = 5
+	var samples: PackedFloat32Array = _silence(roundi(duration * RATE))
+	for i: int in samples.size():
+		samples[i] = random.randf_range(-1.0, 1.0) * exp(-float(i) / RATE * decay)
+	return samples

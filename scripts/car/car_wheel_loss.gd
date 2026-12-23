@@ -2,6 +2,8 @@ class_name CarWheelLoss
 extends Node
 ## Arrache les roues trop abîmées. Enfant d'une voiture.
 
+signal wheel_lost
+
 ## Distance au point d'impact où une roue ne souffre plus (m).
 const IMPACT_REACH: float = 1.7
 const DEBRIS_LAYER: int = 4
@@ -54,6 +56,7 @@ func _on_damaged(amount: float, _direction: Vector3) -> void:
 		if _strains[wheel] >= _car.specs.wheel_strength:
 			_throw(wheel)
 			wheel.tear_off()
+			wheel_lost.emit()
 
 
 ## Remplace la roue par un débris qui roule, sans effet sur les voitures.

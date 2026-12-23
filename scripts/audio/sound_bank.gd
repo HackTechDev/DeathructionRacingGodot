@@ -46,6 +46,22 @@ static func gunshot() -> AudioStreamWAV:
 	return _cached("gunshot", _gunshot_samples, false)
 
 
+## Murmure d'une foule, en boucle.
+static func crowd() -> AudioStreamWAV:
+	return _cached("crowd", func() -> PackedFloat32Array:
+		return _loopable(_crowd_samples(3.0)), true)
+
+
+## Clameur qui monte puis retombe.
+static func cheer() -> AudioStreamWAV:
+	return _cached("cheer", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = _crowd_samples(2.4)
+		for i: int in samples.size():
+			var time: float = float(i) / SAMPLE_RATE
+			samples[i] *= minf(time * 5.0, 1.0) * exp(-maxf(time - 0.5, 0.0) * 1.9)
+		return samples, false)
+
+
 static func beep(frequency: float, duration: float) -> AudioStreamWAV:
 	return _cached("beep_%d_%d" % [frequency, duration * 1000.0], func() -> PackedFloat32Array:
 		return _beep_samples(frequency, duration), false)
@@ -53,7 +69,7 @@ static func beep(frequency: float, duration: float) -> AudioStreamWAV:
 
 static func _cached(key: String, synthesize: Callable, looping: bool) -> AudioStreamWAV:
 	if not _cache.has(key):
-		_cache[key] = _to_stream(synthesize.call(), looping)
+		_cache[key] = to_stream(synthesize.call(), looping)
 	return _cache[key]
 
 
@@ -70,6 +86,8 @@ static func _engine_loop(
 	var count: int = roundi(duration * SAMPLE_RATE)
 	var samples: PackedFloat32Array = []
 	samples.resize(count)
+	# `resize` ne met pas à zéro.
+	samples.fill(0.0)
 	var tail: int = roundi(SAMPLE_RATE * 0.05)
 	for firing: int in firings:
 		var start: int = roundi(float(firing) / firings * count)
@@ -146,6 +164,17 @@ static func _band_noise(duration: float, center: float, quality: float) -> Packe
 	return samples
 
 
+## Bruit teinté comme des voix, dont le volume ondule.
+static func _crowd_samples(duration: float) -> PackedFloat32Array:
+	var samples: PackedFloat32Array = _mix(
+			_band_noise(duration, 520.0, 2.2), _band_noise(duration, 1150.0, 2.8), 0.7)
+	samples = _mix(samples, _band_noise(duration, 2500.0, 2.0), 0.2)
+	for i: int in samples.size():
+		var time: float = float(i) / SAMPLE_RATE
+		samples[i] *= 1.0 + 0.22 * sin(time * 9.7) + 0.16 * sin(time * 23.3 + 1.0)
+	return samples
+
+
 static func _mix(
 		first: PackedFloat32Array, second: PackedFloat32Array, second_level: float
 ) -> PackedFloat32Array:
@@ -167,7 +196,7 @@ static func _loopable(samples: PackedFloat32Array) -> PackedFloat32Array:
 
 
 ## Normalise puis convertit en 16 bits.
-static func _to_stream(samples: PackedFloat32Array, looping: bool) -> AudioStreamWAV:
+static func to_stream(samples: PackedFloat32Array, looping: bool) -> AudioStreamWAV:
 	# Composante continue : inaudible, mais elle use la marge et claque au démarrage.
 	var mean: float = 0.0
 	if looping:

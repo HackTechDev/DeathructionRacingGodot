@@ -9,7 +9,7 @@ const NAMES: PackedStringArray = [
 	"Appui", "Freinage", "Rapports", "Motricité", "Suspension",
 ]
 ## Effet d'un curseur, du plus bas au plus haut.
-const LEVELS: Array[PackedStringArray] = [
+const LEVELS: Array[Array] = [
 	["Minimal", "Faible", "Normal", "Fort", "Maximal"],
 	["Très arrière", "Arrière", "Normal", "Avant", "Très avant"],
 	["Très courts", "Courts", "Normaux", "Longs", "Très longs"],

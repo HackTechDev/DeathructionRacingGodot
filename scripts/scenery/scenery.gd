@@ -4,12 +4,22 @@ extends Node3D
 ## Base des décors générés : retient les emplacements, puis crée un lot par objet.
 ## Les nœuds créés n'ont pas de propriétaire : ils ne sont pas enregistrés dans la scène.
 
+const GROUP: StringName = &"scenery"
+
+## Place des tribunes, dans le repère du circuit ou de l'arène.
+var stand_places: PackedVector3Array = []
+
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _places: Dictionary[Mesh, Array] = {}
 var _colors: Dictionary[Mesh, PackedColorArray] = {}
 
 
+func _init() -> void:
+	add_to_group(GROUP)
+
+
 func clear() -> void:
+	stand_places.clear()
 	_places.clear()
 	_colors.clear()
 	for child: Node in get_children():
@@ -28,6 +38,7 @@ func _place(mesh: Mesh, place: Transform3D, color: Color = Color.WHITE) -> void:
 ## Tribune et ses spectateurs.
 func _place_stand(stand: Mesh, spectator: Mesh, place: Transform3D, roof: Color) -> void:
 	_place(stand, place, roof)
+	stand_places.append(place.origin)
 	for seat: Vector3 in SceneryKit.seats(_random):
 		var color: Color = SceneryKit.CROWD_COLORS[
 				_random.randi_range(0, SceneryKit.CROWD_COLORS.size() - 1)]

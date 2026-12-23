@@ -42,6 +42,7 @@ var _recorder: ReplayRecorder
 @onready var _results: ResultsScreen = $ResultsScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _replay: ReplayPlayer = $Replay
+@onready var _ambience: Ambience = $Ambience
 
 
 func _ready() -> void:
@@ -97,6 +98,7 @@ func _connect_signals() -> void:
 
 func _start() -> void:
 	phase = Phase.PLAYING
+	_ambience.start()
 	_hud.show_countdown(0, _rules.start_text())
 	for car: Car in _cars:
 		car.is_held = false
@@ -136,6 +138,7 @@ func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs
 		_recorder = ReplayRecorder.new(car)
 		_recorder.watch_props(get_tree())
 	_recorder.watch(car)
+	_ambience.watch(car)
 	_wreck_camera.watch(car)
 	car.place_at(arena.spawn_transform(slot, config.car_count()))
 	car.is_held = true
@@ -164,6 +167,7 @@ func _finish(title: String, counts: bool) -> void:
 	_results.show_note(note)
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
+	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()
 	_results.open(not _recorder.highlights().is_empty())
