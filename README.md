@@ -37,6 +37,9 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Replacer la voiture | R | Y |
 | Changer de vue : poursuite, capot, habitacle | C | R1 / RB |
 | Regarder derrière (maintenir) | V | L1 / LB |
+| Turbo (Tumbler) | Maj | X |
+| Sauter (Tumbler) | E | B |
+| Tirer à la mitrailleuse (Tumbler, maintenir) | X | Clic du stick droit |
 | Pause | Échap | Start |
 | ABS | F1 | |
 | Antipatinage | F2 | |
@@ -55,7 +58,9 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Proie :** les rôles s'inversent. Toutes les voitures vous chassent, de plus en plus vite, et celles que vous poussez à la faute reviennent réparées. Survivez le plus longtemps possible.
 - **Vagues :** des attaquants de plus en plus nombreux, solides et rapides, et aucune réparation pour vous. Détruisez-en le plus possible.
 
-Les trois derniers modes se jouent dans l'une des quatre arènes : Ronde, Cage (minuscule), Stade (immense) ou Étoile (cinq branches). Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.
+- **Démolition totale :** chacun pour soi. Les IA s'attaquent aussi entre elles, et la dernière voiture qui roule gagne. La tôle fatigue avec le temps : les chocs font de plus en plus mal.
+
+Les quatre derniers modes se jouent dans l'une des quatre arènes : Ronde, Cage (minuscule), Stade (immense) ou Étoile (cinq branches). Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.
 
 ## Fantôme et records
 
@@ -66,6 +71,7 @@ Les records sont rangés dans `user://records/`, dans le dossier de données du 
 ## Avant et pendant la course
 
 - **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
+- **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe.
 - **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Autour des dégâts, en bas de l'écran, quatre repères montrent leur état.
 - **Stands :** ils sont à droite, juste après la ligne de départ. Arrêtez-vous entre la ligne jaune et le mur : la voiture repart avec des pneus neufs et réparée, après 2,5 secondes ou plus selon les dégâts. Les IA s'y arrêtent aussi, sauf en Deathruction et en Élimination.
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
@@ -75,7 +81,8 @@ Les records sont rangés dans `user://records/`, dans le dossier de données du 
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique, transferts de charge, appui, aspiration, ABS et antipatinage.
 - **Voitures :** neuf modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), un coupé (Mistral), un pick-up (Bison), un fourgon (Cargo), un buggy (Dune) et un blindé à turbine (Tumbler).
-- **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
+- **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. La tôle se froisse au point d'impact. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
+- **Décor destructible :** pneus, chevrons, cônes, barrières et caisses volent en éclats, puis se remettent en place après 25 secondes.
 - **Circuits :** trois tracés, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
@@ -89,7 +96,7 @@ Les records sont rangés dans `user://records/`, dans le dossier de données du 
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille, et 110 m après pour les stands. Ces derniers se déplacent ou se suppriment avec `pit_start` et `pit_length` sur la racine.
 
-Le décor se replace tout seul derrière les murs. Le nœud `Scenery` règle le paysage (campagne ou désert), le nombre d'arbres et de bâtiments, et leur répartition (`layout_seed`).
+Le décor se replace tout seul derrière les murs. Le nœud `Scenery` règle le paysage (campagne ou désert), le nombre d'arbres et de bâtiments, et leur répartition (`layout_seed`). Le nœud `Props` place les objets destructibles dans les virages : décochez `is_enabled` pour les retirer.
 
 ## Créer ou modifier une arène
 
@@ -98,6 +105,7 @@ Les arènes sont dans `scenes/arenas/`. Dupliquez-en une pour en créer une nouv
 - Sur le nœud racine, réglez le nom, le rayon, l'enceinte et le nombre de branches (0 pour une arène ronde).
 - `has_scenery` affiche ou retire les gradins et l'éclairage.
 - Sous `Obstacles`, déplacez, dupliquez ou supprimez les piliers et les blocs : les voitures les contournent d'après leur `avoid_radius`. Laissez libre une bande de 20 m le long de l'enceinte, où les voitures démarrent.
+- Sous `Props`, faites de même avec les objets destructibles, ou glissez-en d'autres depuis `scenes/props/`.
 
 ## Régler le jeu
 
@@ -109,6 +117,7 @@ Les arènes sont dans `scenes/arenas/`. Dupliquez-en une pour en créer une nouv
 | `resources/surfaces/` | Adhérence, traces et poussière des revêtements |
 | `scenes/tracks/` | Circuits |
 | `scenes/arenas/` | Arènes |
+| `scenes/props/` | Objets destructibles |
 | `resources/default_race.tres` | Course jouée quand on lance `scenes/race.tscn` directement |
 
 Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
@@ -116,8 +125,8 @@ Une voiture ou un pilote ajouté dans son dossier apparaît aussi dans le menu.
 ### Créer un modèle de voiture
 
 1. Dans l'éditeur, faites un clic droit sur `scenes/bodies/berline.tscn`, puis « Nouvelle scène héritée ». Déplacez, masquez ou ajoutez des pièces, sans renommer celles d'origine. Une pièce sans matériau prend la couleur de la voiture.
-2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur et la liste des pièces ajoutées qui peuvent s'arracher.
-3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique.
+2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur, celle de l'équipement et la liste des pièces ajoutées qui peuvent s'arracher.
+3. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
 
 ## Exporter pour Linux
 
@@ -130,7 +139,7 @@ Le script crée dans `export/linux/` un exécutable autonome et une archive à p
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)
-- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, décor, ralentis, options, effets, sons et caméra
+- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, décor, objets destructibles, ralentis, options, effets, sons et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
 

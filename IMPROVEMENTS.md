@@ -66,10 +66,10 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Nouvelles idées : destruction
 
-- [ ] **36. Tôle vraiment froissée** (effort élevé) : déformer les maillages au point d'impact, au lieu de déplacer des pièces entières.
-- [ ] **37. Mode « Démolition totale »** (effort moyen) : en arène, chacun pour soi. La dernière voiture qui roule gagne. Les IA savent déjà fuir et chasser ; il faut leur apprendre à choisir.
-- [ ] **38. Décor destructible** (effort moyen) : piles de pneus, barrières et panneaux qui volent en éclats.
-- [ ] **39. Équipement de la Tumbler** (effort moyen) : turbo de la turbine et saut, à utiliser avec parcimonie.
+- [x] **36. Tôle vraiment froissée** (effort élevé) : déformer les maillages au point d'impact, au lieu de déplacer des pièces entières.
+- [x] **37. Mode « Démolition totale »** (effort moyen) : en arène, chacun pour soi. La dernière voiture qui roule gagne. Les IA savent déjà fuir et chasser ; il faut leur apprendre à choisir.
+- [x] **38. Décor destructible** (effort moyen) : piles de pneus, barrières et panneaux qui volent en éclats.
+- [x] **39. Équipement de la Tumbler** (effort moyen) : turbo de la turbine, saut et mitrailleuse, à utiliser avec parcimonie.
 - [ ] **40. Mode « Contrat »** (effort moyen) : une cible désignée, protégée par des gardes du corps, à détruire avant la fin du temps.
 
 ## Nouvelles idées : course
@@ -92,7 +92,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Ordre conseillé
 
 1. Manette (n° 14), rapide à vérifier avec du matériel.
-2. Démolition totale (n° 37) : tout est déjà là, arènes, dégâts et ralentis.
-3. Bonus à ramasser (n° 19) : une réparation à aller chercher donnerait un vrai dilemme en Vagues et en Proie.
-4. Championnat (n° 28), pour donner un but aux réglages, aux pneus et aux stands.
-5. Version téléchargeable (n° 34), avant de faire essayer le jeu à d'autres.
+2. Bonus à ramasser (n° 19) : une réparation à aller chercher donnerait un vrai dilemme en Vagues et en Proie.
+3. Championnat (n° 28), pour donner un but aux réglages, aux pneus et aux stands.
+4. Version téléchargeable (n° 34), avant de faire essayer le jeu à d'autres.
