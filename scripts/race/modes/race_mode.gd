@@ -37,6 +37,11 @@ func is_aggressive() -> bool:
 	return false
 
 
+## Vrai si les IA ont intérêt à s'arrêter aux stands.
+func has_pit_stops() -> bool:
+	return true
+
+
 func ranked() -> Array[LapTracker]:
 	return Standings.ranked(_trackers)
 

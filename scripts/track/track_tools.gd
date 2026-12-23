@@ -76,6 +76,14 @@ static func find_problems(line: TrackLine, half_road: float, wall: float) -> Pac
 	return problems
 
 
+static func find_pit_problems(line: TrackLine, start: float, length: float) -> PackedStringArray:
+	for step: int in ceili(length / line.spacing):
+		var index: int = posmod(roundi(start / line.spacing) + step, line.count)
+		if absf(line.curvatures[index]) > 1.0 / GRID_MIN_RADIUS:
+			return ["Les stands sont dans un virage : changez leur début ou leur longueur."]
+	return []
+
+
 ## Premier échantillon trop proche d'une autre portion de piste, ou -1.
 static func _find_overlap(line: TrackLine, min_gap: float) -> int:
 	# Deux points voisins sur la piste sont proches, c'est normal : même dans une épingle,

@@ -20,6 +20,8 @@ const STUCK_SPEED: float = 1.5
 const STUCK_DELAY: float = 3.0
 ## Rythme conservé une fois l'arrivée franchie.
 const COOL_DOWN_PACE: float = 0.75
+## Changement de file en entrant aux stands (m/s).
+const PIT_LANE_CHANGE_RATE: float = 7.0
 
 var _tracker: LapTracker
 var _track: Track
@@ -29,6 +31,8 @@ var _nerves: DriverNerves
 ## Vide si le pilote évite les contacts.
 var _hunter: Hunter
 var _prey: LapTracker
+## Vide si le pilote ne s'arrête jamais aux stands.
+var _pit: PitStrategy
 var _pace: float = 1.0
 var _racing_line: RacingLine
 var _line_speeds: SpeedProfile
@@ -62,6 +66,11 @@ func become_aggressive(rivals: Array[LapTracker]) -> void:
 	_hunter = Hunter.new(_tracker, rivals, _track)
 
 
+## Le pilote peut s'arrêter à l'emplacement `box_index` des stands.
+func allow_pit_stops(box_index: int) -> void:
+	_pit = PitStrategy.new(_tracker, _track, box_index)
+
+
 func update(car: Car, delta: float) -> void:
 	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
 	var aim_offset: float = _tracker.offset + look_ahead
@@ -80,6 +89,12 @@ func update(car: Car, delta: float) -> void:
 	if _nerves.line_error != 0.0 and not _prey:
 		var wide_limit: float = _limit + WIDE_MARGIN
 		lateral = clampf(lateral + _nerves.line_error, -wide_limit, wide_limit)
+	if _pit:
+		_pit.update()
+		if _pit.is_stopping:
+			lateral = _pit.lateral(_limit)
+			change_rate = PIT_LANE_CHANGE_RATE
+			_traffic.speed_limit = minf(_traffic.speed_limit, _pit.speed())
 	_shift = move_toward(_shift, lateral - ideal, change_rate * delta)
 	_steer_toward(car, _track.ground_transform(aim_offset, ideal + _shift).origin)
 	_update_pedals(car, delta)
@@ -128,8 +143,13 @@ func _target_speed(offset: float) -> float:
 	if _tracker.is_finished or _tracker.is_out:
 		speed *= COOL_DOWN_PACE
 	else:
-		speed *= _pace * _nerves.pace
+		speed *= _pace * _nerves.pace * _tire_pace()
 	return minf(speed, _traffic.speed_limit)
+
+
+## Des pneus usés tiennent moins bien : la vitesse suit la racine de l'adhérence.
+func _tire_pace() -> float:
+	return sqrt(1.0 - CarWheel.WORN_GRIP_LOSS * _tracker.car.tire_wear())
 
 
 ## Dose l'accélérateur : moins de gaz quand les pneus servent déjà à tourner.

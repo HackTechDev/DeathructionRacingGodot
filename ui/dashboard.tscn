@@ -115,6 +115,6 @@ theme_override_styles/panel = SubResource("panel")
 
 [node name="DamageIndicator" type="Control" parent="Damage"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 110)
+custom_minimum_size = Vector2(62, 110)
 layout_mode = 2
 script = ExtResource("3")

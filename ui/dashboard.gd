@@ -17,7 +17,7 @@ func follow(car: Car) -> void:
 	_car = car
 	_tachometer.max_rpm = car.specs.max_rpm
 	_tachometer.red_rpm = car.specs.upshift_rpm.y
-	_damage_indicator.follow(car.damage)
+	_damage_indicator.follow(car)
 
 
 func _process(_delta: float) -> void:

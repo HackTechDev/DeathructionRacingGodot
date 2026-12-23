@@ -20,6 +20,11 @@ const SOLVER_STEPS: int = 14
 ## Roue arrachée : le moyeu frotte le sol.
 const TORN_RADIUS_SHARE: float = 0.4
 const TORN_GRIP: float = 0.4
+## Adhérence perdue par un pneu complètement usé.
+const WORN_GRIP_LOSS: float = 0.3
+## Usure par mètre roulé, et par mètre de gomme frottée sur le sol, sous charge normale.
+const ROLLING_WEAR: float = 0.00002
+const SCRUB_WEAR: float = 0.0006
 
 @export var is_front: bool = false
 
@@ -41,10 +46,17 @@ var slide_speed: float = 0.0
 ## Arrachée par un choc : le moyeu traîne au sol et n'avance ni ne freine plus.
 var is_torn: bool = false
 
+## Usure du pneu, de 0 (neuf) à 1.
+var wear: float = 0.0
+## Multiplie l'usure. 0 = pneus inusables.
+var wear_rate: float = 0.0
+
 var _specs: CarSpecs
 var _tire_grip: float = 1.0
 var _hard_point: Vector3
 var _stiffness: float = 0.0
+## Charge à l'arrêt (N).
+var _nominal_load: float = 1.0
 var _ray_scale: float = 1.0
 ## Écrasement réel de la suspension (m).
 var _compression: float = 0.0
@@ -70,6 +82,7 @@ func setup(specs: CarSpecs) -> void:
 	var axle_weight: float = specs.front_weight_ratio if is_front \
 			else 1.0 - specs.front_weight_ratio
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	_nominal_load = gravity * axle_weight * 0.5 * specs.mass
 	var sag: float = gravity * axle_weight * 0.5 / _stiffness
 	var axle_z: float = specs.wheelbase * (1.0 - axle_weight)
 	_hard_point = Vector3(
@@ -137,7 +150,8 @@ func reset() -> void:
 func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
-	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0)
+	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0) \
+			* (1.0 - WORN_GRIP_LOSS * wear)
 	var xform: Transform3D = car.global_transform
 	if not is_in_contact():
 		load_force = 0.0
@@ -181,8 +195,19 @@ func apply_torque(
 	applied_force = _tire_force(spin)
 	slip_ratio = _slip_at(spin)
 	_share_grip()
+	_wear_down(delta)
 	brake = 0.0
 	engine_force = applied_force
+
+
+## La gomme s'use en roulant, et bien plus en glissant, même légèrement.
+func _wear_down(delta: float) -> void:
+	if wear_rate <= 0.0 or is_torn or load_force <= 0.0:
+		return
+	var scrub: float = Vector2(spin * wheel_radius - _rolling_speed, _side_speed).length()
+	var load_share: float = load_force / _nominal_load
+	wear = minf(wear + (absf(_rolling_speed) * ROLLING_WEAR + scrub * SCRUB_WEAR)
+			* load_share * wear_rate * delta, 1.0)
 
 
 ## Reproduit la charge calculée par le moteur, qui ne l'expose pas.

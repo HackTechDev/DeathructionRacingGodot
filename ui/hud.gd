@@ -4,11 +4,15 @@ extends CanvasLayer
 
 const MESSAGE_DURATION: float = 3.5
 const COUNTDOWN_DURATION: float = 1.0
+## Usure à partir de laquelle le joueur est prévenu.
+const WEAR_WARNING: float = 0.7
 const THREAT_COLOR: Color = Color(1.0, 0.35, 0.3)
 
 var _tracker: LapTracker
 var _message_timer: float = 0.0
 var _countdown_timer: float = 0.0
+var _pit_time: float = 0.0
+var _is_wear_announced: bool = false
 
 @onready var _lap_label: Label = %LapLabel
 @onready var _position_label: Label = %PositionLabel
@@ -66,18 +70,33 @@ func show_message(text: String) -> void:
 	_message_timer = MESSAGE_DURATION
 
 
+## Temps restant avant de repartir des stands, 0 = pas à l'arrêt.
+func show_pit_time(time: float) -> void:
+	_pit_time = time
+
+
 func _process(delta: float) -> void:
 	if not _tracker:
 		return
+	_warn_about_tires()
 	_update_times()
 	# Clignotement lent, pour attirer l'œil.
 	_wrong_way.visible = _tracker.is_wrong_way and Time.get_ticks_msec() % 800 < 550
+	if _pit_time > 0.0:
+		show_message("Stands : %.1f s" % _pit_time)
 	_message_timer -= delta
 	if _message_timer <= 0.0:
 		_message.hide()
 	_countdown_timer -= delta
 	if _countdown_timer <= 0.0:
 		_countdown.hide()
+
+
+func _warn_about_tires() -> void:
+	var is_worn: bool = _tracker.car.tire_wear() > WEAR_WARNING
+	if is_worn and not _is_wear_announced and not _tracker.is_finished:
+		show_message("Pneus usés\nArrêtez-vous aux stands")
+	_is_wear_announced = is_worn
 
 
 func _update_times() -> void:

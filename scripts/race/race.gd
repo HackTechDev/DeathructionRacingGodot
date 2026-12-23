@@ -24,6 +24,7 @@ var phase: Phase = Phase.COUNTDOWN
 var _mode: RaceMode
 var _player_tracker: LapTracker
 var _cars: Array[Car] = []
+var _pit_crew: PitCrew
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
 
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_mode = config.create_mode()
 	track = config.track_scene.instantiate()
 	add_child(track)
+	_pit_crew = PitCrew.new(track.pit_lane)
 	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
 	var opponents: Array[AIProfile] = config.opponents.duplicate()
 	for slot: int in config.car_count():
@@ -72,6 +74,8 @@ func _physics_process(delta: float) -> void:
 			tracker.update(delta)
 		_ghost_run.update()
 		_mode.update(delta)
+		_pit_crew.update(trackers, delta)
+		_hud.show_pit_time(_pit_crew.time_left(_player_tracker))
 	Slipstream.update(_cars)
 	for car: Car in _cars:
 		_skid_marks.track(car)
@@ -87,6 +91,7 @@ func _connect_signals() -> void:
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
 	_ghost_run.record_beaten.connect(_on_record_beaten)
+	_pit_crew.service_finished.connect(_on_service_finished)
 	_mode.announced.connect(_hud.show_message)
 	_mode.eliminated.connect(_on_eliminated)
 	_mode.respawn_needed.connect(_put_back)
@@ -108,6 +113,11 @@ func _start_race() -> void:
 func _on_record_beaten(lap_time: float) -> void:
 	_hud.show_message("Nouveau record !\n%s" % TimeFormat.lap(lap_time))
 	_results.show_note("Nouveau record du tour : %s" % TimeFormat.lap(lap_time))
+
+
+func _on_service_finished(tracker: LapTracker) -> void:
+	if tracker == _player_tracker:
+		_hud.show_message("Pneus neufs !\nRepartez")
 
 
 func _on_eliminated(tracker: LapTracker) -> void:
@@ -159,6 +169,8 @@ func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
 	var ai: AIController = AIController.new()
 	tracker.car.add_child(ai)
 	ai.setup(tracker, trackers, track, profile)
+	if _mode.has_pit_stops():
+		ai.allow_pit_stops(trackers.find(tracker))
 	if _mode.is_aggressive():
 		ai.become_aggressive(trackers)
 	return ai
@@ -173,6 +185,7 @@ func _add_car(slot: int, driver_name: String, color: Color, specs: CarSpecs) -> 
 	add_child(car)
 	_cars.append(car)
 	car.damage.intensity = config.damage_intensity
+	car.set_tire_wear_rate(config.tire_wear)
 	car.place_at(track.grid_transform(slot))
 	car.is_held = true
 	var tracker: LapTracker = LapTracker.new(

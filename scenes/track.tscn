@@ -1,10 +1,11 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/track/track.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
 [ext_resource type="Resource" path="res://resources/surfaces/curb.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/surfaces/grass.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/track/pit_lane.gd" id="pit"]
 
 [sub_resource type="Curve3D" id="curve"]
 _data = {
@@ -87,6 +88,39 @@ size = Vector3(0.5, 7, 0.5)
 material = SubResource("gantry")
 size = Vector3(1, 1.2, 0.5)
 
+[sub_resource type="Shader" id="pit_shader"]
+code = "shader_type spatial;
+uniform float start = 0.0;
+uniform float box_length = 14.0;
+uniform float inner = 7.0;
+void fragment() {
+	float along = UV.y - start;
+	float side = -UV.x - inner;
+	float in_box = mod(along, box_length);
+	float blur = fwidth(UV.y);
+	float line = 1.0 - smoothstep(0.12, 0.12 + blur, min(in_box, box_length - in_box));
+	float edge = 1.0 - smoothstep(0.1, 0.1 + fwidth(UV.x), abs(side - 0.5));
+	vec3 color = mix(vec3(0.2, 0.2, 0.22), vec3(0.23, 0.23, 0.25), step(0.5, fract(along / box_length * 0.5)));
+	color = mix(color, vec3(0.9), line * step(0.5, side));
+	ALBEDO = mix(color, vec3(0.95, 0.75, 0.1), edge);
+	ROUGHNESS = 0.9;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="pit"]
+shader = SubResource("pit_shader")
+
+[sub_resource type="StandardMaterial3D" id="pit_sign"]
+albedo_color = Color(0.1, 0.25, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="pit_board"]
+material = SubResource("pit_sign")
+size = Vector3(4, 1.3, 0.15)
+
+[sub_resource type="BoxMesh" id="pit_post"]
+material = SubResource("gantry")
+size = Vector3(0.2, 3.2, 0.2)
+
 [node name="Track" type="Node3D"]
 script = ExtResource("1")
 
@@ -150,3 +184,33 @@ mesh = SubResource("post")
 [node name="Beam" type="MeshInstance3D" parent="Gantry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 0)
 mesh = SubResource("beam")
+
+[node name="PitLane" type="StaticBody3D" parent="."]
+script = ExtResource("pit")
+surface = ExtResource("3")
+
+[node name="Mesh0" type="MeshInstance3D" parent="PitLane"]
+material_override = SubResource("pit")
+
+[node name="Shape0" type="CollisionShape3D" parent="PitLane"]
+
+[node name="Sign" type="Node3D" parent="PitLane"]
+visible = false
+
+[node name="Board" type="MeshInstance3D" parent="PitLane/Sign"]
+mesh = SubResource("pit_board")
+
+[node name="PostLeft" type="MeshInstance3D" parent="PitLane/Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, -1.6, 0.05)
+mesh = SubResource("pit_post")
+
+[node name="PostRight" type="MeshInstance3D" parent="PitLane/Sign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, -1.6, 0.05)
+mesh = SubResource("pit_post")
+
+[node name="Text" type="Label3D" parent="PitLane/Sign"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.09)
+pixel_size = 0.012
+text = "STANDS"
+font_size = 80
+outline_size = 0

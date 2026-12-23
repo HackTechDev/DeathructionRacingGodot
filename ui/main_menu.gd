@@ -15,7 +15,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Toutes les voitures vous chassent. Survivez.",
 	"Des attaquants toujours plus nombreux, et aucune réparation.",
 ]
-const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10]
+const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const COLOR_NAMES: PackedStringArray = ["Rouge", "Bleu", "Vert", "Orange", "Blanc", "Noir"]
 const COLORS: Array[Color] = [
 	Color(0.8, 0.1, 0.1), Color(0.1, 0.3, 0.85), Color(0.15, 0.6, 0.2),
@@ -26,11 +26,14 @@ const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
 const DIFFICULTY_OFFSETS: Array[float] = [-0.09, 0.0, 0.08]
 const DAMAGE_NAMES: PackedStringArray = ["Aucun", "Normaux", "Fragiles"]
 const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
+const TIRE_NAMES: PackedStringArray = ["Inusables", "Normaux", "Fragiles"]
+const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
 	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6, &"ColorRow": 0,
 	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
+	&"TiresRow": 1,
 }
 
 var _tracks: Array[PackedScene] = Catalog.tracks()
@@ -55,6 +58,7 @@ var _arena_names: PackedStringArray = []
 @onready var _opponents_row: OptionRow = %OpponentsRow
 @onready var _difficulty_row: OptionRow = %DifficultyRow
 @onready var _damage_row: OptionRow = %DamageRow
+@onready var _tires_row: OptionRow = %TiresRow
 @onready var _outline: TrackOutline = %TrackOutline
 @onready var _track_text: Label = %TrackText
 @onready var _record_text: Label = %RecordText
@@ -93,7 +97,7 @@ func _ready() -> void:
 
 func _rows() -> Array[OptionRow]:
 	return [_mode_row, _track_row, _car_row, _color_row, _laps_row, _opponents_row,
-			_difficulty_row, _damage_row]
+			_difficulty_row, _damage_row, _tires_row]
 
 
 func _fill_rows() -> void:
@@ -115,6 +119,7 @@ func _fill_rows() -> void:
 	_opponents_row.options = opponents
 	_difficulty_row.options = DIFFICULTY_NAMES
 	_damage_row.options = DAMAGE_NAMES
+	_tires_row.options = TIRE_NAMES
 
 
 ## Relève nom, description et tracé de chaque circuit, sans l'installer dans la scène.
@@ -157,7 +162,8 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_track()
 	elif row == _car_row or row == _color_row:
 		_show_car()
-	if row != _color_row and row != _laps_row and row != _damage_row:
+	if row != _color_row and row != _laps_row and row != _damage_row \
+			and row != _tires_row:
 		_show_record()
 
 
@@ -176,6 +182,7 @@ func _apply_mode_rules() -> void:
 		_laps_row.locked_text = "Aucun"
 	var has_own_damage: bool = mode == RaceConfig.Mode.DEATHRUCTION or _is_arena()
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
+	_tires_row.locked_text = "Inusables" if _is_arena() else ""
 
 
 func _is_arena() -> bool:
@@ -268,6 +275,7 @@ func _build_config() -> RaceConfig:
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
 	config.player_color = COLORS[_color_row.selected]
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
+	config.tire_wear = TIRE_WEARS[_tires_row.selected]
 	var opponent_count: int = _opponents_row.selected
 	if config.mode == RaceConfig.Mode.WAVES:
 		opponent_count = _drivers.size()

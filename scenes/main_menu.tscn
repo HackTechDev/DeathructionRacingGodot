@@ -149,6 +149,12 @@ layout_mode = 2
 script = ExtResource("3")
 title = "Dégâts"
 
+[node name="TiresRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Pneus"
+
 [node name="Gap2" type="Control" parent="Interface/Root/Choices/Column"]
 custom_minimum_size = Vector2(0, 6)
 layout_mode = 2

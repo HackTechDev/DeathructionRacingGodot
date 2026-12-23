@@ -10,10 +10,14 @@ const MAX_RADIUS_SHARE: float = 0.85
 ## `profile` : points (écart latéral, hauteur), de gauche à droite ; gauche = positif.
 ## `color_at` : Callable(index: int) -> Color, couleur du tronçon.
 ## UV : x = écart latéral (m), y = distance depuis le départ (m).
-static func build(line: TrackLine, profile: PackedVector2Array, color_at: Callable) -> ArrayMesh:
+## `first` et `count` limitent la bande à quelques tronçons ; sinon elle fait tout le tour.
+static func build(
+		line: TrackLine, profile: PackedVector2Array, color_at: Callable,
+		first: int = 0, count: int = 0
+) -> ArrayMesh:
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i: int in line.count:
+	for i: int in range(first, first + (count if count > 0 else line.count)):
 		tool.set_color(color_at.call(i))
 		for j: int in profile.size() - 1:
 			_add_quad(tool, line, i, profile[j], profile[j + 1])
@@ -51,7 +55,7 @@ static func _add_vertex(tool: SurfaceTool, vertex: Vector3, u: float, v: float) 
 
 
 static func _point(line: TrackLine, index: int, point: Vector2) -> Vector3:
-	var i: int = index % line.count
+	var i: int = posmod(index, line.count)
 	var lateral: float = point.x
 	var toward_center: float = line.curvatures[i] * signf(lateral)
 	if toward_center > 0.0:

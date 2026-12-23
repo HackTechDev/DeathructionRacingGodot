@@ -32,6 +32,11 @@ func lap_count(_chosen: int, car_count: int) -> int:
 	return maxi(car_count - 1, 1)
 
 
+## Un arrêt aux stands coûterait la place, donc la course.
+func has_pit_stops() -> bool:
+	return false
+
+
 func ranked() -> Array[LapTracker]:
 	var result: Array[LapTracker] = Standings.ranked(_active())
 	for i: int in range(_losers.size() - 1, -1, -1):

@@ -36,6 +36,11 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export_tool_button("Arrondir toute la courbe", "Curve3D") var smooth_action: Callable = _smooth_curve
 @export_tool_button("Inverser le sens", "Reload") var reverse_action: Callable = _reverse_curve
 
+@export_group("Stands")
+## Début et longueur des stands après la ligne de départ. Une longueur nulle les supprime.
+@export_range(0.0, 300.0, 1.0, "suffix:m") var pit_start: float = 20.0: set = _set_pit_start
+@export_range(0.0, 200.0, 1.0, "suffix:m") var pit_length: float = 86.0: set = _set_pit_length
+
 @export_group("Course")
 ## Distance visée entre deux checkpoints.
 @export_range(20.0, 300.0, 5.0, "suffix:m") var checkpoint_spacing: float = 80.0
@@ -49,6 +54,7 @@ var _rebuild_queued: bool = false
 var _problems: PackedStringArray = []
 
 @onready var _centerline: Path3D = $Centerline
+@onready var pit_lane: PitLane = $PitLane
 @onready var _road: SurfaceBody = $Road
 @onready var _curbs: SurfaceBody = $Curbs
 @onready var _walls: StaticBody3D = $Walls
@@ -87,10 +93,12 @@ func rebuild() -> void:
 	_build_road(half)
 	_build_curbs(half)
 	_build_walls(_wall_distance())
+	pit_lane.build(line, pit_start, pit_length, half + curb_width, _wall_distance())
 	_fit_grass()
 	_place_gantry(_wall_distance() + 1.0)
 	if Engine.is_editor_hint():
 		_problems = TrackTools.find_problems(line, half, _wall_distance())
+		_problems.append_array(TrackTools.find_pit_problems(line, pit_start, pit_length))
 		update_configuration_warnings()
 
 
@@ -248,6 +256,7 @@ func _clear_generated() -> void:
 				(child as MeshInstance3D).mesh = null
 			elif child is CollisionShape3D:
 				(child as CollisionShape3D).shape = null
+	pit_lane.clear()
 	($Grass/Shape0 as Node3D).position = Vector3.ZERO
 	_grass.position = Vector3.ZERO
 	_gantry.transform = Transform3D.IDENTITY
@@ -315,6 +324,16 @@ func _set_segment_length(value: float) -> void:
 
 func _set_curb_radius(value: float) -> void:
 	curb_radius = value
+	_queue_rebuild()
+
+
+func _set_pit_start(value: float) -> void:
+	pit_start = value
+	_queue_rebuild()
+
+
+func _set_pit_length(value: float) -> void:
+	pit_length = value
 	_queue_rebuild()
 
 

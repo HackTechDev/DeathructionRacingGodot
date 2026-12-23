@@ -144,6 +144,25 @@ func place_at(ground: Transform3D) -> void:
 	teleported.emit()
 
 
+## Usure du pneu le plus abîmé, de 0 à 1.
+func tire_wear() -> float:
+	var worst: float = 0.0
+	for wheel: CarWheel in wheels:
+		worst = maxf(worst, wheel.wear)
+	return worst
+
+
+func set_tire_wear_rate(rate: float) -> void:
+	for wheel: CarWheel in wheels:
+		wheel.wear_rate = rate
+
+
+func renew_tires() -> void:
+	for wheel: CarWheel in wheels:
+		wheel.wear = 0.0
+	wheel_loss.restore()
+
+
 ## Immobilise la voiture pour de bon et noircit sa carrosserie.
 func break_down() -> void:
 	is_held = true
