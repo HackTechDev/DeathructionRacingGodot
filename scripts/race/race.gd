@@ -34,6 +34,7 @@ var _medals: MedalTimes
 ## Vide si le mode de course s'en passe.
 var _marshal: Marshal
 var _recorder: ReplayRecorder
+var _radio: Radio
 var _is_round_closed: bool = false
 var _outside_times: Dictionary[LapTracker, float] = {}
 ## Prend la voiture du joueur en main après l'arrivée.
@@ -89,6 +90,7 @@ func _ready() -> void:
 		_ambience.watch(car)
 		if car != player_car:
 			_stats.watch(car)
+	_open_radio()
 	_debug_overlay.car = player_car
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
@@ -109,6 +111,8 @@ func _physics_process(delta: float) -> void:
 		if _marshal:
 			_marshal.update(delta)
 		_pit_crew.update(trackers, delta)
+		if phase == Phase.RACING:
+			_radio.update(delta)
 		_hud.show_pit_time(_pit_crew.time_left(_player_tracker))
 	if _has_pit_choice():
 		_hud.show_pit_order(_pit_crew.order_of(_player_tracker))
@@ -243,6 +247,7 @@ func _on_player_finished(_total_time: float) -> void:
 ## La course du joueur est terminée ; les autres continuent derrière les résultats.
 func _end_race() -> void:
 	phase = Phase.FINISHED
+	_radio.finish()
 	# Seul en piste, finir premier n'est pas une victoire.
 	_stats.finish(trackers.size() > 1 and _mode.ranked()[0] == _player_tracker)
 	_take_control(_player_tracker, _autopilot)
@@ -267,6 +272,19 @@ func _show_replay() -> void:
 	_skid_marks.show()
 	_camera.make_current()
 	_results.open(true)
+
+
+## Les pilotes que le joueur a malmenés lui en veulent encore.
+func _open_radio() -> void:
+	_radio = Radio.new(player_car)
+	_radio.said.connect(_ambience.relay)
+	for tracker: LapTracker in trackers:
+		var pilot: AIController = tracker.car.controller as AIController
+		if not pilot:
+			continue
+		_radio.watch(tracker.car)
+		if not _mode.is_aggressive() and Rivalries.wants_revenge(tracker.car.driver_name):
+			pilot.seek_revenge(_player_tracker)
 
 
 func _close_career_round() -> void:

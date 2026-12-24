@@ -15,6 +15,12 @@ const PACE: float = 1.2
 const WAITING_PACE: float = 0.8
 const WAITING_DISTANCE: float = 90.0
 
+## Un pilote qui se venge attend le joueur moins longtemps, pour ne pas gâcher sa course.
+const REVENGE_WAITING_PACE: float = 0.93
+
+## Seule cible, ou null pour chasser tout le monde.
+var grudge_target: LapTracker
+
 var _me: LapTracker
 var _all: Array[LapTracker]
 var _track: Track
@@ -57,7 +63,9 @@ func pace(prey: LapTracker) -> float:
 		if gap > 0.0 and gap < WAITING_DISTANCE:
 			return 1.0
 		is_followed = is_followed or (gap <= 0.0 and gap > -WAITING_DISTANCE)
-	return WAITING_PACE if is_followed else 1.0
+	if not is_followed:
+		return 1.0
+	return REVENGE_WAITING_PACE if grudge_target else WAITING_PACE
 
 
 func _find_nearest() -> LapTracker:
@@ -75,5 +83,5 @@ func _find_nearest() -> LapTracker:
 
 ## On n'achève ni les épaves ni ceux qui ont fini.
 func _is_target(other: LapTracker) -> bool:
-	return other != _me and not other.is_out and not other.is_finished \
+	return other != _me and (not grudge_target or other == grudge_target) and not other.is_out and not other.is_finished \
 			and not other.car.is_held

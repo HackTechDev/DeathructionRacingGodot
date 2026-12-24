@@ -59,6 +59,12 @@ func follow_leader(car: Car) -> void:
 	_leader = car
 
 
+## Message d'un pilote, à la place du speaker.
+func relay(text: String) -> void:
+	if _is_started:
+		_show_text(text)
+
+
 func celebrate(car: Car) -> void:
 	_react(&"finish", 1.0, car)
 

@@ -71,6 +71,12 @@ func become_aggressive(rivals: Array[LapTracker]) -> void:
 	_hunter = Hunter.new(_tracker, rivals, _track)
 
 
+## Le pilote ne s'en prend qu'à une voiture.
+func seek_revenge(target: LapTracker) -> void:
+	_hunter = Hunter.new(_tracker, [target], _track)
+	_hunter.grudge_target = target
+
+
 ## Le pilote peut s'arrêter à l'emplacement `box_index` des stands.
 func allow_pit_stops(box_index: int, order: PitOrder) -> void:
 	_pit = PitStrategy.new(_tracker, _track, box_index, order)
