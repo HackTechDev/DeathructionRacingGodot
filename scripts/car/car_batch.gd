@@ -14,6 +14,8 @@ const INTERVAL: int = 100
 var _body_meshes: Dictionary[Array, MeshInstance3D] = {}
 var _barrel_meshes: Dictionary[Array, MeshInstance3D] = {}
 var _scratch_meshes: Dictionary[Array, MeshInstance3D] = {}
+## Matériaux propres à cette voiture, à la place de ceux que les modèles partagent.
+var _replacements: Dictionary[Material, Material] = {}
 var _is_body_dirty: bool = false
 var _last_build: int = -INTERVAL
 ## Pièces réunies pendant la reconstruction, avec leur place.
@@ -41,6 +43,11 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Time.get_ticks_msec() - _last_build >= INTERVAL:
 		flush()
+
+
+## À appeler avant le premier affichage.
+func replace_material(shared: Material, own: Material) -> void:
+	_replacements[shared] = own
 
 
 ## À appeler quand une pièce a changé : tout est reconstruit dès que possible.
@@ -134,7 +141,7 @@ func _show(
 	for key: Array in groups:
 		if not shown.has(key):
 			var instance: MeshInstance3D = MeshInstance3D.new()
-			instance.material_override = key[0]
+			instance.material_override = _replacements.get(key[0], key[0])
 			instance.layers = key[1]
 			instance.cast_shadow = key[2]
 			holder.add_child(instance)

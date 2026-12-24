@@ -28,6 +28,12 @@ const WORN_GRIP_LOSS: float = 0.3
 const ROLLING_WEAR: float = 0.00002
 const SCRUB_WEAR: float = 0.0006
 
+## Adhérence perdue sous la pluie battante.
+const WET_GRIP_LOSS: float = 0.27
+
+## Pluie, de 0 à 1. La même pour toutes les voitures.
+static var wetness: float = 0.0
+
 @export var is_front: bool = false
 
 ## Charge verticale (N).
@@ -179,7 +185,7 @@ func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
 	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0) \
-			* (1.0 - WORN_GRIP_LOSS * wear)
+			* (1.0 - WORN_GRIP_LOSS * wear) * weather_grip()
 	var xform: Transform3D = car.global_transform
 	if not is_in_contact():
 		load_force = 0.0
@@ -194,6 +200,11 @@ func update_contact(car: RigidBody3D) -> void:
 	_rolling_speed = velocity.dot(forward)
 	_side_speed = velocity.dot(xform.basis.y.cross(forward))
 	_update_load(xform, contact, velocity.dot(get_contact_normal()), car.mass)
+
+
+## Part d'adhérence que laisse la météo.
+static func weather_grip() -> float:
+	return 1.0 - WET_GRIP_LOSS * wetness
 
 
 ## Résistance au roulement (N), plus forte hors piste.

@@ -38,6 +38,11 @@ static func wind() -> AudioStreamWAV:
 		return _loopable(_band_noise(1.6, 260.0, 0.8)), true)
 
 
+static func rain() -> AudioStreamWAV:
+	return _cached("rain", func() -> PackedFloat32Array:
+		return _loopable(_mix(_band_noise(2.0, 2600.0, 0.6), _band_noise(2.0, 700.0, 0.7), 0.5)), true)
+
+
 static func impact() -> AudioStreamWAV:
 	return _cached("impact", _impact_samples, false)
 

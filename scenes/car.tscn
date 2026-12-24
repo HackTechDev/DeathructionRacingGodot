@@ -24,6 +24,8 @@
 
 [ext_resource type="Script" path="res://scripts/car/car_gadget.gd" id="gadget"]
 
+[ext_resource type="Script" path="res://scripts/car/car_lights.gd" id="lights"]
+
 [sub_resource type="CylinderMesh" id="m45"]
 material = ExtResource("mat_rim")
 top_radius = 0.235
@@ -325,3 +327,6 @@ script = ExtResource("decals")
 
 [node name="CarGadget" type="Node3D" parent="."]
 script = ExtResource("gadget")
+
+[node name="CarLights" type="Node3D" parent="."]
+script = ExtResource("lights")

@@ -56,6 +56,7 @@ func _ready() -> void:
 	($Environment as Daylight).apply(config.sky)
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
+	Weather.install_in_arena(arena, config.sky)
 	_rules = config.create_arena_rules()
 	_rules.prepare(arena)
 	_profiles = _rules.line_up(config.opponents)

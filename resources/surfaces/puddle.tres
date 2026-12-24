@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/track/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "flaque"
+grip = 0.72
+rolling_resistance = 7.0
+smoke_color = Color(0.72, 0.77, 0.82, 1)

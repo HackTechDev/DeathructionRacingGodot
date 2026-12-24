@@ -158,7 +158,7 @@ func _throttle_limit(car: Car) -> float:
 		return 1.0
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 	var lateral: float = absf(car.forward_speed * car.angular_velocity.dot(car.global_basis.y))
-	var usage: float = minf(lateral / (car.specs.rear_grip * gravity), 1.0)
+	var usage: float = minf(lateral / (car.specs.rear_grip * CarWheel.weather_grip() * gravity), 1.0)
 	var slip: float = absf(atan2(car.linear_velocity.dot(car.global_basis.x), car.forward_speed))
 	var stability: float = 1.0 - smoothstep(deg_to_rad(6.0), deg_to_rad(18.0), slip)
 	return clampf(sqrt(1.0 - usage * usage) + 0.15, 0.0, 1.0) * stability

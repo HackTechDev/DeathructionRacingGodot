@@ -96,14 +96,14 @@ func rebuild() -> void:
 	var half: float = road_width * 0.5
 	_build_road(half)
 	_build_curbs(half)
-	_build_walls(_wall_distance())
-	pit_lane.build(line, pit_start, pit_length, half + curb_width, _wall_distance())
+	_build_walls(wall_distance())
+	pit_lane.build(line, pit_start, pit_length, half + curb_width, wall_distance())
 	_fit_grass()
-	_place_gantry(_wall_distance() + 1.0)
-	_scenery.build(line, _wall_distance() + 0.4, pit_lane)
-	_props.build(line, half + curb_width, _wall_distance())
+	_place_gantry(wall_distance() + 1.0)
+	_scenery.build(line, wall_distance() + 0.4, pit_lane)
+	_props.build(line, half + curb_width, wall_distance())
 	if Engine.is_editor_hint():
-		_problems = TrackTools.find_problems(line, half, _wall_distance())
+		_problems = TrackTools.find_problems(line, half, wall_distance())
 		_problems.append_array(TrackTools.find_pit_problems(line, pit_start, pit_length))
 		update_configuration_warnings()
 
@@ -165,10 +165,11 @@ func lateral_of(world_position: Vector3, offset: float) -> float:
 ## Vrai si la position est entre les murs, à la hauteur de l'offset donné.
 func is_inside(world_position: Vector3, offset: float) -> bool:
 	var gap: Vector3 = to_local(world_position) - line.position_at(offset)
-	return Vector2(gap.x, gap.z).length() <= _wall_distance()
+	return Vector2(gap.x, gap.z).length() <= wall_distance()
 
 
-func _wall_distance() -> float:
+## Écart entre le milieu de piste et le mur (m).
+func wall_distance() -> float:
 	return road_width * 0.5 + curb_width + runoff_width
 
 

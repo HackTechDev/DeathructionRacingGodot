@@ -55,6 +55,7 @@ func _ready() -> void:
 	_mode = config.create_mode()
 	track = config.create_track()
 	add_child(track)
+	Weather.install_on_track(track, config.sky)
 	_pit_crew = PitCrew.new(track.pit_lane)
 	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
 	var opponents: Array[AIProfile] = config.opponents.duplicate()

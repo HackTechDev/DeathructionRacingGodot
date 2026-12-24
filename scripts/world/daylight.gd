@@ -2,6 +2,9 @@ class_name Daylight
 extends Node3D
 ## Applique un moment de la journée au ciel et au soleil.
 
+## Ciel de la partie en cours, consulté par les voitures.
+static var current: SkyPreset
+
 ## Ciel montré tant qu'aucun autre n'est demandé.
 @export var preset: SkyPreset
 
@@ -18,6 +21,8 @@ func apply(wanted: SkyPreset) -> void:
 	if not wanted:
 		return
 	preset = wanted
+	current = preset
+	CarWheel.wetness = preset.wetness
 	_sun.rotation_degrees = Vector3(-preset.sun_elevation, preset.sun_azimuth, 0.0)
 	_sun.light_color = preset.sun_color
 	_sun.light_energy = preset.sun_energy

@@ -15,7 +15,7 @@ func _init(
 ) -> void:
 	_spacing = spacing
 	# En virage, l'essieu le moins adhérent fixe la limite.
-	var grip: float = minf(specs.front_grip, specs.rear_grip)
+	var grip: float = minf(specs.front_grip, specs.rear_grip) * CarWheel.weather_grip()
 	var downforce: float = specs.downforce_coefficient / specs.mass
 	for curvature: float in curvatures:
 		_speeds.append(_corner_speed(absf(curvature), grip * profile.cornering_usage, downforce))

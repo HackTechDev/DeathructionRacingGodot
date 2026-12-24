@@ -20,6 +20,14 @@ extends Resource
 ## Luminosité du ciel, qui éclaire aussi les ombres.
 @export_range(0.0, 4.0, 0.05) var sky_energy: float = 1.0
 
+@export_group("Intempéries")
+## 0 = sol sec, 1 = pluie battante.
+@export_range(0.0, 1.0, 0.05) var wetness: float = 0.0
+## Phares, lampadaires et projecteurs allumés.
+@export var is_night: bool = false
+## Luminosité de la fumée et de la poussière.
+@export_range(0.05, 1.0, 0.05) var smoke_light: float = 1.0
+
 @export_group("Brume")
 ## 0 = air limpide.
 @export_range(0.0, 0.05, 0.0005) var fog_density: float = 0.0

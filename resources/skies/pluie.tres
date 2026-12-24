@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkyPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/sky_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Pluie"
+order = 4
+sun_elevation = 48.0
+sun_azimuth = -60.0
+sun_color = Color(0.82, 0.88, 1, 1)
+sun_energy = 0.3
+sky_top_color = Color(0.36, 0.39, 0.43, 1)
+sky_horizon_color = Color(0.5, 0.53, 0.56, 1)
+ground_horizon_color = Color(0.45, 0.48, 0.5, 1)
+ground_bottom_color = Color(0.28, 0.3, 0.32, 1)
+sky_energy = 0.9
+wetness = 1.0
+smoke_light = 0.8
+fog_density = 0.005
+fog_color = Color(0.5, 0.53, 0.56, 1)
