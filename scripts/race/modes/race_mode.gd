@@ -42,6 +42,11 @@ func has_pit_stops() -> bool:
 	return true
 
 
+## Vrai si des commissaires surveillent la course.
+func has_marshal() -> bool:
+	return true
+
+
 func ranked() -> Array[LapTracker]:
 	return Standings.ranked(_trackers)
 
@@ -66,7 +71,10 @@ func result_headers() -> PackedStringArray:
 
 
 func result_values(tracker: LapTracker) -> PackedStringArray:
+	var total: String = TimeFormat.lap(tracker.total_time) if tracker.is_finished else "en course"
+	if tracker.penalty > 0.0:
+		total = "(+%d s) %s" % [roundi(tracker.penalty), total]
 	return [
-		TimeFormat.lap(tracker.total_time) if tracker.is_finished else "en course",
+		total,
 		TimeFormat.lap(tracker.best_lap),
 	]

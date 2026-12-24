@@ -46,6 +46,8 @@ var driver_name: String = ""
 var controller: CarController
 ## Voiture immobilisée aux freins, commandes ignorées (grille de départ).
 var is_held: bool = false
+## Gomme des pneus montés.
+var compound: PitOrder.Compound = PitOrder.Compound.MEDIUM
 var is_retired: bool = false
 var drivetrain: Drivetrain
 var abs_enabled: bool = true
@@ -193,9 +195,12 @@ func set_tire_wear_rate(rate: float) -> void:
 		wheel.wear_rate = rate
 
 
-func renew_tires() -> void:
+func renew_tires(new_compound: PitOrder.Compound = PitOrder.Compound.MEDIUM) -> void:
+	compound = new_compound
 	for wheel: CarWheel in wheels:
 		wheel.wear = 0.0
+		wheel.compound_grip = PitOrder.GRIPS[compound]
+		wheel.compound_wear = PitOrder.WEARS[compound]
 	wheel_loss.restore()
 
 

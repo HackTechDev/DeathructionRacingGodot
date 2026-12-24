@@ -19,9 +19,14 @@ const WIDE_MARGIN: float = 1.5
 const STUCK_SPEED: float = 1.5
 const STUCK_DELAY: float = 3.0
 ## Rythme conservé une fois l'arrivée franchie.
+## Vitesse maximale sous drapeau jaune (m/s).
+const YELLOW_SPEED: float = 23.0
 const COOL_DOWN_PACE: float = 0.75
 ## Changement de file en entrant aux stands (m/s).
 const PIT_LANE_CHANGE_RATE: float = 7.0
+
+## Drapeau jaune : le pilote ralentit.
+var is_under_yellow: bool = false
 
 var _tracker: LapTracker
 var _track: Track
@@ -67,8 +72,8 @@ func become_aggressive(rivals: Array[LapTracker]) -> void:
 
 
 ## Le pilote peut s'arrêter à l'emplacement `box_index` des stands.
-func allow_pit_stops(box_index: int) -> void:
-	_pit = PitStrategy.new(_tracker, _track, box_index)
+func allow_pit_stops(box_index: int, order: PitOrder) -> void:
+	_pit = PitStrategy.new(_tracker, _track, box_index, order)
 
 
 func update(car: Car, delta: float) -> void:
@@ -89,6 +94,8 @@ func update(car: Car, delta: float) -> void:
 	if _nerves.line_error != 0.0 and not _prey:
 		var wide_limit: float = _limit + WIDE_MARGIN
 		lateral = clampf(lateral + _nerves.line_error, -wide_limit, wide_limit)
+	if is_under_yellow:
+		_traffic.speed_limit = minf(_traffic.speed_limit, YELLOW_SPEED)
 	if _pit:
 		_pit.update()
 		if _pit.is_stopping:
@@ -149,7 +156,8 @@ func _target_speed(offset: float) -> float:
 
 ## Des pneus usés tiennent moins bien : la vitesse suit la racine de l'adhérence.
 func _tire_pace() -> float:
-	return sqrt(1.0 - CarWheel.WORN_GRIP_LOSS * _tracker.car.tire_wear())
+	return sqrt((1.0 - CarWheel.WORN_GRIP_LOSS * _tracker.car.tire_wear())
+			* PitOrder.GRIPS[_tracker.car.compound])
 
 
 ## Dose l'accélérateur : moins de gaz quand les pneus servent déjà à tourner.

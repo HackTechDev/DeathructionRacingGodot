@@ -1,6 +1,7 @@
 class_name PitCrew
 extends RefCounted
-## Service aux stands : une voiture arrêtée repart avec des pneus neufs, réparée.
+## Service aux stands : une voiture arrêtée repart avec des pneus neufs, réparée si
+## son pilote le demande.
 
 signal service_started(tracker: LapTracker, duration: float)
 signal service_finished(tracker: LapTracker)
@@ -15,6 +16,9 @@ const WHEEL_TIME: float = 1.0
 const USEFUL_WEAR: float = 0.05
 const USEFUL_DAMAGE: float = 0.03
 
+## Demande de chaque pilote. Les réparations sont refusées si elles sont décochées.
+var orders: Dictionary[LapTracker, PitOrder] = {}
+
 var _pit: PitLane
 ## Temps restant pour chaque voiture en cours de service.
 var _services: Dictionary[LapTracker, float] = {}
@@ -22,6 +26,12 @@ var _services: Dictionary[LapTracker, float] = {}
 
 func _init(pit: PitLane) -> void:
 	_pit = pit
+
+
+func order_of(tracker: LapTracker) -> PitOrder:
+	if not orders.has(tracker):
+		orders[tracker] = PitOrder.new()
+	return orders[tracker]
 
 
 func update(trackers: Array[LapTracker], delta: float) -> void:
@@ -45,14 +55,17 @@ func _can_serve(tracker: LapTracker) -> bool:
 			or car.linear_velocity.length() > STOP_SPEED \
 			or not _pit.contains(tracker.offset, tracker.lateral):
 		return false
-	return car.tire_wear() > USEFUL_WEAR or car.damage.health() < 1.0 - USEFUL_DAMAGE \
+	var order: PitOrder = order_of(tracker)
+	return car.tire_wear() > USEFUL_WEAR or car.compound != order.compound \
+			or (order.has_repair and car.damage.health() < 1.0 - USEFUL_DAMAGE) \
 			or car.wheel_loss.lost_count() > 0
 
 
 func _start(tracker: LapTracker) -> void:
 	var car: Car = tracker.car
-	var duration: float = TIRES_TIME + REPAIR_TIME * (1.0 - car.damage.health()) \
-			+ WHEEL_TIME * car.wheel_loss.lost_count()
+	var duration: float = TIRES_TIME + WHEEL_TIME * car.wheel_loss.lost_count()
+	if order_of(tracker).has_repair:
+		duration += REPAIR_TIME * (1.0 - car.damage.health())
 	_services[tracker] = duration
 	car.is_held = true
 	service_started.emit(tracker, duration)
@@ -60,7 +73,8 @@ func _start(tracker: LapTracker) -> void:
 
 func _finish(tracker: LapTracker) -> void:
 	_services.erase(tracker)
-	tracker.car.damage.repair()
-	tracker.car.renew_tires()
+	if order_of(tracker).has_repair:
+		tracker.car.damage.repair()
+	tracker.car.renew_tires(order_of(tracker).compound)
 	tracker.car.is_held = false
 	service_finished.emit(tracker)

@@ -28,6 +28,8 @@ var _is_wear_announced: bool = false
 @onready var _countdown: Label = %Countdown
 @onready var _minimap: Minimap = %Minimap
 @onready var _record_panel: RecordPanel = %RecordPanel
+@onready var _pit_order: Label = %PitOrder
+@onready var _yellow_flag: Control = %YellowFlag
 @onready var _message: Label = %Message
 
 
@@ -35,6 +37,8 @@ func _ready() -> void:
 	_wrong_way.hide()
 	_message.hide()
 	_countdown.hide()
+	_yellow_flag.hide()
+	(_pit_order.get_parent() as Control).hide()
 
 
 ## Choisit la voiture affichée.
@@ -82,6 +86,19 @@ func show_message(text: String, duration: float = MESSAGE_DURATION) -> void:
 ## Temps restant avant de repartir des stands, 0 = pas à l'arrêt.
 func show_pit_time(time: float) -> void:
 	_pit_time = time
+
+
+## Pneus montés, et demande pour le prochain arrêt.
+func show_pit_order(order: PitOrder) -> void:
+	(_pit_order.get_parent() as Control).show()
+	_pit_order.text = "Pneus : %s, usés à %d %%\nArrêt [%s] [%s] : %s" % [
+		PitOrder.NAMES[_tracker.car.compound], roundi(_tracker.car.tire_wear() * 100.0),
+		" ".join(Settings.key_names(&"next_tires")),
+		" ".join(Settings.key_names(&"toggle_repair")), order.text()]
+
+
+func show_yellow_flag(is_shown: bool) -> void:
+	_yellow_flag.visible = is_shown
 
 
 func _process(delta: float) -> void:

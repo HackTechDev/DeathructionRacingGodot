@@ -17,6 +17,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"steer_right": "Droite", &"handbrake": "Frein à main", &"respawn": "Replacer",
 	&"change_view": "Changer de vue", &"look_back": "Regarder derrière",
 	&"boost": "Turbo", &"jump": "Sauter", &"fire": "Tirer",
+	&"next_tires": "Pneus du prochain arrêt", &"toggle_repair": "Réparer à l'arrêt",
 	&"shift_up": "Rapport supérieur", &"shift_down": "Rapport inférieur",
 	&"gadget": "Utiliser l'arme",
 	&"photo": "Mode photo", &"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",

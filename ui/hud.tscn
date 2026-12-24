@@ -28,6 +28,13 @@ content_margin_top = 8.0
 content_margin_right = 28.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="yellow_flag"]
+bg_color = Color(1, 0.85, 0.1, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
 
@@ -275,3 +282,47 @@ horizontal_alignment = 2
 [node name="Dashboard" parent="Root" instance=ExtResource("5")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="PitPanel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -160.0
+offset_right = 40.0
+offset_bottom = -100.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="PitOrder" type="Label" parent="Root/PitPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="YellowFlag" type="Panel" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 64.0
+offset_right = 230.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("yellow_flag")
+
+[node name="Text" type="Label" parent="Root/YellowFlag"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0.1, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Drapeau jaune : ne doublez pas"
+horizontal_alignment = 1
+vertical_alignment = 1

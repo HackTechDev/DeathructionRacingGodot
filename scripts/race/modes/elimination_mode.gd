@@ -37,6 +37,10 @@ func has_pit_stops() -> bool:
 	return false
 
 
+func has_marshal() -> bool:
+	return false
+
+
 func ranked() -> Array[LapTracker]:
 	var result: Array[LapTracker] = Standings.ranked(_active())
 	for i: int in range(_losers.size() - 1, -1, -1):

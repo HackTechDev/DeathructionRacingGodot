@@ -66,6 +66,10 @@ func has_pit_stops() -> bool:
 	return false
 
 
+func has_marshal() -> bool:
+	return false
+
+
 func ranked() -> Array[LapTracker]:
 	var by_distance: Array[LapTracker] = Standings.ranked(_trackers)
 	var result: Array[LapTracker] = by_distance.duplicate()

@@ -56,6 +56,9 @@ var is_torn: bool = false
 
 ## Usure du pneu, de 0 (neuf) à 1.
 var wear: float = 0.0
+## Effets de la gomme montée.
+var compound_grip: float = 1.0
+var compound_wear: float = 1.0
 ## Multiplie l'usure. 0 = pneus inusables.
 var wear_rate: float = 0.0
 
@@ -185,7 +188,7 @@ func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
 	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0) \
-			* (1.0 - WORN_GRIP_LOSS * wear) * weather_grip()
+			* (1.0 - WORN_GRIP_LOSS * wear) * compound_grip * weather_grip()
 	var xform: Transform3D = car.global_transform
 	if not is_in_contact():
 		load_force = 0.0
@@ -246,7 +249,7 @@ func _wear_down(delta: float) -> void:
 	var scrub: float = Vector2(spin * wheel_radius - _rolling_speed, _side_speed).length()
 	var load_share: float = load_force / _nominal_load
 	wear = minf(wear + (absf(_rolling_speed) * ROLLING_WEAR + scrub * SCRUB_WEAR)
-			* load_share * wear_rate * delta, 1.0)
+			* load_share * wear_rate * compound_wear * delta, 1.0)
 
 
 ## Reproduit la charge calculée par le moteur, qui ne l'expose pas.

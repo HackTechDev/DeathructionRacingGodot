@@ -3,6 +3,7 @@ extends RefCounted
 ## Décide quand un pilote IA s'arrête aux stands, et l'y conduit.
 
 const WORN_TIRES: float = 0.62
+const MINOR_HEALTH: float = 0.75
 const POOR_HEALTH: float = 0.4
 ## La décision se prend dans la ligne droite, à cette distance de l'emplacement (m).
 const DECISION_RANGE: Vector2 = Vector2(70.0, 170.0)
@@ -17,9 +18,11 @@ var is_stopping: bool = false
 var _tracker: LapTracker
 var _track: Track
 var _box: float
+var _order: PitOrder
 
 
-func _init(tracker: LapTracker, track: Track, box_index: int) -> void:
+func _init(tracker: LapTracker, track: Track, box_index: int, order: PitOrder) -> void:
+	_order = order
 	_tracker = tracker
 	_track = track
 	_box = track.pit_lane.box_offset(box_index)
@@ -30,6 +33,10 @@ func update() -> void:
 	if not is_stopping:
 		is_stopping = distance > DECISION_RANGE.x and distance < DECISION_RANGE.y \
 				and _needs_stop()
+		if is_stopping:
+			_order.compound = PitOrder.best_for(_tracker.lap_count - _tracker.current_lap)
+			# Quelques bosses ne valent pas le temps perdu.
+			_order.has_repair = _tracker.car.damage.health() < MINOR_HEALTH
 	elif distance < -4.0 or not _is_damaged_or_worn():
 		is_stopping = false
 

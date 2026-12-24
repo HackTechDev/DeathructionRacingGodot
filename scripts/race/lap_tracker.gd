@@ -20,6 +20,8 @@ var total_time: float = 0.0
 var lap_time: float = 0.0
 var lap_times: PackedFloat64Array = []
 var best_lap: float = INF
+## Pénalités (s), ajoutées au temps total à l'arrivée.
+var penalty: float = 0.0
 var is_finished: bool = false
 ## Éliminée : elle ne progresse plus.
 var is_out: bool = false
@@ -99,7 +101,7 @@ func _complete_lap(time_since: float) -> void:
 	lap_time = time_since
 	if current_lap >= lap_count:
 		is_finished = true
-		total_time -= time_since
+		total_time += penalty - time_since
 		lap_time = time
 	lap_completed.emit(current_lap, time, is_best)
 	if is_finished:

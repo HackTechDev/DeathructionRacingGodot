@@ -27,6 +27,8 @@ var _mode: RaceMode
 var _player_tracker: LapTracker
 var _cars: Array[Car] = []
 var _pit_crew: PitCrew
+## Vide si le mode de course s'en passe.
+var _marshal: Marshal
 var _recorder: ReplayRecorder
 var _outside_times: Dictionary[LapTracker, float] = {}
 ## Prend la voiture du joueur en main après l'arrivée.
@@ -65,6 +67,10 @@ func _ready() -> void:
 		else:
 			_add_opponent(slot, opponents.pop_front())
 	_mode.setup(trackers, _player_tracker)
+	if _mode.has_marshal() and trackers.size() > 1:
+		_marshal = Marshal.new(trackers, _player_tracker, track)
+		_marshal.flag_changed.connect(_hud.show_yellow_flag)
+		_marshal.penalized.connect(_on_penalized)
 	_ghost_run.setup(_player_tracker, track, config.track_id())
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
@@ -92,8 +98,12 @@ func _physics_process(delta: float) -> void:
 		_catch_escapees(delta)
 		_ghost_run.update()
 		_mode.update(delta)
+		if _marshal:
+			_marshal.update(delta)
 		_pit_crew.update(trackers, delta)
 		_hud.show_pit_time(_pit_crew.time_left(_player_tracker))
+	if _has_pit_choice():
+		_hud.show_pit_order(_pit_crew.order_of(_player_tracker))
 	Slipstream.update(_cars)
 	for car: Car in _cars:
 		_skid_marks.track(car)
@@ -103,6 +113,26 @@ func _physics_process(delta: float) -> void:
 	_ambience.follow_leader(ranked[0].car)
 	if phase == Phase.FINISHED:
 		_results.show_results(ranked, _player_tracker, _mode)
+
+
+## Le joueur prépare son prochain arrêt aux stands.
+func _unhandled_input(event: InputEvent) -> void:
+	if phase == Phase.FINISHED or not _has_pit_choice():
+		return
+	var order: PitOrder = _pit_crew.order_of(_player_tracker)
+	if event.is_action_pressed("next_tires"):
+		order.next_compound()
+	elif event.is_action_pressed("toggle_repair"):
+		order.has_repair = not order.has_repair
+
+
+func _has_pit_choice() -> bool:
+	return track.pit_lane.is_open() and _mode.has_pit_stops() and config.tire_wear > 0.0
+
+
+func _on_penalized(tracker: LapTracker, text: String) -> void:
+	if tracker == _player_tracker:
+		_hud.show_message(text)
 
 
 func _connect_signals() -> void:
@@ -146,7 +176,7 @@ func _on_record_beaten(lap_time: float) -> void:
 
 func _on_service_finished(tracker: LapTracker) -> void:
 	if tracker == _player_tracker:
-		_hud.show_message("Pneus neufs !\nRepartez")
+		_hud.show_message("Pneus %s !\nRepartez" % PitOrder.NAMES[player_car.compound].to_lower())
 
 
 func _on_eliminated(tracker: LapTracker) -> void:
@@ -220,7 +250,7 @@ func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
 	tracker.car.add_child(ai)
 	ai.setup(tracker, trackers, track, profile)
 	if _mode.has_pit_stops():
-		ai.allow_pit_stops(trackers.find(tracker))
+		ai.allow_pit_stops(trackers.find(tracker), _pit_crew.order_of(tracker))
 	if _mode.is_aggressive():
 		ai.become_aggressive(trackers)
 	return ai
