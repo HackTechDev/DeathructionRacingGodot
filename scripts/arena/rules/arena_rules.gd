@@ -69,6 +69,11 @@ func starting_opponents(available: int) -> int:
 	return available
 
 
+## Temps affiché : écoulé, ou restant dans une partie limitée.
+func clock() -> float:
+	return elapsed
+
+
 func start_text() -> String:
 	return "Partez !"
 

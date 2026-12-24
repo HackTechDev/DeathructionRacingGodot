@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/loop_ring.gd" id="1"]
+
+[node name="LoopRing" type="StaticBody3D"]
+script = ExtResource("1")
+avoid_radius = 9.0

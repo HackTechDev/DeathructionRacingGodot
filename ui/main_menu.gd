@@ -6,7 +6,7 @@ const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
-	"Vagues", "Démolition totale"]
+	"Vagues", "Démolition totale", "Cascades"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -15,7 +15,13 @@ const MODE_TEXTS: PackedStringArray = [
 	"Toutes les voitures vous chassent. Survivez.",
 	"Des attaquants toujours plus nombreux, et aucune réparation.",
 	"Chacun pour soi : la dernière voiture qui roule gagne.",
+	"Tremplins et loopings : 90 secondes pour marquer des points.",
 ]
+## Modes jouables sans adversaire, et modes qui imposent les adversaires.
+const SOLO_MODES: Array[int] = [RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS]
+const LOCKED_OPPONENTS: Dictionary[int, String] = {
+	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
+}
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
 ## Ajouté à la part d'adhérence utilisée par les IA.
@@ -236,10 +242,10 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 func _apply_mode_rules() -> void:
 	var mode: int = _mode_row.selected
 	_mode_text.text = MODE_TEXTS[mode]
-	if mode != RaceConfig.Mode.CLASSIC and _opponents_row.selected == 0:
+	if mode not in SOLO_MODES and _opponents_row.selected == 0:
 		_opponents_row.selected = 1
 		_remembered[_opponents_row.name] = 1
-	_opponents_row.locked_text = "Par vagues" if mode == RaceConfig.Mode.WAVES else ""
+	_opponents_row.locked_text = LOCKED_OPPONENTS.get(mode, "")
 	_laps_row.locked_text = ""
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
@@ -356,6 +362,8 @@ func _build_config() -> RaceConfig:
 	var opponent_count: int = _opponents_row.selected
 	if config.mode == RaceConfig.Mode.WAVES:
 		opponent_count = _drivers.size()
+	elif config.mode == RaceConfig.Mode.STUNTS:
+		opponent_count = 0
 	for i: int in opponent_count:
 		config.opponents.append(
 				_drivers[i].adjusted(DIFFICULTY_OFFSETS[_difficulty_row.selected]))
