@@ -29,6 +29,8 @@ func _draw() -> void:
 	super()
 	if not _arena:
 		return
+	for patch: GroundPatch in _arena.patches():
+		_draw_patch(patch)
 	for obstacle: ArenaObstacle in _arena.obstacles():
 		draw_circle(_place(obstacle), obstacle.avoid_radius * _map_scale(), OBSTACLE_COLOR)
 	for target: Car in _targets:
@@ -42,6 +44,17 @@ func _draw() -> void:
 		draw_circle(center, DOT_RADIUS + 1.5, Color.BLACK, true, -1.0, true)
 		draw_circle(center, DOT_RADIUS, target.body_color, true, -1.0, true)
 	_draw_player()
+
+
+func _draw_patch(patch: GroundPatch) -> void:
+	var color: Color = Color(patch.map_color, 0.45)
+	if patch.is_round:
+		draw_circle(_place(patch), patch.size.x * 0.5 * _map_scale(), color)
+		return
+	var corners: PackedVector2Array = []
+	for corner: Vector3 in patch.corners():
+		corners.append(_to_map(_to_plane(_arena.to_local(patch.to_global(corner)))))
+	draw_colored_polygon(corners, color)
 
 
 func _draw_player() -> void:

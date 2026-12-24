@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SurfaceType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/track/surface_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "huile"
+grip = 0.22
+mark_color = Color(0.01, 0.01, 0.015, 1)
+smoke_color = Color(0.2, 0.2, 0.22, 1)

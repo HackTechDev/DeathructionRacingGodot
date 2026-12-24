@@ -28,6 +28,8 @@ const MAX_BULLET_INTENSITY: float = 1.5
 const IMPACT_THRESHOLD: float = 1.0
 ## Vitesse de glissement à partir de laquelle la tôle s'use (m/s).
 const SCRAPE_SPEED: float = 2.0
+## Une bande de turbo ne pousse plus au-delà (m/s).
+const MAX_PUSHED_SPEED: float = 52.0
 ## Les frottements sont regroupés sur cette durée (s).
 const SCRAPE_INTERVAL: float = 0.25
 
@@ -113,6 +115,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
 	_apply_aerodynamics()
+	_apply_surface_push()
 
 
 ## Relève les contacts de la carrosserie, juste avant _physics_process().
@@ -333,6 +336,18 @@ func _apply_aerodynamics() -> void:
 	var rear_z: float = -specs.wheelbase * specs.front_weight_ratio
 	apply_force(downforce * specs.front_downforce_ratio, global_basis.z * front_z)
 	apply_force(downforce * (1.0 - specs.front_downforce_ratio), global_basis.z * rear_z)
+
+
+## Bandes de turbo : le revêtement pousse la voiture, dans la limite du raisonnable.
+func _apply_surface_push() -> void:
+	if forward_speed < 1.0 or forward_speed > MAX_PUSHED_SPEED:
+		return
+	var push: float = 0.0
+	for wheel: CarWheel in wheels:
+		if wheel.surface:
+			push = maxf(push, wheel.surface.push)
+	if push > 0.0:
+		apply_central_force(global_basis.z * mass * push)
 
 
 ## Remplace la carrosserie de la scène par celle du modèle, avant que ses dégâts la lisent.

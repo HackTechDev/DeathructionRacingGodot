@@ -70,6 +70,20 @@ func obstacles() -> Array[ArenaObstacle]:
 	return result
 
 
+## Plaques au sol : huile, glace, bandes de turbo.
+func patches() -> Array[GroundPatch]:
+	var result: Array[GroundPatch] = []
+	for child: Node in _children_of(^"Patches"):
+		if child is GroundPatch:
+			result.append(child as GroundPatch)
+	return result
+
+
+## Enfants d'un nœud que toutes les arènes n'ont pas.
+func _children_of(path: NodePath) -> Array[Node]:
+	return get_node(path).get_children() if has_node(path) else [] as Array[Node]
+
+
 ## Empreinte de l'arène : elle change si les temps ne sont plus comparables.
 ## Utilisable avant que l'arène soit dans la scène.
 func signature() -> int:
@@ -80,6 +94,8 @@ func signature() -> int:
 		if child is ArenaObstacle:
 			var obstacle: ArenaObstacle = child
 			layout.append_array([obstacle.transform, obstacle.avoid_radius])
+	for patch: GroundPatch in patches():
+		layout.append_array([patch.transform, patch.size, patch.surface.resource_path])
 	return hash(layout)
 
 

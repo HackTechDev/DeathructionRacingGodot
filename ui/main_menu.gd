@@ -25,6 +25,8 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 const TIRE_NAMES: PackedStringArray = ["Inusables", "Normaux", "Fragiles"]
 const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
+## Arène proposée la première fois.
+const DEFAULT_ARENA: String = "classique"
 ## Ligne ajoutée après les circuits du dossier.
 const RANDOM_TRACK_NAME: String = "Aléatoire"
 
@@ -32,7 +34,7 @@ const RANDOM_TRACK_NAME: String = "Aléatoire"
 static var _track_number: int = 0
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
-	&"ModeRow": 0, &"TrackRow": 2, &"ArenaRow": 1, &"CarRow": 6,
+	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6,
 	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 	&"TiresRow": 1, &"SkyRow": 1,
 }
@@ -79,6 +81,8 @@ var _arena_names: PackedStringArray = []
 func _ready() -> void:
 	Settings.prepare(get_tree())
 	_fill_rows()
+	if not _remembered.has(&"ArenaRow"):
+		_remembered[&"ArenaRow"] = _find_arena(DEFAULT_ARENA)
 	for row: OptionRow in _rows():
 		if row == _track_row:
 			continue
@@ -118,6 +122,13 @@ func _ready() -> void:
 	# Un jeu ne peut pas fermer l'onglet du navigateur.
 	(%QuitButton as Button).visible = not OS.has_feature("web")
 	_start_button.grab_focus()
+
+
+func _find_arena(file: String) -> int:
+	for i: int in _arenas.size():
+		if _arenas[i].resource_path.get_file().get_basename() == file:
+			return i
+	return 0
 
 
 func _rows() -> Array[OptionRow]:

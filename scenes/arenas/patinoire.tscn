@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/arena/glace.tscn" id="s0"]
+[ext_resource type="PackedScene" path="res://scenes/arena/huile.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://scenes/arena/bande_turbo.tscn" id="s2"]
+[ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="s3"]
+[ext_resource type="PackedScene" path="res://scenes/props/caisse.tscn" id="s4"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("6")
+shader_parameter/ground_color = Color(0.36, 0.4, 0.45, 1)
+shader_parameter/line_color = Color(0.6, 0.72, 0.8, 1)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1")
+display_name = "Patinoire"
+description = "Glace au centre, flaques d'huile et bandes de turbo : gardez le cap."
+radius = 62.0
+wall_height = 1.8
+wall_colors = PackedColorArray(0.3, 0.6, 0.85, 1, 0.95, 0.97, 1, 1)
+ground_material = SubResource("ground")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="Obstacles" instance=ExtResource("s3")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 19.053, 0, 11.0)
+
+[node name="Pillar2" parent="Obstacles" instance=ExtResource("s3")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0, -22.0)
+
+[node name="Pillar3" parent="Obstacles" instance=ExtResource("s3")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -19.053, 0, 11.0)
+
+[node name="Patches" type="Node3D" parent="."]
+
+[node name="Glace1" parent="Patches" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
+size = Vector2(34, 34)
+
+[node name="Huile2" parent="Patches" instance=ExtResource("s1")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 11.287, 0, 31.01)
+
+[node name="Huile3" parent="Patches" instance=ExtResource("s1")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 32.98, 0, -1.152)
+
+[node name="Huile4" parent="Patches" instance=ExtResource("s1")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9.096, 0, -31.722)
+
+[node name="Huile5" parent="Patches" instance=ExtResource("s1")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -27.358, 0, -18.453)
+
+[node name="Huile6" parent="Patches" instance=ExtResource("s1")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -26.004, 0, 20.317)
+
+[node name="BandeTurbo7" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 32.527, 0, 32.527)
+
+[node name="BandeTurbo8" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 32.527, 0, -32.527)
+
+[node name="BandeTurbo9" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -32.527, 0, -32.527)
+
+[node name="BandeTurbo10" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -32.527, 0, 32.527)
+
+[node name="BandeTurbo11" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0, 27.0)
+
+[node name="BandeTurbo12" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(-0.0, 0, -1.0, 0, 1, 0, 1.0, 0, -0.0, 27.0, 0, 0.0)
+
+[node name="BandeTurbo13" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(1.0, 0, -0.0, 0, 1, 0, 0.0, 0, 1.0, 0.0, 0, -27.0)
+
+[node name="BandeTurbo14" parent="Patches" instance=ExtResource("s2")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -27.0, 0, -0.0)
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Caisse1" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.946, 0, 39.392)
+
+[node name="Caisse2" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.246, 0, 39.392)
+
+[node name="Caisse3" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.596, 1.13, 39.392)
+
+[node name="Caisse4" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 39.392, 0, -6.946)
+
+[node name="Caisse5" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 40.692, 0, -6.946)
+
+[node name="Caisse6" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 40.042, 1.13, -6.946)
+
+[node name="Caisse7" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.946, 0, -39.392)
+
+[node name="Caisse8" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -5.646, 0, -39.392)
+
+[node name="Caisse9" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.296, 1.13, -39.392)
+
+[node name="Caisse10" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -39.392, 0, 6.946)
+
+[node name="Caisse11" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -38.092, 0, 6.946)
+
+[node name="Caisse12" parent="Props" instance=ExtResource("s4")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -38.742, 1.13, 6.946)

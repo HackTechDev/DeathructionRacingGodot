@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/ground_patch.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/surfaces/ice.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/ice.tres" id="3"]
+
+[node name="Ice" type="StaticBody3D"]
+script = ExtResource("1")
+size = Vector2(18, 18)
+is_round = true
+material = ExtResource("3")
+map_color = Color(0.7, 0.9, 1, 1)
+surface = ExtResource("2")

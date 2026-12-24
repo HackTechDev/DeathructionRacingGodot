@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/ground_patch.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/surfaces/oil.tres" id="2"]
+[ext_resource type="Material" path="res://resources/materials/oil.tres" id="3"]
+
+[node name="Oil" type="StaticBody3D"]
+script = ExtResource("1")
+size = Vector2(7, 7)
+is_round = true
+material = ExtResource("3")
+map_color = Color(0.05, 0.05, 0.08, 1)
+surface = ExtResource("2")
