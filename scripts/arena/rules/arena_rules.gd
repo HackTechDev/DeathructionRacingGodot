@@ -99,6 +99,11 @@ func start_text() -> String:
 	return "Partez !"
 
 
+## Consigne affichée en permanence, vide pour aucune.
+func hint() -> String:
+	return ""
+
+
 func wrecks_title() -> String:
 	return "Épaves"
 

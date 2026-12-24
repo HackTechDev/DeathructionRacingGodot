@@ -17,6 +17,7 @@ var _countdown_timer: float = 0.0
 @onready var _time_label: Label = %TimeLabel
 @onready var _record_label: Label = %RecordLabel
 @onready var _message: Label = %Message
+@onready var _hint: Label = %Hint
 @onready var _countdown: Label = %Countdown
 
 
@@ -28,6 +29,11 @@ func _ready() -> void:
 func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
 	_dashboard.follow(player)
 	_map.setup(arena, player, targets)
+
+
+func show_hint(text: String) -> void:
+	(_hint.get_parent() as Control).visible = not text.is_empty()
+	_hint.text = text
 
 
 func show_ball(ball: Node3D) -> void:

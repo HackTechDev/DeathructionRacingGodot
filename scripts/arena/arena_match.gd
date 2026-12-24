@@ -92,6 +92,7 @@ func _physics_process(delta: float) -> void:
 		_rules.update(delta)
 		_catch_escapees(delta)
 	_hud.show_progress(_rules.clock(), _rules.wrecks_title(), _rules.wrecks_text())
+	_hud.show_hint(_rules.hint())
 
 
 func _connect_signals() -> void:

@@ -8,7 +8,8 @@ const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
 	"Vagues", "Démolition totale", "Cascades", "Chat",
 	"Équipes", "Contrat", "Boss",
-	"Bagnole-ball", "Contre-la-montre"]
+	"Bagnole-ball", "Contre-la-montre",
+	"École de conduite"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -24,14 +25,15 @@ const MODE_TEXTS: PackedStringArray = [
 	"Une Tumbler armée jusqu'aux dents, contre vous et vos alliés.",
 	"Deux équipes, un ballon géant : marquez dans le but rouge.",
 	"Seul contre les fantômes des médailles.",
+	"Cinq leçons : freinage, ABS, slalom, trajectoire et dérapage.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
 	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS,
-	RaceConfig.Mode.TIME_TRIAL]
+	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]
 const LOCKED_OPPONENTS: Dictionary[int, String] = {
 	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
-	RaceConfig.Mode.TIME_TRIAL: "Aucun",
+	RaceConfig.Mode.TIME_TRIAL: "Aucun", RaceConfig.Mode.SCHOOL: "Aucun",
 }
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
@@ -45,6 +47,7 @@ const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 ## Arène faite pour un mode, proposée quand on le choisit.
 const MODE_ARENAS: Dictionary[int, String] = {
 	RaceConfig.Mode.STUNTS: "cascades", RaceConfig.Mode.BALL: "terrain",
+	RaceConfig.Mode.SCHOOL: "ecole",
 }
 ## Arène proposée la première fois.
 const DEFAULT_ARENA: String = "classique"
@@ -281,17 +284,21 @@ func _apply_mode_rules() -> void:
 		_remembered[_opponents_row.name] = 1
 	_opponents_row.title = "Alliés" if mode == RaceConfig.Mode.BOSS else "Adversaires"
 	_opponents_row.locked_text = LOCKED_OPPONENTS.get(mode, "")
-	_laps_row.locked_text = ""
+	# Les leçons ne tiennent que sur la piste d'essai.
+	_track_row.locked_text = _track_row.options[_track_row.selected] \
+			if mode == RaceConfig.Mode.SCHOOL else ""
+	_laps_row.locked_text = "Sans" if mode == RaceConfig.Mode.SCHOOL else ""
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
 	var has_own_damage: bool = mode == RaceConfig.Mode.DEATHRUCTION or _is_arena()
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
+	if mode == RaceConfig.Mode.SCHOOL:
+		_damage_row.locked_text = "Aucun"
 	_tires_row.locked_text = "Inusables" if _is_arena() else ""
 
 
 func _is_arena() -> bool:
-	return _mode_row.selected >= RaceConfig.Mode.ARENA \
-			and _mode_row.selected <= RaceConfig.Mode.BALL
+	return RaceConfig.is_arena_mode(_mode_row.selected)
 
 
 func _is_time_trial() -> bool:
@@ -468,7 +475,7 @@ func _build_config() -> RaceConfig:
 		config.track_scene = _tracks[_track_row.selected]
 	config.sky = _skies[_sky_row.selected]
 	if _is_arena():
-		config.has_pickups = _laps_row.selected == 1
+		config.has_pickups = _laps_row.selected == 1 and config.mode != RaceConfig.Mode.SCHOOL
 	else:
 		config.lap_count = LAP_CHOICES[_laps_row.selected]
 	var model: CarSpecs = _cars[_car_row.selected]
@@ -480,7 +487,7 @@ func _build_config() -> RaceConfig:
 	var opponent_count: int = _opponents_row.selected
 	if config.mode == RaceConfig.Mode.WAVES:
 		opponent_count = _drivers.size()
-	elif config.mode == RaceConfig.Mode.STUNTS or _is_time_trial():
+	elif config.mode in LOCKED_OPPONENTS or _is_time_trial():
 		opponent_count = 0
 	for i: int in opponent_count:
 		config.opponents.append(
