@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="s0"]
+[ext_resource type="PackedScene" path="res://scenes/arena/block.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://scenes/arena/boule.tscn" id="s2"]
+[ext_resource type="PackedScene" path="res://scenes/arena/scie.tscn" id="s3"]
+[ext_resource type="PackedScene" path="res://scenes/arena/presse.tscn" id="s4"]
+[ext_resource type="PackedScene" path="res://scenes/arena/huile.tscn" id="s5"]
+[ext_resource type="PackedScene" path="res://scenes/props/barriere.tscn" id="s6"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("6")
+shader_parameter/ground_color = Color(0.33, 0.32, 0.31, 1)
+shader_parameter/line_color = Color(0.5, 0.48, 0.42, 1)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1")
+display_name = "Usine"
+description = "Boules de démolition, scies et presses : attirez-y les autres."
+radius = 60.0
+wall_height = 2.0
+wall_colors = PackedColorArray(0.95, 0.72, 0.08, 1, 0.12, 0.12, 0.13, 1)
+ground_material = SubResource("ground")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="Obstacles" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 18.385, 0, 18.385)
+
+[node name="Pillar2" parent="Obstacles" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 18.385, 0, -18.385)
+
+[node name="Pillar3" parent="Obstacles" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18.385, 0, -18.385)
+
+[node name="Pillar4" parent="Obstacles" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18.385, 0, 18.385)
+
+[node name="Block5" parent="Obstacles" instance=ExtResource("s1")]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, 31.113, 0, 31.113)
+
+[node name="Block6" parent="Obstacles" instance=ExtResource("s1")]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -31.113, 0, -31.113)
+
+[node name="Patches" type="Node3D" parent="."]
+
+[node name="Huile1" parent="Patches" instance=ExtResource("s5")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 29.886, 0, -2.615)
+
+[node name="Huile2" parent="Patches" instance=ExtResource("s5")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -17.207, 0, -24.575)
+
+[node name="Huile3" parent="Patches" instance=ExtResource("s5")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.679, 0, 27.189)
+
+[node name="Movers" type="Node3D" parent="."]
+
+[node name="Boule1" parent="Movers" instance=ExtResource("s2")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
+
+[node name="Boule2" parent="Movers" instance=ExtResource("s2")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 0, 0, 0)
+phase = 0.25
+
+[node name="Scie3" parent="Movers" instance=ExtResource("s3")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 0.0, 0, 38.0)
+phase = 0.0
+
+[node name="Scie4" parent="Movers" instance=ExtResource("s3")]
+transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, 32.909, 0, -19.0)
+phase = 0.33
+
+[node name="Scie5" parent="Movers" instance=ExtResource("s3")]
+transform = Transform3D(0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, 0.86603, -32.909, 0, -19.0)
+phase = 0.66
+
+[node name="Presse6" parent="Movers" instance=ExtResource("s4")]
+transform = Transform3D(-0.92718, 0, -0.37461, 0, 1, 0, 0.37461, 0, -0.92718, 20.229, 0, 50.068)
+phase = 0.0
+
+[node name="Presse7" parent="Movers" instance=ExtResource("s4")]
+transform = Transform3D(0.37461, 0, -0.92718, 0, 1, 0, 0.92718, 0, 0.37461, 50.068, 0, -20.229)
+phase = 0.25
+
+[node name="Presse8" parent="Movers" instance=ExtResource("s4")]
+transform = Transform3D(0.92718, 0, 0.37461, 0, 1, 0, -0.37461, 0, 0.92718, -20.229, 0, -50.068)
+phase = 0.5
+
+[node name="Presse9" parent="Movers" instance=ExtResource("s4")]
+transform = Transform3D(-0.37461, 0, 0.92718, 0, 1, 0, -0.92718, 0, -0.37461, -50.068, 0, 20.229)
+phase = 0.75
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Barriere1" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 7.988, 0, 45.301)
+
+[node name="Barriere2" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 43.226, 0, 15.733)
+
+[node name="Barriere3" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 35.238, 0, -29.568)
+
+[node name="Barriere4" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(-0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, -0.98481, -7.988, 0, -45.301)
+
+[node name="Barriere5" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, -43.226, 0, -15.733)
+
+[node name="Barriere6" parent="Props" instance=ExtResource("s6")]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, -35.238, 0, 29.568)

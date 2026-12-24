@@ -30,6 +30,7 @@ var _arena: Arena
 var _profile: AIProfile
 var _obstacle_places: PackedVector3Array = []
 var _obstacle_radii: PackedFloat32Array = []
+var _movers: Array[MovingObstacle] = []
 var _think_timer: float = randf() * THINK_INTERVAL
 var _wanted_steering: float = 0.0
 var _time_to_crash: float = INF
@@ -44,6 +45,7 @@ func setup(rival: Car, others: Array[Car], arena: Arena, profile: AIProfile) -> 
 	_others = others
 	_arena = arena
 	_profile = profile
+	_movers = arena.movers()
 	for obstacle: ArenaObstacle in arena.obstacles():
 		_obstacle_places.append(arena.to_local(obstacle.global_position))
 		_obstacle_radii.append(obstacle.avoid_radius)
@@ -144,12 +146,20 @@ func _free_margin(car: Car, place: Vector3, time: float) -> float:
 	for i: int in _obstacle_places.size():
 		margin = minf(margin,
 				place.distance_to(_obstacle_places[i]) - _obstacle_radii[i] - CAR_RADIUS)
+	for mover: MovingObstacle in _movers:
+		margin = minf(margin,
+				_flat_gap(place, mover.place_in(time)) - mover.avoid_radius - CAR_RADIUS)
 	for other: Car in _others:
 		if other == car or other == _rival:
 			continue
 		var future: Vector3 = other.global_position + other.linear_velocity * time
 		margin = minf(margin, place.distance_to(_arena.to_local(future)) - CAR_RADIUS * 2.0)
 	return margin
+
+
+## Distance au sol : un balancier est dangereux même quand il remonte.
+func _flat_gap(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _watch_if_flipped(car: Car, delta: float) -> void:

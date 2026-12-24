@@ -5,6 +5,7 @@ extends TrackOutline
 const DOT_RADIUS: float = 5.0
 const ARROW_SIZE: float = 9.0
 const OBSTACLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.35)
+const MOVER_COLOR: Color = Color(1.0, 0.35, 0.2, 0.8)
 const WRECK_COLOR: Color = Color(1.0, 1.0, 1.0, 0.5)
 
 var _arena: Arena
@@ -33,6 +34,8 @@ func _draw() -> void:
 		_draw_patch(patch)
 	for obstacle: ArenaObstacle in _arena.obstacles():
 		draw_circle(_place(obstacle), obstacle.avoid_radius * _map_scale(), OBSTACLE_COLOR)
+	for mover: MovingObstacle in _arena.movers():
+		draw_circle(_place(mover), mover.avoid_radius * _map_scale(), MOVER_COLOR)
 	for target: Car in _targets:
 		var center: Vector2 = _place(target)
 		if target.damage.health() <= 0.0:

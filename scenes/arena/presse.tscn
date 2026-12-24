@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/moving_obstacle.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="head"]
+albedo_color = Color(0.95, 0.72, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="arm"]
+albedo_color = Color(0.3, 0.31, 0.34, 1)
+
+[sub_resource type="StandardMaterial3D" id="stripe"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+
+[sub_resource type="BoxMesh" id="block"]
+material = SubResource("head")
+size = Vector3(6, 2.4, 1.6)
+
+[sub_resource type="BoxMesh" id="band"]
+material = SubResource("stripe")
+size = Vector3(0.7, 2.42, 1.64)
+
+[sub_resource type="BoxMesh" id="piston"]
+material = SubResource("arm")
+size = Vector3(1.4, 1.2, 12)
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(6, 2.4, 1.6)
+
+[sub_resource type="BoxShape3D" id="shape2"]
+size = Vector3(1.4, 1.2, 12)
+
+[node name="Press" type="AnimatableBody3D"]
+script = ExtResource("1")
+travel = Vector3(0, 0, 5)
+period = 6.0
+hesitation = 0.6
+avoid_radius = 3.2
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("block")
+
+[node name="Band1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.25, 0)
+mesh = SubResource("band")
+
+[node name="Band2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.25, 0)
+mesh = SubResource("band")
+
+[node name="Piston" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -6.8)
+mesh = SubResource("piston")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("shape")
+
+[node name="PistonShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -6.8)
+shape = SubResource("shape2")
+

@@ -79,6 +79,15 @@ func patches() -> Array[GroundPatch]:
 	return result
 
 
+## Boules, scies et presses.
+func movers() -> Array[MovingObstacle]:
+	var result: Array[MovingObstacle] = []
+	for child: Node in _children_of(^"Movers"):
+		if child is MovingObstacle:
+			result.append(child as MovingObstacle)
+	return result
+
+
 ## Enfants d'un nœud que toutes les arènes n'ont pas.
 func _children_of(path: NodePath) -> Array[Node]:
 	return get_node(path).get_children() if has_node(path) else [] as Array[Node]
@@ -96,6 +105,8 @@ func signature() -> int:
 			layout.append_array([obstacle.transform, obstacle.avoid_radius])
 	for patch: GroundPatch in patches():
 		layout.append_array([patch.transform, patch.size, patch.surface.resource_path])
+	for mover: MovingObstacle in movers():
+		layout.append_array([mover.transform, mover.travel, mover.period, mover.scene_file_path])
 	return hash(layout)
 
 
