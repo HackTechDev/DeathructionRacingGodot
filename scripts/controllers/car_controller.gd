@@ -15,6 +15,9 @@ var steering: float = 0.0
 var boost: bool = false
 var jump: bool = false
 var fire: bool = false
+## Boîte manuelle, et changement demandé à ce tick : 1 monte, -1 descend.
+var is_manual: bool = false
+var shift: int = 0
 ## Arme choisie à l'atelier.
 var gadget: bool = false
 

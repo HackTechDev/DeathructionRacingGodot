@@ -34,6 +34,9 @@ func update(car: Car, delta: float) -> void:
 	boost = Input.is_action_pressed("boost")
 	jump = Input.is_action_pressed("jump")
 	fire = Input.is_action_pressed("fire")
+	is_manual = Settings.has_manual_gearbox
+	shift = int(Input.is_action_just_pressed("shift_up")) \
+			- int(Input.is_action_just_pressed("shift_down"))
 	gadget = Input.is_action_pressed("gadget")
 	if _using_gamepad:
 		throttle = throttle_target

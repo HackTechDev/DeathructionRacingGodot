@@ -6,6 +6,7 @@ signal closed
 
 const QUALITY_NAMES: PackedStringArray = ["Basse", "Moyenne", "Haute"]
 const SWITCH_NAMES: PackedStringArray = ["Non", "Oui"]
+const GEARBOX_NAMES: PackedStringArray = ["Automatique", "Manuelle"]
 const HELP_TEXT: String = "Cliquez sur une action, puis appuyez sur sa nouvelle touche."
 
 var _key_rows: Array[KeyRow] = []
@@ -57,6 +58,8 @@ func _fill_rows() -> void:
 	_add_volume("Musique", "music", levels)
 	_add_row("Speaker", SWITCH_NAMES, int(Ambience.has_speaker), func(index: int) -> void:
 		Ambience.has_speaker = index == 1)
+	_add_row("Boîte de vitesses", GEARBOX_NAMES, int(Settings.has_manual_gearbox),
+			func(index: int) -> void: Settings.has_manual_gearbox = index == 1)
 	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
 		Settings.quality = index as Settings.Quality)
 	_add_row("Plein écran", SWITCH_NAMES, int(Settings.is_fullscreen), func(index: int) -> void:

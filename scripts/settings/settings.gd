@@ -17,6 +17,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"steer_right": "Droite", &"handbrake": "Frein à main", &"respawn": "Replacer",
 	&"change_view": "Changer de vue", &"look_back": "Regarder derrière",
 	&"boost": "Turbo", &"jump": "Sauter", &"fire": "Tirer",
+	&"shift_up": "Rapport supérieur", &"shift_down": "Rapport inférieur",
 	&"gadget": "Utiliser l'arme",
 	&"photo": "Mode photo", &"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
 	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
@@ -35,6 +36,7 @@ static var volumes: Dictionary[String, int] = {
 }
 ## Un navigateur dessine bien plus lentement : il part de la qualité basse.
 static var quality: Quality = Quality.LOW if OS.has_feature("web") else Quality.MEDIUM
+static var has_manual_gearbox: bool = false
 static var is_fullscreen: bool = false
 static var has_vsync: bool = true
 
@@ -115,6 +117,7 @@ static func store_gadget(car_id: String, gadget: CarGadget.Kind) -> void:
 static func save() -> void:
 	for key: String in volumes:
 		_file.set_value("audio", key, volumes[key])
+	_file.set_value("driving", "manual_gearbox", has_manual_gearbox)
 	_file.set_value("video", "quality", quality)
 	_file.set_value("video", "fullscreen", is_fullscreen)
 	_file.set_value("video", "vsync", has_vsync)
@@ -165,6 +168,7 @@ static func _read() -> void:
 	for key: String in volumes:
 		volumes[key] = clampi(_int("audio", key, volumes[key]), 0, MAX_VOLUME)
 	quality = clampi(_int("video", "quality", quality), 0, Quality.size() - 1) as Quality
+	has_manual_gearbox = _bool("driving", "manual_gearbox", has_manual_gearbox)
 	is_fullscreen = _bool("video", "fullscreen", is_fullscreen)
 	has_vsync = _bool("video", "vsync", has_vsync)
 	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)

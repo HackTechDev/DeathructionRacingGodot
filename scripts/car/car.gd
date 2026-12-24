@@ -116,6 +116,9 @@ func _physics_process(delta: float) -> void:
 		controller.update(self, delta)
 	var throttle: float = controller.throttle if controller else 0.0
 	var brake_input: float = controller.brake if controller else 0.0
+	drivetrain.is_manual = controller != null and controller.is_manual
+	if drivetrain.is_manual and controller.shift != 0:
+		drivetrain.shift(controller.shift)
 	drivetrain.power_factor = damage.engine_factor()
 	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)

@@ -1,6 +1,6 @@
 class_name Drivetrain
 extends RefCounted
-## Moteur et boîte automatique. Convertit les pédales en couple aux roues motrices.
+## Moteur et boîte, automatique ou manuelle. Convertit les pédales en couple aux roues motrices.
 
 const REVERSE: int = -1
 const RPM_TO_RAD: float = TAU / 60.0
@@ -23,10 +23,13 @@ var engine_brake_torque: float = 0.0
 var driven_inertia: float = 0.0
 ## Pédale de frein effective : les pédales s'inversent en marche arrière.
 var brake_pedal: float = 0.0
+## Le pilote passe lui-même les rapports ; la marche arrière reste automatique.
+var is_manual: bool = false
 ## Part de puissance disponible, réduite par les dégâts.
 var power_factor: float = 1.0
 
 var _specs: CarSpecs
+var _speed: float = 0.0
 var _shift_timer: float = 0.0
 var _since_shift: float = 0.0
 var _direction_timer: float = 0.0
@@ -53,6 +56,7 @@ func reset() -> void:
 func update(
 		throttle: float, brake: float, speed: float, wheel_spin: float, delta: float
 ) -> void:
+	_speed = speed
 	_update_direction(throttle, brake, speed, delta)
 	var reversing: bool = gear == REVERSE
 	gas = brake if reversing else throttle
@@ -60,7 +64,7 @@ func update(
 
 	_shift_timer = maxf(_shift_timer - delta, 0.0)
 	_since_shift += delta
-	if not reversing:
+	if not reversing and not is_manual:
 		_update_gear(speed)
 
 	var wheel_rpm: float = absf(wheel_spin) / RPM_TO_RAD * _total_ratio(gear)
@@ -82,6 +86,16 @@ func update(
 	# Tant que l'embrayage patine, le moteur ne freine pas la montée en régime des roues.
 	driven_inertia = _specs.engine_inertia * ratio * ratio \
 			if is_engaged and wheel_rpm >= clutch_rpm else 0.0
+
+
+## Monte (1) ou descend (-1) un rapport. Refuse celui qui ferait exploser le moteur.
+func shift(direction: int) -> void:
+	var new_gear: int = gear + direction
+	if gear == REVERSE or new_gear < 1 or new_gear > _specs.gear_ratios.size():
+		return
+	if direction < 0 and _rpm_in_gear(new_gear, _speed) > _specs.max_rpm:
+		return
+	_change_gear(new_gear)
 
 
 ## Couple que le différentiel ajoute à une roue, selon l'avance de l'autre (N·m).
