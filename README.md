@@ -231,6 +231,14 @@ Différences avec la version Linux :
 - Les photos arrivent dans les téléchargements du navigateur.
 - Records et options restent dans le navigateur, et disparaissent si l'on efface ses données.
 
+### Site web
+
+```sh
+GODOT=/chemin/vers/godot tools/build_website.sh
+```
+
+Le script refait les deux exports et les copie dans le site du jeu, cherché dans `../DeathructionRacing_website` ou dans la variable `DEATHRUCTION_WEBSITE`. Il met aussi à jour les tailles affichées et l'empreinte de l'archive. `--no-export` reprend les exports existants, et `--serve` ouvre le site en local. Rien n'est mis en ligne.
+
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)

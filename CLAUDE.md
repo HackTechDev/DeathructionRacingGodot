@@ -17,6 +17,7 @@ Jeu de course 3D en GDScript typé, Godot 4.7 (version standard, sans .NET), phy
 tools/test.sh                          # tests ; --quick ou un motif pour en lancer une partie
 tools/export_linux.sh                  # export Linux
 tools/export_web.sh                    # export web
+tools/build_website.sh                 # exports, puis copie dans ../DeathructionRacing_website
 ```
 
 Après une modification, lancer `tools/test.sh --quick` puis les simulations des modes touchés (`tools/test.sh "simulate 3"`), et toute la suite avant de conclure. Un avertissement de Godot vaut un échec. `--headless` ne vérifie pas le rendu.
