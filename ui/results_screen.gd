@@ -67,6 +67,12 @@ func show_note(text: String) -> void:
 	_record_label.show()
 
 
+## Ajoute une ligne sous celles qui y sont déjà.
+func add_note(text: String) -> void:
+	if text:
+		show_note("%s\n%s" % [_record_label.text, text] if _record_label.visible else text)
+
+
 func _fill_row(index: int, texts: PackedStringArray, color: Color) -> void:
 	while _rows.size() <= index:
 		_add_row()

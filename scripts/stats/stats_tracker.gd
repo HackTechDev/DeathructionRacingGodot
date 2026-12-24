@@ -3,6 +3,8 @@ extends Node
 ## Relève les exploits du joueur pendant une partie.
 
 signal unlocked(achievement: Achievement)
+## Le joueur vient de réussir un dérapage.
+signal drifted(text: String)
 
 ## Une épave est due au joueur s'il l'a touchée depuis moins longtemps (s).
 const CREDIT_DURATION: float = 4.0
@@ -12,6 +14,10 @@ const CHECK_INTERVAL: float = 0.5
 ## Plus vite, c'est une chute ou une voiture replacée (m/s).
 const MAX_SPEED: float = 120.0
 
+## Points de dérapage de la partie.
+var drift_total: float = 0.0
+
+var _drift_meter: DriftMeter
 var _player: Car
 var _since_touch: Dictionary[Car, float] = {}
 var _pending: Array[Achievement] = []
@@ -33,6 +39,8 @@ func start(player: Car) -> void:
 	_is_active = true
 	_pending = Achievement.all().filter(
 			func(item: Achievement) -> bool: return not item.is_done())
+	_drift_meter = DriftMeter.new(player)
+	_drift_meter.scored.connect(_on_drift_scored)
 	player.damage.wrecked.connect(_count.bind(&"own_wrecks"))
 	player.wheel_loss.wheel_lost.connect(_count.bind(&"wheels_lost"))
 	player.boost.jumped.connect(_count.bind(&"jumps"))
@@ -82,6 +90,7 @@ func _physics_process(delta: float) -> void:
 	for body: Node3D in _player.get_colliding_bodies():
 		if body is Car:
 			_since_touch[body as Car] = 0.0
+	_drift_meter.update(delta)
 	var speed: float = _player.linear_velocity.length()
 	if not _player.is_held and speed < MAX_SPEED:
 		PlayerStats.add(&"kilometers", speed * delta / 1000.0)
@@ -90,6 +99,20 @@ func _physics_process(delta: float) -> void:
 	if _check_timer <= 0.0:
 		_check_timer = CHECK_INTERVAL
 		_check()
+
+
+func _on_drift_scored(points: float, text: String) -> void:
+	if not _is_active:
+		return
+	drift_total += points
+	PlayerStats.add(&"drift", points)
+	PlayerStats.raise(&"best_drift", points)
+	drifted.emit(text)
+
+
+## Bilan à montrer avec les résultats, vide sans dérapage.
+func drift_text() -> String:
+	return "Dérapages : %d points" % roundi(drift_total) if drift_total > 0.0 else ""
 
 
 func _count(stat: StringName) -> void:

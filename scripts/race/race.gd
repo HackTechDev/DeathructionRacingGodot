@@ -106,6 +106,7 @@ func _physics_process(delta: float) -> void:
 
 func _connect_signals() -> void:
 	_stats.unlocked.connect(_on_achievement)
+	_stats.drifted.connect(_hud.show_message)
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
@@ -169,6 +170,7 @@ func _end_race() -> void:
 	_take_control(_player_tracker, _autopilot)
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
+	_results.add_note(_stats.drift_text())
 	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()

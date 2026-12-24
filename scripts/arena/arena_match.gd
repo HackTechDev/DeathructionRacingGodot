@@ -95,6 +95,7 @@ func _physics_process(delta: float) -> void:
 
 func _connect_signals() -> void:
 	_stats.unlocked.connect(_on_achievement)
+	_stats.drifted.connect(_hud.show_message)
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start)
 	_rules.announced.connect(_hud.show_message)
@@ -200,6 +201,7 @@ func _finish(title: String, counts: bool) -> void:
 	elif is_finite(_record):
 		note += "   (record : %s)" % _rules.format_score(_record)
 	_results.show_note(note)
+	_results.add_note(_stats.drift_text())
 	_stats.finish(_rules.is_victory())
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
