@@ -52,6 +52,7 @@ func livery_for(profile: AIProfile, index: int) -> CarLivery:
 
 func setup(player: Car, opponents: Array[Car]) -> void:
 	_blues.append(player)
+	player.gadget.allies = _blues
 	super(player, opponents)
 	var livery: CarLivery = CarLivery.from_dictionary(player.livery.to_dictionary())
 	livery.color = TeamRules.BLUE
@@ -98,6 +99,7 @@ func brief(pilot: ArenaPilot, car: Car) -> void:
 	(pilot as BallController).play(_ball, _goals[0 if is_blue else 1],
 			_goals[1 if is_blue else 0], team.size() == 1)
 	team.append(car)
+	car.gadget.allies = team
 
 
 func clock() -> float:

@@ -32,6 +32,7 @@ static func section_of(rules: ArenaRules, arena_signature: int) -> String:
 
 
 static func key_of(config: RaceConfig, specs: CarSpecs) -> String:
-	return "%s_%d_%d%s" % [
+	return "%s_%d_%d%s%s" % [
 		RecordBook.id_of(specs), config.opponents.size(), config.difficulty,
-		"_bonus" if config.has_pickups else ""]
+		"_bonus" if config.has_pickups else "",
+		"_armes" if config.player_gadget != CarGadget.Kind.NONE else ""]

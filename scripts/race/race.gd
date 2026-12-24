@@ -79,7 +79,7 @@ func _ready() -> void:
 	_hud.follow(_player_tracker)
 	_hud.show_map(track, trackers)
 	_connect_signals()
-	_hud.show_gear_help(player_car.specs)
+	_hud.show_gear_help(player_car)
 	_countdown.start()
 
 
@@ -196,12 +196,14 @@ func _add_player(slot: int) -> void:
 	_player_tracker = _add_car(
 			slot, config.player_name, config.livery_of_player(), config.player_car)
 	player_car = _player_tracker.car
+	player_car.gadget.install(config.player_gadget)
 	_autopilot = _create_ai(_player_tracker, AIProfile.new())
 	_take_control(_player_tracker, _player)
 
 
 func _add_opponent(slot: int, profile: AIProfile) -> void:
 	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.livery(), profile.car)
+	tracker.car.gadget.install(config.opponent_gadget(slot))
 	_take_control(tracker, _create_ai(tracker, profile))
 
 

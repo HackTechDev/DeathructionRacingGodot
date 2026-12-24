@@ -62,6 +62,7 @@ func _ready() -> void:
 	if config.has_pickups:
 		_add_pickups()
 	player_car = _add_car(0, config.player_name, config.livery_of_player(), config.player_car)
+	player_car.gadget.install(config.player_gadget)
 	_take_control(player_car, _player)
 	for i: int in _rules.starting_opponents(_profiles.size()):
 		_add_opponent()
@@ -76,7 +77,7 @@ func _ready() -> void:
 	_record = ArenaRecords.load_score(_record_section(), _record_key())
 	_hud.show_record(_rules.format_score(_record))
 	_connect_signals()
-	_hud.show_gear_help(player_car.specs)
+	_hud.show_gear_help(player_car)
 	_countdown.start()
 
 
@@ -123,6 +124,7 @@ func _add_opponent() -> Car:
 	var profile: AIProfile = _profiles[_opponents.size()]
 	var car: Car = _add_car(_cars.size(), profile.display_name,
 			_rules.livery_for(profile, _opponents.size()), profile.car)
+	car.gadget.install(config.opponent_gadget(_opponents.size()))
 	_opponents.append(car)
 	_stats.watch(car)
 	var pilot: ArenaPilot = _rules.create_pilot()

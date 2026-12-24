@@ -22,6 +22,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/car_perks.tscn" id="perks"]
 
+[ext_resource type="Script" path="res://scripts/car/car_gadget.gd" id="gadget"]
+
 [sub_resource type="CylinderMesh" id="m45"]
 material = ExtResource("mat_rim")
 top_radius = 0.235
@@ -320,3 +322,6 @@ script = ExtResource("batch")
 script = ExtResource("decals")
 
 [node name="CarPerks" parent="." instance=ExtResource("perks")]
+
+[node name="CarGadget" type="Node3D" parent="."]
+script = ExtResource("gadget")

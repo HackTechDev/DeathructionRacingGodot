@@ -25,6 +25,7 @@ func livery_for(profile: AIProfile, index: int) -> CarLivery:
 
 func setup(player: Car, opponents: Array[Car]) -> void:
 	_blues.append(player)
+	player.gadget.allies = _blues
 	super(player, opponents)
 	var livery: CarLivery = CarLivery.from_dictionary(player.livery.to_dictionary())
 	livery.color = BLUE
@@ -41,6 +42,7 @@ func brief(pilot: ArenaPilot, car: Car) -> void:
 	# Le joueur, lui, rejoint les bleus une fois tout le monde en place.
 	var team: Array[Car] = _blues if _blues.size() < _blue_count else _reds
 	team.append(car)
+	car.gadget.allies = team
 	(pilot as TeamController).join(team)
 
 

@@ -67,8 +67,8 @@ func show_countdown(seconds_left: int) -> void:
 
 
 ## Touches de l'équipement, si la voiture en a un.
-func show_gear_help(specs: CarSpecs) -> void:
-	var text: String = GearIndicator.help_text(specs)
+func show_gear_help(car: Car) -> void:
+	var text: String = GearIndicator.help_text(car)
 	if text:
 		show_message(text, HELP_DURATION)
 

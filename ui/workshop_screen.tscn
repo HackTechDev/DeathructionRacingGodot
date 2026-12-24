@@ -101,6 +101,12 @@ layout_mode = 2
 script = ExtResource("3")
 title = "Jantes"
 
+[node name="GadgetRow" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Arme"
+
 [node name="Number" type="HBoxContainer" parent="Panel/Column"]
 layout_mode = 2
 

@@ -17,6 +17,8 @@ var _guards_left: int = 0
 func setup(player: Car, opponents: Array[Car]) -> void:
 	super(player, opponents)
 	_guards_left = opponents.size() - 1
+	for car: Car in opponents:
+		car.gadget.allies = opponents
 	CarMarker.mark(_target, TARGET_COLOR, 1.2)
 
 

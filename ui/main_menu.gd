@@ -39,6 +39,10 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 const TIRE_NAMES: PackedStringArray = ["Inusables", "Normaux", "Fragiles"]
 const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
+## Arène faite pour un mode, proposée quand on le choisit.
+const MODE_ARENAS: Dictionary[int, String] = {
+	RaceConfig.Mode.STUNTS: "cascades", RaceConfig.Mode.BALL: "terrain",
+}
 ## Arène proposée la première fois.
 const DEFAULT_ARENA: String = "classique"
 ## Ligne ajoutée après les circuits du dossier.
@@ -231,6 +235,8 @@ func _read_arenas() -> PackedStringArray:
 func _on_option_changed(index: int, row: OptionRow) -> void:
 	_remembered[_key_of(row)] = index
 	if row == _mode_row:
+		if index in MODE_ARENAS:
+			_remembered[&"ArenaRow"] = _find_arena(MODE_ARENAS[index])
 		_fill_track_row()
 		_fill_laps_row()
 	_apply_mode_rules()
@@ -385,6 +391,7 @@ func _build_config() -> RaceConfig:
 	var model: CarSpecs = _cars[_car_row.selected]
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
 	config.player_livery = Settings.load_livery(RecordBook.id_of(model))
+	config.player_gadget = Settings.load_gadget(RecordBook.id_of(model))
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
 	config.tire_wear = TIRE_WEARS[_tires_row.selected]
 	var opponent_count: int = _opponents_row.selected

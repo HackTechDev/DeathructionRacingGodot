@@ -1,6 +1,6 @@
 class_name WorkshopScreen
 extends CanvasLayer
-## Atelier : décoration de la voiture choisie, visible aussitôt et conservée par modèle.
+## Atelier : décoration et arme de la voiture choisie, visible aussitôt et conservée par modèle.
 
 signal closed
 signal livery_changed(livery: CarLivery)
@@ -14,6 +14,7 @@ var _livery: CarLivery
 @onready var _stripe_row: OptionRow = %StripeRow
 @onready var _stripe_tint_row: OptionRow = %StripeTintRow
 @onready var _rim_row: OptionRow = %RimRow
+@onready var _gadget_row: OptionRow = %GadgetRow
 @onready var _number_box: SpinBox = %NumberBox
 @onready var _close_button: Button = %CloseButton
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	_stripe_row.options = CarLivery.STRIPE_NAMES
 	_stripe_tint_row.options = CarLivery.TINT_NAMES
 	_rim_row.options = CarLivery.TINT_NAMES
+	_gadget_row.options = CarGadget.NAMES
 	_number_box.max_value = CarLivery.MAX_NUMBER
 	# Le moteur de rendu du web n'affiche pas les décalcomanies.
 	var has_decals: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
@@ -41,6 +43,7 @@ func _ready() -> void:
 func open(specs: CarSpecs) -> void:
 	_car_id = RecordBook.id_of(specs)
 	_title.text = "Atelier : %s" % specs.display_name
+	_gadget_row.selected = Settings.load_gadget(_car_id)
 	_show(Settings.load_livery(_car_id))
 	show()
 	_sliders[0].grab_focus()
@@ -48,6 +51,7 @@ func open(specs: CarSpecs) -> void:
 
 func close() -> void:
 	Settings.store_livery(_car_id, _livery)
+	Settings.store_gadget(_car_id, _gadget_row.selected as CarGadget.Kind)
 	Settings.save()
 	hide()
 	closed.emit()

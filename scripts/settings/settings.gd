@@ -17,6 +17,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"steer_right": "Droite", &"handbrake": "Frein à main", &"respawn": "Replacer",
 	&"change_view": "Changer de vue", &"look_back": "Regarder derrière",
 	&"boost": "Turbo", &"jump": "Sauter", &"fire": "Tirer",
+	&"gadget": "Utiliser l'arme",
 	&"photo": "Mode photo", &"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
 	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
 }
@@ -101,6 +102,14 @@ static func load_livery(car_id: String) -> CarLivery:
 
 static func store_livery(car_id: String, livery: CarLivery) -> void:
 	_file.set_value("liveries", car_id, livery.to_dictionary())
+
+
+static func load_gadget(car_id: String) -> CarGadget.Kind:
+	return clampi(_int("gadgets", car_id, 0), 0, CarGadget.Kind.size() - 1) as CarGadget.Kind
+
+
+static func store_gadget(car_id: String, gadget: CarGadget.Kind) -> void:
+	_file.set_value("gadgets", car_id, int(gadget))
 
 
 static func save() -> void:

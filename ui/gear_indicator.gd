@@ -1,6 +1,6 @@
 class_name GearIndicator
 extends PanelContainer
-## Jauges de l'équipement d'une voiture : turbo, saut et mitrailleuse. Caché sans équipement.
+## Jauges de l'équipement d'une voiture : turbo, saut et mitrailleuse et arme. Caché sans équipement.
 
 const READY_COLOR: Color = Color(0.45, 0.85, 1.0)
 const WAITING_COLOR: Color = Color(1.0, 1.0, 1.0, 0.45)
@@ -11,11 +11,13 @@ var _car: Car
 
 @onready var _boost_bar: ProgressBar = %BoostBar
 @onready var _jump_bar: ProgressBar = %JumpBar
+@onready var _gadget_bar: ProgressBar = %GadgetBar
 @onready var _gun_bar: ProgressBar = %GunBar
 
 
 ## Rappel des touches de l'équipement, vide si la voiture n'en a pas.
-static func help_text(specs: CarSpecs) -> String:
+static func help_text(car: Car) -> String:
+	var specs: CarSpecs = car.specs
 	var lines: PackedStringArray = []
 	if specs.bullet_damage > 0.0:
 		lines.append(_help_line(&"fire", "tirer"))
@@ -23,6 +25,8 @@ static func help_text(specs: CarSpecs) -> String:
 		lines.append(_help_line(&"boost", "turbo"))
 	if specs.jump_speed > 0.0:
 		lines.append(_help_line(&"jump", "sauter"))
+	if car.gadget.has_weapon():
+		lines.append(_help_line(&"gadget", CarGadget.NAMES[car.gadget.kind].to_lower()))
 	return "     ".join(lines)
 
 
@@ -35,7 +39,9 @@ func follow(car: Car) -> void:
 	(%BoostRow as Control).visible = car.boost.has_boost()
 	(%JumpRow as Control).visible = car.boost.has_jump()
 	(%GunRow as Control).visible = car.specs.bullet_damage > 0.0
-	visible = car.boost.has_boost() or car.boost.has_jump() or car.specs.bullet_damage > 0.0
+	(%GadgetRow as Control).visible = car.gadget.has_weapon()
+	visible = car.boost.has_boost() or car.boost.has_jump() \
+			or car.specs.bullet_damage > 0.0 or car.gadget.has_weapon()
 
 
 func _process(_delta: float) -> void:
@@ -45,6 +51,8 @@ func _process(_delta: float) -> void:
 	_boost_bar.modulate = READY_COLOR
 	_jump_bar.value = _car.boost.jump_charge
 	_jump_bar.modulate = READY_COLOR if _car.boost.jump_charge >= 1.0 else WAITING_COLOR
+	_gadget_bar.value = _car.gadget.charge
+	_gadget_bar.modulate = READY_COLOR if _car.gadget.charge >= 1.0 else WAITING_COLOR
 	_gun_bar.value = _car.gun.heat
 	_gun_bar.modulate = OVERHEAT_COLOR if _car.gun.is_overheated else HEAT_COLOR
 	(%GunRow as Control).modulate.a = 1.0 if _car.gun.is_working() else 0.25

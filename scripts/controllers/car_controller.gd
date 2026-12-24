@@ -15,6 +15,8 @@ var steering: float = 0.0
 var boost: bool = false
 var jump: bool = false
 var fire: bool = false
+## Arme choisie à l'atelier.
+var gadget: bool = false
 
 
 ## Appelée par la voiture à chaque tick physique.

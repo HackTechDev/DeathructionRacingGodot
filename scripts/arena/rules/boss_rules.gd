@@ -27,6 +27,10 @@ func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
 func setup(player: Car, opponents: Array[Car]) -> void:
 	super(player, opponents)
 	_allies_left = opponents.size() - 1
+	var allies: Array[Car] = opponents.slice(1)
+	allies.append(player)
+	for car: Car in allies:
+		car.gadget.allies = allies
 	CarMarker.mark(_boss, BOSS_COLOR, 1.4)
 	for car: Car in opponents.slice(1):
 		CarMarker.mark(car, ALLY_COLOR, 0.6)

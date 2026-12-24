@@ -32,6 +32,8 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, 
 @export var player_car: CarSpecs
 ## Décoration choisie à l'atelier, qui remplace `player_color`.
 var player_livery: CarLivery
+## Arme choisie à l'atelier. Les adversaires sont armés si le joueur l'est.
+var player_gadget: CarGadget.Kind = CarGadget.Kind.NONE
 ## Place du joueur sur la grille, 0 = pole position.
 @export_range(0, 19) var player_grid_slot: int = 2
 ## Niveau choisi dans le menu. Sert à ranger les records en arène.
@@ -98,6 +100,13 @@ func livery_of_player() -> CarLivery:
 	var livery: CarLivery = CarLivery.new()
 	livery.color = player_color
 	return livery
+
+
+## Arme de l'adversaire n° `index` : chacun la sienne, à tour de rôle.
+func opponent_gadget(index: int) -> CarGadget.Kind:
+	if player_gadget == CarGadget.Kind.NONE:
+		return CarGadget.Kind.NONE
+	return (1 + index % (CarGadget.Kind.size() - 1)) as CarGadget.Kind
 
 
 func car_count() -> int:
