@@ -16,6 +16,9 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, 
 ## Le mode Deathruction impose sa propre valeur.
 @export_range(0.0, 3.0, 0.1) var damage_intensity: float = 1.0
 
+## Bonus à ramasser, en arène.
+@export var has_pickups: bool = false
+
 ## Multiplie l'usure des pneus. 0 = pneus inusables. Sans effet en arène.
 @export_range(0.0, 5.0, 0.1) var tire_wear: float = 1.0
 

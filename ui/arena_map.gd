@@ -3,6 +3,7 @@ extends TrackOutline
 ## Plan de l'arène vu du dessus, avec les obstacles, les cibles et le joueur.
 
 const DOT_RADIUS: float = 5.0
+const PICKUP_RADIUS: float = 3.5
 const ARROW_SIZE: float = 9.0
 const OBSTACLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.35)
 const MOVER_COLOR: Color = Color(1.0, 0.35, 0.2, 0.8)
@@ -11,6 +12,10 @@ const WRECK_COLOR: Color = Color(1.0, 1.0, 1.0, 0.5)
 var _arena: Arena
 var _player: Car
 var _targets: Array[Car] = []
+
+
+## Bonus présents dans l'arène.
+var pickups: Array[Pickup] = []
 
 
 func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
@@ -36,6 +41,9 @@ func _draw() -> void:
 		draw_circle(_place(obstacle), obstacle.avoid_radius * _map_scale(), OBSTACLE_COLOR)
 	for mover: MovingObstacle in _arena.movers():
 		draw_circle(_place(mover), mover.avoid_radius * _map_scale(), MOVER_COLOR)
+	for pickup: Pickup in pickups:
+		if pickup.is_available:
+			draw_circle(_place(pickup), PICKUP_RADIUS, Pickup.COLORS[pickup.kind])
 	for target: Car in _targets:
 		var center: Vector2 = _place(target)
 		if target.damage.health() <= 0.0:

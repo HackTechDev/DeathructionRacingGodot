@@ -80,37 +80,37 @@ transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -3.5, 0, 32)
 [node name="Props" type="Node3D" parent="."]
 
 [node name="Caisse1" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0, 66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 46.669, 0, 46.669)
 
 [node name="Caisse2" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.3, 0, 66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 47.969, 0, 46.669)
 
 [node name="Caisse3" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.65, 1.13, 66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 47.319, 1.13, 46.669)
 
 [node name="Caisse4" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 66.0, 0, 0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 46.669, 0, -46.669)
 
 [node name="Caisse5" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 67.3, 0, 0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 47.969, 0, -46.669)
 
 [node name="Caisse6" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 66.65, 1.13, 0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 47.319, 1.13, -46.669)
 
 [node name="Caisse7" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.0, 0, -66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -46.669, 0, -46.669)
 
 [node name="Caisse8" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.3, 0, -66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -45.369, 0, -46.669)
 
 [node name="Caisse9" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0.65, 1.13, -66.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -46.019, 1.13, -46.669)
 
 [node name="Caisse10" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -66.0, 0, -0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -46.669, 0, 46.669)
 
 [node name="Caisse11" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -64.7, 0, -0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -45.369, 0, 46.669)
 
 [node name="Caisse12" parent="Props" instance=ExtResource("s3")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -65.35, 1.13, -0.0)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -46.019, 1.13, 46.669)

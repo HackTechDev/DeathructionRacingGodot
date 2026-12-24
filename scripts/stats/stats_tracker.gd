@@ -48,6 +48,9 @@ func watch(car: Car) -> void:
 	car.shot.connect(func(attacker: Car, _amount: float) -> void:
 		if attacker == _player:
 			_since_touch[car] = 0.0)
+	car.shoved.connect(func(attacker: Car) -> void:
+		if attacker == _player:
+			_since_touch[car] = 0.0)
 	car.damage.wrecked.connect(func() -> void:
 		if _since_touch[car] < CREDIT_DURATION:
 			_count(&"wrecks"))

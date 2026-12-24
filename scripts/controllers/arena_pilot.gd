@@ -10,6 +10,10 @@ const STEP: float = 0.2
 ## Temps entre deux décisions (s).
 const THINK_INTERVAL: float = 0.25
 
+## Un bonus plus proche que cela de la trajectoire l'allège d'autant.
+const LURE_REACH: float = 2.8
+const LURE_BONUS: float = 14.0
+
 const CAR_RADIUS: float = 2.0
 const COLLISION_COST: float = 120.0
 const STEER_CHANGE_COST: float = 2.0
@@ -22,6 +26,9 @@ const STUCK_SPEED: float = 1.5
 const STUCK_DELAY: float = 0.8
 const REVERSE_DURATION: float = 1.3
 const FLIPPED_DELAY: float = 2.5
+
+## Bonus qui l'attirent. Partagés avec la partie.
+var lures: Array[Pickup] = []
 
 ## Voiture à fuir ou à percuter.
 var _rival: Car
@@ -106,13 +113,24 @@ func _choose_path(car: Car) -> void:
 	for i: int in range(-CHOICES_PER_SIDE, CHOICES_PER_SIDE + 1):
 		var candidate: float = sharpest * i / CHOICES_PER_SIDE
 		var result: Vector2 = _judge_path(car, candidate)
-		var cost: float = result.x + absf(candidate - _wanted_steering) * STEER_CHANGE_COST
+		var cost: float = result.x - _lure(car, candidate) + absf(candidate - _wanted_steering) * STEER_CHANGE_COST
 		if cost < best_cost:
 			best_cost = cost
 			best_steering = candidate
 			best_crash = result.y
 	_wanted_steering = best_steering
 	_time_to_crash = best_crash
+
+
+## Attrait d'un bonus sur cette trajectoire.
+func _lure(car: Car, candidate: float) -> float:
+	if lures.is_empty():
+		return 0.0
+	for place: Vector3 in _predict_path(car, candidate):
+		for lure: Pickup in lures:
+			if lure.is_available and lure.position.distance_to(place) < LURE_REACH:
+				return LURE_BONUS
+	return 0.0
 
 
 ## Positions futures dans le repère de l'arène, une par pas, en gardant ce braquage.

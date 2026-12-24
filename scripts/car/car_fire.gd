@@ -15,6 +15,7 @@ func _ready() -> void:
 	(func() -> void: position = body.transform * body.engine_position).call_deferred()
 	_damage.caught_fire.connect(set_burning.bind(true))
 	_damage.repaired.connect(set_burning.bind(false))
+	_damage.extinguished.connect(set_burning.bind(false))
 	set_burning(false)
 
 

@@ -10,6 +10,8 @@ signal repaired
 ## La voiture n'a plus de solidité.
 signal wrecked
 signal caught_fire
+## Le feu s'éteint sans que tout soit réparé.
+signal extinguished
 
 enum Zone { FRONT, REAR, LEFT, RIGHT }
 
@@ -50,6 +52,20 @@ func _physics_process(delta: float) -> void:
 func health() -> float:
 	var total: float = levels[0] + levels[1] + levels[2] + levels[3]
 	return clampf(1.0 - total / WRECK_TOTAL, 0.0, 1.0)
+
+
+## Répare une partie des dégâts. `share` : part de la solidité totale rendue.
+func mend(share: float) -> void:
+	var total: float = levels[0] + levels[1] + levels[2] + levels[3]
+	if total <= share * WRECK_TOTAL:
+		repair()
+		return
+	var kept: float = 1.0 - share * WRECK_TOTAL / total
+	for zone: int in levels.size():
+		levels[zone] *= kept
+	if is_burning and health() > FIRE_HEALTH:
+		is_burning = false
+		extinguished.emit()
 
 
 func repair() -> void:
@@ -104,7 +120,7 @@ func receive(amount: float, direction: Vector3) -> void:
 
 ## `strain` : effet sur l'aspect, s'il dépasse celui des dégâts.
 func _apply(amount: float, direction: Vector3, strain: float = 0.0) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or _car.perks.is_shielded():
 		return
 	var was_wrecked: bool = health() <= 0.0
 	_absorb(amount, direction)

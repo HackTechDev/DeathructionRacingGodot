@@ -30,6 +30,10 @@ func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
 	_map.setup(arena, player, targets)
 
 
+func show_pickups(pickups: Array[Pickup]) -> void:
+	_map.pickups = pickups
+
+
 func show_record(text: String) -> void:
 	_record_label.text = text
 

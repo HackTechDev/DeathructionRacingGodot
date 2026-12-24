@@ -43,6 +43,7 @@ func watch(car: Car) -> void:
 	_blame_timers[car] = 0.0
 	car.damage.damaged.connect(_on_opponent_damaged.bind(car))
 	car.damage.wrecked.connect(_on_opponent_wrecked.bind(car))
+	car.shoved.connect(_on_opponent_shoved.bind(car))
 
 
 ## Appelé avant les voitures : leurs dégâts du tick utilisent la bonne intensité.
@@ -129,6 +130,12 @@ func _set_intensities() -> void:
 func _on_opponent_damaged(_amount: float, _direction: Vector3, car: Car) -> void:
 	if _has_touched(car) and not car.is_held:
 		_hits[car] += 1
+
+
+## Les dégâts d'une onde de choc ou d'une mine sont dus à son auteur.
+func _on_opponent_shoved(attacker: Car, car: Car) -> void:
+	if attacker == _player:
+		_blame_timers[car] = BLAME_DURATION
 
 
 func _on_opponent_wrecked(_car: Car) -> void:

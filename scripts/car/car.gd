@@ -20,6 +20,10 @@ signal scraped(distance: float, direction: Vector3)
 ## Une autre voiture lui tire dessus. `amount` : dégâts à venir.
 signal shot(attacker: Car, amount: float)
 
+## Une autre voiture la bouscule à distance : onde de choc, mine ou harpon. Les dégâts qui
+## suivent lui sont dus.
+signal shoved(attacker: Car)
+
 ## Groupe de toutes les voitures.
 const GROUP: StringName = &"cars"
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
@@ -75,6 +79,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var fire: CarFire = $CarFire
 @onready var boost: CarBoost = $CarBoost
 @onready var gun: CarGun = $CarGun
+@onready var perks: CarPerks = $CarPerks
 @onready var batch: CarBatch = $CarBatch
 @onready var _decals: CarDecals = $CarDecals
 

@@ -108,6 +108,7 @@ func _register(car: Car) -> void:
 	_wrecks[car] = 0
 	_since_hit[car] = INF
 	car.shot.connect(_on_shot.bind(car))
+	car.shoved.connect(func(attacker: Car) -> void: _on_shot(attacker, 0.0, car))
 
 
 func _on_shot(attacker: Car, _amount: float, victim: Car) -> void:

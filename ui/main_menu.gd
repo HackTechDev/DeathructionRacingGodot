@@ -41,7 +41,7 @@ static var _track_number: int = 0
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
 	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6,
-	&"LapsRow": 2, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
+	&"LapsRow": 2, &"PickupRow": 1, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 	&"TiresRow": 1, &"SkyRow": 1,
 }
 
@@ -90,12 +90,14 @@ func _ready() -> void:
 	if not _remembered.has(&"ArenaRow"):
 		_remembered[&"ArenaRow"] = _find_arena(DEFAULT_ARENA)
 	for row: OptionRow in _rows():
-		if row == _track_row:
+		if row == _track_row or row == _laps_row:
 			continue
 		row.selected = clampi(_remembered.get(row.name, 0), 0, row.options.size() - 1)
 		row.option_changed.connect(_on_option_changed.bind(row))
 	_track_row.option_changed.connect(_on_option_changed.bind(_track_row))
+	_laps_row.option_changed.connect(_on_option_changed.bind(_laps_row))
 	_fill_track_row()
+	_fill_laps_row()
 	_apply_mode_rules()
 	_number_box.max_value = TrackGenerator.MAX_NUMBER
 	_number_box.value_changed.connect(func(value: float) -> void:
@@ -150,10 +152,6 @@ func _fill_rows() -> void:
 	for car: CarSpecs in _cars:
 		car_names.append(car.display_name)
 	_car_row.options = car_names
-	var laps: PackedStringArray = []
-	for count: int in LAP_CHOICES:
-		laps.append(str(count))
-	_laps_row.options = laps
 	var opponents: PackedStringArray = []
 	for count: int in _drivers.size() + 1:
 		opponents.append(str(count) if count > 0 else "Aucun")
@@ -223,9 +221,10 @@ func _read_arenas() -> PackedStringArray:
 
 
 func _on_option_changed(index: int, row: OptionRow) -> void:
-	_remembered[_track_key() if row == _track_row else row.name] = index
+	_remembered[_key_of(row)] = index
 	if row == _mode_row:
 		_fill_track_row()
+		_fill_laps_row()
 	_apply_mode_rules()
 	if row == _track_row or row == _mode_row:
 		_show_track()
@@ -233,7 +232,7 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_car()
 	elif row == _sky_row:
 		_showcase.show_sky(_skies[index])
-	if row != _sky_row and row != _laps_row and row != _damage_row \
+	if row != _sky_row and (row != _laps_row or _is_arena()) and row != _damage_row \
 			and row != _tires_row:
 		_show_record()
 
@@ -249,8 +248,6 @@ func _apply_mode_rules() -> void:
 	_laps_row.locked_text = ""
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
-	elif _is_arena():
-		_laps_row.locked_text = "Aucun"
 	var has_own_damage: bool = mode == RaceConfig.Mode.DEATHRUCTION or _is_arena()
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
 	_tires_row.locked_text = "Inusables" if _is_arena() else ""
@@ -266,6 +263,25 @@ func _fill_track_row() -> void:
 	_track_row.options = _arena_names if _is_arena() else _track_names
 	_track_row.selected = clampi(
 			_remembered.get(_track_key(), 0), 0, _track_row.options.size() - 1)
+
+
+## La ligne des tours propose les bonus dans une arène.
+func _fill_laps_row() -> void:
+	_laps_row.title = "Bonus" if _is_arena() else "Tours"
+	var choices: PackedStringArray = ["Sans", "Avec"]
+	if not _is_arena():
+		choices.clear()
+		for count: int in LAP_CHOICES:
+			choices.append(str(count))
+	_laps_row.options = choices
+	_laps_row.selected = clampi(_remembered.get(_key_of(_laps_row), 0), 0, choices.size() - 1)
+
+
+## Nom sous lequel le choix d'une ligne est retenu.
+func _key_of(row: OptionRow) -> StringName:
+	if row == _track_row:
+		return _track_key()
+	return &"PickupRow" if row == _laps_row and _is_arena() else row.name
 
 
 func _track_key() -> StringName:
@@ -353,7 +369,10 @@ func _build_config() -> RaceConfig:
 	else:
 		config.track_scene = _tracks[_track_row.selected]
 	config.sky = _skies[_sky_row.selected]
-	config.lap_count = LAP_CHOICES[_laps_row.selected]
+	if _is_arena():
+		config.has_pickups = _laps_row.selected == 1
+	else:
+		config.lap_count = LAP_CHOICES[_laps_row.selected]
 	var model: CarSpecs = _cars[_car_row.selected]
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
 	config.player_livery = Settings.load_livery(RecordBook.id_of(model))

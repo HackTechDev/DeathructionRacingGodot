@@ -29,6 +29,8 @@ var _rules: ArenaRules
 var _cars: Array[Car] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
+## Vide sans bonus.
+var _pickups: PickupField
 var _outside_times: Dictionary[Car, float] = {}
 var _recorder: ReplayRecorder
 
@@ -54,6 +56,8 @@ func _ready() -> void:
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	_rules = config.create_arena_rules()
+	if config.has_pickups:
+		_add_pickups()
 	player_car = _add_car(0, config.player_name, config.livery_of_player(), config.player_car)
 	_take_control(player_car, _player)
 	for i: int in _rules.starting_opponents(config.opponents.size()):
@@ -63,6 +67,8 @@ func _ready() -> void:
 	_wreck_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.setup(arena, player_car, _opponents)
+	if _pickups:
+		_hud.show_pickups(_pickups.pickups)
 	_record = ArenaRecords.load_score(_record_section(), _record_key())
 	_hud.show_record(_rules.format_score(_record))
 	_connect_signals()
@@ -117,8 +123,19 @@ func _add_opponent() -> Car:
 	var pilot: ArenaPilot = _rules.create_pilot()
 	car.add_child(pilot)
 	pilot.setup(player_car, _cars, arena, profile)
+	if _pickups:
+		pilot.lures = _pickups.pickups
 	_take_control(car, pilot)
 	return car
+
+
+func _add_pickups() -> void:
+	_pickups = PickupField.new()
+	arena.add_child(_pickups)
+	_pickups.fill(arena)
+	_pickups.taken.connect(func(car: Car, text: String) -> void:
+		if car == player_car:
+			_hud.show_message(text))
 
 
 func _on_achievement(achievement: Achievement) -> void:
