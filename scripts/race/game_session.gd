@@ -1,0 +1,166 @@
+@abstract
+class_name GameSession
+extends Node3D
+## Ce que partagent une course et une partie en arène : écrans, ralenti, sorties de piste.
+
+enum Phase { COUNTDOWN, PLAYING, FINISHED }
+
+const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+## Temps laissé pour savourer la fin avant les résultats (s).
+const RESULTS_DELAY: float = 2.5
+## Une voiture passée par-dessus un mur est replacée après ce temps (s).
+const OUTSIDE_DELAY: float = 1.5
+
+## Partie choisie dans le menu. Remplace `config` si elle existe.
+static var next_config: RaceConfig
+
+@export var config: RaceConfig
+@export var car_scene: PackedScene
+
+var player_car: Car
+var phase: Phase = Phase.COUNTDOWN
+
+## Voitures encore en jeu.
+var _cars: Array[Car] = []
+var _recorder: ReplayRecorder
+## Vide si le temps ne change pas.
+var _forecast: Forecast
+var _outside_times: Dictionary[Car, float] = {}
+
+@onready var _player: PlayerController = $PlayerController
+@onready var _camera: ChaseCamera = $ChaseCamera
+@onready var _wreck_camera: WreckCamera = $WreckCamera
+@onready var _debug_overlay: DebugOverlay = $DebugOverlay
+@onready var _skid_marks: SkidMarks = $SkidMarks
+@onready var _countdown: Countdown = $Countdown
+@onready var _results: ResultsScreen = $ResultsScreen
+@onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _replay: ReplayPlayer = $Replay
+@onready var _ambience: Ambience = $Ambience
+@onready var _stats: StatsTracker = $StatsTracker
+
+
+@abstract func _game_hud() -> GameHud
+
+
+## Vrai si la voiture est passée de l'autre côté des murs.
+@abstract func _is_outside(car: Car) -> bool
+
+
+## Remet en jeu une voiture sortie.
+@abstract func _return_to_play(car: Car) -> void
+
+
+func _prepare() -> void:
+	Settings.prepare(get_tree())
+	if next_config:
+		config = next_config
+	($Environment as Daylight).apply(config.sky)
+
+
+func _create_car(driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
+	var car: Car = car_scene.instantiate()
+	car.driver_name = driver_name
+	car.livery = livery
+	car.body_color = livery.color
+	if specs:
+		car.specs = specs
+	add_child(car)
+	_cars.append(car)
+	return car
+
+
+func _start_recorder(player: Car) -> void:
+	_recorder = ReplayRecorder.new(player)
+	_recorder.watch_props(get_tree())
+
+
+## Branche une voiture sur les caméras, le ralenti et l'ambiance.
+func _observe(car: Car) -> void:
+	_wreck_camera.watch(car)
+	_recorder.watch(car)
+	_ambience.watch(car)
+
+
+func _follow_player() -> void:
+	_camera.follow(player_car)
+	_wreck_camera.follow(player_car)
+	_debug_overlay.car = player_car
+
+
+func _connect_signals() -> void:
+	_stats.unlocked.connect(_on_achievement)
+	_stats.drifted.connect(_game_hud().show_message)
+	_countdown.ticked.connect(_game_hud().show_countdown)
+	_countdown.finished.connect(_start)
+	_pause_menu.restart_requested.connect(_restart)
+	_pause_menu.menu_requested.connect(_open_menu)
+	_pause_menu.quit_requested.connect(get_tree().quit)
+	_results.restart_requested.connect(_restart)
+	_results.replay_requested.connect(_show_replay)
+	_results.menu_requested.connect(_open_menu)
+	_results.quit_requested.connect(get_tree().quit)
+
+
+## Libère les voitures à la fin du décompte.
+func _start() -> void:
+	phase = Phase.PLAYING
+	_ambience.start()
+	_stats.start(player_car)
+	for car: Car in _cars:
+		car.is_held = false
+	if _forecast:
+		_forecast.start()
+
+
+func _on_achievement(achievement: Achievement) -> void:
+	_game_hud().show_message("Succès !\n%s\nÀ l'atelier : %s" % [
+			achievement.title, achievement.reward.text()])
+
+
+func _catch_escapees(delta: float) -> void:
+	for car: Car in _cars:
+		var is_lost: bool = not car.is_held and not car.is_retired and _is_outside(car)
+		_outside_times[car] = _outside_times.get(car, 0.0) + delta if is_lost else 0.0
+		if _outside_times[car] > OUTSIDE_DELAY:
+			_outside_times[car] = 0.0
+			_return_to_play(car)
+
+
+## Vrai si aucune autre voiture n'est à moins de `clearance` (m).
+func _is_free(place: Vector3, except: Car, clearance: float) -> bool:
+	for car: Car in _cars:
+		if car != except and not car.is_retired \
+				and car.global_position.distance_to(place) < clearance:
+			return false
+	return true
+
+
+func _open_results() -> void:
+	_pause_menu.enabled = false
+	_ambience.stop()
+	_game_hud().hide()
+	_recorder.stop()
+	_results.open(not _recorder.highlights().is_empty())
+
+
+## Rejoue les meilleurs moments, puis revient aux résultats.
+func _show_replay() -> void:
+	_results.hide()
+	_wreck_camera.stop()
+	_skid_marks.hide()
+	if _replay.play(_recorder):
+		await _replay.finished
+	_skid_marks.show()
+	_camera.make_current()
+	_results.open(true)
+
+
+func _restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _open_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(config.return_scene if config.return_scene else MENU_SCENE)

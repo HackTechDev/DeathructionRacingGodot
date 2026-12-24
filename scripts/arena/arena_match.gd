@@ -1,62 +1,30 @@
 class_name ArenaMatch
-extends Node3D
+extends GameSession
 ## Partie en arène : installe les voitures, puis applique les règles du mode choisi.
 
-enum Phase { COUNTDOWN, PLAYING, FINISHED }
-
-const MENU_SCENE: String = "res://scenes/main_menu.tscn"
-const RESULTS_DELAY: float = 2.5
 ## Distance libre exigée autour d'une voiture qui revient (m).
 const RESPAWN_CLEARANCE: float = 8.0
 ## Emplacements comparés pour ce retour.
 const RESPAWN_CHOICES: int = 12
-## Une voiture passée par-dessus l'enceinte revient après ce temps (s).
-const OUTSIDE_DELAY: float = 1.5
 
-## Partie choisie dans le menu. Remplace `config` si elle existe.
-static var next_config: RaceConfig
-
-@export var config: RaceConfig
 ## Arène jouée si `config` n'en précise pas.
 @export var arena_scene: PackedScene
-@export var car_scene: PackedScene
 
 var arena: Arena
-var player_car: Car
-var phase: Phase = Phase.COUNTDOWN
 
 var _rules: ArenaRules
 var _profiles: Array[AIProfile] = []
-var _cars: Array[Car] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
 ## Vide sans bonus.
 var _pickups: PickupField
-var _outside_times: Dictionary[Car, float] = {}
-var _recorder: ReplayRecorder
-## Vide si le temps ne change pas.
-var _forecast: Forecast
 
-@onready var _player: PlayerController = $PlayerController
-@onready var _camera: ChaseCamera = $ChaseCamera
-@onready var _wreck_camera: WreckCamera = $WreckCamera
 @onready var _hud: ArenaHud = $ArenaHud
-@onready var _debug_overlay: DebugOverlay = $DebugOverlay
-@onready var _skid_marks: SkidMarks = $SkidMarks
-@onready var _countdown: Countdown = $Countdown
-@onready var _results: ResultsScreen = $ResultsScreen
-@onready var _pause_menu: PauseMenu = $PauseMenu
-@onready var _replay: ReplayPlayer = $Replay
-@onready var _ambience: Ambience = $Ambience
-@onready var _stats: StatsTracker = $StatsTracker
 
 
 func _ready() -> void:
-	Settings.prepare(get_tree())
-	if next_config:
-		config = next_config
+	_prepare()
 	Remains.reset(false)
-	($Environment as Daylight).apply(config.sky)
 	if config.arena_design:
 		arena = config.arena_design.build()
 	else:
@@ -78,9 +46,7 @@ func _ready() -> void:
 	for i: int in _rules.starting_opponents(_profiles.size()):
 		_add_opponent()
 	_rules.setup(player_car, _opponents)
-	_camera.follow(player_car)
-	_wreck_camera.follow(player_car)
-	_debug_overlay.car = player_car
+	_follow_player()
 	_hud.setup(arena, player_car, _opponents)
 	_hud.show_ball(_rules.ball())
 	if _pickups:
@@ -106,33 +72,18 @@ func _physics_process(delta: float) -> void:
 
 
 func _connect_signals() -> void:
-	_stats.unlocked.connect(_on_achievement)
-	_stats.drifted.connect(_hud.show_message)
-	_countdown.ticked.connect(_hud.show_countdown)
-	_countdown.finished.connect(_start)
+	super()
 	_rules.announced.connect(_hud.show_message)
 	_rules.finished.connect(_finish)
 	_rules.respawn_needed.connect(_bring_back)
 	_rules.opponent_needed.connect(_on_opponent_needed)
-	_pause_menu.restart_requested.connect(_restart)
-	_pause_menu.menu_requested.connect(_open_menu)
-	_pause_menu.quit_requested.connect(get_tree().quit)
-	_results.restart_requested.connect(_restart)
-	_results.replay_requested.connect(_show_replay)
-	_results.menu_requested.connect(_open_menu)
-	_results.quit_requested.connect(get_tree().quit)
 
 
 func _start() -> void:
-	phase = Phase.PLAYING
 	if _forecast:
 		_forecast.announced.connect(_hud.show_message)
-		_forecast.start()
-	_ambience.start()
-	_stats.start(player_car)
+	super()
 	_hud.show_countdown(0, _rules.start_text())
-	for car: Car in _cars:
-		car.is_held = false
 
 
 ## Fait entrer l'adversaire suivant de la liste.
@@ -162,11 +113,6 @@ func _add_pickups() -> void:
 			_hud.show_message(text))
 
 
-func _on_achievement(achievement: Achievement) -> void:
-	_hud.show_message("Succès !\n%s\nÀ l'atelier : %s" % [
-			achievement.title, achievement.reward.text()])
-
-
 func _on_opponent_needed() -> void:
 	if _opponents.size() == _profiles.size():
 		return
@@ -177,20 +123,10 @@ func _on_opponent_needed() -> void:
 
 
 func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
-	var car: Car = car_scene.instantiate()
-	car.driver_name = driver_name
-	car.livery = livery
-	car.body_color = livery.color
-	if specs:
-		car.specs = specs
-	add_child(car)
-	_cars.append(car)
+	var car: Car = _create_car(driver_name, livery, specs)
 	if not _recorder:
-		_recorder = ReplayRecorder.new(car)
-		_recorder.watch_props(get_tree())
-	_recorder.watch(car)
-	_ambience.watch(car)
-	_wreck_camera.watch(car)
+		_start_recorder(car)
+	_observe(car)
 	car.place_at(arena.spawn_transform(slot, _profiles.size() + 1))
 	car.is_held = true
 	return car
@@ -220,11 +156,7 @@ func _finish(title: String, counts: bool) -> void:
 	_results.add_note(_stats.drift_text())
 	_stats.finish(_rules.is_victory())
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
-	_pause_menu.enabled = false
-	_ambience.stop()
-	_hud.hide()
-	_recorder.stop()
-	_results.open(not _recorder.highlights().is_empty())
+	_open_results()
 
 
 func _record_section() -> String:
@@ -242,27 +174,10 @@ func _bring_back(car: Car) -> void:
 	for i: int in RESPAWN_CHOICES:
 		var place: Transform3D = arena.spawn_transform(i, RESPAWN_CHOICES)
 		var distance: float = place.origin.distance_to(player_car.global_position)
-		if distance > best_distance and _is_free(place.origin, car):
+		if distance > best_distance and _is_free(place.origin, car, RESPAWN_CLEARANCE):
 			best = place
 			best_distance = distance
 	car.place_at(best)
-
-
-func _catch_escapees(delta: float) -> void:
-	for car: Car in _cars:
-		var is_outside: bool = not car.is_held \
-				and arena.wall_margin(arena.to_local(car.global_position)) < 0.0
-		_outside_times[car] = _outside_times.get(car, 0.0) + delta if is_outside else 0.0
-		if _outside_times[car] > OUTSIDE_DELAY:
-			_outside_times[car] = 0.0
-			_bring_back(car)
-
-
-func _is_free(place: Vector3, except: Car) -> bool:
-	for car: Car in _cars:
-		if car != except and car.global_position.distance_to(place) < RESPAWN_CLEARANCE:
-			return false
-	return true
 
 
 ## Redresse la voiture sur place, en gardant son cap.
@@ -275,23 +190,13 @@ func _set_upright(car: Car) -> void:
 	car.place_at(Transform3D(Basis(Vector3.UP, atan2(forward.x, forward.z)), ground))
 
 
-## Rejoue les meilleurs moments, puis revient aux résultats.
-func _show_replay() -> void:
-	_results.hide()
-	_wreck_camera.stop()
-	_skid_marks.hide()
-	if _replay.play(_recorder):
-		await _replay.finished
-	_skid_marks.show()
-	_camera.make_current()
-	_results.open(true)
+func _is_outside(car: Car) -> bool:
+	return arena.wall_margin(arena.to_local(car.global_position)) < 0.0
 
 
-func _restart() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+func _return_to_play(car: Car) -> void:
+	_bring_back(car)
 
 
-func _open_menu() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file(config.return_scene if config.return_scene else MENU_SCENE)
+func _game_hud() -> GameHud:
+	return _hud

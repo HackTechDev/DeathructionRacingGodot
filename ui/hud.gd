@@ -1,11 +1,8 @@
 class_name Hud
-extends CanvasLayer
+extends GameHud
 ## Affichage de course du joueur.
 
 const MESSAGE_DURATION: float = 3.5
-## Rappel des touches : pendant le décompte et les premiers mètres.
-const HELP_DURATION: float = 7.0
-const COUNTDOWN_DURATION: float = 1.0
 ## Usure à partir de laquelle le joueur est prévenu.
 const WEAR_WARNING: float = 0.7
 const THREAT_COLOR: Color = Color(1.0, 0.35, 0.3)
@@ -13,8 +10,6 @@ const THREAT_COLOR: Color = Color(1.0, 0.35, 0.3)
 var _tracker: LapTracker
 ## Voiture dont le tour est affiché.
 var _paced: LapTracker
-var _message_timer: float = 0.0
-var _countdown_timer: float = 0.0
 var _pit_time: float = 0.0
 var _is_wear_announced: bool = false
 
@@ -27,18 +22,19 @@ var _is_wear_announced: bool = false
 @onready var _dashboard: Dashboard = %Dashboard
 @onready var _wrong_way: Control = %WrongWay
 @onready var _standings: StandingsPanel = %Standings
-@onready var _countdown: Label = %Countdown
 @onready var _minimap: Minimap = %Minimap
 @onready var _record_panel: RecordPanel = %RecordPanel
 @onready var _pit_order: Label = %PitOrder
 @onready var _yellow_flag: Control = %YellowFlag
-@onready var _message: Label = %Message
+
+
+func _init() -> void:
+	_message_duration = MESSAGE_DURATION
 
 
 func _ready() -> void:
+	super()
 	_wrong_way.hide()
-	_message.hide()
-	_countdown.hide()
 	_yellow_flag.hide()
 	(_pit_order.get_parent() as Control).hide()
 
@@ -64,26 +60,6 @@ func set_standings(ranked: Array[LapTracker], mode: RaceMode) -> void:
 
 func show_record(record: LapRecording, delta: float) -> void:
 	_record_panel.show_record(record, delta)
-
-
-## Affiche un chiffre du décompte, ou le signal de départ à 0.
-func show_countdown(seconds_left: int) -> void:
-	_countdown.text = str(seconds_left) if seconds_left > 0 else "Partez !"
-	_countdown.show()
-	_countdown_timer = COUNTDOWN_DURATION
-
-
-## Touches de l'équipement, si la voiture en a un.
-func show_gear_help(car: Car) -> void:
-	var text: String = GearIndicator.help_text(car)
-	if text:
-		show_message(text, HELP_DURATION)
-
-
-func show_message(text: String, duration: float = MESSAGE_DURATION) -> void:
-	_message.text = text
-	_message.show()
-	_message_timer = duration
 
 
 ## Temps restant avant de repartir des stands, 0 = pas à l'arrêt.
@@ -113,12 +89,7 @@ func _process(delta: float) -> void:
 	_wrong_way.visible = _tracker.is_wrong_way and Time.get_ticks_msec() % 800 < 550
 	if _pit_time > 0.0:
 		show_message("Stands : %.1f s" % _pit_time)
-	_message_timer -= delta
-	if _message_timer <= 0.0:
-		_message.hide()
-	_countdown_timer -= delta
-	if _countdown_timer <= 0.0:
-		_countdown.hide()
+	_update_timers(delta)
 
 
 func _warn_about_tires() -> void:

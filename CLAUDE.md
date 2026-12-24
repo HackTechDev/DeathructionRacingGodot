@@ -33,7 +33,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - `RaceConfig` décrit une partie. Le menu la donne à `Race.next_config` ou à `ArenaMatch.next_config`, puis change de scène.
 - `scripts/race/race.gd` déroule les modes sur circuit, avec les règles d'un `RaceMode` (`scripts/race/modes/`).
 - `scripts/arena/arena_match.gd` déroule les modes en arène, avec les règles d'un `ArenaRules` (`scripts/arena/rules/`).
-- Ces deux scripts ont du code semblable (ralenti, replacement, sorties de piste, résultats) : une correction dans l'un vaut souvent pour l'autre.
+- Ces deux scripts héritent de `GameSession` (`scripts/race/game_session.gd`) : écrans, ralenti, sorties de piste. Leurs affichages héritent de `GameHud`. Le code commun va dans ces bases.
 - `Car` est la même pour le joueur et l'IA ; seul son `CarController` change (`scripts/controllers/`).
 - `LapTracker` suit tours, temps et pénalités ; `Standings` en tire le classement.
 - `Catalog` alimente le menu à partir des dossiers de `resources/` et de `scenes/`.

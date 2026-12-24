@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -24,10 +24,14 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/arena/arena_match.tscn" if config.is_arena()
 			else "res://scenes/race.tscn")
 	await create_timer(RAIN_TIME if variant == "pluie" else PLAY_TIME).timeout
+	if variant == "sortie":
+		await _throw_out(current_scene as GameSession)
 	if config.is_arena():
 		await _finish_arena(current_scene as ArenaMatch)
 	else:
 		await _finish_race(current_scene as Race, variant)
+	if variant == "sortie":
+		await _watch_replay(current_scene as GameSession)
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT mode %s %s, %d échecs" % [arguments[0], variant, _failures.size()])
@@ -72,13 +76,35 @@ func _drawn_arena() -> ArenaDesign:
 	return design
 
 
+## Une voiture jetée par-dessus les murs doit revenir en jeu toute seule.
+func _throw_out(session: GameSession) -> void:
+	var car: Car = session._cars[-1]
+	car.place_at(car.global_transform.translated(Vector3(2000.0, 0.0, 0.0)))
+	await physics_frame
+	_check(session._is_outside(car), "sortie non détectée")
+	await create_timer(GameSession.OUTSIDE_DELAY + 0.5).timeout
+	_check(not session._is_outside(car), "voiture jamais replacée")
+
+
+## Le ralenti doit cacher les résultats, puis y revenir.
+func _watch_replay(session: GameSession) -> void:
+	var has_moments: bool = not session._recorder.highlights().is_empty()
+	session._results.replay_requested.emit()
+	_check(session._results.visible != has_moments, "ralenti non lancé")
+	if has_moments:
+		session._replay.stop()
+		await process_frame
+	_check(session._results.visible, "résultats perdus après le ralenti")
+	print("INFO  ralenti joué : %s" % has_moments)
+
+
 func _finish_race(race: Race, variant: String) -> void:
 	_check(race.phase != Race.Phase.COUNTDOWN, "course jamais partie")
 	_check(_has_moved(race), "personne n'avance")
 	if variant == "piege":
 		await _provoke_spills(race)
 	_check_variant(race, variant)
-	if race.phase == Race.Phase.RACING:
+	if race.phase == Race.Phase.PLAYING:
 		match variant:
 			"arrestation":
 				race.player_car.damage.wrecked.emit()
