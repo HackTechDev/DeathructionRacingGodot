@@ -245,7 +245,7 @@ Différences avec la version Linux :
 GODOT=/chemin/vers/godot tools/build_website.sh
 ```
 
-Le script refait les deux exports et les copie dans le site du jeu, cherché dans `../DeathructionRacing_website` ou dans la variable `DEATHRUCTION_WEBSITE`. Il met aussi à jour les tailles affichées et l'empreinte de l'archive. `--no-export` reprend les exports existants, et `--serve` ouvre le site en local. Rien n'est mis en ligne.
+Le script refait les exports web, Linux et Windows et les copie dans le site du jeu, cherché dans `../DeathructionRacing_website` ou dans la variable `DEATHRUCTION_WEBSITE`. Il met aussi à jour les tailles affichées et les empreintes des archives. `--no-export` reprend les exports existants, et `--serve` ouvre le site en local. Rien n'est mis en ligne.
 
 ## Organisation
 
