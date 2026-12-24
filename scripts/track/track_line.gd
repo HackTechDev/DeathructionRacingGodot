@@ -6,6 +6,12 @@ extends RefCounted
 
 ## Demi-longueur sur laquelle la courbure est moyennée (m).
 const CURVATURE_WINDOW: float = 4.0
+## Demi-longueur sur laquelle la bosse est mesurée, et sur laquelle le dévers s'installe (m).
+const CREST_WINDOW: float = 7.0
+const BANK_WINDOW: float = 16.0
+## Dévers par unité de courbure, et dévers maximal (radians).
+const BANK_GAIN: float = 6.0
+const MAX_BANK: float = 0.14
 ## Déplacement maximal suivi par la recherche locale (m).
 const MAX_LOCAL_SEARCH: float = 4.0
 
@@ -18,10 +24,15 @@ var tangents: PackedVector3Array = []
 ## Courbure signée (1/m) : positive quand la piste tourne à gauche.
 var curvatures: PackedFloat32Array = []
 
+## Courbure verticale (1/m) : positive au sommet d'une bosse, nulle à plat.
+var crests: PackedFloat32Array = []
+## Dévers (radians) : relève l'extérieur des virages. Positif quand la gauche est plus basse.
+var banks: PackedFloat32Array = []
+
 var _curve: Curve3D
 
 
-func _init(curve: Curve3D, target_spacing: float) -> void:
+func _init(curve: Curve3D, target_spacing: float, has_relief: bool = false) -> void:
 	_curve = curve
 	length = curve.get_baked_length()
 	count = maxi(roundi(length / target_spacing / 2.0) * 2, 4)
@@ -31,6 +42,12 @@ func _init(curve: Curve3D, target_spacing: float) -> void:
 		tangents.append(direction_at(i * spacing))
 	for i: int in count:
 		curvatures.append(_measure_curvature(i * spacing))
+	crests.resize(count)
+	banks.resize(count)
+	if has_relief:
+		for i: int in count:
+			crests[i] = _measure_crest(i * spacing)
+			banks[i] = _measure_bank(i)
 
 
 func position_at(offset: float) -> Vector3:
@@ -39,6 +56,19 @@ func position_at(offset: float) -> Vector3:
 
 func direction_at(offset: float) -> Vector3:
 	return (position_at(offset + 0.5) - position_at(offset - 0.5)).normalized()
+
+
+## Vecteur vers la gauche de la piste, incliné par le dévers.
+func side_at(offset: float) -> Vector3:
+	var index: float = fposmod(offset, length) / spacing
+	var first: int = int(index) % count
+	var bank: float = lerpf(banks[first], banks[(first + 1) % count], index - floorf(index))
+	return left_at(offset) * cos(bank) + Vector3.DOWN * sin(bank)
+
+
+## Point de la chaussée ou de ses abords, à cet écart du milieu.
+func point_beside(offset: float, side: float) -> Vector3:
+	return position_at(offset) + side_at(offset) * side
 
 
 func curvature_at(offset: float) -> float:
@@ -84,4 +114,21 @@ func max_curvature_around(index: int, radius: float) -> float:
 func _measure_curvature(offset: float) -> float:
 	var before: Vector3 = direction_at(offset - CURVATURE_WINDOW)
 	var after: Vector3 = direction_at(offset + CURVATURE_WINDOW)
+	# Vue de dessus : une bosse n'est pas un virage.
+	before.y = 0.0
+	after.y = 0.0
 	return before.signed_angle_to(after, Vector3.UP) / (2.0 * CURVATURE_WINDOW)
+
+
+func _measure_crest(offset: float) -> float:
+	var before: Vector3 = direction_at(offset - CREST_WINDOW)
+	var after: Vector3 = direction_at(offset + CREST_WINDOW)
+	return (asin(before.y) - asin(after.y)) / (2.0 * CREST_WINDOW)
+
+
+func _measure_bank(index: int) -> float:
+	var reach: int = ceili(BANK_WINDOW / spacing)
+	var total: float = 0.0
+	for i: int in range(index - reach, index + reach + 1):
+		total += curvatures[posmod(i, count)]
+	return clampf(total / (reach * 2 + 1) * BANK_GAIN, -MAX_BANK, MAX_BANK)

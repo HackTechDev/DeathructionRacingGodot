@@ -5,10 +5,14 @@ extends Node3D
 ##
 ## Pour l'éditer : sélectionner `Centerline` et déplacer, ajouter ou supprimer des points
 ## dans la vue 3D. Le premier point est la ligne de départ. Le circuit se reconstruit
-## tout seul, et la courbe reste fermée et à plat. Les boutons de l'inspecteur de ce nœud
+## tout seul, et la courbe reste fermée. Elle reste à plat aussi, sauf si `has_relief` est
+## coché : les points peuvent alors monter, jamais sous y = 0. Les boutons de l'inspecteur de ce nœud
 ## et ses avertissements aident à obtenir un tracé correct.
 
 const GRASS_MARGIN: float = 250.0
+const WALL_THICKNESS: float = 0.4
+## Largeur du talus par mètre de hauteur.
+const EMBANKMENT_SLOPE: float = 1.3
 ## Hauteurs (m) : la route dépasse de peu l'herbe, sans marche sensible pour les roues.
 const ROAD_HEIGHT: float = 0.03
 const CURB_HEIGHT: float = 0.055
@@ -28,6 +32,9 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export_range(0.5, 10.0, 0.5, "suffix:m") var segment_length: float = 2.0: set = _set_segment_length
 ## Rayon sous lequel les bordures deviennent rouges et blanches.
 @export_range(20.0, 500.0, 5.0, "suffix:m") var curb_radius: float = 150.0: set = _set_curb_radius
+
+## Côtes et virages relevés. Sinon, l'éditeur ramène tous les points à y = 0.
+@export var has_relief: bool = false: set = _set_has_relief
 
 ## Couleur du terrain autour de la piste.
 @export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
@@ -59,6 +66,7 @@ var _problems: PackedStringArray = []
 @onready var _curbs: SurfaceBody = $Curbs
 @onready var _walls: StaticBody3D = $Walls
 @onready var _grass: SurfaceBody = $Grass
+@onready var _slopes: SurfaceBody = $Slopes
 @onready var _gantry: Node3D = $Gantry
 @onready var _scenery: TrackScenery = $Scenery
 @onready var _props: TrackProps = $Props
@@ -91,13 +99,17 @@ func rebuild() -> void:
 		update_configuration_warnings()
 		return
 	if Engine.is_editor_hint():
-		TrackTools.flatten(curve)
-	line = TrackLine.new(_centerline.curve, segment_length)
+		if has_relief:
+			curve.closed = true
+		else:
+			TrackTools.flatten(curve)
+	line = TrackLine.new(_centerline.curve, segment_length, has_relief)
 	var half: float = road_width * 0.5
 	_build_road(half)
 	_build_curbs(half)
 	_build_walls(wall_distance())
 	pit_lane.build(line, pit_start, pit_length, half + curb_width, wall_distance())
+	_build_slopes()
 	_fit_grass()
 	_place_gantry(wall_distance() + 1.0)
 	_scenery.build(line, wall_distance() + 0.4, pit_lane)
@@ -111,9 +123,10 @@ func rebuild() -> void:
 ## Emplacement au sol, face à la piste. `side` : écart vers la gauche (m).
 func ground_transform(offset: float, side: float = 0.0) -> Transform3D:
 	var forward: Vector3 = line.direction_at(offset)
-	var left: Vector3 = Vector3.UP.cross(forward).normalized()
+	var left: Vector3 = line.side_at(offset)
+	var up: Vector3 = forward.cross(left).normalized()
 	var ground: Vector3 = line.position_at(offset) + left * side + Vector3.UP * ROAD_HEIGHT
-	return global_transform * Transform3D(Basis(left, Vector3.UP, forward), ground)
+	return global_transform * Transform3D(Basis(up.cross(forward), up, forward), ground)
 
 
 ## Place sur la grille : 0 = pole position. Les places alternent gauche et droite.
@@ -195,8 +208,8 @@ func _build_curbs(half: float) -> void:
 
 func _build_walls(inner: float) -> void:
 	var left: PackedVector2Array = [
-		Vector2(inner + 0.4, 0.0),
-		Vector2(inner + 0.4, wall_height),
+		Vector2(inner + WALL_THICKNESS, 0.0),
+		Vector2(inner + WALL_THICKNESS, wall_height),
 		Vector2(inner, wall_height),
 		Vector2(inner, 0.0),
 	]
@@ -211,6 +224,34 @@ func _set_meshes(body: StaticBody3D, meshes: Array[ArrayMesh]) -> void:
 	for i: int in meshes.size():
 		(body.get_node("Mesh%d" % i) as MeshInstance3D).mesh = meshes[i]
 		(body.get_node("Shape%d" % i) as CollisionShape3D).shape = meshes[i].create_trimesh_shape()
+
+
+## Avec du relief, l'herbe entre la bordure et le mur suit la piste, et un talus la relie
+## au terrain. Ces nœuds ne sont pas enregistrés dans la scène.
+func _build_slopes() -> void:
+	for child: Node in _slopes.get_children():
+		child.free()
+	if not has_relief:
+		return
+	var inner: float = road_width * 0.5 + curb_width
+	for side: float in [1.0, -1.0] as Array[float]:
+		var profile: PackedVector2Array = [Vector2(wall_distance(), 0.0), Vector2(inner, 0.0)]
+		if side < 0.0:
+			profile = TrackStrip.mirrored(profile)
+		var runoff: ArrayMesh = TrackStrip.build(line, profile, _plain_color)
+		_add_slope(runoff)
+		var shape: CollisionShape3D = CollisionShape3D.new()
+		shape.shape = runoff.create_trimesh_shape()
+		_slopes.add_child(shape)
+		_add_slope(TrackStrip.build_embankment(
+				line, side * (wall_distance() + WALL_THICKNESS), EMBANKMENT_SLOPE, Color.WHITE))
+
+
+func _add_slope(mesh: ArrayMesh) -> void:
+	var part: MeshInstance3D = MeshInstance3D.new()
+	part.mesh = mesh
+	part.material_override = (_grass.get_node("Mesh0") as MeshInstance3D).material_override
+	_slopes.add_child(part)
 
 
 func _fit_grass() -> void:
@@ -264,6 +305,8 @@ func _clear_generated() -> void:
 			elif child is CollisionShape3D:
 				(child as CollisionShape3D).shape = null
 	pit_lane.clear()
+	for child: Node in _slopes.get_children():
+		child.free()
 	($Grass/Shape0 as Node3D).position = Vector3.ZERO
 	_grass.position = Vector3.ZERO
 	_gantry.transform = Transform3D.IDENTITY
@@ -341,6 +384,11 @@ func _set_pit_start(value: float) -> void:
 
 func _set_pit_length(value: float) -> void:
 	pit_length = value
+	_queue_rebuild()
+
+
+func _set_has_relief(value: bool) -> void:
+	has_relief = value
 	_queue_rebuild()
 
 

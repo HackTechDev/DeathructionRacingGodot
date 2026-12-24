@@ -12,6 +12,8 @@ enum Landscape { COUNTRYSIDE, DESERT }
 const WALL_GAP: float = 2.0
 ## Pas des mesures de distance à la piste (m).
 const CLEARANCE_STEP: float = 6.0
+## Les tribunes restent en bas des côtes (m).
+const MAX_STAND_HEIGHT: float = 0.2
 const STAND_RANGE: Vector2 = Vector2(-66.0, 90.0)
 const TREE_REACH: float = 85.0
 const BUILDING_DISTANCES: Vector2 = Vector2(60.0, 190.0)
@@ -83,7 +85,7 @@ func _add_stands(stand: Mesh, spectator: Mesh, from: float, to: float) -> void:
 		var offset: float = from + (i + 0.5) * SceneryKit.STAND_WIDTH
 		for side: float in [1.0, -1.0] as Array[float]:
 			var place: Transform3D = _beside(offset, side, _wall + WALL_GAP)
-			if _is_straight(offset) and _is_clear(place * Vector3(0.0, 0.0, -4.0), 6.5):
+			if _is_straight(offset) and place.origin.y < MAX_STAND_HEIGHT and _is_clear(place * Vector3(0.0, 0.0, -4.0), 6.5):
 				_place_stand(stand, spectator, place, ROOF_COLORS[i % ROOF_COLORS.size()])
 				break
 
@@ -176,7 +178,10 @@ func _random_side() -> float:
 ## Emplacement au bord de la piste, +Z vers elle. `side` : 1 = gauche, -1 = droite.
 func _beside(offset: float, side: float, distance: float) -> Transform3D:
 	var outward: Vector3 = _line.left_at(offset) * side
-	return Transform3D(_facing(-outward), _line.position_at(offset) + outward * distance)
+	var place: Vector3 = _line.position_at(offset) + outward * distance
+	# Au bord d'une côte, le talus redescend jusqu'au terrain.
+	place.y = maxf(place.y - maxf(distance - _wall, 0.0) / Track.EMBANKMENT_SLOPE, 0.0)
+	return Transform3D(_facing(-outward), place)
 
 
 func _facing(direction: Vector3) -> Basis:

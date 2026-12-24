@@ -176,6 +176,10 @@ material_override = SubResource("grass")
 
 [node name="Shape0" type="CollisionShape3D" parent="Grass"]
 
+[node name="Slopes" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("5")
+
 [node name="Gantry" type="Node3D" parent="."]
 
 [node name="PostLeft" type="MeshInstance3D" parent="Gantry"]

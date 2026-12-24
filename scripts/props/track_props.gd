@@ -51,7 +51,7 @@ func _add(line: TrackLine, scene: PackedScene, offset: float, side: float) -> vo
 	var prop: Breakable = scene.instantiate()
 	prop.transform = Transform3D(
 			Basis(Vector3.UP.cross(back).normalized(), Vector3.UP, back),
-			line.position_at(offset) + line.left_at(offset) * side)
+			line.point_beside(offset, side))
 	add_child(prop)
 
 

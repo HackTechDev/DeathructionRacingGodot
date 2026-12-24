@@ -56,9 +56,9 @@ func setup(
 			track.line, _limit, profile.line_amplitude, profile.line_offset)
 	var specs: CarSpecs = tracker.car.specs
 	_line_speeds = SpeedProfile.new(
-			_racing_line.curvatures, track.line.spacing, specs, profile)
+			_racing_line.curvatures, track.line.spacing, specs, profile, track.line.crests)
 	_center_speeds = SpeedProfile.new(
-			track.line.curvatures, track.line.spacing, specs, profile)
+			track.line.curvatures, track.line.spacing, specs, profile, track.line.crests)
 
 
 ## Le pilote cherche désormais le contact.

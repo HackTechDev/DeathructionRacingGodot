@@ -2,6 +2,8 @@ class_name SpeedProfile
 extends RefCounted
 ## Vitesse maximale en chaque point : adhérence en virage, puis distance de freinage.
 
+## Part du poids qu'une bosse peut soulager.
+const CREST_USAGE: float = 0.7
 const TOP_SPEED: float = 100.0
 
 var _speeds: PackedFloat32Array = []
@@ -11,14 +13,19 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 ## Courbures (1/m) régulièrement espacées de `spacing` mètres sur la boucle.
 func _init(
-		curvatures: PackedFloat32Array, spacing: float, specs: CarSpecs, profile: AIProfile
+		curvatures: PackedFloat32Array, spacing: float, specs: CarSpecs, profile: AIProfile,
+		crests: PackedFloat32Array = []
 ) -> void:
 	_spacing = spacing
 	# En virage, l'essieu le moins adhérent fixe la limite.
 	var grip: float = minf(specs.front_grip, specs.rear_grip) * CarWheel.weather_grip()
 	var downforce: float = specs.downforce_coefficient / specs.mass
-	for curvature: float in curvatures:
-		_speeds.append(_corner_speed(absf(curvature), grip * profile.cornering_usage, downforce))
+	for i: int in curvatures.size():
+		_speeds.append(_corner_speed(
+				absf(curvatures[i]), grip * profile.cornering_usage, downforce))
+		if not crests.is_empty() and crests[i] > 0.0:
+			# Au sommet d'une bosse, la voiture ne doit pas décoller.
+			_speeds[i] = minf(_speeds[i], sqrt(CREST_USAGE * _gravity / crests[i]))
 	# À rebours, deux tours pour que le freinage traverse la ligne de départ.
 	var deceleration: float = grip * profile.braking_usage * _gravity
 	var count: int = _speeds.size()

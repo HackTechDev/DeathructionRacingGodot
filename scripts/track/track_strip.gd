@@ -61,4 +61,29 @@ static func _point(line: TrackLine, index: int, point: Vector2) -> Vector3:
 	if toward_center > 0.0:
 		lateral = signf(lateral) * minf(absf(lateral), MAX_RADIUS_SHARE / toward_center)
 	var left: Vector3 = Vector3.UP.cross(line.tangents[i]).normalized()
+	if line.banks[i] != 0.0:
+		left = left * cos(line.banks[i]) + Vector3.DOWN * sin(line.banks[i])
 	return line.positions[i] + left * lateral + Vector3.UP * point.y
+
+
+## Talus du bord `edge` (m, signé) jusqu'au terrain, à y = 0. `slope` : largeur par mètre.
+static func build_embankment(line: TrackLine, edge: float, slope: float, color: Color) -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_color(color)
+	for i: int in line.count:
+		var tops: Array[Vector3] = [_point(line, i, Vector2(edge, 0.0)), _point(line, i + 1, Vector2(edge, 0.0))]
+		if tops[0].y < 0.05 and tops[1].y < 0.05:
+			continue
+		var feet: Array[Vector3] = []
+		for k: int in 2:
+			var left: Vector3 = Vector3.UP.cross(line.tangents[posmod(i + k, line.count)]).normalized()
+			feet.append(tops[k] + left * signf(edge) * maxf(tops[k].y, 0.0) * slope)
+			feet[k].y = -0.05
+		var corners: Array[Vector3] = [tops[0], tops[1], feet[0], feet[0], tops[1], feet[1]]
+		if edge < 0.0:
+			corners = [tops[0], feet[0], tops[1], tops[1], feet[0], feet[1]]
+		tool.set_normal((corners[2] - corners[0]).cross(corners[1] - corners[0]).normalized())
+		for corner: Vector3 in corners:
+			_add_vertex(tool, corner, corner.x, corner.z)
+	return tool.commit()

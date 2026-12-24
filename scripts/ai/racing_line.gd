@@ -69,7 +69,12 @@ func _measure_curvature(index: int) -> float:
 	var here: Vector3 = _point(index)
 	var after: Vector3 = _point(index + CURVATURE_REACH)
 	var arc: float = (before.distance_to(here) + here.distance_to(after)) * 0.5
-	return (here - before).signed_angle_to(after - here, Vector3.UP) / arc
+	var arriving: Vector3 = here - before
+	var leaving: Vector3 = after - here
+	# Vue de dessus : une bosse n'est pas un virage.
+	arriving.y = 0.0
+	leaving.y = 0.0
+	return arriving.signed_angle_to(leaving, Vector3.UP) / arc
 
 
 func _point(index: int) -> Vector3:
