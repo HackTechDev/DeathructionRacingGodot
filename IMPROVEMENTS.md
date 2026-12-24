@@ -16,7 +16,7 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 ## Confort et diffusion
 
 - [ ] **14. Manette** : conduite et menus n'ont pas encore été testés avec du matériel réel.
-- [ ] **34. Version téléchargeable** (effort faible) : exécutables Linux et Windows, publiés sur GitHub. Les exports Linux et web sont prêts (`tools/`) ; restent Windows et la publication.
+- [ ] **34. Version téléchargeable** (effort faible) : exécutables Linux et Windows, publiés sur GitHub. Les exports Linux, Windows et web sont prêts (`tools/`) ; restent un essai sous Windows et la publication.
 - [ ] **65. Accessibilité** (effort faible) : palettes pour daltoniens, taille du texte, conduite assistée et réglage des secousses de caméra.
 - [ ] **66. Vibrations et sensations** (effort faible) : retour de force de la manette et légère secousse de caméra dans les chocs.
 - [ ] **79. Traduction anglaise** (effort moyen) : les textes sont écrits en français dans le code ; il faut d'abord les en extraire.

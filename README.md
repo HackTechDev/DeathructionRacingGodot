@@ -215,6 +215,14 @@ GODOT=/chemin/vers/godot tools/export_linux.sh
 
 Le script crée dans `export/linux/` un exécutable autonome et une archive à partager, après avoir vérifié que le jeu démarre.
 
+### Windows
+
+```sh
+GODOT=/chemin/vers/godot tools/export_windows.sh
+```
+
+L'export se fait depuis Linux, sans Wine ; il faut la commande `zip`. Le script crée dans `export/windows/` un `.exe` autonome et une archive à partager. Il vérifie que le contenu du jeu démarre, mais l'exécutable lui-même reste à essayer sous Windows. Comme il n'est pas signé, Windows peut afficher un avertissement au premier lancement : « Informations complémentaires », puis « Exécuter quand même ».
+
 ### Web
 
 ```sh

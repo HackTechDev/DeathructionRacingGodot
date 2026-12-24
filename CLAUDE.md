@@ -16,6 +16,7 @@ Jeu de course 3D en GDScript typé, Godot 4.7 (version standard, sans .NET), phy
 "$GODOT" --headless --path . res://scenes/race.tscn --fixed-fps 60 --quit-after 1500  # charger une scène
 tools/test.sh                          # tests ; --quick ou un motif pour en lancer une partie
 tools/export_linux.sh                  # export Linux
+tools/export_windows.sh                # export Windows, depuis Linux
 tools/export_web.sh                    # export web
 tools/build_website.sh                 # exports, puis copie dans ../DeathructionRacing_website
 ```
