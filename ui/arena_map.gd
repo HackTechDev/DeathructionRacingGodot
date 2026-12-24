@@ -3,6 +3,7 @@ extends TrackOutline
 ## Plan de l'arène vu du dessus, avec les obstacles, les cibles et le joueur.
 
 const DOT_RADIUS: float = 5.0
+const BALL_RADIUS: float = 6.0
 const PICKUP_RADIUS: float = 3.5
 const ARROW_SIZE: float = 9.0
 const OBSTACLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.35)
@@ -14,6 +15,8 @@ var _player: Car
 var _targets: Array[Car] = []
 
 
+## Ballon du Bagnole-ball, ou null.
+var ball: Node3D
 ## Bonus présents dans l'arène.
 var pickups: Array[Pickup] = []
 
@@ -57,6 +60,8 @@ func _draw() -> void:
 			draw_circle(center, DOT_RADIUS + 4.0, mark, true, -1.0, true)
 		draw_circle(center, DOT_RADIUS + 1.5, Color.BLACK, true, -1.0, true)
 		draw_circle(center, DOT_RADIUS, target.body_color, true, -1.0, true)
+	if ball:
+		draw_circle(_place(ball), BALL_RADIUS, Color.WHITE, true, -1.0, true)
 	_draw_player()
 
 

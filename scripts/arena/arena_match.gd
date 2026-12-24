@@ -70,6 +70,7 @@ func _ready() -> void:
 	_wreck_camera.follow(player_car)
 	_debug_overlay.car = player_car
 	_hud.setup(arena, player_car, _opponents)
+	_hud.show_ball(_rules.ball())
 	if _pickups:
 		_hud.show_pickups(_pickups.pickups)
 	_record = ArenaRecords.load_score(_record_section(), _record_key())

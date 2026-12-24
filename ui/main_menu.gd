@@ -7,7 +7,8 @@ const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
 	"Vagues", "Démolition totale", "Cascades", "Chat",
-	"Équipes", "Contrat", "Boss"]
+	"Équipes", "Contrat", "Boss",
+	"Bagnole-ball"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -21,6 +22,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Bleus contre rouges : détruisez l'autre équipe.",
 	"Deux minutes pour détruire une cible et percer sa garde.",
 	"Une Tumbler armée jusqu'aux dents, contre vous et vos alliés.",
+	"Deux équipes, un ballon géant : marquez dans le but rouge.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [

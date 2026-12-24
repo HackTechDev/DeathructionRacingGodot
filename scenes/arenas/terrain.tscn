@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/props/cone.tscn" id="s0"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("6")
+shader_parameter/ground_color = Color(0.28, 0.42, 0.3, 1)
+shader_parameter/line_color = Color(0.85, 0.9, 0.85, 1)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1")
+display_name = "Terrain"
+description = "Vaste et sans obstacle, taillé pour le Bagnole-ball."
+radius = 48.0
+wall_height = 3.0
+wall_colors = PackedColorArray(0.2, 0.5, 0.28, 1, 0.95, 0.95, 0.95, 1)
+ground_material = SubResource("ground")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Cone1" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -30, 0, 0)
+
+[node name="Cone2" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30, 0, 0)
+
+[node name="Cone3" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -24, 0, 0)
+
+[node name="Cone4" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 24, 0, 0)
+
+[node name="Cone5" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -18, 0, 0)
+
+[node name="Cone6" parent="Props" instance=ExtResource("s0")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 18, 0, 0)

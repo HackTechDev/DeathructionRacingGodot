@@ -30,6 +30,10 @@ func setup(arena: Arena, player: Car, targets: Array[Car]) -> void:
 	_map.setup(arena, player, targets)
 
 
+func show_ball(ball: Node3D) -> void:
+	_map.ball = ball
+
+
 func show_pickups(pickups: Array[Pickup]) -> void:
 	_map.pickups = pickups
 

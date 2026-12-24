@@ -130,6 +130,11 @@ func is_better(value: float, record: float) -> bool:
 	return value < record
 
 
+## Objet à montrer sur la carte, ou null.
+func ball() -> Node3D:
+	return null
+
+
 func result_headers() -> PackedStringArray:
 	return ["", "Voiture", "", ""]
 
