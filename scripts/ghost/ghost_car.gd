@@ -8,12 +8,13 @@ const OPACITY: float = 0.35
 const FADE_START: float = 7.0
 const FADE_END: float = 2.5
 
+var color: Color = COLOR
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 
 ## Reprend l'aspect de la voiture, qui doit être intacte.
 func copy_car(car: Car) -> void:
-	_material.albedo_color = Color(COLOR, OPACITY)
+	_material.albedo_color = Color(color, OPACITY)
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	car.batch.flush()

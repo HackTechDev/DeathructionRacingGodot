@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://ui/stats_screen.tscn" id="stats"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 
+[ext_resource type="Script" path="res://ui/ghost_exchange.gd" id="exchange"]
+
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
 roughness = 0.9
@@ -159,6 +161,16 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Démarrer"
 
+[node name="Extras" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DailyButton" type="Button" parent="Interface/Root/Choices/Column/Extras"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Défi du jour"
+
 [node name="Buttons" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -238,6 +250,25 @@ theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="GhostButtons" type="HBoxContainer" parent="Interface/Root/Track/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ExportButton" type="Button" parent="Interface/Root/Track/Column/GhostButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Enregistre votre meilleur tour dans un fichier, à envoyer à un ami."
+text = "Exporter"
+
+[node name="ImportButton" type="Button" parent="Interface/Root/Track/Column/GhostButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Ouvre le fantôme reçu d'un ami."
+text = "Importer"
+
 [node name="Car" type="PanelContainer" parent="Interface/Root"]
 layout_mode = 1
 anchors_preset = 3
@@ -290,3 +321,6 @@ tune = 0
 level = -7.0
 
 [node name="StatsScreen" parent="." instance=ExtResource("stats")]
+
+[node name="GhostExchange" type="Node" parent="."]
+script = ExtResource("exchange")

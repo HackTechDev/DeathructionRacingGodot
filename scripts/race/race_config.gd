@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL }
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene
@@ -25,6 +25,9 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, 
 ## Moment de la journée. Vide = celui de la scène.
 @export var sky: SkyPreset
 
+## Annoncé au départ : défi, manche de championnat… Vide = rien.
+var title: String = ""
+
 @export_group("Pilotes")
 @export var player_name: String = "Vous"
 @export var player_color: Color = Color(0.8, 0.1, 0.1)
@@ -44,7 +47,7 @@ var player_gadget: CarGadget.Kind = CarGadget.Kind.NONE
 
 ## Vrai pour les modes sans circuit.
 func is_arena() -> bool:
-	return mode >= Mode.ARENA
+	return mode >= Mode.ARENA and mode <= Mode.BALL
 
 
 func create_mode() -> RaceMode:
@@ -53,6 +56,8 @@ func create_mode() -> RaceMode:
 			return DeathructionMode.new()
 		Mode.ELIMINATION:
 			return EliminationMode.new()
+		Mode.TIME_TRIAL:
+			return TimeTrialMode.new()
 	return RaceMode.new()
 
 
@@ -69,6 +74,12 @@ func track_id() -> String:
 
 static func random_track_id(number: int) -> String:
 	return "aleatoire-%d" % number
+
+
+## Numéro du circuit aléatoire qui porte ce nom, ou 0.
+static func number_of(id: String) -> int:
+	var number: int = id.trim_prefix("aleatoire-").to_int() if id.begins_with("aleatoire-") else 0
+	return number if number > 0 and number <= TrackGenerator.MAX_NUMBER else 0
 
 
 func create_arena_rules() -> ArenaRules:

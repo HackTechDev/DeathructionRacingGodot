@@ -10,6 +10,8 @@ const RESPAWN_CLEARANCE: float = 7.0
 const RESULTS_DELAY: float = 2.5
 ## Une voiture passée par-dessus un mur est replacée après ce temps (s).
 const OUTSIDE_DELAY: float = 1.5
+## Fantôme reçu d'un ami.
+const RIVAL_COLOR: Color = Color(0.8, 0.4, 1.0)
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
 
 ## Course choisie dans le menu. Remplace `config` si elle existe.
@@ -27,6 +29,8 @@ var _mode: RaceMode
 var _player_tracker: LapTracker
 var _cars: Array[Car] = []
 var _pit_crew: PitCrew
+## Vide hors contre-la-montre.
+var _medals: MedalTimes
 ## Vide si le mode de course s'en passe.
 var _marshal: Marshal
 var _recorder: ReplayRecorder
@@ -72,6 +76,8 @@ func _ready() -> void:
 		_marshal.flag_changed.connect(_hud.show_yellow_flag)
 		_marshal.penalized.connect(_on_penalized)
 	_ghost_run.setup(_player_tracker, track, config.track_id())
+	if _mode is TimeTrialMode:
+		_install_medals()
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
 	_recorder = ReplayRecorder.new(player_car)
@@ -87,6 +93,7 @@ func _ready() -> void:
 	_hud.show_map(track, trackers)
 	_connect_signals()
 	_hud.show_gear_help(player_car)
+	_show_opening_text()
 	_countdown.start()
 
 
@@ -128,6 +135,45 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _has_pit_choice() -> bool:
 	return track.pit_lane.is_open() and _mode.has_pit_stops() and config.tire_wear > 0.0
+
+
+func _install_medals() -> void:
+	_medals = MedalTimes.new(track.line, track.road_width * 0.5, player_car.specs)
+	(_mode as TimeTrialMode).medals = _medals
+	_show_next_medal()
+	var rival: LapRecording = GhostFile.load_rival(
+			config.track_id(), track.signature(), RecordBook.id_of(player_car.specs))
+	if rival:
+		_ghost_run.add_rival(rival, RIVAL_COLOR)
+	_player_tracker.lap_completed.connect(_on_trial_lap)
+
+
+## Le fantôme à battre est celui de la prochaine médaille.
+func _show_next_medal() -> void:
+	var best: float = _ghost_run.record.lap_time if _ghost_run.record else INF
+	var next: int = _medals.next_medal(best)
+	_ghost_run.show_medal(_medals.recording(next, track) if next >= 0 else null,
+			MedalTimes.COLORS[maxi(next, 0)])
+
+
+func _on_trial_lap(_lap: int, time: float, is_best: bool) -> void:
+	var medal: int = _medals.medal_for(time)
+	if medal < 0 or not is_best:
+		return
+	_stats.count_medal(medal)
+	_hud.show_message("Médaille : %s !\n%s" % [MedalTimes.NAMES[medal], TimeFormat.lap(time)])
+	if not _player_tracker.is_finished:
+		_show_next_medal()
+
+
+func _show_opening_text() -> void:
+	var lines: PackedStringArray = []
+	if config.title:
+		lines.append(config.title)
+	if _medals:
+		lines.append(_medals.text())
+	if not lines.is_empty():
+		_hud.show_message("\n".join(lines), Hud.HELP_DURATION)
 
 
 func _on_penalized(tracker: LapTracker, text: String) -> void:

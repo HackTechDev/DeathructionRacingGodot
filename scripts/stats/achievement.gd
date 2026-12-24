@@ -38,6 +38,7 @@ static func all() -> Array[Achievement]:
 		Achievement.new("Tête brûlée", "Se faire détruire 10 fois", &"own_wrecks", 10.0),
 		Achievement.new("Éléphant, porcelaine", "Pulvériser 100 objets", &"props", 100.0),
 		Achievement.new("Voiture volante", "Sauter 25 fois", &"jumps", 25.0),
+		Achievement.new("Vaut de l'or", "Décrocher une médaille d'or", &"gold_medals", 1.0),
 		Achievement.new("Tout en travers", "Réussir un dérapage de 1000 points", &"best_drift", 1000.0),
 		Achievement.new("Fumée blanche", "Cumuler 50 000 points de dérapage", &"drift", 50000.0),
 	]

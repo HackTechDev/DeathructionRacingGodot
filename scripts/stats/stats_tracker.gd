@@ -84,6 +84,12 @@ func count_record() -> void:
 	_count(&"records")
 
 
+func count_medal(medal: int) -> void:
+	_count(&"medals")
+	if medal == MedalTimes.Medal.GOLD:
+		_count(&"gold_medals")
+
+
 func _physics_process(delta: float) -> void:
 	for car: Car in _since_touch:
 		_since_touch[car] += delta

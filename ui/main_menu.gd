@@ -8,7 +8,7 @@ const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
 	"Vagues", "Démolition totale", "Cascades", "Chat",
 	"Équipes", "Contrat", "Boss",
-	"Bagnole-ball"]
+	"Bagnole-ball", "Contre-la-montre"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -23,12 +23,15 @@ const MODE_TEXTS: PackedStringArray = [
 	"Deux minutes pour détruire une cible et percer sa garde.",
 	"Une Tumbler armée jusqu'aux dents, contre vous et vos alliés.",
 	"Deux équipes, un ballon géant : marquez dans le but rouge.",
+	"Seul contre les fantômes des médailles.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
-	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS]
+	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS,
+	RaceConfig.Mode.TIME_TRIAL]
 const LOCKED_OPPONENTS: Dictionary[int, String] = {
 	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
+	RaceConfig.Mode.TIME_TRIAL: "Aucun",
 }
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
@@ -64,6 +67,9 @@ var _skies: Array[SkyPreset] = Catalog.skies()
 var _track_descriptions: PackedStringArray = []
 var _track_signatures: PackedInt64Array = []
 var _track_lines: Array[PackedVector3Array] = []
+## Tracé échantillonné et demi-largeur, pour calculer les médailles.
+var _track_lanes: Array[TrackLine] = []
+var _track_half_widths: PackedFloat32Array = []
 var _track_names: PackedStringArray = []
 var _arenas: Array[PackedScene] = Catalog.arenas()
 var _arena_descriptions: PackedStringArray = []
@@ -93,6 +99,8 @@ var _arena_names: PackedStringArray = []
 @onready var _setup_screen: SetupScreen = $SetupScreen
 @onready var _workshop: WorkshopScreen = $WorkshopScreen
 @onready var _stats_screen: StatsScreen = $StatsScreen
+@onready var _ghost_exchange: GhostExchange = $GhostExchange
+@onready var _ghost_buttons: Control = %GhostButtons
 @onready var _interface: CanvasLayer = $Interface
 
 
@@ -134,6 +142,11 @@ func _ready() -> void:
 	_workshop.closed.connect(func() -> void:
 		_interface.show()
 		_start_button.grab_focus())
+	(%DailyButton as Button).pressed.connect(func() -> void:
+		_launch(DailyChallenge.config_for(DailyChallenge.today())))
+	(%ExportButton as Button).pressed.connect(_export_ghost)
+	(%ImportButton as Button).pressed.connect(_ghost_exchange.pick)
+	_ghost_exchange.opened.connect(_import_ghost)
 	(%StatsButton as Button).pressed.connect(_stats_screen.open)
 	_stats_screen.closed.connect(_start_button.grab_focus)
 	(%OptionsButton as Button).pressed.connect(_options.open)
@@ -185,11 +198,15 @@ func _read_tracks() -> PackedStringArray:
 		names.append(track.display_name)
 		_track_descriptions.append("")
 		_track_signatures.append(0)
+		_track_lanes.append(null)
+		_track_half_widths.append(0.0)
 		_track_lines.append(PackedVector3Array())
 		_describe_track(track, names.size() - 1)
 	names.append(RANDOM_TRACK_NAME)
 	_track_descriptions.append("")
 	_track_signatures.append(0)
+	_track_lanes.append(null)
+	_track_half_widths.append(0.0)
 	_track_lines.append(PackedVector3Array())
 	return names
 
@@ -200,6 +217,8 @@ func _describe_track(track: Track, index: int) -> void:
 	var length: float = curve.get_baked_length()
 	_track_descriptions[index] = ("%s\n%.1f km" % [track.description, length / 1000.0]).strip_edges()
 	_track_signatures[index] = track.signature()
+	_track_lanes[index] = TrackLine.new(curve, track.segment_length, track.has_relief)
+	_track_half_widths[index] = track.road_width * 0.5
 	var points: PackedVector3Array = []
 	for i: int in PREVIEW_POINTS:
 		points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
@@ -246,6 +265,8 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 		_show_car()
 	elif row == _sky_row:
 		_showcase.show_sky(_skies[index])
+	if row == _sky_row and _is_time_trial():
+		_show_record()
 	if row != _sky_row and (row != _laps_row or _is_arena()) and row != _damage_row \
 			and row != _tires_row:
 		_show_record()
@@ -269,7 +290,12 @@ func _apply_mode_rules() -> void:
 
 
 func _is_arena() -> bool:
-	return _mode_row.selected >= RaceConfig.Mode.ARENA
+	return _mode_row.selected >= RaceConfig.Mode.ARENA \
+			and _mode_row.selected <= RaceConfig.Mode.BALL
+
+
+func _is_time_trial() -> bool:
+	return _mode_row.selected == RaceConfig.Mode.TIME_TRIAL
 
 
 ## La même ligne propose les circuits ou les arènes, selon le mode.
@@ -334,6 +360,7 @@ func _show_car() -> void:
 
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
 func _show_record() -> void:
+	_ghost_buttons.visible = _is_time_trial()
 	if _is_arena():
 		var config: RaceConfig = _build_config()
 		var rules: ArenaRules = config.create_arena_rules()
@@ -344,8 +371,7 @@ func _show_record() -> void:
 			rules.score_name(), rules.format_score(record)]
 		return
 	var index: int = _track_row.selected
-	var track_id: String = RaceConfig.random_track_id(_track_number) if _is_random_track() \
-			else RecordBook.id_of(_tracks[index])
+	var track_id: String = _track_id()
 	var selected_time: float = INF
 	var best_time: float = INF
 	var best_car: CarSpecs = null
@@ -363,14 +389,71 @@ func _show_record() -> void:
 	if best_car:
 		_record_text.text += "\nMeilleur temps : %s (%s)" % [
 			TimeFormat.lap(best_time), best_car.display_name]
+	if _is_time_trial():
+		_show_medals(selected_time)
+
+
+func _track_id() -> String:
+	return RaceConfig.random_track_id(_track_number) if _is_random_track() \
+			else RecordBook.id_of(_tracks[_track_row.selected])
+
+
+## Temps des médailles, et bouton d'export si le joueur a un tour à partager.
+func _show_medals(record_time: float) -> void:
+	var medals: MedalTimes = MedalTimes.new(_track_lanes[_track_row.selected],
+			_track_half_widths[_track_row.selected], _cars[_car_row.selected])
+	var won: int = medals.medal_for(record_time)
+	_record_text.text = "Votre record : %s%s\n%s" % [TimeFormat.lap(record_time),
+			" (%s)" % MedalTimes.NAMES[won] if won >= 0 else "", medals.text()]
+	(%ExportButton as Button).disabled = not is_finite(record_time)
+	if GhostFile.load_rival(_track_id(), _track_signatures[_track_row.selected],
+			RecordBook.id_of(_cars[_car_row.selected])):
+		_record_text.text += "\nFantôme reçu : prêt"
+
+
+func _export_ghost() -> void:
+	var car_id: String = RecordBook.id_of(_cars[_car_row.selected])
+	var signature: int = _track_signatures[_track_row.selected]
+	var record: LapRecording = RecordBook.load_record(_track_id(), signature, car_id)
+	if record:
+		_ghost_exchange.save(GhostFile.encode(record, _track_id(), signature, car_id),
+				GhostFile.file_name(_track_id(), car_id))
+
+
+## Un fantôme reçu choisit lui-même son circuit et sa voiture dans le menu.
+func _import_ghost(bytes: PackedByteArray) -> void:
+	var data: Dictionary = GhostFile.decode(bytes)
+	var car: int = _cars.find_custom(func(specs: CarSpecs) -> bool:
+		return RecordBook.id_of(specs) == data.get("car"))
+	var track: int = _tracks.find_custom(func(scene: PackedScene) -> bool:
+		return RecordBook.id_of(scene) == data.get("track"))
+	var number: int = RaceConfig.number_of(data.get("track", ""))
+	if data.is_empty() or car < 0 or (track < 0 and number == 0):
+		_record_text.text = "Ce fichier n'est pas un fantôme pour cette version du jeu."
+		return
+	_car_row.selected = car
+	_on_option_changed(car, _car_row)
+	_track_row.selected = track if track >= 0 else _tracks.size()
+	_on_option_changed(_track_row.selected, _track_row)
+	if number > 0:
+		_draw_random_track(number)
+	if _track_signatures[_track_row.selected] != data["signature"]:
+		_record_text.text = "Ce fantôme vient d'une autre version du circuit."
+		return
+	GhostFile.store(data)
+	_show_record()
 
 
 func _start() -> void:
-	if _is_arena():
-		ArenaMatch.next_config = _build_config()
+	_launch(_build_config())
+
+
+func _launch(config: RaceConfig) -> void:
+	if config.is_arena():
+		ArenaMatch.next_config = config
 		get_tree().change_scene_to_file(ARENA_MATCH_SCENE)
 	else:
-		Race.next_config = _build_config()
+		Race.next_config = config
 		get_tree().change_scene_to_file(RACE_SCENE)
 
 
@@ -397,7 +480,7 @@ func _build_config() -> RaceConfig:
 	var opponent_count: int = _opponents_row.selected
 	if config.mode == RaceConfig.Mode.WAVES:
 		opponent_count = _drivers.size()
-	elif config.mode == RaceConfig.Mode.STUNTS:
+	elif config.mode == RaceConfig.Mode.STUNTS or _is_time_trial():
 		opponent_count = 0
 	for i: int in opponent_count:
 		config.opponents.append(

@@ -11,6 +11,7 @@ const NAMES: Dictionary[StringName, String] = {
 	&"wrecks": "Voitures détruites", &"own_wrecks": "Fois détruit",
 	&"wheels_lost": "Roues perdues", &"props": "Objets pulvérisés",
 	&"bullets": "Balles tirées", &"jumps": "Sauts",
+	&"medals": "Médailles", &"gold_medals": "Médailles d'or",
 	&"drift": "Points de dérapage", &"best_drift": "Meilleur dérapage",
 }
 const FORMATS: Dictionary[StringName, String] = {

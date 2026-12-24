@@ -12,6 +12,9 @@ static var _is_ghost_wanted: bool = true
 ## Meilleur tour connu, ou null.
 var record: LapRecording
 
+## Autres fantômes à suivre : médaille ou tour d'un ami.
+var _rivals: Dictionary[GhostCar, LapRecording] = {}
+var _medal_ghost: GhostCar
 var _tracker: LapTracker
 var _track: Track
 var _track_id: String
@@ -42,13 +45,35 @@ func setup(tracker: LapTracker, track: Track, track_id: String) -> void:
 func update() -> void:
 	if _tracker.is_finished or _tracker.is_out:
 		_ghost.hide()
+		for ghost: GhostCar in _rivals:
+			ghost.hide()
 		return
 	_distance += _track.signed_distance(_previous_offset, _tracker.offset)
 	_previous_offset = _tracker.offset
 	if _tracker.lap_time >= _next_sample_time:
 		_add_sample(_tracker.lap_time)
 		_next_sample_time = _tracker.lap_time + SAMPLE_INTERVAL
-	_move_ghost()
+	_move_ghost(_ghost, record)
+	for ghost: GhostCar in _rivals:
+		_move_ghost(ghost, _rivals[ghost])
+
+
+func add_rival(recording: LapRecording, color: Color) -> GhostCar:
+	var ghost: GhostCar = GhostCar.new()
+	ghost.color = color
+	add_child(ghost)
+	ghost.copy_car(_tracker.car)
+	ghost.hide()
+	_rivals[ghost] = recording
+	return ghost
+
+
+## Un seul fantôme de médaille à la fois. `recording` vide = plus aucun.
+func show_medal(recording: LapRecording, color: Color) -> void:
+	if _medal_ghost:
+		_rivals.erase(_medal_ghost)
+		_medal_ghost.queue_free()
+	_medal_ghost = add_rival(recording, color) if recording else null
 
 
 ## Retard sur le record au même endroit (s), négatif en avance. NAN sans record.
@@ -65,19 +90,19 @@ func _add_sample(time: float) -> void:
 	_current.add(time, _distance, _tracker.car.global_transform)
 
 
-func _move_ghost() -> void:
-	var was_visible: bool = _ghost.visible
+func _move_ghost(ghost: GhostCar, recording: LapRecording) -> void:
+	var was_visible: bool = ghost.visible
 	# Un fantôme arrivé avant le joueur disparaît à la ligne.
-	_ghost.visible = _is_ghost_wanted and record != null \
-			and _tracker.lap_time <= record.lap_time
-	if not _ghost.visible:
+	ghost.visible = _is_ghost_wanted and recording != null \
+			and _tracker.lap_time <= recording.lap_time
+	if not ghost.visible:
 		return
-	var pose: Transform3D = record.pose_at(_tracker.lap_time)
-	var has_jumped: bool = _ghost.global_position.distance_to(pose.origin) > 5.0
-	_ghost.global_transform = pose
+	var pose: Transform3D = recording.pose_at(_tracker.lap_time)
+	var has_jumped: bool = ghost.global_position.distance_to(pose.origin) > 5.0
+	ghost.global_transform = pose
 	if has_jumped or not was_visible:
-		_ghost.reset_physics_interpolation()
-	_ghost.fade_near(_tracker.car.global_position)
+		ghost.reset_physics_interpolation()
+	ghost.fade_near(_tracker.car.global_position)
 
 
 func _on_lap_completed(_lap: int, time: float, _is_best: bool) -> void:
