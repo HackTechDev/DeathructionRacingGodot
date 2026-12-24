@@ -51,7 +51,8 @@ func _fill_achievements() -> void:
 	for item: Achievement in items:
 		var color: Color = DONE_COLOR if item.is_done() else TODO_COLOR
 		done += int(item.is_done())
-		var name_label: Label = _add_label(_achievements, "%s\n%s" % [item.title, item.description], color)
+		var name_label: Label = _add_label(_achievements, "%s → %s\n%s" % [
+				item.title, item.reward.text(), item.description], color)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var state: String = "Réussi" if item.is_done() else "%d %%" % floori(item.progress() * 100.0)
 		_add_label(_achievements, state, color).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

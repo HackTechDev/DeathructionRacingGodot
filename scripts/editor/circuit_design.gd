@@ -16,6 +16,10 @@ const MAX_SLOPE: float = 0.2
 const CHECK_SPACING: float = 4.0
 const CHECK_STEP: int = 3
 const ID_PREFIX: String = "circuit-"
+## Fichier à partager.
+const EXTENSION: String = "circuit"
+const FORMAT: String = "deathruction-circuit"
+const VERSION: int = 1
 
 var name: String = "Mon circuit"
 ## Le premier point est la ligne de départ.
@@ -94,12 +98,15 @@ func problems() -> PackedStringArray:
 		return ["Longueur de %d m : restez entre %d et %d m." % [
 			roundi(length), roundi(LENGTHS.x), roundi(LENGTHS.y)]]
 	var line: TrackLine = TrackLine.new(shape, CHECK_SPACING, has_relief())
-	# Les croisements se jugent vus du dessus : une piste ne passe pas sous l'autre.
+	# Les croisements se jugent vus du dessus : une piste ne passe jamais sous l'autre.
 	var flat: Curve3D = shape.duplicate()
 	TrackTools.flatten(flat)
 	var flat_line: TrackLine = TrackLine.new(flat, CHECK_SPACING)
 	var half: float = road_width * 0.5
-	var result: PackedStringArray = TrackTools.find_problems(flat_line, half, _wall_distance())
+	var result: PackedStringArray = TrackTools.find_problems(
+			flat_line, half, _wall_distance(), TrackCrossing.find(flat_line))
+	if has_relief() and not TrackCrossing.find(flat_line).is_empty():
+		result.append("Un croisement demande un circuit plat : ramenez tous les points à 0 m.")
 	for tangent: Vector3 in line.tangents:
 		if absf(tangent.y) > MAX_SLOPE:
 			result.append("Pente trop forte : %d %% au plus. Étalez la montée." % roundi(MAX_SLOPE * 100.0))
@@ -111,24 +118,44 @@ func problems() -> PackedStringArray:
 
 func to_file(path: String) -> Error:
 	var file: ConfigFile = ConfigFile.new()
-	file.set_value("circuit", "name", name)
-	file.set_value("circuit", "points", points)
-	file.set_value("circuit", "road_width", road_width)
-	file.set_value("circuit", "runoff_width", runoff_width)
-	file.set_value("circuit", "desert", is_desert)
+	var values: Dictionary = _values()
+	for key: String in values:
+		file.set_value("circuit", key, values[key])
 	return file.save(path)
+
+
+func to_bytes() -> PackedByteArray:
+	return SharedData.encode(FORMAT, VERSION, _values())
+
+
+## Circuit reçu d'un ami, ou null si le fichier n'en est pas un.
+static func from_bytes(bytes: PackedByteArray) -> CircuitDesign:
+	return _from_values(SharedData.decode(bytes, FORMAT, VERSION))
 
 
 ## Renvoie null si le fichier est illisible ou abîmé.
 static func from_file(path: String) -> CircuitDesign:
 	var file: ConfigFile = ConfigFile.new()
-	if file.load(path) != OK:
+	if file.load(path) != OK or not file.has_section("circuit"):
 		return null
+	var values: Dictionary = {}
+	for key: String in file.get_section_keys("circuit"):
+		values[key] = file.get_value("circuit", key)
+	return _from_values(values)
+
+
+func _values() -> Dictionary:
+	return {"name": name, "points": points, "road_width": road_width,
+			"runoff_width": runoff_width, "desert": is_desert}
+
+
+## Renvoie null si l'essentiel manque. Le reste garde sa valeur d'origine.
+static func _from_values(values: Dictionary) -> CircuitDesign:
 	var result: CircuitDesign = CircuitDesign.new()
-	var saved: Variant = file.get_value("circuit", "points", null)
-	var title: Variant = file.get_value("circuit", "name", null)
+	var saved: Variant = values.get("points")
+	var title: Variant = values.get("name")
 	if saved is not PackedVector3Array or title is not String \
-			or (title as String).strip_edges().is_empty():
+			or (title as String).strip_escapes().strip_edges().is_empty():
 		return null
 	var list: PackedVector3Array = saved
 	if list.size() < MIN_POINTS or list.size() > MAX_POINTS:
@@ -137,11 +164,11 @@ static func from_file(path: String) -> CircuitDesign:
 		if not list[i].is_finite():
 			return null
 		list[i] = clamped(list[i])
-	result.name = (title as String).left(MAX_NAME)
+	result.name = (title as String).strip_escapes().strip_edges().left(MAX_NAME)
 	result.points = list
-	result.road_width = _number(file, "road_width", result.road_width, WIDTHS)
-	result.runoff_width = _number(file, "runoff_width", result.runoff_width, RUNOFFS)
-	var desert: Variant = file.get_value("circuit", "desert", false)
+	result.road_width = _number(values, "road_width", result.road_width, WIDTHS)
+	result.runoff_width = _number(values, "runoff_width", result.runoff_width, RUNOFFS)
+	var desert: Variant = values.get("desert")
 	result.is_desert = desert is bool and desert
 	return result
 
@@ -151,8 +178,8 @@ static func clamped(point: Vector3) -> Vector3:
 			Vector3(MAX_REACH, MAX_HEIGHT, MAX_REACH))
 
 
-static func _number(file: ConfigFile, key: String, fallback: float, limits: Vector2) -> float:
-	var value: Variant = file.get_value("circuit", key, fallback)
+static func _number(values: Dictionary, key: String, fallback: float, limits: Vector2) -> float:
+	var value: Variant = values.get(key)
 	return clampf(value, limits.x, limits.y) if value is float and is_finite(value as float) \
 			else fallback
 
@@ -169,6 +196,12 @@ func _wall_distance() -> float:
 func _has_room_for_pits(track: Track) -> bool:
 	var line: TrackLine = TrackLine.new(
 			(track.get_node("Centerline") as Path3D).curve, CHECK_SPACING, has_relief())
+	for crossing: TrackCrossing in TrackCrossing.find(line):
+		var reach: float = crossing.reach(_wall_distance() * 2.0)
+		for passage: float in [crossing.first, crossing.second] as Array[float]:
+			if passage + reach > track.pit_start \
+					and passage - reach < track.pit_start + track.pit_length:
+				return false
 	return TrackTools.find_pit_problems(line, track.pit_start, track.pit_length).is_empty()
 
 

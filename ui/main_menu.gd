@@ -9,7 +9,7 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Vagues", "Démolition totale", "Cascades", "Chat",
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
-	"École de conduite"]
+	"École de conduite", "Poursuite", "Convoi"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -26,6 +26,8 @@ const MODE_TEXTS: PackedStringArray = [
 	"Deux équipes, un ballon géant : marquez dans le but rouge.",
 	"Seul contre les fantômes des médailles.",
 	"Cinq leçons : freinage, ABS, slalom, trajectoire et dérapage.",
+	"Semez la police : barrages et renforts jusqu'à l'arrivée.",
+	"Escortez un fourgon fragile jusqu'à l'arrivée.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
@@ -44,6 +46,12 @@ const DAMAGE_INTENSITIES: Array[float] = [0.0, 1.0, 2.0]
 const TIRE_NAMES: PackedStringArray = ["Inusables", "Normaux", "Fragiles"]
 const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
+## Modes sur circuit qui fixent eux-mêmes les dégâts.
+const OWN_DAMAGE_MODES: Array[int] = [
+	RaceConfig.Mode.DEATHRUCTION, RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]
+## Modes où tout se joue au chrono : le temps n'y change pas.
+const STEADY_MODES: Array[int] = [RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]
+
 ## Arène faite pour un mode, proposée quand on le choisit.
 const MODE_ARENAS: Dictionary[int, String] = {
 	RaceConfig.Mode.STUNTS: "cascades", RaceConfig.Mode.BALL: "terrain",
@@ -51,6 +59,10 @@ const MODE_ARENAS: Dictionary[int, String] = {
 }
 ## Arène proposée la première fois.
 const DEFAULT_ARENA: String = "classique"
+## Ciel ajouté après ceux du dossier : sec au départ, puis la pluie arrive.
+const CHANGING_SKY_NAME: String = "Variable"
+const CHANGING_SKY_START: String = "midi"
+const DEBRIS_NAMES: PackedStringArray = ["Nettoyés", "Piste piégée"]
 ## Ligne ajoutée après les circuits du dossier.
 const RANDOM_TRACK_NAME: String = "Aléatoire"
 
@@ -60,7 +72,7 @@ static var _track_number: int = 0
 static var _remembered: Dictionary[StringName, int] = {
 	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6,
 	&"LapsRow": 2, &"PickupRow": 1, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
-	&"TiresRow": 1, &"SkyRow": 1,
+	&"TiresRow": 1, &"DebrisRow": 0, &"SkyRow": 1,
 }
 
 ## Vrai au retour d'une manche du championnat.
@@ -80,6 +92,8 @@ var _track_lanes: Array[TrackLine] = []
 var _track_half_widths: PackedFloat32Array = []
 var _track_names: PackedStringArray = []
 var _arenas: Array[PackedScene] = Catalog.arenas()
+## Arènes du joueur, après celles du dossier.
+var _arena_designs: Array[ArenaDesign] = ArenaLibrary.playable()
 var _arena_descriptions: PackedStringArray = []
 var _arena_signatures: PackedInt64Array = []
 var _arena_lines: Array[PackedVector3Array] = []
@@ -94,6 +108,7 @@ var _arena_names: PackedStringArray = []
 @onready var _difficulty_row: OptionRow = %DifficultyRow
 @onready var _damage_row: OptionRow = %DamageRow
 @onready var _tires_row: OptionRow = %TiresRow
+@onready var _debris_row: OptionRow = %DebrisRow
 @onready var _sky_row: OptionRow = %SkyRow
 @onready var _outline: TrackOutline = %TrackOutline
 @onready var _number_panel: Control = %NumberPanel
@@ -108,7 +123,8 @@ var _arena_names: PackedStringArray = []
 @onready var _workshop: WorkshopScreen = $WorkshopScreen
 @onready var _stats_screen: StatsScreen = $StatsScreen
 @onready var _career_screen: CareerScreen = $CareerScreen
-@onready var _ghost_exchange: GhostExchange = $GhostExchange
+@onready var _ghost_exchange: FileExchange = $FileExchange
+@onready var _daily_screen: DailyScreen = $DailyScreen
 @onready var _ghost_buttons: Control = %GhostButtons
 @onready var _interface: CanvasLayer = $Interface
 
@@ -135,7 +151,7 @@ func _ready() -> void:
 		_draw_random_track(_any_number()))
 	_show_track()
 	_show_car()
-	_showcase.show_sky(_skies[_sky_row.selected])
+	_showcase.show_sky(_chosen_sky())
 	_show_record()
 	_start_button.pressed.connect(_start)
 	(%SetupButton as Button).pressed.connect(func() -> void:
@@ -151,8 +167,9 @@ func _ready() -> void:
 	_workshop.closed.connect(func() -> void:
 		_interface.show()
 		_start_button.grab_focus())
-	(%DailyButton as Button).pressed.connect(func() -> void:
-		_launch(DailyChallenge.config_for(DailyChallenge.today())))
+	(%DailyButton as Button).pressed.connect(_daily_screen.open)
+	_daily_screen.race_requested.connect(_launch)
+	_daily_screen.closed.connect(_start_button.grab_focus)
 	(%EditorButton as Button).pressed.connect(
 			get_tree().change_scene_to_file.bind(TrackEditor.SCENE))
 	(%CareerButton as Button).pressed.connect(_open_career)
@@ -194,7 +211,7 @@ func _find_arena(file: String) -> int:
 
 func _rows() -> Array[OptionRow]:
 	return [_mode_row, _track_row, _car_row, _laps_row, _opponents_row,
-			_difficulty_row, _damage_row, _tires_row, _sky_row]
+			_difficulty_row, _damage_row, _tires_row, _debris_row, _sky_row]
 
 
 func _fill_rows() -> void:
@@ -215,7 +232,9 @@ func _fill_rows() -> void:
 	var skies: PackedStringArray = []
 	for sky: SkyPreset in _skies:
 		skies.append(sky.display_name)
+	skies.append(CHANGING_SKY_NAME)
 	_sky_row.options = skies
+	_debris_row.options = DEBRIS_NAMES
 
 
 ## Relève nom, description et tracé de chaque circuit, sans l'installer dans la scène.
@@ -262,6 +281,20 @@ func _describe_track(track: Track, index: int) -> void:
 	track.free()
 
 
+func _is_sky_changing() -> bool:
+	return _sky_row.selected == _skies.size()
+
+
+## Ciel choisi, ou celui du départ si le temps doit changer.
+func _chosen_sky() -> SkyPreset:
+	if not _is_sky_changing():
+		return _skies[_sky_row.selected]
+	for sky: SkyPreset in _skies:
+		if sky.resource_path.get_file().get_basename() == CHANGING_SKY_START:
+			return sky
+	return _skies[0]
+
+
 func _is_random_track() -> bool:
 	return not _is_arena() and _track_row.selected == _tracks.size()
 
@@ -283,14 +316,21 @@ func _draw_random_track(number: int) -> void:
 func _read_arenas() -> PackedStringArray:
 	var names: PackedStringArray = []
 	for scene: PackedScene in _arenas:
-		var arena: Arena = scene.instantiate()
-		names.append(arena.display_name)
-		_arena_descriptions.append(
-				"%s\n%d m de diamètre" % [arena.description, roundi(arena.radius * 2.0)])
-		_arena_signatures.append(arena.signature())
-		_arena_lines.append(arena.outline())
-		arena.free()
+		names.append(_describe_arena(scene.instantiate()))
+	for design: ArenaDesign in _arena_designs:
+		names.append(_describe_arena(design.build()))
 	return names
+
+
+## Relève ce que le menu montre d'une arène, puis libère celle-ci. Renvoie son nom.
+func _describe_arena(arena: Arena) -> String:
+	var title: String = arena.display_name
+	_arena_descriptions.append(
+			"%s\n%d m de diamètre" % [arena.description, roundi(arena.radius * 2.0)])
+	_arena_signatures.append(arena.signature())
+	_arena_lines.append(arena.outline())
+	arena.free()
+	return title
 
 
 func _on_option_changed(index: int, row: OptionRow) -> void:
@@ -306,11 +346,11 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 	elif row == _car_row:
 		_show_car()
 	elif row == _sky_row:
-		_showcase.show_sky(_skies[index])
+		_showcase.show_sky(_chosen_sky())
 	if row == _sky_row and _is_time_trial():
 		_show_record()
 	if row != _sky_row and (row != _laps_row or _is_arena()) and row != _damage_row \
-			and row != _tires_row:
+			and row != _tires_row and row != _debris_row:
 		_show_record()
 
 
@@ -329,11 +369,14 @@ func _apply_mode_rules() -> void:
 	_laps_row.locked_text = "Sans" if mode == RaceConfig.Mode.SCHOOL else ""
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
-	var has_own_damage: bool = mode == RaceConfig.Mode.DEATHRUCTION or _is_arena()
+	var has_own_damage: bool = mode in OWN_DAMAGE_MODES or _is_arena()
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
 	if mode == RaceConfig.Mode.SCHOOL:
 		_damage_row.locked_text = "Aucun"
 	_tires_row.locked_text = "Inusables" if _is_arena() else ""
+	_debris_row.locked_text = DEBRIS_NAMES[0] if _is_arena() or _is_time_trial() else ""
+	_sky_row.locked_text = _chosen_sky().display_name \
+			if _is_sky_changing() and mode in STEADY_MODES else ""
 
 
 func _is_arena() -> bool:
@@ -478,6 +521,7 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 	if track < 0:
 		track = _designs.find_custom(func(design: CircuitDesign) -> bool:
 			return design.id() == data.get("track"))
+		track = _find_design(data) if track < 0 else track
 		track += _tracks.size() + 1 if track >= 0 else 0
 	var number: int = RaceConfig.number_of(data.get("track", ""))
 	if data.is_empty() or car < 0 or (track < 0 and number == 0):
@@ -494,6 +538,15 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 		return
 	GhostFile.store(data)
 	_show_record()
+
+
+## Circuit dessiné au même tracé, quel que soit son nom ici. Le fantôme prend alors ce nom.
+func _find_design(data: Dictionary) -> int:
+	for i: int in _designs.size():
+		if data.get("signature") == _track_signatures[_tracks.size() + 1 + i]:
+			data["track"] = _designs[i].id()
+			return i
+	return -1
 
 
 func _start() -> void:
@@ -513,14 +566,20 @@ func _build_config() -> RaceConfig:
 	var config: RaceConfig = RaceConfig.new()
 	config.mode = _mode_row.selected as RaceConfig.Mode
 	if _is_arena():
-		config.arena_scene = _arenas[_track_row.selected]
+		if _track_row.selected < _arenas.size():
+			config.arena_scene = _arenas[_track_row.selected]
+		else:
+			config.arena_design = _arena_designs[_track_row.selected - _arenas.size()]
 	elif _chosen_design():
 		config.circuit = _chosen_design()
 	elif _is_random_track():
 		config.track_number = _track_number
 	else:
 		config.track_scene = _tracks[_track_row.selected]
-	config.sky = _skies[_sky_row.selected]
+	config.sky = _chosen_sky()
+	config.has_changing_weather = _is_sky_changing() and config.mode not in STEADY_MODES
+	config.has_lasting_debris = _debris_row.selected == 1 and not _is_arena() \
+			and not _is_time_trial()
 	if _is_arena():
 		config.has_pickups = _laps_row.selected == 1 and config.mode != RaceConfig.Mode.SCHOOL
 	else:

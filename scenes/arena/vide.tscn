@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/track/surface_body.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="3"]
+[ext_resource type="Shader" path="res://resources/materials/arena_ground.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="ground"]
+shader = ExtResource("4")
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1")
+ground_material = SubResource("ground")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+script = ExtResource("2")
+surface = ExtResource("3")
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Patches" type="Node3D" parent="."]
+
+[node name="Movers" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]

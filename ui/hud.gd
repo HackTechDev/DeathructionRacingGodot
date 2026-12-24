@@ -11,6 +11,8 @@ const WEAR_WARNING: float = 0.7
 const THREAT_COLOR: Color = Color(1.0, 0.35, 0.3)
 
 var _tracker: LapTracker
+## Voiture dont le tour est affiché.
+var _paced: LapTracker
 var _message_timer: float = 0.0
 var _countdown_timer: float = 0.0
 var _pit_time: float = 0.0
@@ -41,9 +43,10 @@ func _ready() -> void:
 	(_pit_order.get_parent() as Control).hide()
 
 
-## Choisit la voiture affichée.
-func follow(tracker: LapTracker) -> void:
+## Choisit la voiture affichée. `paced` : celle dont les tours comptent.
+func follow(tracker: LapTracker, paced: LapTracker) -> void:
 	_tracker = tracker
+	_paced = paced
 	_dashboard.follow(tracker.car)
 	tracker.lap_completed.connect(_on_lap_completed)
 	tracker.finished.connect(_on_finished)
@@ -126,7 +129,7 @@ func _warn_about_tires() -> void:
 
 
 func _update_times() -> void:
-	_lap_label.text = "%d/%d" % [maxi(_tracker.current_lap, 1), _tracker.lap_count]
+	_lap_label.text = "%d/%d" % [maxi(_paced.current_lap, 1), _paced.lap_count]
 	_total_label.text = TimeFormat.lap(_tracker.total_time)
 	_current_label.text = TimeFormat.lap(_tracker.lap_time)
 	_best_label.text = TimeFormat.lap(_tracker.best_lap)

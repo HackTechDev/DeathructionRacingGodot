@@ -11,15 +11,40 @@ signal announced(text: String)
 signal eliminated(tracker: LapTracker)
 @warning_ignore("unused_signal")
 signal respawn_needed(tracker: LapTracker)
+## Les règles terminent la course, sans que le joueur ait passé la ligne.
+@warning_ignore("unused_signal")
+signal ended
+
+## Nombre de tours d'une voiture qui ne court pas pour l'arrivée.
+const ENDLESS: int = 9999
 
 var _trackers: Array[LapTracker] = []
 var _player: LapTracker
 
 
 ## Appelé une fois les voitures en place. `trackers` est partagé avec la course.
-func setup(trackers: Array[LapTracker], player: LapTracker) -> void:
+func setup(trackers: Array[LapTracker], player: LapTracker, _course: Track) -> void:
 	_trackers = trackers
 	_player = player
+
+
+## Pilotes adverses, dans l'ordre de la grille.
+func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
+	return profiles
+
+
+## Place du joueur sur la grille, à partir de celle qui était prévue.
+func player_slot(wanted: int) -> int:
+	return wanted
+
+
+func livery_for(profile: AIProfile) -> CarLivery:
+	return profile.livery()
+
+
+## Appelé au départ, une fois les voitures libérées.
+func start() -> void:
+	pass
 
 
 ## Appelé à chaque tick, après le départ.
@@ -45,6 +70,21 @@ func has_pit_stops() -> bool:
 ## Vrai si des commissaires surveillent la course.
 func has_marshal() -> bool:
 	return true
+
+
+## Vrai si les pilotes malmenés aux courses précédentes peuvent se venger.
+func has_grudges() -> bool:
+	return not is_aggressive()
+
+
+## Voiture dont le tour est affiché.
+func paced_tracker() -> LapTracker:
+	return _player
+
+
+## Seul en piste, finir premier n'est pas une victoire.
+func is_victory() -> bool:
+	return _trackers.size() > 1 and ranked()[0] == _player
 
 
 func ranked() -> Array[LapTracker]:

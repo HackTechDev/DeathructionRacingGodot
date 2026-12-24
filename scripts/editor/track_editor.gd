@@ -38,6 +38,7 @@ var _is_filling: bool = false
 @onready var _test_button: Button = %TestButton
 @onready var _delete_button: Button = %DeleteButton
 @onready var _confirm: ConfirmationDialog = %ConfirmDelete
+@onready var _exchange: FileExchange = $FileExchange
 
 
 func _ready() -> void:
@@ -63,6 +64,13 @@ func _ready() -> void:
 	_test_button.pressed.connect(_test)
 	_delete_button.pressed.connect(_confirm.popup_centered)
 	_confirm.confirmed.connect(_delete)
+	(%ExportButton as Button).pressed.connect(func() -> void:
+		_exchange.save(_current.to_bytes(),
+				"%s.%s" % [_current.id(), CircuitDesign.EXTENSION]))
+	(%ImportButton as Button).pressed.connect(_exchange.pick)
+	_exchange.opened.connect(_import)
+	(%ArenasButton as Button).pressed.connect(
+			get_tree().change_scene_to_file.bind(ArenaEditor.SCENE))
 	(%BackButton as Button).pressed.connect(get_tree().change_scene_to_file.bind(MENU_SCENE))
 	_refresh_list()
 	_edit.call_deferred(_current if _current else CircuitDesign.new())
@@ -200,6 +208,20 @@ func _save() -> void:
 	_check()
 	_status.text += "\nEnregistré." if not _test_button.disabled \
 			else "\nBrouillon enregistré : il sera dans le menu une fois corrigé."
+
+
+## Un circuit reçu rejoint aussitôt la liste du joueur.
+func _import(bytes: PackedByteArray) -> void:
+	var design: CircuitDesign = CircuitDesign.from_bytes(bytes)
+	if not design:
+		_status.text = "Ce fichier n'est pas un circuit pour cette version du jeu."
+		_status.modulate = BAD_COLOR
+		return
+	var is_stored: bool = CircuitLibrary.adopt(design)
+	_refresh_list()
+	_edit(design)
+	_status.text += "\nCircuit reçu et enregistré." if is_stored \
+			else "\nLe circuit reçu n'a pas pu être enregistré."
 
 
 func _delete() -> void:

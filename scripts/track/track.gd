@@ -16,6 +16,8 @@ const EMBANKMENT_SLOPE: float = 1.3
 ## Hauteurs (m) : la route dépasse de peu l'herbe, sans marche sensible pour les roues.
 const ROAD_HEIGHT: float = 0.03
 const CURB_HEIGHT: float = 0.055
+const CROSSING_LIFT: float = 0.012
+const CROSSING_GROUP: StringName = &"track_crossings"
 ## Délai de reconstruction dans l'éditeur, pour rester fluide pendant un déplacement (s).
 const EDITOR_REBUILD_DELAY: float = 0.2
 
@@ -56,6 +58,8 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export_range(0.0, 6.0, 0.1, "suffix:m") var grid_side_offset: float = 2.8
 
 var line: TrackLine
+## Croisements à niveau. Toujours vide avec du relief.
+var crossings: Array[TrackCrossing] = []
 
 var _rebuild_queued: bool = false
 var _problems: PackedStringArray = []
@@ -104,18 +108,24 @@ func rebuild() -> void:
 		else:
 			TrackTools.flatten(curve)
 	line = TrackLine.new(_centerline.curve, segment_length, has_relief)
+	crossings.clear()
+	if not has_relief:
+		crossings = TrackCrossing.find(line)
 	var half: float = road_width * 0.5
 	_build_road(half)
 	_build_curbs(half)
 	_build_walls(wall_distance())
 	pit_lane.build(line, pit_start, pit_length, half + curb_width, wall_distance())
+	_build_crossings()
 	_build_slopes()
 	_fit_grass()
 	_place_gantry(wall_distance() + 1.0)
 	_scenery.build(line, wall_distance() + 0.4, pit_lane)
-	_props.build(line, half + curb_width, wall_distance())
+	_props.build(line, half + curb_width, wall_distance(),
+			func(place: Vector3, offset: float) -> bool:
+				return is_crossed(place, offset, half + curb_width + 1.0))
 	if Engine.is_editor_hint():
-		_problems = TrackTools.find_problems(line, half, wall_distance())
+		_problems = TrackTools.find_problems(line, half, wall_distance(), crossings)
 		_problems.append_array(TrackTools.find_pit_problems(line, pit_start, pit_length))
 		update_configuration_warnings()
 
@@ -186,6 +196,25 @@ func wall_distance() -> float:
 	return road_width * 0.5 + curb_width + runoff_width
 
 
+## Vrai si un point au bord de la piste, à cet offset, empiète sur la branche qui la croise.
+## Il est donné dans le repère du circuit.
+func is_crossed(place: Vector3, offset: float, half_width: float) -> bool:
+	for crossing: TrackCrossing in crossings:
+		if crossing.blocks(line, place, offset, half_width):
+			return true
+	return false
+
+
+## Recule une place de départ ou de retour hors d'un croisement.
+func clear_offset(offset: float) -> float:
+	for crossing: TrackCrossing in crossings:
+		for passage: float in [crossing.first, crossing.second] as Array[float]:
+			var gap: float = signed_distance(passage, offset)
+			if absf(gap) < TrackCrossing.RESPAWN_GAP:
+				return passage - TrackCrossing.RESPAWN_GAP
+	return offset
+
+
 func _build_road(half: float) -> void:
 	var profile: PackedVector2Array = [Vector2(half, ROAD_HEIGHT), Vector2(-half, ROAD_HEIGHT)]
 	_set_meshes(_road, [TrackStrip.build(line, profile, _plain_color)])
@@ -201,8 +230,9 @@ func _build_curbs(half: float) -> void:
 		Vector2(half, ROAD_HEIGHT),
 	]
 	_set_meshes(_curbs, [
-		TrackStrip.build(line, left, _curb_color),
-		TrackStrip.build(line, TrackStrip.mirrored(left), _curb_color),
+		TrackStrip.build(line, left, _curb_color, 0, 0, _is_open.bind(half + curb_width, half + curb_width)),
+		TrackStrip.build(line, TrackStrip.mirrored(left), _curb_color, 0, 0,
+				_is_open.bind(-half - curb_width, half + curb_width)),
 	])
 
 
@@ -214,9 +244,51 @@ func _build_walls(inner: float) -> void:
 		Vector2(inner, 0.0),
 	]
 	_set_meshes(_walls, [
-		TrackStrip.build(line, left, _wall_color),
-		TrackStrip.build(line, TrackStrip.mirrored(left), _wall_color),
+		TrackStrip.build(line, left, _wall_color, 0, 0, _is_open.bind(inner, inner)),
+		TrackStrip.build(line, TrackStrip.mirrored(left), _wall_color, 0, 0,
+				_is_open.bind(-inner, inner)),
 	])
+
+
+## Vrai si un tronçon, à l'écart `side` du milieu, barrerait l'autre branche d'un croisement.
+## Celui qui n'y entre qu'à moitié reste : il ferme l'angle entre les deux murs.
+func _is_open(index: int, side: float, half_width: float) -> bool:
+	for step: int in 2:
+		if not is_crossed(TrackStrip.point_beside(line, index + step, side),
+				(index + step) * line.spacing, half_width):
+			return false
+	return true
+
+
+## Marquage au sol, un cheveu au-dessus des deux routes. Pas enregistré dans la scène.
+func _build_crossings() -> void:
+	for child: Node in get_children():
+		if child.is_in_group(CROSSING_GROUP):
+			child.free()
+	for crossing: TrackCrossing in crossings:
+		var along: Vector3 = line.direction_at(crossing.first)
+		var across: Vector3 = line.direction_at(crossing.second)
+		var reach: float = road_width * 0.5 / sin(crossing.angle)
+		var tool: SurfaceTool = SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_normal(Vector3.UP)
+		var corners: Array[Vector3] = [along + across, along - across, -along - across, across - along]
+		# Face visible vers le haut, quel que soit le sens du croisement.
+		if along.cross(across).y < 0.0:
+			corners.reverse()
+		for i: int in [0, 1, 2, 0, 2, 3] as Array[int]:
+			var corner: Vector3 = corners[i] * reach
+			tool.set_uv(Vector2(corner.dot(along), corner.dot(Vector3.UP.cross(along))))
+			tool.add_vertex(corner)
+		var part: MeshInstance3D = MeshInstance3D.new()
+		part.mesh = tool.commit()
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = preload("res://resources/materials/crossing.gdshader")
+		part.material_override = material
+		part.position = crossing.place + Vector3.UP * (ROAD_HEIGHT + CROSSING_LIFT)
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.add_to_group(CROSSING_GROUP)
+		add_child(part)
 
 
 ## Affecte à un corps ses maillages (Mesh0, Mesh1…) et les collisions identiques.

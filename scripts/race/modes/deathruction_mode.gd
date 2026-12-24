@@ -31,8 +31,8 @@ var _finisher_count: int = 0
 var _final_ranking: Array[LapTracker] = []
 
 
-func setup(trackers: Array[LapTracker], player: LapTracker) -> void:
-	super(trackers, player)
+func setup(trackers: Array[LapTracker], player: LapTracker, course: Track) -> void:
+	super(trackers, player, course)
 	for tracker: LapTracker in trackers:
 		points[tracker] = 0.0
 		wrecks[tracker] = 0

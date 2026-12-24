@@ -7,6 +7,8 @@ const NUMBER_SIZE: int = 128
 ## Bord d'un pixel de chiffre, selon le nombre de chiffres.
 const PIXEL_SIZES: Array[int] = [13, 9]
 const CHECKER_CELLS: int = 8
+## Étirement de la texture une fois posée : une voiture fait 5 m sur 1,7 m.
+const STRETCH: float = 1.47
 const INK: Color = Color(0.04, 0.04, 0.05)
 ## Chiffres de 3 × 5 pixels, ligne par ligne.
 const DIGITS: PackedStringArray = [
@@ -39,6 +41,26 @@ static func stripe(style: CarLivery.Stripe) -> Texture2D:
 					for x: int in CHECKER_CELLS:
 						if (x + y) % 2 == 0:
 							image.fill_rect(Rect2i(x * cell, y * cell, cell, cell), Color.WHITE)
+			CarLivery.Stripe.FLAMES:
+				# Langues inégales, parties de l'avant.
+				_paint(image, func(x: float, y: float) -> bool:
+					return y < 0.22 + 0.3 * absf(sin(x * 9.4)) * (0.65 + 0.35 * sin(x * 23.0 + 1.0)))
+			CarLivery.Stripe.ARROWS:
+				_paint(image, func(x: float, y: float) -> bool:
+					return fposmod(y * 6.0 - absf(x - 0.5) * 3.0, 1.0) < 0.42 and absf(x - 0.5) < 0.32)
+			CarLivery.Stripe.ZEBRA:
+				_paint(image, func(x: float, y: float) -> bool:
+					return sin(y * 40.0 + sin(x * 7.0) * 2.2 + absf(x - 0.5) * 9.0) > 0.25)
+			CarLivery.Stripe.BOLT:
+				_paint(image, func(x: float, y: float) -> bool:
+					var middle: float = 0.5 + (0.22 - absf(fposmod(y * 1.5, 1.0) - 0.5) * 0.88)
+					return absf(x - middle) < 0.09)
+			CarLivery.Stripe.STAR:
+				_paint(image, func(x: float, y: float) -> bool:
+					# La texture est deux fois plus longue que large, comme la voiture.
+					var place: Vector2 = Vector2(x - 0.5, (y - 0.5) * 2.0 * STRETCH)
+					var turn: float = fposmod(place.angle() + PI * 0.5, TAU / 5.0) - PI / 5.0
+					return place.length() * cos(turn) < 0.17 + 0.2 * absf(turn) * absf(turn) / 0.4)
 		_stripes[style] = _texture(image)
 	return _stripes[style]
 
@@ -70,6 +92,14 @@ static func _draw_digit(image: Image, digit: int, corner: Vector2i, pixel: int) 
 		if DIGITS[digit][i] == "1":
 			var cell: Vector2i = Vector2i(i % 3, floori(i / 3.0))
 			image.fill_rect(Rect2i(corner + cell * pixel, Vector2i(pixel, pixel)), INK)
+
+
+## Peint les points choisis par `is_inside(x, y)`, de 0 à 1 ; y = 0 à l'avant.
+static func _paint(image: Image, is_inside: Callable) -> void:
+	for y: int in STRIPE_SIZE.y:
+		for x: int in STRIPE_SIZE.x:
+			if is_inside.call((x + 0.5) / STRIPE_SIZE.x, (y + 0.5) / STRIPE_SIZE.y):
+				image.set_pixel(x, y, Color.WHITE)
 
 
 static func _fill(image: Image, from: float, to: float) -> void:

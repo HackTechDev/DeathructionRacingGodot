@@ -1,0 +1,146 @@
+extends SceneTree
+## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
+## Usage : --script res://tests/simulate.gd -- <mode> [variante]
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit.
+
+const PLAY_TIME: float = 24.0
+## Un changement de temps demande une partie plus longue (s).
+const RAIN_TIME: float = 75.0
+const RESULTS_TIMEOUT: float = 12.0
+
+var _failures: PackedStringArray = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	var variant: String = arguments[1] if arguments.size() > 1 else ""
+	var config: RaceConfig = _config(arguments[0].to_int() as RaceConfig.Mode, variant)
+	ArenaMatch.next_config = config
+	Race.next_config = config
+	change_scene_to_file("res://scenes/arena/arena_match.tscn" if config.is_arena()
+			else "res://scenes/race.tscn")
+	await create_timer(RAIN_TIME if variant == "pluie" else PLAY_TIME).timeout
+	if config.is_arena():
+		await _finish_arena(current_scene as ArenaMatch)
+	else:
+		await _finish_race(current_scene as Race, variant)
+	for failure: String in _failures:
+		print("ÉCHEC  ", failure)
+	print("RÉSULTAT mode %s %s, %d échecs" % [arguments[0], variant, _failures.size()])
+	# Laisse la scène se fermer proprement.
+	change_scene_to_file("res://scenes/main_menu.tscn")
+	await create_timer(0.5).timeout
+	quit(1 if not _failures.is_empty() else 0)
+
+
+func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
+	if variant == "defi":
+		return DailyChallenge.config_for(DailyChallenge.today())
+	var config: RaceConfig = RaceConfig.new()
+	config.mode = mode
+	config.sky = Catalog.skies()[0]
+	config.lap_count = 3
+	config.player_car = Catalog.cars()[0]
+	config.track_scene = load("res://scenes/tracks/%s.tscn"
+			% ("huit" if variant == "huit" else "anneau"))
+	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:
+		config.opponents = Catalog.drivers()
+	config.player_grid_slot = config.opponents.size()
+	config.has_pickups = mode != RaceConfig.Mode.SCHOOL
+	if mode == RaceConfig.Mode.SCHOOL:
+		config.arena_scene = load("res://scenes/arenas/ecole.tscn")
+	config.has_changing_weather = variant == "pluie"
+	config.has_lasting_debris = variant == "piege"
+	if variant == "dessin":
+		config.arena_design = _drawn_arena()
+	return config
+
+
+## Une pièce de chaque modèle, en rond.
+func _drawn_arena() -> ArenaDesign:
+	var design: ArenaDesign = ArenaDesign.new()
+	design.radius = 110.0
+	for i: int in ArenaPiece.KINDS.size():
+		var angle: float = TAU * i / ArenaPiece.KINDS.size()
+		design.pieces.append(ArenaPiece.new(
+				i, Vector3(sin(angle), 0.0, cos(angle)) * 60.0, rad_to_deg(angle)))
+	_check(design.problems().is_empty(), "arène refusée : %s" % "\n".join(design.problems()))
+	return design
+
+
+func _finish_race(race: Race, variant: String) -> void:
+	_check(race.phase != Race.Phase.COUNTDOWN, "course jamais partie")
+	_check(_has_moved(race), "personne n'avance")
+	if variant == "piege":
+		await _provoke_spills(race)
+	_check_variant(race, variant)
+	if race.phase == Race.Phase.RACING:
+		match variant:
+			"arrestation":
+				race.player_car.damage.wrecked.emit()
+			"detruit":
+				race.trackers[0].car.damage.wrecked.emit()
+			_:
+				var paced: LapTracker = race._mode.paced_tracker()
+				paced.current_lap = paced.lap_count
+				paced._complete_lap(0.0)
+	await _wait_results(race._results)
+	_check(race.phase == Race.Phase.FINISHED, "course non terminée")
+	var mode: int = race.config.mode
+	if mode in [RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]:
+		_check(race._mode.is_victory() == (variant.is_empty() or variant == "huit"),
+				"victoire mal jugée : %s" % race._mode.result_title(1))
+
+
+## Un gros choc pour chaque voiture : celles qui roulent loin du départ perdent de l'huile.
+func _provoke_spills(race: Race) -> void:
+	for tracker: LapTracker in race.trackers:
+		tracker.car.impacted.emit(Vector3.FORWARD * TrackTraps.LEAK_IMPACT * 2.0)
+	await create_timer(OilSpill.LIFETIME + 2.0).timeout
+
+
+func _check_variant(race: Race, variant: String) -> void:
+	match variant:
+		"huit":
+			_check(race.track.crossings.size() == 1, "croisement absent")
+		"pluie":
+			_check(race._forecast.wetness > 0.0, "la pluie n'est pas arrivée")
+			_check(is_equal_approx(CarWheel.wetness, race._forecast.wetness), "sol resté sec")
+			print("INFO  pluie %.2f, en pneus pluie : %d" % [CarWheel.wetness, race.trackers.filter(
+					func(tracker: LapTracker) -> bool:
+						return tracker.car.compound == PitOrder.Compound.RAIN).size()])
+		"piege":
+			_check(Remains.are_lasting, "débris non conservés")
+			_check(race._traps.spill_count() > 0, "aucune flaque après de gros chocs")
+			_check(race._traps._spills.all(is_instance_valid), "flaque disparue")
+			print("INFO  débris %d, flaques %d" % [Remains._debris.size(), race._traps.spill_count()])
+
+
+func _finish_arena(arena_match: ArenaMatch) -> void:
+	_check(arena_match.phase != ArenaMatch.Phase.COUNTDOWN, "partie jamais lancée")
+	if arena_match.phase == ArenaMatch.Phase.PLAYING:
+		arena_match._rules.finished.emit("Fin du test", false)
+	await _wait_results(arena_match._results)
+
+
+func _wait_results(results: ResultsScreen) -> void:
+	var waited: float = 0.0
+	while not results.visible and waited < RESULTS_TIMEOUT:
+		await create_timer(0.25).timeout
+		waited += 0.25
+	_check(results.visible, "résultats jamais affichés")
+
+
+func _has_moved(race: Race) -> bool:
+	return race.config.opponents.is_empty() or race.trackers.any(
+			func(tracker: LapTracker) -> bool:
+				return tracker.car != race.player_car and tracker.car.linear_velocity.length() > 3.0)
+
+
+func _check(condition: bool, text: String) -> void:
+	if not condition:
+		_failures.append(text)

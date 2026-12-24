@@ -2,7 +2,12 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY }
+
+## Modes sur circuit, ajoutés après les premiers modes d'arène.
+const LATE_TRACK_MODES: Array[Mode] = [Mode.TIME_TRIAL, Mode.PURSUIT, Mode.CONVOY]
+## Rythme d'une course, pour en estimer la durée (m/s).
+const USUAL_SPEED: float = 32.0
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene
@@ -14,6 +19,8 @@ var circuit: CircuitDesign
 var return_scene: String = ""
 ## Arène des modes sans circuit. Vide = celle de la scène.
 @export var arena_scene: PackedScene
+## Arène dessinée par le joueur, à la place de `arena_scene`.
+var arena_design: ArenaDesign
 @export_range(1, 50) var lap_count: int = 3
 
 ## Multiplie les dégâts subis par toutes les voitures. 0 = aucun dégât.
@@ -29,6 +36,14 @@ var return_scene: String = ""
 ## Moment de la journée. Vide = celui de la scène.
 @export var sky: SkyPreset
 
+## La pluie arrive en cours de partie, sur un ciel sec.
+@export var has_changing_weather: bool = false
+
+## Les débris restent en piste, et les gros chocs y laissent de l'huile.
+@export var has_lasting_debris: bool = false
+
+## Date du défi du jour, vide pour une autre course.
+var daily_date: String = ""
 ## Annoncé au départ : défi, manche de championnat… Vide = rien.
 var title: String = ""
 ## Manche du championnat : l'état de la voiture et le résultat comptent.
@@ -59,7 +74,7 @@ func is_arena() -> bool:
 
 
 static func is_arena_mode(value: int) -> bool:
-	return value >= Mode.ARENA and value != Mode.TIME_TRIAL
+	return value >= Mode.ARENA and value not in LATE_TRACK_MODES
 
 
 func create_mode() -> RaceMode:
@@ -70,6 +85,10 @@ func create_mode() -> RaceMode:
 			return EliminationMode.new()
 		Mode.TIME_TRIAL:
 			return TimeTrialMode.new()
+		Mode.PURSUIT:
+			return PursuitMode.new()
+		Mode.CONVOY:
+			return ConvoyMode.new()
 	return RaceMode.new()
 
 

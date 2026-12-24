@@ -14,13 +14,18 @@ Jeu de course 3D en GDScript typé, Godot 4.7 (version standard, sans .NET), phy
 "$GODOT" --path .                      # jouer
 "$GODOT" --headless --path . --import  # après un clonage, ou l'ajout d'un `class_name`
 "$GODOT" --headless --path . res://scenes/race.tscn --fixed-fps 60 --quit-after 1500  # charger une scène
+tools/test.sh                          # tests ; --quick ou un motif pour en lancer une partie
 tools/export_linux.sh                  # export Linux
 tools/export_web.sh                    # export web
 ```
 
-Il n'y a pas de tests automatiques. Après une modification, lancer sans affichage les scènes touchées et vérifier qu'aucune erreur ni aucun avertissement n'apparaît. `--headless` ne vérifie pas le rendu.
+Après une modification, lancer `tools/test.sh --quick` puis les simulations des modes touchés (`tools/test.sh "simulate 3"`), et toute la suite avant de conclure. Un avertissement de Godot vaut un échec. `--headless` ne vérifie pas le rendu.
 
-Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques). Pour un test, isoler ces données en définissant `XDG_DATA_HOME` et `XDG_CONFIG_HOME` vers un dossier temporaire.
+- `tests/unit/` : un fichier par sujet, méthodes `test_…` découvertes toutes seules.
+- `tests/simulate.gd` : une partie par mode, avec variantes ; les compléter dans `tools/test.sh`.
+- `tests/screens.gd` : menu et éditeurs.
+
+Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques). Hors de `tools/test.sh`, qui s'en charge, isoler ces données en définissant `XDG_DATA_HOME` et `XDG_CONFIG_HOME` vers un dossier temporaire.
 
 ## Architecture
 
@@ -34,9 +39,9 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 
 ### Ajouter un mode
 
-1. L'ajouter à la fin de `RaceConfig.Mode`. `is_arena_mode()` dépend de l'ordre des valeurs : l'adapter pour un nouveau mode sur circuit.
+1. L'ajouter à la fin de `RaceConfig.Mode`. Un nouveau mode sur circuit s'ajoute aussi à `LATE_TRACK_MODES`.
 2. Créer ses règles et les renvoyer dans `create_mode()` ou `create_arena_rules()`.
-3. Compléter `MODE_NAMES` et `MODE_TEXTS` dans `ui/main_menu.gd`, dans le même ordre que l'énumération, et au besoin `SOLO_MODES`, `LOCKED_OPPONENTS` et `MODE_ARENAS`.
+3. Compléter `MODE_NAMES` et `MODE_TEXTS` dans `ui/main_menu.gd`, dans le même ordre que l'énumération, et au besoin `SOLO_MODES`, `LOCKED_OPPONENTS`, `OWN_DAMAGE_MODES` et `MODE_ARENAS`.
 
 ## Pièges
 
@@ -44,7 +49,8 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - Les roues se règlent dans `Car._enter_tree()`, pas dans `_ready()`.
 - Un script qui modifie une pièce de carrosserie doit appeler `car.batch.refresh()`.
 - Modifier un circuit ou une arène change sa signature et rend ses records caducs.
-- Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets.
+- Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets. Tout fichier reçu passe par `SharedData` ou `GhostFile`, jamais par `ConfigFile`.
+- Bandes, teintes et finitions sont enregistrées par leur rang : ajouter à la fin des tableaux.
 - Le web a ses limites (voir le README) : vérifier `OS.has_feature("web")` pour ce qui touche au système.
 
 ## Style

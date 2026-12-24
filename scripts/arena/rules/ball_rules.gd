@@ -13,7 +13,8 @@ const STILL_DELAY: float = 7.0
 const INTENSITY: float = 0.0
 
 var _arena: Arena
-var _ball: ArenaBall = ArenaBall.new()
+## Créé avec la partie : le menu consulte aussi ces règles, sans jamais jouer.
+var _ball: ArenaBall
 ## But défendu par les bleus, puis par les rouges.
 var _goals: Array[BallGoal] = []
 var _scores: Array[int] = [0, 0]
@@ -35,6 +36,7 @@ func prepare(arena: Arena) -> void:
 				toward * (arena.extent_towards(toward) - GOAL_MARGIN))
 		goal.build(TeamRules.BLUE if side < 0.0 else TeamRules.RED)
 		_goals.append(goal)
+	_ball = ArenaBall.new()
 	arena.add_child(_ball)
 	_ball.drop_at(arena.global_position)
 

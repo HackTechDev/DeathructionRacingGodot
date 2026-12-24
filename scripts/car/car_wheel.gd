@@ -30,6 +30,9 @@ const SCRUB_WEAR: float = 0.0006
 
 ## Adhérence perdue sous la pluie battante.
 const WET_GRIP_LOSS: float = 0.27
+## La même avec des pneus pluie, qui s'usent aussi moins vite sur un sol mouillé.
+const RAIN_TIRE_GRIP_LOSS: float = 0.05
+const RAIN_TIRE_WET_WEAR: float = 0.4
 
 ## Pluie, de 0 à 1. La même pour toutes les voitures.
 static var wetness: float = 0.0
@@ -59,6 +62,7 @@ var wear: float = 0.0
 ## Effets de la gomme montée.
 var compound_grip: float = 1.0
 var compound_wear: float = 1.0
+var has_rain_tire: bool = false
 ## Multiplie l'usure. 0 = pneus inusables.
 var wear_rate: float = 0.0
 
@@ -188,7 +192,8 @@ func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
 	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0) \
-			* (1.0 - WORN_GRIP_LOSS * wear) * compound_grip * weather_grip()
+			* (1.0 - WORN_GRIP_LOSS * wear) * compound_grip \
+			* weather_grip(has_rain_tire)
 	var xform: Transform3D = car.global_transform
 	if not is_in_contact():
 		load_force = 0.0
@@ -206,8 +211,8 @@ func update_contact(car: RigidBody3D) -> void:
 
 
 ## Part d'adhérence que laisse la météo.
-static func weather_grip() -> float:
-	return 1.0 - WET_GRIP_LOSS * wetness
+static func weather_grip(on_rain_tires: bool = false) -> float:
+	return 1.0 - (RAIN_TIRE_GRIP_LOSS if on_rain_tires else WET_GRIP_LOSS) * wetness
 
 
 ## Résistance au roulement (N), plus forte hors piste.
@@ -248,8 +253,9 @@ func _wear_down(delta: float) -> void:
 		return
 	var scrub: float = Vector2(spin * wheel_radius - _rolling_speed, _side_speed).length()
 	var load_share: float = load_force / _nominal_load
+	var rain_care: float = lerpf(1.0, RAIN_TIRE_WET_WEAR, wetness) if has_rain_tire else 1.0
 	wear = minf(wear + (absf(_rolling_speed) * ROLLING_WEAR + scrub * SCRUB_WEAR)
-			* load_share * wear_rate * compound_wear * delta, 1.0)
+			* load_share * wear_rate * compound_wear * rain_care * delta, 1.0)
 
 
 ## Reproduit la charge calculée par le moteur, qui ne l'expose pas.

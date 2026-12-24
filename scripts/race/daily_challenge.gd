@@ -22,5 +22,6 @@ static func config_for(date: String) -> RaceConfig:
 	config.sky = skies[random.randi_range(0, skies.size() - 1)]
 	config.lap_count = LAPS
 	config.tire_wear = 0.0
-	config.title = "Défi du %s" % "/".join([date.substr(8, 2), date.substr(5, 2)])
+	config.daily_date = date
+	config.title = "Défi du %s" % DailyLog.short_date(date)
 	return config

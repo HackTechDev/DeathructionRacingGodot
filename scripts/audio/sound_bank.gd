@@ -43,6 +43,19 @@ static func rain() -> AudioStreamWAV:
 		return _loopable(_mix(_band_noise(2.0, 2600.0, 0.6), _band_noise(2.0, 700.0, 0.7), 0.5)), true)
 
 
+## Sirène à deux tons, en boucle.
+static func siren() -> AudioStreamWAV:
+	return _cached("siren", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = []
+		var phase: float = 0.0
+		# Des nombres entiers de périodes : la boucle se referme sans claquer.
+		for tone: float in [435.0, 580.0] as Array[float]:
+			for i: int in roundi(0.6 * SAMPLE_RATE):
+				phase += tone / SAMPLE_RATE
+				samples.append(sin(TAU * phase) + 0.35 * sin(TAU * phase * 3.0))
+		return samples, true)
+
+
 static func impact() -> AudioStreamWAV:
 	return _cached("impact", _impact_samples, false)
 

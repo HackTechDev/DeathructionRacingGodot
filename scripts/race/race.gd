@@ -36,6 +36,10 @@ var _marshal: Marshal
 var _recorder: ReplayRecorder
 var _radio: Radio
 var _is_round_closed: bool = false
+## Vide si le temps ne change pas.
+var _forecast: Forecast
+## Vide si la piste est nettoyée.
+var _traps: TrackTraps
 var _outside_times: Dictionary[LapTracker, float] = {}
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
@@ -59,20 +63,25 @@ func _ready() -> void:
 	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
+	Remains.reset(config.has_lasting_debris)
 	($Environment as Daylight).apply(config.sky)
 	_mode = config.create_mode()
 	track = config.create_track()
 	add_child(track)
 	Weather.install_on_track(track, config.sky)
 	_pit_crew = PitCrew.new(track.pit_lane)
-	var player_slot: int = mini(config.player_grid_slot, config.opponents.size())
-	var opponents: Array[AIProfile] = config.opponents.duplicate()
-	for slot: int in config.car_count():
+	if config.has_lasting_debris:
+		_traps = TrackTraps.new(track)
+	var opponents: Array[AIProfile] = _mode.line_up(config.opponents.duplicate())
+	var car_count: int = opponents.size() + 1
+	var player_slot: int = mini(_mode.player_slot(config.player_grid_slot), opponents.size())
+	for slot: int in car_count:
 		if slot == player_slot:
 			_add_player(slot)
 		else:
 			_add_opponent(slot, opponents.pop_front())
-	_mode.setup(trackers, _player_tracker)
+	_mode.setup(trackers, _player_tracker, track)
+	_install_weather()
 	if _mode.has_marshal() and trackers.size() > 1:
 		_marshal = Marshal.new(trackers, _player_tracker, track)
 		_marshal.flag_changed.connect(_hud.show_yellow_flag)
@@ -92,7 +101,7 @@ func _ready() -> void:
 			_stats.watch(car)
 	_open_radio()
 	_debug_overlay.car = player_car
-	_hud.follow(_player_tracker)
+	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
 	_connect_signals()
 	_hud.show_gear_help(player_car)
@@ -139,7 +148,29 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _has_pit_choice() -> bool:
-	return track.pit_lane.is_open() and _mode.has_pit_stops() and config.tire_wear > 0.0
+	return track.pit_lane.is_open() and _mode.has_pit_stops() \
+			and (config.tire_wear > 0.0 or _forecast != null)
+
+
+## Sous la pluie, tout le monde part en pneus pluie, si les stands permettent d'en changer.
+func _install_weather() -> void:
+	var is_wet: bool = config.sky and config.sky.wetness > PitOrder.RAIN_WETNESS
+	if is_wet and _mode.has_pit_stops():
+		for tracker: LapTracker in trackers:
+			tracker.car.renew_tires(PitOrder.Compound.RAIN)
+			_pit_crew.order_of(tracker).compound = PitOrder.Compound.RAIN
+	if not config.has_changing_weather or is_wet:
+		return
+	var laps: int = _mode.paced_tracker().lap_count
+	_forecast = Forecast.new($Environment as Daylight, config.sky, Weather.rain_on_track(track),
+			track.line.length * laps / RaceConfig.USUAL_SPEED)
+	_forecast.announced.connect(_on_weather_news)
+	add_child(_forecast)
+
+
+func _on_weather_news(text: String) -> void:
+	if phase == Phase.RACING:
+		_hud.show_message(text + "\nPensez aux pneus" if _has_pit_choice() else text)
 
 
 func _install_medals() -> void:
@@ -192,10 +223,13 @@ func _connect_signals() -> void:
 	_countdown.ticked.connect(_hud.show_countdown)
 	_countdown.finished.connect(_start_race)
 	_player_tracker.finished.connect(_on_player_finished)
+	if config.daily_date:
+		_player_tracker.lap_completed.connect(_on_daily_lap)
 	_ghost_run.record_beaten.connect(_on_record_beaten)
 	_pit_crew.service_finished.connect(_on_service_finished)
 	_mode.announced.connect(_hud.show_message)
 	_mode.eliminated.connect(_on_eliminated)
+	_mode.ended.connect(_on_mode_ended)
 	_mode.respawn_needed.connect(_put_back)
 	_pause_menu.restart_requested.connect(_restart)
 	_pause_menu.menu_requested.connect(_open_menu)
@@ -213,10 +247,18 @@ func _start_race() -> void:
 	_hud.show_countdown(0)
 	for tracker: LapTracker in trackers:
 		tracker.car.is_held = false
+	_mode.start()
+	if _forecast:
+		_forecast.start()
+
+
+func _on_daily_lap(_lap: int, time: float, _is_best: bool) -> void:
+	DailyLog.record(config.daily_date, time, _medals.medal_for(time))
 
 
 func _on_achievement(achievement: Achievement) -> void:
-	_hud.show_message("Succès !\n%s" % achievement.title)
+	_hud.show_message("Succès !\n%s\nÀ l'atelier : %s" % [
+			achievement.title, achievement.reward.text()])
 
 
 func _on_record_beaten(lap_time: float) -> void:
@@ -238,6 +280,14 @@ func _on_eliminated(tracker: LapTracker) -> void:
 		_cars.erase(tracker.car)
 
 
+## Les règles ont tranché : arrestation, convoi arrivé ou détruit.
+func _on_mode_ended() -> void:
+	if phase != Phase.RACING:
+		return
+	_recorder.mark_finish()
+	_end_race()
+
+
 func _on_player_finished(_total_time: float) -> void:
 	_recorder.mark_finish()
 	_ambience.celebrate(player_car)
@@ -253,14 +303,15 @@ func _end_race() -> void:
 	var health: float = player_car.damage.health()
 	_take_control(_player_tracker, _autopilot)
 	await _wait_for_place()
-	# Seul en piste, finir premier n'est pas une victoire.
-	_stats.finish(trackers.size() > 1 and _mode.ranked()[0] == _player_tracker)
+	_stats.finish(_mode.is_victory())
 	# Avant le délai : recommencer depuis la pause n'efface plus le résultat.
 	var career_note: String = _close_career_round(health) if config.is_career else ""
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_results.add_note(_stats.drift_text())
 	_results.add_note(career_note)
+	if config.daily_date and is_finite(_player_tracker.best_lap):
+		_results.add_note("Série du défi : %d" % DailyLog.streak(config.daily_date))
 	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()
@@ -313,7 +364,7 @@ func _open_radio() -> void:
 		if not pilot:
 			continue
 		_radio.watch(tracker.car)
-		if not _mode.is_aggressive() and Rivalries.wants_revenge(tracker.car.driver_name):
+		if _mode.has_grudges() and Rivalries.wants_revenge(tracker.car.driver_name):
 			pilot.seek_revenge(_player_tracker)
 
 
@@ -348,7 +399,7 @@ func _add_player(slot: int) -> void:
 
 
 func _add_opponent(slot: int, profile: AIProfile) -> void:
-	var tracker: LapTracker = _add_car(slot, profile.display_name, profile.livery(), profile.car)
+	var tracker: LapTracker = _add_car(slot, profile.display_name, _mode.livery_for(profile), profile.car)
 	tracker.car.gadget.install(config.opponent_gadget(slot))
 	_take_control(tracker, _create_ai(tracker, profile))
 
@@ -386,6 +437,8 @@ func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs
 	var tracker: LapTracker = LapTracker.new(
 			car, track, _mode.lap_count(config.lap_count, config.car_count()))
 	trackers.append(tracker)
+	if _traps:
+		_traps.watch(tracker)
 	return tracker
 
 
@@ -409,6 +462,7 @@ func _put_back(tracker: LapTracker) -> void:
 		if _is_free(track.ground_transform(offset).origin, tracker.car):
 			break
 		offset -= RESPAWN_CLEARANCE
+	offset = track.clear_offset(offset)
 	tracker.car.place_at(track.ground_transform(offset))
 
 

@@ -16,6 +16,12 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **62. Défi du jour** (effort faible) : circuit aléatoire, voiture et ciel tirés de la date, avec un record à battre. Le générateur de circuits fait déjà l'essentiel.
 - **63. Fantômes à partager** (effort faible) : exporter son record dans un fichier et courir contre celui d'un ami.
 - **64. Éditeur de circuits en jeu** (effort élevé) : déplacer les points d'un tracé à la souris, avec les contrôles de l'éditeur Godot.
+- **67. Circuits à partager** (effort faible) : exporter et importer un circuit dessiné, comme les fantômes. Sans lui, un ami ne peut pas courir contre un fantôme établi dessus.
+- **71. Météo changeante** (effort moyen) : la pluie arrive en pleine course, avec des pneus pluie à monter aux stands.
+- **72. Circuit en huit** (effort moyen) : un croisement à niveau, où l'on risque le choc à chaque tour. Il faudrait assouplir le contrôle des portions trop proches.
+- **73. Mode « Poursuite »** (effort moyen) : semer la police sur un circuit, avec barrages et renforts. Les IA savent déjà chasser.
+- **74. Mode « Convoi »** (effort moyen) : escorter un Cargo fragile jusqu'à l'arrivée, l'inverse du mode Contrat.
+- **75. Piste piégée** (effort faible) : les débris et l'huile restent en piste jusqu'à la fin de la course.
 
 ## Arènes
 
@@ -34,6 +40,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **56. Mode « Chat »** (effort faible) : la voiture touchée devient le chat ; le perdant est celui qui l'a été le plus longtemps. Les IA savent déjà chasser et fuir.
 - **57. Équipes** (effort moyen) : deux camps en Démolition totale, avec des IA qui protègent leurs partenaires.
 - **58. Boss** (effort moyen) : une Tumbler pilotée par l'IA, avec turbo et mitrailleuse, face à vous ou à toutes les autres voitures.
+- **70. Éditeur d'arènes** (effort élevé) : placer piliers, tremplins et pièges à la souris, sur le modèle de l'éditeur de circuits.
 
 ## Destruction
 
@@ -84,3 +91,9 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **28. Championnat** (effort moyen) : plusieurs courses à la suite, points cumulés et progression sauvegardée.
 - **44. École de conduite** (effort moyen) : courtes épreuves de freinage, trajectoire et dérapage, qui expliquent aussi l'ABS et les réglages.
 - **61. Garage et argent** (effort élevé) : les courses rapportent de quoi réparer, améliorer et acheter des voitures. Donnerait un but au championnat (n° 28).
+- **76. Série du défi du jour** (effort faible) : jours consécutifs, historique et résultat à copier pour ses amis.
+- **77. Récompenses à débloquer** (effort faible) : jantes, bandes et couleurs gagnées avec les succès.
+
+## Développement
+
+- **35. Tests automatiques** (effort moyen) : garder dans le dépôt les courses simulées qui servent aujourd'hui de vérification ponctuelle.

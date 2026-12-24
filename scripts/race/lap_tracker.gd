@@ -70,6 +70,13 @@ func progress() -> float:
 	return (current_lap - 1) * _track.line.length + _checkpoints[last] + _beyond_last(last)
 
 
+## La voiture vient d'être posée ailleurs par les règles : elle repart de là.
+func resume_here() -> void:
+	current_lap = maxi(current_lap, 1)
+	next_checkpoint = (int(offset / _track.line.length * _checkpoints.size()) + 1) \
+			% _checkpoints.size()
+
+
 ## Où replacer la voiture : au plus près, sans dépasser le prochain checkpoint.
 func respawn_offset() -> float:
 	var last: int = _last_checkpoint()

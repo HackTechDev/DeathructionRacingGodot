@@ -82,4 +82,4 @@ func _throw(wheel: CarWheel) -> void:
 			+ outward * randf_range(1.5, 3.5) + Vector3.UP * randf_range(2.0, 4.5)
 	debris.angular_velocity = _car.global_basis.x * _car.forward_speed / specs.wheel_radius
 	debris.reset_physics_interpolation()
-	debris.create_tween().tween_callback(debris.queue_free).set_delay(DEBRIS_LIFETIME)
+	Remains.leave(debris, DEBRIS_LIFETIME)

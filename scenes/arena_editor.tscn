@@ -1,0 +1,225 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/editor/arena_editor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/editor/arena_canvas.gd" id="2"]
+[ext_resource type="Theme" path="res://ui/menu_theme.tres" id="3"]
+[ext_resource type="Script" path="res://ui/option_row.gd" id="4"]
+[ext_resource type="Script" path="res://ui/file_exchange.gd" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="status"]
+bg_color = Color(0.04, 0.05, 0.07, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[node name="ArenaEditor" type="Node"]
+script = ExtResource("1")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3")
+
+[node name="Canvas" type="Control" parent="Interface/Root"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -380.0
+focus_mode = 2
+script = ExtResource("2")
+
+[node name="Status" type="PanelContainer" parent="Interface/Root"]
+layout_mode = 1
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 640.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("status")
+
+[node name="StatusText" type="Label" parent="Interface/Root/Status"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 2
+
+[node name="Side" type="PanelContainer" parent="Interface/Root"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Interface/Root/Side"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 24
+text = "Éditeur d'arènes"
+horizontal_alignment = 1
+
+[node name="ArenaRow" type="Button" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4")
+title = "Ouvrir"
+
+[node name="Start" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NewButton" type="Button" parent="Interface/Root/Side/Column/Start"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Nouveau"
+
+[node name="ClearButton" type="Button" parent="Interface/Root/Side/Column/Start"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Vider"
+
+[node name="ArenaName" type="LineEdit" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Nom de l'arène"
+
+[node name="RadiusText" type="Label" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="RadiusSlider" type="HSlider" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+
+[node name="BranchesText" type="Label" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="BranchesSlider" type="HSlider" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+
+[node name="KindRow" type="Button" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4")
+title = "Pièce"
+
+[node name="AngleText" type="Label" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="AngleSlider" type="HSlider" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+
+[node name="HelpText" type="Label" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+modulate = Color(1, 1, 1, 0.65)
+text = ""
+
+[node name="Space" type="Control" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TestButton" type="Button" parent="Interface/Root/Side/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Essayer"
+
+[node name="Files" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SaveButton" type="Button" parent="Interface/Root/Side/Column/Files"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Enregistrer"
+
+[node name="DeleteButton" type="Button" parent="Interface/Root/Side/Column/Files"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Supprimer"
+
+[node name="Share" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ExportButton" type="Button" parent="Interface/Root/Side/Column/Share"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Enregistre l'arène dans un fichier, à envoyer à un ami."
+text = "Exporter"
+
+[node name="ImportButton" type="Button" parent="Interface/Root/Side/Column/Share"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Importer"
+
+[node name="Leave" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CircuitsButton" type="Button" parent="Interface/Root/Side/Column/Leave"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Circuits…"
+
+[node name="BackButton" type="Button" parent="Interface/Root/Side/Column/Leave"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Menu"
+
+[node name="ConfirmDelete" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Supprimer"
+ok_button_text = "Supprimer"
+cancel_button_text = "Annuler"
+dialog_text = "Supprimer cette arène pour de bon ?"
+
+[node name="FileExchange" type="Node" parent="."]
+script = ExtResource("5")
+extension = "arena"
+file_label = "Arène"

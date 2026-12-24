@@ -190,6 +190,11 @@ func tire_wear() -> float:
 	return worst
 
 
+## Part d'adhérence que la météo laisse à ses pneus.
+func weather_grip() -> float:
+	return CarWheel.weather_grip(compound == PitOrder.Compound.RAIN)
+
+
 func set_tire_wear_rate(rate: float) -> void:
 	for wheel: CarWheel in wheels:
 		wheel.wear_rate = rate
@@ -201,6 +206,7 @@ func renew_tires(new_compound: PitOrder.Compound = PitOrder.Compound.MEDIUM) -> 
 		wheel.wear = 0.0
 		wheel.compound_grip = PitOrder.GRIPS[compound]
 		wheel.compound_wear = PitOrder.WEARS[compound]
+		wheel.has_rain_tire = compound == PitOrder.Compound.RAIN
 	wheel_loss.restore()
 
 
@@ -421,6 +427,7 @@ func repaint(new_livery: CarLivery) -> void:
 	livery = new_livery
 	body_color = livery.color
 	paint_color = body_color
+	livery.apply_finish(_paint_material)
 	_show_livery()
 
 
@@ -432,8 +439,7 @@ func _show_livery() -> void:
 func _paint() -> void:
 	_paint_material = StandardMaterial3D.new()
 	_paint_material.albedo_color = body_color
-	_paint_material.metallic = 0.3
-	_paint_material.roughness = 0.35
+	livery.apply_finish(_paint_material)
 	# Une pièce dont le maillage n'a pas de matériau prend la couleur de la voiture.
 	for node: Node in $Body.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node

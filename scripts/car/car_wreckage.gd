@@ -200,4 +200,4 @@ func _detach(part: MeshInstance3D, direction: Vector3) -> void:
 	debris.angular_velocity = Vector3(
 			randf_range(-6.0, 6.0), randf_range(-6.0, 6.0), randf_range(-6.0, 6.0))
 	debris.reset_physics_interpolation()
-	debris.create_tween().tween_callback(debris.queue_free).set_delay(DEBRIS_LIFETIME)
+	Remains.leave(debris, DEBRIS_LIFETIME)

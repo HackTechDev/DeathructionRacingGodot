@@ -32,3 +32,14 @@ extends Resource
 ## 0 = air limpide.
 @export_range(0.0, 0.05, 0.0005) var fog_density: float = 0.0
 @export var fog_color: Color = Color(0.75, 0.78, 0.8)
+
+
+## Ciel intermédiaire : 0 = celui-ci, 1 = l'autre.
+func mixed(other: SkyPreset, ratio: float) -> SkyPreset:
+	var result: SkyPreset = duplicate()
+	for property: StringName in [
+			&"sun_elevation", &"sun_azimuth", &"sun_color", &"sun_energy", &"sky_top_color",
+			&"sky_horizon_color", &"ground_horizon_color", &"ground_bottom_color", &"sky_energy",
+			&"wetness", &"smoke_light", &"fog_density", &"fog_color"] as Array[StringName]:
+		result.set(property, lerp(get(property), other.get(property), ratio))
+	return result

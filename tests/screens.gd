@@ -1,0 +1,120 @@
+extends SceneTree
+## Ouvre les écrans hors course, et s'en sert comme un joueur.
+
+var _failures: PackedStringArray = []
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _test_circuit_editor()
+	await _test_arena_editor()
+	await _test_menu()
+	for failure: String in _failures:
+		print("ÉCHEC  ", failure)
+	print("RÉSULTAT écrans, %d échecs" % _failures.size())
+	quit(1 if not _failures.is_empty() else 0)
+
+
+func _open(path: String) -> void:
+	change_scene_to_file(path)
+	await create_timer(0.6).timeout
+
+
+func _test_circuit_editor() -> void:
+	await _open(TrackEditor.SCENE)
+	var editor: TrackEditor = current_scene as TrackEditor
+	editor._save()
+	var received: CircuitDesign = CircuitDesign.new()
+	received.road_width = 15.0
+	editor._import(received.to_bytes())
+	_check(CircuitLibrary.all().size() == 2, "circuit reçu non rangé")
+	editor._import("rien".to_utf8_buffer())
+	_check(editor._status.text.begins_with("Ce fichier"), "mauvais fichier non signalé")
+
+
+func _test_arena_editor() -> void:
+	await _open(ArenaEditor.SCENE)
+	var editor: ArenaEditor = current_scene as ArenaEditor
+	var canvas: ArenaCanvas = editor._canvas
+	_click(canvas, Vector3(25.0, 0.0, 10.0), MOUSE_BUTTON_LEFT)
+	_check(editor._current.pieces.size() == 1, "pièce non posée")
+	_check(editor._current.pieces[0].place.distance_to(Vector3(25.0, 0.0, 10.0)) < 1.0,
+			"pièce mal placée")
+	_check(not editor._test_button.disabled, "arène refusée : %s" % editor._status.text)
+	editor._angle.value = 45.0
+	_check(editor._current.pieces[0].angle == 45.0, "pièce non tournée")
+	_click(canvas, Vector3(25.0, 0.0, 10.0), MOUSE_BUTTON_RIGHT)
+	_check(editor._current.pieces.is_empty(), "pièce non supprimée")
+	editor._show(editor._undo.pop_back())
+	_check(editor._current.pieces.size() == 1, "suppression non annulée")
+	editor._save()
+	editor._import(ArenaDesign.new().to_bytes())
+	_check(ArenaLibrary.all().size() == 2, "arène reçue non rangée")
+
+
+func _click(canvas: ArenaCanvas, place: Vector3, button: MouseButton) -> void:
+	for is_pressed: bool in [true, false] as Array[bool]:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = is_pressed
+		event.position = canvas._to_screen(place)
+		canvas._gui_input(event)
+
+
+func _test_menu() -> void:
+	await _open("res://scenes/main_menu.tscn")
+	var menu: Node = current_scene
+	for mode: int in RaceConfig.Mode.size():
+		_choose(menu._mode_row, mode)
+		for index: int in (menu._track_row as OptionRow).options.size():
+			_choose(menu._track_row, index)
+		_choose(menu._sky_row, (menu._sky_row as OptionRow).options.size() - 1)
+		var config: RaceConfig = menu._build_config()
+		_check(config.mode == mode and config.sky != null, "mode %d mal lu" % mode)
+		_check(config.arena_design != null if config.is_arena() else config.circuit != null,
+				"mode %d : dernier terrain dessiné non repris" % mode)
+	_test_received_ghost(menu)
+	(menu._daily_screen as DailyScreen).open()
+	await create_timer(0.2).timeout
+	_check((menu._daily_screen as DailyScreen).visible, "écran du défi fermé")
+	(menu._daily_screen as DailyScreen).close()
+	for name: String in ["WorkshopButton", "StatsButton"]:
+		var button: Button = menu.get_node_or_null("%" + name)
+		_check(button != null, "bouton absent : " + name)
+		if button:
+			button.pressed.emit()
+			await create_timer(0.2).timeout
+
+
+## Un fantôme retrouve son circuit même si celui-ci porte ici un autre nom.
+func _test_received_ghost(menu: Node) -> void:
+	var recording: LapRecording = LapRecording.new()
+	recording.lap_time = 60.0
+	for i: int in 4:
+		# Temps, distance, position, puis rotation.
+		recording.samples.append_array([i, i * 10.0, 0.0, 0.0, i * 10.0, 0.0, 0.0, 0.0, 1.0])
+	if not recording.is_valid():
+		_failures.append("fantôme d'essai incorrect")
+		return
+	var design: CircuitDesign = (menu._designs as Array[CircuitDesign])[0]
+	var track: Track = design.build()
+	var signature: int = track.signature()
+	track.free()
+	var car: String = RecordBook.id_of((menu._cars as Array[CarSpecs])[0])
+	_choose(menu._mode_row, RaceConfig.Mode.TIME_TRIAL)
+	menu._import_ghost(GhostFile.encode(recording, "circuit-chez-un-ami", signature, car))
+	_check(menu._chosen_design() == design, "circuit du fantôme non retrouvé")
+	_check(GhostFile.load_rival(design.id(), signature, car) != null, "fantôme non rangé")
+
+
+func _choose(row: OptionRow, index: int) -> void:
+	row.selected = index
+	row.option_changed.emit(index)
+
+
+func _check(condition: bool, text: String) -> void:
+	if not condition:
+		_failures.append(text)

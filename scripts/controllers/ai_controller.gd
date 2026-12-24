@@ -24,6 +24,9 @@ const YELLOW_SPEED: float = 23.0
 const COOL_DOWN_PACE: float = 0.75
 ## Changement de file en entrant aux stands (m/s).
 const PIT_LANE_CHANGE_RATE: float = 7.0
+## L'allure est revue quand la météo change l'adhérence d'au moins autant.
+const GRIP_CHANGE: float = 0.02
+const WEATHER_INTERVAL: float = 1.0
 
 ## Drapeau jaune : le pilote ralentit.
 var is_under_yellow: bool = false
@@ -46,6 +49,10 @@ var _limit: float = 0.0
 ## Écart actuel par rapport à la trajectoire idéale, pour éviter les autres.
 var _shift: float = 0.0
 var _stuck_timer: float = 0.0
+## Adhérence laissée par la météo quand l'allure a été calculée.
+var _known_grip: float = 1.0
+## Au hasard : les pilotes ne refont pas tous leurs calculs au même tick.
+var _weather_timer: float = randf() * WEATHER_INTERVAL
 
 
 func setup(
@@ -59,11 +66,17 @@ func setup(
 	_limit = track.road_width * 0.5 - EDGE_MARGIN
 	_racing_line = RacingLine.new(
 			track.line, _limit, profile.line_amplitude, profile.line_offset)
-	var specs: CarSpecs = tracker.car.specs
+	_plan_speeds()
+
+
+func _plan_speeds() -> void:
+	var line: TrackLine = _track.line
+	var specs: CarSpecs = _tracker.car.specs
+	_known_grip = _tracker.car.weather_grip()
 	_line_speeds = SpeedProfile.new(
-			_racing_line.curvatures, track.line.spacing, specs, profile, track.line.crests)
+			_racing_line.curvatures, line.spacing, specs, _profile, line.crests, _known_grip)
 	_center_speeds = SpeedProfile.new(
-			track.line.curvatures, track.line.spacing, specs, profile, track.line.crests)
+			line.curvatures, line.spacing, specs, _profile, line.crests, _known_grip)
 
 
 ## Le pilote cherche désormais le contact.
@@ -77,12 +90,24 @@ func seek_revenge(target: LapTracker) -> void:
 	_hunter.grudge_target = target
 
 
+## Mission donnée par les règles : ne jamais lâcher une voiture.
+## `waiting_pace` : allure pour l'attendre, une fois devant elle.
+func hunt(target: LapTracker, waiting_pace: float) -> void:
+	seek_revenge(target)
+	_hunter.waiting_pace = waiting_pace
+
+
 ## Le pilote peut s'arrêter à l'emplacement `box_index` des stands.
 func allow_pit_stops(box_index: int, order: PitOrder) -> void:
 	_pit = PitStrategy.new(_tracker, _track, box_index, order)
 
 
 func update(car: Car, delta: float) -> void:
+	_weather_timer -= delta
+	if _weather_timer <= 0.0:
+		_weather_timer = WEATHER_INTERVAL
+		if absf(car.weather_grip() - _known_grip) > GRIP_CHANGE:
+			_plan_speeds()
 	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
 	var aim_offset: float = _tracker.offset + look_ahead
 	var ideal: float = _racing_line.lateral_at(aim_offset)
@@ -172,7 +197,7 @@ func _throttle_limit(car: Car) -> float:
 		return 1.0
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 	var lateral: float = absf(car.forward_speed * car.angular_velocity.dot(car.global_basis.y))
-	var usage: float = minf(lateral / (car.specs.rear_grip * CarWheel.weather_grip() * gravity), 1.0)
+	var usage: float = minf(lateral / (car.specs.rear_grip * car.weather_grip() * gravity), 1.0)
 	var slip: float = absf(atan2(car.linear_velocity.dot(car.global_basis.x), car.forward_speed))
 	var stability: float = 1.0 - smoothstep(deg_to_rad(6.0), deg_to_rad(18.0), slip)
 	return clampf(sqrt(1.0 - usage * usage) + 0.15, 0.0, 1.0) * stability

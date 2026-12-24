@@ -34,6 +34,8 @@ var _record: float = INF
 var _pickups: PickupField
 var _outside_times: Dictionary[Car, float] = {}
 var _recorder: ReplayRecorder
+## Vide si le temps ne change pas.
+var _forecast: Forecast
 
 @onready var _player: PlayerController = $PlayerController
 @onready var _camera: ChaseCamera = $ChaseCamera
@@ -53,10 +55,18 @@ func _ready() -> void:
 	Settings.prepare(get_tree())
 	if next_config:
 		config = next_config
+	Remains.reset(false)
 	($Environment as Daylight).apply(config.sky)
-	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
+	if config.arena_design:
+		arena = config.arena_design.build()
+	else:
+		arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	Weather.install_in_arena(arena, config.sky)
+	if config.has_changing_weather and config.sky and config.sky.wetness == 0.0:
+		_forecast = Forecast.new($Environment as Daylight, config.sky,
+				Weather.rain_in_arena(arena), Forecast.ARENA_DURATION)
+		add_child(_forecast)
 	_rules = config.create_arena_rules()
 	_rules.prepare(arena)
 	_profiles = _rules.line_up(config.opponents)
@@ -115,6 +125,9 @@ func _connect_signals() -> void:
 
 func _start() -> void:
 	phase = Phase.PLAYING
+	if _forecast:
+		_forecast.announced.connect(_hud.show_message)
+		_forecast.start()
 	_ambience.start()
 	_stats.start(player_car)
 	_hud.show_countdown(0, _rules.start_text())
@@ -150,7 +163,8 @@ func _add_pickups() -> void:
 
 
 func _on_achievement(achievement: Achievement) -> void:
-	_hud.show_message("Succès !\n%s" % achievement.title)
+	_hud.show_message("Succès !\n%s\nÀ l'atelier : %s" % [
+			achievement.title, achievement.reward.text()])
 
 
 func _on_opponent_needed() -> void:
@@ -280,4 +294,4 @@ func _restart() -> void:
 
 func _open_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU_SCENE)
+	get_tree().change_scene_to_file(config.return_scene if config.return_scene else MENU_SCENE)

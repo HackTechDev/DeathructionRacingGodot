@@ -15,7 +15,8 @@
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 
 [ext_resource type="PackedScene" path="res://ui/career_screen.tscn" id="career"]
-[ext_resource type="Script" path="res://ui/ghost_exchange.gd" id="exchange"]
+[ext_resource type="Script" path="res://ui/file_exchange.gd" id="exchange"]
+[ext_resource type="PackedScene" path="res://ui/daily_screen.tscn" id="daily"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
@@ -151,6 +152,12 @@ layout_mode = 2
 script = ExtResource("3")
 title = "Pneus"
 
+[node name="DebrisRow" type="Button" parent="Interface/Root/Choices/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Débris"
+
 [node name="SkyRow" type="Button" parent="Interface/Root/Choices/Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -182,7 +189,7 @@ text = "Défi du jour"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "Dessiner vos propres circuits"
+tooltip_text = "Dessiner vos propres circuits et arènes"
 text = "Éditeur"
 
 [node name="Buttons" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
@@ -336,7 +343,9 @@ level = -7.0
 
 [node name="StatsScreen" parent="." instance=ExtResource("stats")]
 
-[node name="GhostExchange" type="Node" parent="."]
+[node name="FileExchange" type="Node" parent="."]
 script = ExtResource("exchange")
 
 [node name="CareerScreen" parent="." instance=ExtResource("career")]
+
+[node name="DailyScreen" parent="." instance=ExtResource("daily")]

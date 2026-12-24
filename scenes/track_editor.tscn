@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/editor/circuit_canvas.gd" id="2"]
 [ext_resource type="Theme" path="res://ui/menu_theme.tres" id="3"]
 [ext_resource type="Script" path="res://ui/option_row.gd" id="4"]
+[ext_resource type="Script" path="res://ui/file_exchange.gd" id="5"]
 
 [sub_resource type="StyleBoxFlat" id="status"]
 bg_color = Color(0.04, 0.05, 0.07, 0.75)
@@ -69,7 +70,7 @@ grow_vertical = 2
 
 [node name="Column" type="VBoxContainer" parent="Interface/Root/Side"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Interface/Root/Side/Column"]
 layout_mode = 2
@@ -177,11 +178,38 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Supprimer"
 
-[node name="BackButton" type="Button" parent="Interface/Root/Side/Column"]
+[node name="Share" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ExportButton" type="Button" parent="Interface/Root/Side/Column/Share"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Retour au menu"
+tooltip_text = "Enregistre le circuit dans un fichier, à envoyer à un ami."
+text = "Exporter"
+
+[node name="ImportButton" type="Button" parent="Interface/Root/Side/Column/Share"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Importer"
+
+[node name="Leave" type="HBoxContainer" parent="Interface/Root/Side/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ArenasButton" type="Button" parent="Interface/Root/Side/Column/Leave"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Arènes…"
+
+[node name="BackButton" type="Button" parent="Interface/Root/Side/Column/Leave"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Menu"
 
 [node name="ConfirmDelete" type="ConfirmationDialog" parent="."]
 unique_name_in_owner = true
@@ -189,3 +217,8 @@ title = "Supprimer"
 ok_button_text = "Supprimer"
 cancel_button_text = "Annuler"
 dialog_text = "Supprimer ce circuit pour de bon ?"
+
+[node name="FileExchange" type="Node" parent="."]
+script = ExtResource("5")
+extension = "circuit"
+file_label = "Circuit"

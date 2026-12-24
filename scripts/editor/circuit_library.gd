@@ -35,6 +35,19 @@ static func store(design: CircuitDesign) -> bool:
 	return error == OK
 
 
+## Range un circuit reçu. S'il porte le nom d'un autre, il est numéroté.
+static func adopt(design: CircuitDesign) -> bool:
+	var title: String = design.name
+	var number: int = 2
+	while contains(design):
+		var existing: CircuitDesign = CircuitDesign.from_file(_path(design))
+		if existing and existing.is_same(design):
+			return true
+		design.name = "%s %d" % [title.left(CircuitDesign.MAX_NAME - 4), number]
+		number += 1
+	return store(design)
+
+
 static func contains(design: CircuitDesign) -> bool:
 	return FileAccess.file_exists(_path(design))
 

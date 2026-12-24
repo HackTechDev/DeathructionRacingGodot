@@ -14,11 +14,11 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 ## Courbures (1/m) régulièrement espacées de `spacing` mètres sur la boucle.
 func _init(
 		curvatures: PackedFloat32Array, spacing: float, specs: CarSpecs, profile: AIProfile,
-		crests: PackedFloat32Array = []
+		crests: PackedFloat32Array = [], weather_grip: float = CarWheel.weather_grip()
 ) -> void:
 	_spacing = spacing
 	# En virage, l'essieu le moins adhérent fixe la limite.
-	var grip: float = minf(specs.front_grip, specs.rear_grip) * CarWheel.weather_grip()
+	var grip: float = minf(specs.front_grip, specs.rear_grip) * weather_grip
 	var downforce: float = specs.downforce_coefficient / specs.mass
 	for i: int in curvatures.size():
 		_speeds.append(_corner_speed(

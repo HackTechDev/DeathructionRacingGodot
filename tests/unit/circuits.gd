@@ -1,0 +1,106 @@
+extends "res://tests/test_case.gd"
+## Circuits livrés, dessinés, croisés et partagés.
+
+
+func test_shipped_tracks_are_sound() -> void:
+	for scene: PackedScene in Catalog.tracks():
+		var track: Track = scene.instantiate()
+		var line: TrackLine = _line_of(track)
+		var crossings: Array[TrackCrossing] = TrackCrossing.find(line)
+		var half: float = track.road_width * 0.5
+		var wall: float = half + track.curb_width + track.runoff_width
+		equal(TrackTools.find_problems(line, half, wall, crossings), PackedStringArray(),
+				track.display_name)
+		equal(crossings.size(), 1 if track.display_name == "Huit" else 0,
+				"croisements de %s" % track.display_name)
+		if track.pit_length > 0.0:
+			equal(TrackTools.find_pit_problems(line, track.pit_start, track.pit_length),
+					PackedStringArray(), "stands de %s" % track.display_name)
+		track.free()
+
+
+func test_crossing_needs_acceptance() -> void:
+	var track: Track = (load("res://scenes/tracks/huit.tscn") as PackedScene).instantiate()
+	check(not TrackTools.find_problems(_line_of(track), 6.0, 13.0).is_empty(),
+			"un tracé qui se recoupe doit être refusé sans croisement")
+	track.free()
+
+
+func test_random_tracks_do_not_cross() -> void:
+	for number: int in [1, 7, 42, 1234] as Array[int]:
+		var track: Track = TrackGenerator.generate(number)
+		check(TrackCrossing.find(_line_of(track)).is_empty(), "circuit n° %d croisé" % number)
+		track.free()
+
+
+func test_design_rejects_relief_at_crossing() -> void:
+	var design: CircuitDesign = _figure_eight()
+	equal(design.problems(), PackedStringArray(), "huit plat")
+	design.points[7].y = 6.0
+	check(not design.problems().is_empty(), "huit en relief accepté")
+
+
+func test_circuit_file_round_trip() -> void:
+	var design: CircuitDesign = _figure_eight()
+	design.name = "Échangé"
+	design.is_desert = true
+	var read: CircuitDesign = CircuitDesign.from_bytes(design.to_bytes())
+	check(read != null and read.is_same(design) and read.name == design.name, "circuit perdu")
+
+
+func test_bad_circuit_files_are_refused() -> void:
+	var good: PackedByteArray = CircuitDesign.new().to_bytes()
+	var far: CircuitDesign = CircuitDesign.new()
+	far.points[2] = Vector3(NAN, 0.0, 0.0)
+	var few: CircuitDesign = CircuitDesign.new()
+	few.points = [Vector3.ZERO]
+	# Godot signale aussi ces fichiers : c'est attendu ici.
+	Engine.print_error_messages = false
+	for bytes: PackedByteArray in [
+			PackedByteArray(), "bonjour à tous, ceci est du texte".to_utf8_buffer(),
+			good.slice(0, 40), ArenaDesign.new().to_bytes(), far.to_bytes(), few.to_bytes(),
+			var_to_bytes({"format": CircuitDesign.FORMAT}),
+	] as Array[PackedByteArray]:
+		check(CircuitDesign.from_bytes(bytes) == null, "fichier accepté : %d octets" % bytes.size())
+	Engine.print_error_messages = true
+
+
+func test_objects_are_never_decoded() -> void:
+	var bytes: PackedByteArray = var_to_bytes_with_objects({
+			"format": CircuitDesign.FORMAT, "version": CircuitDesign.VERSION,
+			"name": Resource.new(), "points": CircuitDesign.new().points})
+	Engine.print_error_messages = false
+	check(CircuitDesign.from_bytes(bytes) == null, "objet décodé")
+	Engine.print_error_messages = true
+
+
+func test_received_circuit_keeps_both() -> void:
+	var mine: CircuitDesign = CircuitDesign.new()
+	mine.name = "Commun"
+	CircuitLibrary.store(mine)
+	var same: CircuitDesign = mine.copy()
+	check(CircuitLibrary.adopt(same) and same.name == "Commun", "doublon renommé")
+	var other: CircuitDesign = _figure_eight()
+	other.name = "Commun"
+	check(CircuitLibrary.adopt(other), "circuit non rangé")
+	equal(other.name, "Commun 2", "nom du circuit reçu")
+	equal(CircuitLibrary.all().size(), 2, "circuits rangés")
+	for design: CircuitDesign in CircuitLibrary.all():
+		CircuitLibrary.erase(design)
+
+
+static func _line_of(track: Track) -> TrackLine:
+	return TrackLine.new((track.get_node("Centerline") as Path3D).curve,
+			track.segment_length, track.has_relief)
+
+
+## Les points du circuit livré.
+static func _figure_eight() -> CircuitDesign:
+	var track: Track = (load("res://scenes/tracks/huit.tscn") as PackedScene).instantiate()
+	var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
+	var design: CircuitDesign = CircuitDesign.new()
+	design.points.clear()
+	for i: int in curve.point_count:
+		design.points.append(curve.get_point_position(i))
+	track.free()
+	return design

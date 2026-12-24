@@ -10,14 +10,17 @@ const MAX_RADIUS_SHARE: float = 0.85
 ## `profile` : points (écart latéral, hauteur), de gauche à droite ; gauche = positif.
 ## `color_at` : Callable(index: int) -> Color, couleur du tronçon.
 ## UV : x = écart latéral (m), y = distance depuis le départ (m).
+## `is_skipped` : Callable(index: int) -> bool, tronçons laissés ouverts.
 ## `first` et `count` limitent la bande à quelques tronçons ; sinon elle fait tout le tour.
 static func build(
 		line: TrackLine, profile: PackedVector2Array, color_at: Callable,
-		first: int = 0, count: int = 0
+		first: int = 0, count: int = 0, is_skipped: Callable = Callable()
 ) -> ArrayMesh:
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i: int in range(first, first + (count if count > 0 else line.count)):
+		if is_skipped.is_valid() and is_skipped.call(i):
+			continue
 		tool.set_color(color_at.call(i))
 		for j: int in profile.size() - 1:
 			_add_quad(tool, line, i, profile[j], profile[j + 1])
@@ -52,6 +55,10 @@ static func _add_quad(tool: SurfaceTool, line: TrackLine, i: int, a: Vector2, b:
 static func _add_vertex(tool: SurfaceTool, vertex: Vector3, u: float, v: float) -> void:
 	tool.set_uv(Vector2(u, v))
 	tool.add_vertex(vertex)
+
+
+static func point_beside(line: TrackLine, index: int, side: float) -> Vector3:
+	return _point(line, index, Vector2(side, 0.0))
 
 
 static func _point(line: TrackLine, index: int, point: Vector2) -> Vector3:

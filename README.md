@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur quatre circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Quinze modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur cinq circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-sept modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -74,6 +74,8 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Boss :** une Tumbler armée, contre vous et vos alliés.
 - **Bagnole-ball :** deux équipes, un ballon géant et deux buts.
 - **Contre-la-montre :** seul en piste, contre le fantôme de la prochaine médaille.
+- **Poursuite :** semez la police jusqu'à l'arrivée. Deux voitures vous chassent, les autres tiennent des barrages, et les renforts se placent plus loin devant vous. Arrêté près d'un policier pendant trois secondes, ou votre voiture détruite, c'est perdu.
+- **Convoi :** escortez un fourgon fragile jusqu'à l'arrivée. Les adversaires ne visent que lui ; détruits, ils reviennent douze secondes plus tard.
 - **École de conduite :** cinq leçons de freinage, d'ABS, de slalom, de trajectoire et de dérapage. Trois essais par leçon.
 
 Les modes sans circuit se jouent dans l'une des neuf arènes. Certaines ont leurs pièges : glace et huile dans la Patinoire, scies et presses dans l'Usine. Des bonus à ramasser peuvent s'y ajouter. Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.
@@ -84,9 +86,9 @@ Votre meilleur tour est conservé pour chaque voiture sur chaque circuit, tous m
 
 Les records sont rangés dans `user://records/`, dans le dossier de données du jeu, les options et la décoration des voitures dans `user://settings.cfg`, et les statistiques dans `user://stats.cfg`. Supprimez un fichier pour effacer son contenu. Modifier le tracé ou la largeur d'un circuit rend ses anciens records caducs.
 
-En contre-la-montre, les temps d'or, d'argent et de bronze sont calculés pour chaque circuit et chaque voiture. **Exporter** enregistre votre meilleur tour dans un petit fichier ; un ami l'ouvre avec **Importer** et court contre votre fantôme, en violet. Il lui faut le même circuit et la même voiture.
+En contre-la-montre, les temps d'or, d'argent et de bronze sont calculés pour chaque circuit et chaque voiture. **Exporter** enregistre votre meilleur tour dans un petit fichier ; un ami l'ouvre avec **Importer** et court contre votre fantôme, en violet. Il lui faut le même circuit et la même voiture ; un circuit que vous avez dessiné s'exporte depuis l'éditeur.
 
-Le **défi du jour** tire de la date un circuit, une voiture et un ciel : les mêmes pour tout le monde.
+Le **défi du jour** tire de la date un circuit, une voiture et un ciel : les mêmes pour tout le monde. Son écran montre vos derniers jours et votre série de jours consécutifs, et **Copier le résultat** prépare un message pour vos amis. L'historique est dans `user://daily.cfg`. La date est celle du temps universel.
 
 ## Championnat
 
@@ -96,12 +98,14 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 
 - **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
 - **Équipement de la Tumbler :** trois jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut et l'échauffement de la mitrailleuse. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi. Les touches sont rappelées au départ.
-- **Atelier :** couleur, bandes, numéro et jantes, conservés pour chaque voiture.
+- **Atelier :** couleur, peinture, bandes, numéro et jantes, conservés pour chaque voiture. Dix-sept décorations sont à gagner avec les succès.
 - **Armes :** l'atelier monte sur n'importe quelle voiture un bidon d'huile, des mines ou un harpon. Les adversaires sont alors armés eux aussi.
 - **Boîte manuelle :** dans les options.
-- **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste.
+- **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.
 - **Circuit aléatoire :** à la fin de la liste des circuits, juste avant les vôtres. Un même numéro donne toujours le même tracé : partagez-le pour courir sur le même. Chaque numéro a ses records et son fantôme.
-- **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Autour des dégâts, en bas de l'écran, quatre repères montrent leur état.
+- **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Les pneus pluie tiennent la route mouillée mais s'usent vite sur le sec : montez-les aux stands quand l'averse arrive. Une course avec stands qui commence sous la pluie part en pneus pluie.
+- **Débris :** avec « Piste piégée », les débris et le décor cassé restent sur la piste jusqu'à la fin, et les gros chocs y laissent de l'huile.
+- **État des pneus :** autour des dégâts, en bas de l'écran, quatre repères montrent leur usure.
 - **Stands :** ils sont à droite, juste après la ligne de départ. Arrêtez-vous entre la ligne jaune et le mur : la voiture repart avec des pneus neufs et réparée, après 2,5 secondes ou plus selon les dégâts. Choisissez en roulant la gomme du prochain arrêt : les tendres accrochent mieux, les durs durent plus longtemps. Vous pouvez aussi renoncer aux réparations pour repartir plus vite. Les IA s'y arrêtent aussi, sauf en Deathruction et en Élimination.
 - **Drapeaux et pénalités :** en course classique, ne doublez pas sous drapeau jaune, ne coupez pas les virages et roulez à moins de 90 km/h aux stands. Chaque faute ajoute 3 ou 5 secondes à votre temps.
 - **Rivalités :** un pilote que vous percutez vous le dit à la radio, s'en souvient, et peut vous viser à la course suivante.
@@ -109,7 +113,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
 - **Mode photo :** depuis la pause ou pendant un ralenti, avec caméra libre et zoom. Les images vont dans le dossier Images, sous `Deathruction Racing`.
 - **Ambiance :** le public réagit aux chocs près des tribunes et un speaker commente. La musique et le speaker se règlent dans les options.
-- **Succès :** dix-sept défis et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
+- **Succès :** dix-sept défis, chacun avec sa récompense, et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
 - **Options :** volumes, qualité graphique, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse.
 
 ## Contenu
@@ -118,7 +122,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Voitures :** neuf modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), un coupé (Mistral), un pick-up (Bison), un fourgon (Cargo), un buggy (Dune) et un blindé à turbine (Tumbler).
 - **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. La tôle se froisse au point d'impact. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
 - **Décor destructible :** pneus, chevrons, cônes, barrières et caisses volent en éclats, puis se remettent en place après 25 secondes.
-- **Circuits :** quatre tracés, dont un de montagne avec côtes et virages relevés, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
+- **Circuits :** cinq tracés, dont un de montagne avec côtes et virages relevés et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
 
@@ -131,7 +135,19 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - Le message en haut à gauche dit si le tracé est bon, ou ce qui ne va pas.
 - **Essayer** lance trois tours sur le circuit, et **Enregistrer** l'ajoute à la liste des circuits du menu. Un tracé à corriger est gardé comme brouillon.
 
-Les stands disparaissent s'il n'y a pas assez de ligne droite après le départ. Les circuits sont rangés dans `user://circuits/`.
+Les stands disparaissent s'il n'y a pas assez de ligne droite après le départ. La piste peut se croiser, à condition d'être plate, avec un croisement proche de l'angle droit et loin du départ. Les circuits sont rangés dans `user://circuits/`.
+
+**Exporter** enregistre le circuit dans un fichier `.circuit` à envoyer à un ami, qui l'ouvre avec **Importer**. Si le nom est déjà pris par un autre tracé, le circuit reçu est numéroté.
+
+## Dessiner une arène dans le jeu
+
+**Éditeur**, puis **Arènes…** :
+
+- Choisissez une pièce (pilier, tremplin, scie, huile, caisse…) et cliquez pour la poser. Glissez-la pour la déplacer, réglez son angle, ou supprimez-la d'un clic droit.
+- Réglez le rayon et la forme, ronde ou en étoile. Jusqu'à quarante pièces.
+- Laissez libres le centre et la bande le long de l'enceinte, où démarrent les voitures : le message en haut à gauche signale ce qui gêne.
+
+**Essayer**, **Enregistrer**, **Exporter** et **Importer** marchent comme pour les circuits. Les arènes enregistrées s'ajoutent à la liste de tous les modes en arène. Elles sont rangées dans `user://arenas/`.
 
 ## Créer ou modifier un circuit dans Godot
 
@@ -177,6 +193,16 @@ Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans 
 3. Les pièces sont réunies au lancement en un maillage par matériau (`CarBatch`). Réutilisez les matériaux de `resources/materials/` : chaque matériau de plus coûte un dessin. Un script qui modifie une pièce doit ensuite appeler `car.batch.refresh()`.
 4. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
 
+## Tester le jeu
+
+```sh
+GODOT=/chemin/vers/godot tools/test.sh            # tout
+GODOT=/chemin/vers/godot tools/test.sh --quick    # tests unitaires et écrans
+GODOT=/chemin/vers/godot tools/test.sh "simulate 15"   # un seul mode
+```
+
+Le script joue sans affichage une partie dans chaque mode, la termine et vérifie ses résultats. Le moindre avertissement de Godot compte comme un échec. Vos records ne sont pas touchés, et le rendu n'est pas vérifié. `JOBS` règle le nombre de parties simultanées.
+
 ## Exporter le jeu
 
 Les modèles d'exportation de votre version de Godot doivent être installés (Éditeur > Gérer les modèles d'exportation). `GODOT` est inutile si `godot` est dans le PATH. Avec `--debug`, les scripts exportent une version de débogage.
@@ -208,9 +234,10 @@ Différences avec la version Linux :
 ## Organisation
 
 - `scenes/` : menu, voiture, circuits, course et terrain d'essai (`test_ground.tscn`)
-- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, championnat, école, éditeur de circuits, décor, objets destructibles, ralentis, statistiques, options, effets, sons et caméra
+- `scripts/` : code, réparti entre voiture, commandes, IA, circuit, arène, course, championnat, école, éditeurs, décor, objets destructibles, ralentis, statistiques, options, effets, sons et caméra
 - `ui/` : HUD, mini-carte, menus et télémétrie
 - `resources/` : réglages
+- `tests/` : tests unitaires et parties simulées
 
 ## Suite du projet
 

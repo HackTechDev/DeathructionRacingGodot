@@ -54,7 +54,11 @@ static func flatten(curve: Curve3D) -> void:
 
 
 ## Défauts du tracé, en clair, pour l'icône d'avertissement de l'éditeur.
-static func find_problems(line: TrackLine, half_road: float, wall: float) -> PackedStringArray:
+## `crossings` : croisements acceptés. Sans eux, une piste qui se recoupe est un défaut.
+static func find_problems(
+		line: TrackLine, half_road: float, wall: float,
+		crossings: Array[TrackCrossing] = []
+) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	var tightest: int = 0
 	for i: int in line.count:
@@ -64,7 +68,13 @@ static func find_problems(line: TrackLine, half_road: float, wall: float) -> Pac
 	if radius < half_road + 2.0:
 		problems.append("Virage trop serré (rayon %.0f m) près de %s : gardez au moins %.0f m." % [
 			radius, _describe(line.positions[tightest]), half_road + 2.0])
-	var clash: int = _find_overlap(line, wall * 2.0)
+	for crossing: TrackCrossing in crossings:
+		if crossing.angle < TrackCrossing.MIN_ANGLE:
+			problems.append("Croisement trop oblique près de %s : rapprochez-le de l'angle droit."
+					% _describe(crossing.place))
+		if crossing.gap_to(line, 0.0) < GRID_LENGTH + crossing.reach(wall):
+			problems.append("Croisement trop près du départ : écartez-les.")
+	var clash: int = _find_overlap(line, wall * 2.0, crossings)
 	if clash >= 0:
 		problems.append("Deux portions de piste sont trop proches près de %s : gardez %.0f m d'écart." % [
 			_describe(line.positions[clash]), wall * 2.0])
@@ -85,7 +95,9 @@ static func find_pit_problems(line: TrackLine, start: float, length: float) -> P
 
 
 ## Premier échantillon trop proche d'une autre portion de piste, ou -1.
-static func _find_overlap(line: TrackLine, min_gap: float) -> int:
+static func _find_overlap(
+		line: TrackLine, min_gap: float, crossings: Array[TrackCrossing]
+) -> int:
 	# Deux points voisins sur la piste sont proches, c'est normal : même dans une épingle,
 	# il faut un demi-tour pour revenir à cette distance.
 	var neighborhood: float = min_gap * PI * 0.5 + 10.0
@@ -93,9 +105,19 @@ static func _find_overlap(line: TrackLine, min_gap: float) -> int:
 		for j: int in range(i + CHECK_STEP, line.count, CHECK_STEP):
 			var along: float = (j - i) * line.spacing
 			if minf(along, line.length - along) > neighborhood \
-					and line.positions[i].distance_to(line.positions[j]) < min_gap:
+					and line.positions[i].distance_to(line.positions[j]) < min_gap \
+					and not _is_at_crossing(line, i, j, min_gap, crossings):
 				return i
 	return -1
+
+
+static func _is_at_crossing(
+		line: TrackLine, i: int, j: int, min_gap: float, crossings: Array[TrackCrossing]
+) -> bool:
+	for crossing: TrackCrossing in crossings:
+		if crossing.joins(line, i * line.spacing, j * line.spacing, crossing.reach(min_gap)):
+			return true
+	return false
 
 
 static func _describe(point: Vector3) -> String:

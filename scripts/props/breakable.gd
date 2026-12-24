@@ -62,7 +62,7 @@ func shatter(velocity: Vector3) -> void:
 	_play_sound()
 	broken.emit(self, velocity)
 	_drop_neighbors_above(velocity)
-	if reset_delay > 0.0:
+	if reset_delay > 0.0 and not Remains.are_lasting:
 		get_tree().create_timer(reset_delay, false, true).timeout.connect(_restore)
 
 
@@ -114,7 +114,7 @@ func _throw(piece: MeshInstance3D, velocity: Vector3) -> void:
 	debris.angular_velocity = Vector3(
 			randf_range(-9.0, 9.0), randf_range(-9.0, 9.0), randf_range(-9.0, 9.0))
 	debris.reset_physics_interpolation()
-	debris.create_tween().tween_callback(debris.queue_free).set_delay(PIECE_LIFETIME)
+	Remains.leave(debris, PIECE_LIFETIME)
 
 
 func _copy_of(piece: MeshInstance3D) -> MeshInstance3D:

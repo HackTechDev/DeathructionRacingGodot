@@ -21,9 +21,13 @@ const CURB_GAP: float = 0.9
 @export var chevron: PackedScene
 @export var cone: PackedScene
 
+var _is_taken: Callable
+
 
 ## `curb` et `wall` : distances du milieu de piste au bord des bordures et au mur.
-func build(line: TrackLine, curb: float, wall: float) -> void:
+## `is_taken` : Callable(place: Vector3, offset: float) -> bool, places interdites.
+func build(line: TrackLine, curb: float, wall: float, is_taken: Callable) -> void:
+	_is_taken = is_taken
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -47,6 +51,8 @@ func _place_row(line: TrackLine, spacing: float, place: Callable) -> void:
 
 ## Face aux voitures qui arrivent.
 func _add(line: TrackLine, scene: PackedScene, offset: float, side: float) -> void:
+	if _is_taken.call(line.point_beside(offset, side), offset):
+		return
 	var back: Vector3 = -line.direction_at(offset)
 	var prop: Breakable = scene.instantiate()
 	prop.transform = Transform3D(

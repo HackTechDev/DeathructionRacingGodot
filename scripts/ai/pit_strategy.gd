@@ -34,7 +34,8 @@ func update() -> void:
 		is_stopping = distance > DECISION_RANGE.x and distance < DECISION_RANGE.y \
 				and _needs_stop()
 		if is_stopping:
-			_order.compound = PitOrder.best_for(_tracker.lap_count - _tracker.current_lap)
+			_order.compound = PitOrder.best_for(
+					_tracker.lap_count - _tracker.current_lap, CarWheel.wetness)
 			# Quelques bosses ne valent pas le temps perdu.
 			_order.has_repair = _tracker.car.damage.health() < MINOR_HEALTH
 	elif distance < -4.0 or not _is_damaged_or_worn():
@@ -58,10 +59,14 @@ func _needs_stop() -> bool:
 	var laps_left: int = _tracker.lap_count - _tracker.current_lap
 	if not _track.pit_lane.is_open() or laps_left < 1:
 		return false
-	return _tracker.car.damage.health() < POOR_HEALTH \
+	return _tracker.car.damage.health() < POOR_HEALTH or _has_wrong_tires() \
 			or (laps_left >= 2 and _tracker.car.tire_wear() > WORN_TIRES)
 
 
 func _is_damaged_or_worn() -> bool:
 	return _tracker.car.damage.health() < POOR_HEALTH \
-			or _tracker.car.tire_wear() > PitCrew.USEFUL_WEAR
+			or _tracker.car.tire_wear() > PitCrew.USEFUL_WEAR or _has_wrong_tires()
+
+
+func _has_wrong_tires() -> bool:
+	return PitOrder.is_wrong_for(_tracker.car.compound, CarWheel.wetness)

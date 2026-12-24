@@ -20,6 +20,8 @@ const REVENGE_WAITING_PACE: float = 0.93
 
 ## Seule cible, ou null pour chasser tout le monde.
 var grudge_target: LapTracker
+## Allure pour attendre cette cible, passée derrière.
+var waiting_pace: float = REVENGE_WAITING_PACE
 
 var _me: LapTracker
 var _all: Array[LapTracker]
@@ -65,7 +67,7 @@ func pace(prey: LapTracker) -> float:
 		is_followed = is_followed or (gap <= 0.0 and gap > -WAITING_DISTANCE)
 	if not is_followed:
 		return 1.0
-	return REVENGE_WAITING_PACE if grudge_target else WAITING_PACE
+	return waiting_pace if grudge_target else WAITING_PACE
 
 
 func _find_nearest() -> LapTracker:

@@ -8,11 +8,15 @@ const AREA: Vector3 = Vector3(16.0, 6.0, 16.0)
 const HEIGHT: float = 5.0
 const DROP_COUNT: int = 1400
 const FALL_SPEED: float = 26.0
+const VOLUME: float = -17.0
 
 var _puddles: Array[Puddle] = []
 var _next: int = 0
 var _timer: float = 0.0
 var _drops: GPUParticles3D = GPUParticles3D.new()
+var _sound: AudioStreamPlayer
+## De 0 (sec) à 1 (averse).
+var _intensity: float = 1.0
 
 
 ## `places` : emplacements des flaques, au sol.
@@ -24,21 +28,43 @@ func _init(places: Array[Transform3D]) -> void:
 		add_child(puddle)
 
 
+func _exit_tree() -> void:
+	for puddle: Puddle in _puddles:
+		# Sans parent, une flaque absente ne serait jamais libérée.
+		if not puddle.is_inside_tree():
+			puddle.queue_free()
+
+
 func _ready() -> void:
 	add_to_group(Settings.QUALITY_GROUP)
 	_build_drops()
 	apply_quality()
 	if SoundBank.is_audible:
-		var sound: AudioStreamPlayer = AudioStreamPlayer.new()
-		sound.stream = SoundBank.rain()
-		sound.bus = &"Effets"
-		sound.volume_db = -17.0
-		add_child(sound)
-		sound.play()
+		_sound = AudioStreamPlayer.new()
+		_sound.stream = SoundBank.rain()
+		_sound.bus = &"Effets"
+		_sound.volume_db = VOLUME
+		add_child(_sound)
+		_sound.play()
+
+
+## Les flaques apparaissent une à une quand l'averse s'installe, et sèchent de même.
+func set_intensity(value: float) -> void:
+	_intensity = value
+	apply_quality()
+	if _sound:
+		_sound.volume_db = VOLUME + linear_to_db(maxf(value, 0.001))
+	for i: int in _puddles.size():
+		var is_wanted: bool = value > lerpf(0.4, 1.0, float(i) / _puddles.size())
+		if is_wanted and not _puddles[i].get_parent():
+			add_child(_puddles[i])
+		elif not is_wanted and _puddles[i].get_parent():
+			remove_child(_puddles[i])
 
 
 func apply_quality() -> void:
-	_drops.amount_ratio = 0.4 if Settings.quality == Settings.Quality.LOW else 1.0
+	_drops.amount_ratio = _intensity * (0.4 if Settings.quality == Settings.Quality.LOW else 1.0)
+	_drops.visible = _intensity > 0.01
 
 
 func _build_drops() -> void:
