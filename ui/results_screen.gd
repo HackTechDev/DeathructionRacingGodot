@@ -28,6 +28,10 @@ func _ready() -> void:
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
 
 
+func set_restart_text(text: String) -> void:
+	_restart_button.text = text
+
+
 ## `has_replay` : il y a des moments forts à revoir.
 func open(has_replay: bool) -> void:
 	_replay_button.visible = has_replay

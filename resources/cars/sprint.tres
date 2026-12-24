@@ -9,5 +9,6 @@ point_count = 4
 [resource]
 script = ExtResource("1")
 display_name = "Sprint"
+price = 3000
 description = "Propulsion équilibrée, à l'aise partout."
 torque_curve = SubResource("torque")

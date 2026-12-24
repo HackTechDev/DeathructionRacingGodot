@@ -34,6 +34,7 @@ var _medals: MedalTimes
 ## Vide si le mode de course s'en passe.
 var _marshal: Marshal
 var _recorder: ReplayRecorder
+var _is_round_closed: bool = false
 var _outside_times: Dictionary[LapTracker, float] = {}
 ## Prend la voiture du joueur en main après l'arrivée.
 var _autopilot: AIController
@@ -248,6 +249,8 @@ func _end_race() -> void:
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_results.add_note(_stats.drift_text())
+	if config.is_career:
+		_close_career_round()
 	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()
@@ -266,7 +269,20 @@ func _show_replay() -> void:
 	_results.open(true)
 
 
+func _close_career_round() -> void:
+	var names: PackedStringArray = []
+	for tracker: LapTracker in _mode.ranked():
+		names.append(tracker.car.driver_name)
+	_results.add_note(Career.finish_round(names, player_car.damage.health()))
+	_results.set_restart_text("Continuer")
+	_is_round_closed = true
+
+
 func _restart() -> void:
+	# Une manche terminée ne se rejoue pas.
+	if _is_round_closed:
+		_open_menu()
+		return
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -276,6 +292,8 @@ func _add_player(slot: int) -> void:
 			slot, config.player_name, config.livery_of_player(), config.player_car)
 	player_car = _player_tracker.car
 	player_car.gadget.install(config.player_gadget)
+	if config.player_health < 1.0:
+		player_car.damage.start_worn(config.player_health)
 	_autopilot = _create_ai(_player_tracker, AIProfile.new())
 	_take_control(_player_tracker, _player)
 
@@ -287,6 +305,7 @@ func _add_opponent(slot: int, profile: AIProfile) -> void:
 
 
 func _open_menu() -> void:
+	MainMenu.opens_career = config.is_career
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
 

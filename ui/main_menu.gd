@@ -63,6 +63,9 @@ static var _remembered: Dictionary[StringName, int] = {
 	&"TiresRow": 1, &"SkyRow": 1,
 }
 
+## Vrai au retour d'une manche du championnat.
+static var opens_career: bool = false
+
 var _tracks: Array[PackedScene] = Catalog.tracks()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
@@ -102,6 +105,7 @@ var _arena_names: PackedStringArray = []
 @onready var _setup_screen: SetupScreen = $SetupScreen
 @onready var _workshop: WorkshopScreen = $WorkshopScreen
 @onready var _stats_screen: StatsScreen = $StatsScreen
+@onready var _career_screen: CareerScreen = $CareerScreen
 @onready var _ghost_exchange: GhostExchange = $GhostExchange
 @onready var _ghost_buttons: Control = %GhostButtons
 @onready var _interface: CanvasLayer = $Interface
@@ -147,6 +151,14 @@ func _ready() -> void:
 		_start_button.grab_focus())
 	(%DailyButton as Button).pressed.connect(func() -> void:
 		_launch(DailyChallenge.config_for(DailyChallenge.today())))
+	(%CareerButton as Button).pressed.connect(_open_career)
+	_career_screen.race_requested.connect(_launch)
+	_career_screen.car_changed.connect(func(specs: CarSpecs) -> void:
+		_showcase.show_car(specs, Settings.load_livery(RecordBook.id_of(specs))))
+	_career_screen.closed.connect(func() -> void:
+		_interface.show()
+		_show_car()
+		_start_button.grab_focus())
 	(%ExportButton as Button).pressed.connect(_export_ghost)
 	(%ImportButton as Button).pressed.connect(_ghost_exchange.pick)
 	_ghost_exchange.opened.connect(_import_ghost)
@@ -158,6 +170,15 @@ func _ready() -> void:
 	# Un jeu ne peut pas fermer l'onglet du navigateur.
 	(%QuitButton as Button).visible = not OS.has_feature("web")
 	_start_button.grab_focus()
+	if opens_career:
+		opens_career = false
+		_open_career()
+
+
+func _open_career() -> void:
+	# La voiture reste visible à côté du garage.
+	_interface.hide()
+	_career_screen.open()
 
 
 func _find_arena(file: String) -> int:

@@ -68,6 +68,11 @@ func mend(share: float) -> void:
 		extinguished.emit()
 
 
+## Part au départ avec d'anciens dégâts, répartis sur toute la voiture.
+func start_worn(health_left: float) -> void:
+	levels.fill((1.0 - health_left) * WRECK_TOTAL / levels.size())
+
+
 func repair() -> void:
 	levels.fill(0.0)
 	is_burning = false

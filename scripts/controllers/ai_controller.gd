@@ -18,9 +18,9 @@ const OFF_LINE_DISTANCE: float = 5.0
 const WIDE_MARGIN: float = 1.5
 const STUCK_SPEED: float = 1.5
 const STUCK_DELAY: float = 3.0
-## Rythme conservé une fois l'arrivée franchie.
 ## Vitesse maximale sous drapeau jaune (m/s).
 const YELLOW_SPEED: float = 23.0
+## Rythme conservé une fois l'arrivée franchie.
 const COOL_DOWN_PACE: float = 0.75
 ## Changement de file en entrant aux stands (m/s).
 const PIT_LANE_CHANGE_RATE: float = 7.0

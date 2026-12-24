@@ -11,6 +11,7 @@ point_count = 4
 script = ExtResource("1")
 body_scene = ExtResource("2")
 display_name = "Dune"
+price = 1800
 description = "Buggy ultraléger à grandes suspensions : vif, nerveux et vite cassé."
 body_scale = Vector3(0.98, 1.0, 0.95)
 has_wing = false

@@ -11,6 +11,7 @@ point_count = 4
 script = ExtResource("1")
 body_scene = ExtResource("2")
 display_name = "Tumbler"
+price = 15000
 description = "Blindé à turbine : énorme, puissant et très solide, mais pataud. Son blindage s'arrache par plaques. Turbo, saut et mitrailleuse."
 body_scale = Vector3(1.22, 1.0, 1.1)
 has_wing = false

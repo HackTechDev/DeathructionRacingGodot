@@ -11,6 +11,7 @@ point_count = 4
 script = ExtResource("1")
 body_scene = ExtResource("2")
 display_name = "Bison"
+price = 6500
 description = "Pick-up à quatre roues motrices : lourd, haut et très solide."
 body_scale = Vector3(1.07, 1.05, 1.15)
 has_wing = false

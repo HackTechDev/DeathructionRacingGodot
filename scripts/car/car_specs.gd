@@ -2,6 +2,9 @@ class_name CarSpecs
 extends Resource
 ## Tous les réglages physiques d'une voiture. Unités SI sauf mention contraire.
 
+## Prix au garage du championnat. 0 = offerte au départ.
+@export_range(0, 50000, 100, "suffix:€") var price: int = 0
+
 @export_group("Présentation")
 @export var display_name: String = "Voiture"
 @export_multiline var description: String = ""

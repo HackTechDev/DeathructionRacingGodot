@@ -27,6 +27,10 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, 
 
 ## Annoncé au départ : défi, manche de championnat… Vide = rien.
 var title: String = ""
+## Manche du championnat : l'état de la voiture et le résultat comptent.
+var is_career: bool = false
+## Solidité de la voiture du joueur au départ.
+var player_health: float = 1.0
 
 @export_group("Pilotes")
 @export var player_name: String = "Vous"
@@ -73,7 +77,10 @@ func create_track() -> Track:
 
 ## Nom sous lequel les records du circuit sont rangés.
 func track_id() -> String:
-	return random_track_id(track_number) if track_number > 0 else RecordBook.id_of(track_scene)
+	var id: String = random_track_id(track_number) if track_number > 0 \
+			else RecordBook.id_of(track_scene)
+	# Une voiture améliorée ne bat pas les records ordinaires.
+	return id + "_championnat" if is_career else id
 
 
 static func random_track_id(number: int) -> String:

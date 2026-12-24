@@ -9,6 +9,7 @@ point_count = 4
 [resource]
 script = ExtResource("1")
 display_name = "Titan"
+price = 6000
 description = "Lourde et très puissante : imbattable en ligne droite, délicate en virage."
 body_scale = Vector3(1.08, 1.06, 1.1)
 mass = 1550.0

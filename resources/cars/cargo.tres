@@ -11,6 +11,7 @@ point_count = 4
 script = ExtResource("1")
 body_scene = ExtResource("2")
 display_name = "Cargo"
+price = 2200
 description = "Fourgon de livraison : lent et haut perché, mais presque indestructible."
 body_scale = Vector3(1.04, 1.05, 1.12)
 has_wing = false

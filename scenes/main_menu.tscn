@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://ui/stats_screen.tscn" id="stats"]
 [ext_resource type="Script" path="res://scripts/audio/music_player.gd" id="music"]
 
+[ext_resource type="PackedScene" path="res://ui/career_screen.tscn" id="career"]
 [ext_resource type="Script" path="res://ui/ghost_exchange.gd" id="exchange"]
 
 [sub_resource type="StandardMaterial3D" id="floor_material"]
@@ -164,6 +165,12 @@ text = "Démarrer"
 [node name="Extras" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
 layout_mode = 2
 theme_override_constants/separation = 6
+
+[node name="CareerButton" type="Button" parent="Interface/Root/Choices/Column/Extras"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Championnat"
 
 [node name="DailyButton" type="Button" parent="Interface/Root/Choices/Column/Extras"]
 unique_name_in_owner = true
@@ -324,3 +331,5 @@ level = -7.0
 
 [node name="GhostExchange" type="Node" parent="."]
 script = ExtResource("exchange")
+
+[node name="CareerScreen" parent="." instance=ExtResource("career")]

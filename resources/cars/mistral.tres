@@ -11,6 +11,7 @@ point_count = 4
 script = ExtResource("1")
 body_scene = ExtResource("2")
 display_name = "Mistral"
+price = 5000
 description = "Coupé très bas, collé à la route : le plus rapide en virage, mais fragile."
 body_scale = Vector3(1.03, 0.92, 0.98)
 mass = 1080.0

@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/career_screen.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/option_row.gd" id="3"]
+
+[node name="CareerScreen" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 500.0
+offset_bottom = -24.0
+grow_vertical = 2
+theme = ExtResource("2")
+
+[node name="Column" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Panel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 28
+text = "Championnat"
+horizontal_alignment = 1
+
+[node name="MoneyText" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = ""
+
+[node name="GarageRow" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Voiture"
+
+[node name="GarageText" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 2
+text = ""
+
+[node name="BuyButton" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Acheter"
+
+[node name="RepairButton" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Réparer"
+
+[node name="Upgrades" type="VBoxContainer" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Space" type="Control" parent="Panel/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RaceButton" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Prendre le départ"
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NewCareerButton" type="Button" parent="Panel/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Recommencer"
+
+[node name="CareerCloseButton" type="Button" parent="Panel/Column/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Retour"
+
+[node name="Season" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -324.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 60.0
+grow_horizontal = 0
+theme = ExtResource("2")
+
+[node name="Column" type="VBoxContainer" parent="Season"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RoundText" type="Label" parent="Season/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+text = ""
+
+[node name="CareerStandings" type="GridContainer" parent="Season/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 2
+columns = 3
+
+[node name="ConfirmNew" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Recommencer"
+ok_button_text = "Tout recommencer"
+cancel_button_text = "Annuler"
+dialog_text = "Points, argent et voitures du championnat seront perdus."

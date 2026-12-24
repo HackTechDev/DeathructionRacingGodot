@@ -9,6 +9,7 @@ point_count = 4
 [resource]
 script = ExtResource("1")
 display_name = "Rallye"
+price = 4500
 description = "Quatre roues motrices : motricité hors pair, même dans l'herbe."
 body_scale = Vector3(1, 1.05, 0.97)
 mass = 1320.0
