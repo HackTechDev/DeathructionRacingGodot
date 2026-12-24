@@ -30,12 +30,12 @@ func show_livery(livery: CarLivery, body: CarBody, wheels: Array[CarWheel]) -> v
 
 func _add_stripe(livery: CarLivery, body: CarBody) -> void:
 	var item: Decal = _add_decal(LiveryArt.stripe(livery.stripe))
-	item.size = Vector3(STRIPE_WIDTH * body.scale.x, STRIPE_CEILING - STRIPE_FLOOR,
+	item.size = Vector3(STRIPE_WIDTH * body.scale.x, (STRIPE_CEILING - STRIPE_FLOOR) * body.scale.y,
 			STRIPE_LENGTH * body.scale.z)
 	item.modulate = CarLivery.TINTS[livery.stripe_tint]
 	# Efface les flancs, vus de travers par une projection verticale.
 	item.normal_fade = 0.35
-	item.position = body.position + Vector3.UP * (STRIPE_FLOOR + STRIPE_CEILING) * 0.5
+	item.position = body.position + Vector3.UP * (STRIPE_FLOOR + STRIPE_CEILING) * 0.5 * body.scale.y
 
 
 ## `side` : 1 à gauche, -1 à droite.

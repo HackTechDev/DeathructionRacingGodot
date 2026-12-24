@@ -66,7 +66,7 @@ if [[ -z "$quick" ]]; then
 		tests+=("simulate $mode")
 	done
 	tests+=("simulate 0 pluie" "simulate 0 piege" "simulate 0 huit" "simulate 0 defi" "simulate 0 sortie")
-	tests+=("simulate 3 dessin" "simulate 3 pluie" "simulate 3 sortie")
+	tests+=("simulate 3 dessin" "simulate 3 pluie" "simulate 3 sortie" "simulate 6 camion")
 	tests+=("simulate 15 arrestation" "simulate 15 huit" "simulate 16 detruit")
 fi
 

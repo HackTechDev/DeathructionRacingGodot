@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -48,7 +48,8 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	config.mode = mode
 	config.sky = Catalog.skies()[0]
 	config.lap_count = 3
-	config.player_car = Catalog.cars()[0]
+	config.player_car = load("res://resources/cars/colosse.tres") if variant == "camion" \
+			else Catalog.cars()[0]
 	config.track_scene = load("res://scenes/tracks/%s.tscn"
 			% ("huit" if variant == "huit" else "anneau"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:

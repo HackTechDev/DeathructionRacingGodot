@@ -28,6 +28,8 @@ extends Node3D
 @export var cockpit_eye: Vector3 = Vector3(0.3, 1.06, -0.15)
 @export var hood_eye: Vector3 = Vector3(0.0, 1.16, 0.95)
 @export var rear_eye: Vector3 = Vector3(0.0, 1.0, -2.25)
+## Recul et hauteur de la vue de poursuite, pour voir la route derrière un grand modèle.
+@export_range(1.0, 2.0, 0.05) var chase_scale: float = 1.0
 ## Pièces à effacer depuis l'habitacle, en plus du vitrage.
 @export var see_through_parts: PackedStringArray = []
 

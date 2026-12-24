@@ -39,6 +39,8 @@ var _heading: float = 0.0
 var _base_height: float = 0.0
 ## Part de la distance libre d'obstacle, entre la voiture et la caméra.
 var _free_ratio: float = 1.0
+## Recul propre au modèle suivi.
+var _scale: float = 1.0
 var _cockpit: Cockpit
 var _is_looking_back: bool = false
 var _ratio: float = 1.0
@@ -61,6 +63,7 @@ func follow(car: Car) -> void:
 		target.teleported.disconnect(snap)
 	target = car
 	target.teleported.connect(snap)
+	_scale = (target.get_node("Body") as CarBody).chase_scale
 	_install_cockpit()
 	snap()
 
@@ -158,7 +161,7 @@ func _pivot(car_position: Vector3) -> Vector3:
 
 
 func _offset() -> Vector3:
-	return -_direction() * distance + Vector3.UP * (height - 1.0)
+	return (-_direction() * distance + Vector3.UP * (height - 1.0)) * _scale
 
 
 func _direction() -> Vector3:

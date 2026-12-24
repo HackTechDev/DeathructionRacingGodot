@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CarSpecs" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_specs.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/bodies/camion.tscn" id="2"]
+
+[sub_resource type="Curve" id="torque"]
+_data = [Vector2(0, 0.6), 0.0, 1.5, 0, 0, Vector2(0.35, 0.97), 0.5, 0.5, 0, 0, Vector2(0.55, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), -1.0, 0.0, 0, 0]
+point_count = 4
+
+[resource]
+script = ExtResource("1")
+body_scene = ExtResource("2")
+display_name = "Colosse"
+price = 9500
+description = "Camion américain à long capot : le plus lourd du plateau. Lent à lancer et à freiner, mais il pousse tout sur son passage."
+body_scale = Vector3(1.18, 1.15, 1.25)
+has_wing = false
+mass = 3000.0
+center_of_mass_height = 0.66
+front_weight_ratio = 0.52
+wheelbase = 3.5
+track_width = 1.75
+inertia = Vector3(7800, 8200, 2300)
+engine_sound_pitch = 0.45
+fragility = 0.015
+wheel_strength = 1.6
+impact_tolerance = 3.0
+side_weakness = 1.4
+max_torque = 880.0
+idle_rpm = 600.0
+max_rpm = 3800.0
+launch_rpm = 1900.0
+upshift_rpm = Vector2(2000, 3500)
+downshift_rpm = Vector2(1000, 2100)
+engine_brake_torque = 140.0
+engine_inertia = 0.4
+differential_lock = 800.0
+final_drive = 3.6
+shift_time = 0.3
+brake_force = 37000.0
+handbrake_force = 20000.0
+wheel_radius = 0.5
+tire_width = Vector2(0.3, 0.58)
+wheel_inertia = 5.0
+suspension_rest_length = 0.3
+suspension_travel = 0.22
+max_steer_angle = 38.0
+front_grip = 1.02
+rear_grip = 1.12
+drag_coefficient = 0.95
+downforce_coefficient = 0.3
+torque_curve = SubResource("torque")
