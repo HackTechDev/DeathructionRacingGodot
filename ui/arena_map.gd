@@ -52,6 +52,9 @@ func _draw() -> void:
 			draw_line(center + arm.reflect(Vector2.UP), center - arm.reflect(Vector2.UP),
 					WRECK_COLOR, 2.0, true)
 			continue
+		var mark: Color = CarMarker.color_of(target)
+		if mark.a > 0.0:
+			draw_circle(center, DOT_RADIUS + 4.0, mark, true, -1.0, true)
 		draw_circle(center, DOT_RADIUS + 1.5, Color.BLACK, true, -1.0, true)
 		draw_circle(center, DOT_RADIUS, target.body_color, true, -1.0, true)
 	_draw_player()

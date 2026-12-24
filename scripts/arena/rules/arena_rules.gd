@@ -61,6 +61,26 @@ func id() -> String:
 	return ""
 
 
+## Appelé avant l'arrivée des voitures : les règles peuvent y ajouter des objets.
+func prepare(_arena: Arena) -> void:
+	pass
+
+
+## Adversaires de la partie, dans l'ordre d'entrée.
+func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
+	return profiles
+
+
+## Décoration de l'adversaire n° `index`.
+func livery_for(profile: AIProfile, _index: int) -> CarLivery:
+	return profile.livery()
+
+
+## Donne ses consignes à un pilote qui vient d'entrer.
+func brief(_pilot: ArenaPilot, _car: Car) -> void:
+	pass
+
+
 func create_pilot() -> ArenaPilot:
 	return null
 

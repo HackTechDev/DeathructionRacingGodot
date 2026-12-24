@@ -58,6 +58,11 @@ func setup(rival: Car, others: Array[Car], arena: Arena, profile: AIProfile) -> 
 		_obstacle_radii.append(obstacle.avoid_radius)
 
 
+## Change de voiture à fuir ou à percuter.
+func set_rival(rival: Car) -> void:
+	_rival = rival
+
+
 func update(car: Car, delta: float) -> void:
 	_watch_if_flipped(car, delta)
 	if _reverse_timer > 0.0:

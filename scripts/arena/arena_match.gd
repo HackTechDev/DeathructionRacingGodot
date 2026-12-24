@@ -26,6 +26,7 @@ var player_car: Car
 var phase: Phase = Phase.COUNTDOWN
 
 var _rules: ArenaRules
+var _profiles: Array[AIProfile] = []
 var _cars: Array[Car] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
@@ -56,11 +57,13 @@ func _ready() -> void:
 	arena = (config.arena_scene if config.arena_scene else arena_scene).instantiate()
 	add_child(arena)
 	_rules = config.create_arena_rules()
+	_rules.prepare(arena)
+	_profiles = _rules.line_up(config.opponents)
 	if config.has_pickups:
 		_add_pickups()
 	player_car = _add_car(0, config.player_name, config.livery_of_player(), config.player_car)
 	_take_control(player_car, _player)
-	for i: int in _rules.starting_opponents(config.opponents.size()):
+	for i: int in _rules.starting_opponents(_profiles.size()):
 		_add_opponent()
 	_rules.setup(player_car, _opponents)
 	_camera.follow(player_car)
@@ -116,8 +119,9 @@ func _start() -> void:
 
 ## Fait entrer l'adversaire suivant de la liste.
 func _add_opponent() -> Car:
-	var profile: AIProfile = config.opponents[_opponents.size()]
-	var car: Car = _add_car(_cars.size(), profile.display_name, profile.livery(), profile.car)
+	var profile: AIProfile = _profiles[_opponents.size()]
+	var car: Car = _add_car(_cars.size(), profile.display_name,
+			_rules.livery_for(profile, _opponents.size()), profile.car)
 	_opponents.append(car)
 	_stats.watch(car)
 	var pilot: ArenaPilot = _rules.create_pilot()
@@ -125,6 +129,7 @@ func _add_opponent() -> Car:
 	pilot.setup(player_car, _cars, arena, profile)
 	if _pickups:
 		pilot.lures = _pickups.pickups
+	_rules.brief(pilot, car)
 	_take_control(car, pilot)
 	return car
 
@@ -143,7 +148,7 @@ func _on_achievement(achievement: Achievement) -> void:
 
 
 func _on_opponent_needed() -> void:
-	if _opponents.size() == config.opponents.size():
+	if _opponents.size() == _profiles.size():
 		return
 	var car: Car = _add_opponent()
 	_rules.watch(car)
@@ -166,7 +171,7 @@ func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs
 	_recorder.watch(car)
 	_ambience.watch(car)
 	_wreck_camera.watch(car)
-	car.place_at(arena.spawn_transform(slot, config.car_count()))
+	car.place_at(arena.spawn_transform(slot, _profiles.size() + 1))
 	car.is_held = true
 	return car
 
