@@ -64,20 +64,30 @@ func watch(car: Car) -> void:
 			_count(&"wrecks"))
 
 
+## Cesse les relevés à l'arrivée, avant que le résultat soit connu. Différé, pour que
+## les autres signaux du même choc comptent.
+func stop() -> void:
+	_stop_tracking.call_deferred()
+
+
+func _stop_tracking() -> void:
+	_is_active = false
+	set_physics_process(false)
+	PlayerStats.save()
+
+
 ## Conclut après les autres signaux du même choc : l'épave finale compte aussi.
 func finish(is_victory: bool) -> void:
 	_conclude.call_deferred(is_victory)
 
 
 func _conclude(is_victory: bool) -> void:
-	_count(&"games")
+	PlayerStats.add(&"games")
 	if is_victory:
-		_count(&"victories")
+		PlayerStats.add(&"victories")
 	_check()
-	PlayerStats.save()
 	# Le pilote automatique prend la suite : ses kilomètres ne comptent pas.
-	_is_active = false
-	set_physics_process(false)
+	_stop_tracking()
 
 
 func count_record() -> void:

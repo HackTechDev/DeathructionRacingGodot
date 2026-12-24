@@ -248,18 +248,48 @@ func _on_player_finished(_total_time: float) -> void:
 func _end_race() -> void:
 	phase = Phase.FINISHED
 	_radio.finish()
+	_stats.stop()
+	# Le pilote automatique peut encore abîmer la voiture.
+	var health: float = player_car.damage.health()
+	_take_control(_player_tracker, _autopilot)
+	await _wait_for_place()
 	# Seul en piste, finir premier n'est pas une victoire.
 	_stats.finish(trackers.size() > 1 and _mode.ranked()[0] == _player_tracker)
-	_take_control(_player_tracker, _autopilot)
+	# Avant le délai : recommencer depuis la pause n'efface plus le résultat.
+	var career_note: String = _close_career_round(health) if config.is_career else ""
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_pause_menu.enabled = false
 	_results.add_note(_stats.drift_text())
-	if config.is_career:
-		_close_career_round()
+	_results.add_note(career_note)
 	_ambience.stop()
 	_hud.hide()
 	_recorder.stop()
 	_results.open(not _recorder.highlights().is_empty())
+
+
+## Attend que la place du joueur soit acquise : avec une pénalité, une voiture arrivée
+## après lui peut encore passer devant. Sans pause, pour ne pas esquiver le résultat.
+func _wait_for_place() -> void:
+	if _is_place_settled():
+		return
+	_pause_menu.enabled = false
+	if _player_tracker.penalty > 0.0:
+		_hud.show_message("Pénalité : +%d s\nClassement en attente" % roundi(
+				_player_tracker.penalty), _player_tracker.penalty)
+	while not _is_place_settled():
+		await get_tree().physics_frame
+	_pause_menu.enabled = true
+
+
+## Vrai si plus aucune voiture en course ne peut finir avec un meilleur temps que le joueur.
+func _is_place_settled() -> bool:
+	if not _player_tracker.is_finished:
+		return true
+	for tracker: LapTracker in trackers:
+		if not tracker.is_finished and not tracker.is_out \
+				and tracker.total_time + tracker.penalty < _player_tracker.total_time:
+			return false
+	return true
 
 
 ## Rejoue les meilleurs moments, puis revient aux résultats.
@@ -287,13 +317,14 @@ func _open_radio() -> void:
 			pilot.seek_revenge(_player_tracker)
 
 
-func _close_career_round() -> void:
+## Enregistre la manche et renvoie son bilan.
+func _close_career_round(health: float) -> String:
 	var names: PackedStringArray = []
 	for tracker: LapTracker in _mode.ranked():
 		names.append(tracker.car.driver_name)
-	_results.add_note(Career.finish_round(names, player_car.damage.health()))
 	_results.set_restart_text("Continuer")
 	_is_round_closed = true
+	return Career.finish_round(names, health)
 
 
 func _restart() -> void:
