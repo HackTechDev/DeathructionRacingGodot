@@ -7,7 +7,7 @@ const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
 	"Vagues", "Démolition totale", "Cascades", "Chat",
-	"Équipes"]
+	"Équipes", "Contrat", "Boss"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -19,9 +19,12 @@ const MODE_TEXTS: PackedStringArray = [
 	"Tremplins et loopings : 90 secondes pour marquer des points.",
 	"Touché, vous devenez le chat. Soyez-le le moins longtemps possible.",
 	"Bleus contre rouges : détruisez l'autre équipe.",
+	"Deux minutes pour détruire une cible et percer sa garde.",
+	"Une Tumbler armée jusqu'aux dents, contre vous et vos alliés.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
-const SOLO_MODES: Array[int] = [RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS]
+const SOLO_MODES: Array[int] = [
+	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS]
 const LOCKED_OPPONENTS: Dictionary[int, String] = {
 	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
 }
@@ -247,6 +250,7 @@ func _apply_mode_rules() -> void:
 	if mode not in SOLO_MODES and _opponents_row.selected == 0:
 		_opponents_row.selected = 1
 		_remembered[_opponents_row.name] = 1
+	_opponents_row.title = "Alliés" if mode == RaceConfig.Mode.BOSS else "Adversaires"
 	_opponents_row.locked_text = LOCKED_OPPONENTS.get(mode, "")
 	_laps_row.locked_text = ""
 	if mode == RaceConfig.Mode.ELIMINATION:
