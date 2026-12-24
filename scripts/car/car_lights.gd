@@ -8,6 +8,11 @@ const BRAKE_ENERGY: float = 5.0
 ## Appui sur la pédale à partir duquel les feux s'allument.
 const BRAKE_THRESHOLD: float = 0.05
 
+## Le rendu des navigateurs n'accepte que quelques lumières par objet, et la route est un seul
+## objet : seule la voiture du joueur éclaire vraiment.
+var _has_few_lights: bool = \
+		RenderingServer.get_current_rendering_method() == "gl_compatibility"
+var _is_player: bool = false
 var _tail: StandardMaterial3D = TAIL.duplicate()
 var _beam: SpotLight3D
 var _glow: OmniLight3D
@@ -55,6 +60,12 @@ func _process(_delta: float) -> void:
 	_tail.emission_energy_multiplier = BRAKE_ENERGY if is_braking else TAIL_ENERGY
 	if not _beam:
 		return
+	_is_player = _is_player or _car.controller is PlayerController
+	if _has_few_lights and not _is_player:
+		_beam.hide()
+		_glow.hide()
+		return
+	_glow.show()
 	_glow.light_energy = 1.6 if is_braking else 0.2
 	var working: int = 0
 	for lamp: Node3D in _lamps:

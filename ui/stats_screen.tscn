@@ -48,7 +48,7 @@ text = "Statistiques"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 12
+theme_override_constants/v_separation = 8
 columns = 2
 
 [node name="Right" type="VBoxContainer" parent="Center/Panel/Column/Columns"]
@@ -66,7 +66,7 @@ text = "Succès"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 12
+theme_override_constants/v_separation = 8
 columns = 4
 
 [node name="CloseButton" type="Button" parent="Center/Panel/Column"]

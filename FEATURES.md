@@ -9,6 +9,13 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **48. Générateur de circuits** (effort moyen) : un tracé aléatoire à partir d'un numéro à partager. Les contrôles de tracé de l'éditeur serviraient de filtre.
 - **25. Usure des pneus et stands** (effort élevé) : pour des courses longues avec un peu de stratégie.
 - **3. Voiture fantôme et records sauvegardés** (effort moyen) : rejouer contre son meilleur tour.
+- **24. Relief** (effort élevé) : côtes, bosses et virages relevés. Il faudrait revoir la génération du circuit et le profil de vitesse des IA, qui supposent un sol plat.
+- **41. Stratégie de pneus** (effort moyen) : gommes tendres ou dures au choix à l'arrêt, et réparation facultative pour repartir plus vite.
+- **42. Drapeaux et pénalités** (effort moyen) : drapeau jaune après un accident, pénalité si l'on coupe un virage ou si l'on roule trop vite aux stands.
+- **43. Contre-la-montre avec médailles** (effort faible) : bronze, argent et or sur chaque circuit, avec un fantôme à battre pour chaque médaille.
+- **62. Défi du jour** (effort faible) : circuit aléatoire, voiture et ciel tirés de la date, avec un record à battre. Le générateur de circuits fait déjà l'essentiel.
+- **63. Fantômes à partager** (effort faible) : exporter son record dans un fichier et courir contre celui d'un ami.
+- **64. Éditeur de circuits en jeu** (effort élevé) : déplacer les points d'un tracé à la souris, avec les contrôles de l'éditeur Godot.
 
 ## Arènes
 
@@ -18,6 +25,15 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **18. Vagues** (effort moyen) : des adversaires de plus en plus nombreux et solides, sans réparation entre les vagues.
 - **20. Autres arènes** (effort faible) : grande, étroite, en étoile. Avec un choix dans le menu, comme pour les circuits.
 - **37. Mode « Démolition totale »** (effort moyen) : en arène, chacun pour soi. La dernière voiture qui roule gagne. Les IA savent déjà fuir et chasser ; il faut leur apprendre à choisir.
+- **19. Bonus à ramasser** (effort moyen) : réparation, turbo, blindage ou onde de choc, posés dans l'arène.
+- **40. Mode « Contrat »** (effort moyen) : une cible désignée, protégée par des gardes du corps, à détruire avant la fin du temps.
+- **52. Obstacles mobiles en arène** (effort moyen) : presse, boule de démolition ou scie qui balaient la piste, à éviter ou à utiliser contre les autres.
+- **53. Sol piégé** (effort faible) : flaques d'huile, glace et bandes de turbo. Les revêtements sont déjà des ressources réglables.
+- **54. Tremplins et boucles de cascade** (effort moyen) : rampes à placer dans l'éditeur, avec un score de saut. L'arène est le bon terrain d'essai avant un vrai relief (n° 24).
+- **55. Mode « Bagnole-ball »** (effort moyen) : deux équipes, un ballon géant et des buts. La physique et les arènes existent déjà.
+- **56. Mode « Chat »** (effort faible) : la voiture touchée devient le chat ; le perdant est celui qui l'a été le plus longtemps. Les IA savent déjà chasser et fuir.
+- **57. Équipes** (effort moyen) : deux camps en Démolition totale, avec des IA qui protègent leurs partenaires.
+- **58. Boss** (effort moyen) : une Tumbler pilotée par l'IA, avec turbo et mitrailleuse, face à vous ou à toutes les autres voitures.
 
 ## Destruction
 
@@ -25,6 +41,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **22. Roues arrachées et incendie** (effort moyen) : une roue perdue changerait vraiment la conduite, puisque chaque roue a sa propre physique.
 - **36. Tôle vraiment froissée** (effort élevé) : déformer les maillages au point d'impact, au lieu de déplacer des pièces entières.
 - **38. Décor destructible** (effort moyen) : piles de pneus, barrières et panneaux qui volent en éclats.
+- **59. Armes pour toutes les voitures** (effort moyen) : flaque d'huile, mines ou harpon, à monter à l'atelier. Le groupe « Équipement » d'une voiture s'y prête.
 
 ## Voitures et conduite
 
@@ -34,10 +51,13 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **27. Réglages de la voiture** (effort moyen) : appui, freinage, rapports et motricité, modifiables avant la course.
 - **39. Équipement de la Tumbler** (effort moyen) : turbo de la turbine, saut et mitrailleuse, à utiliser avec parcimonie. Son blindage s'arrache par plaques.
 - **47. Atelier de personnalisation** (effort moyen) : bandes, numéro, jantes et couleur libre, enregistrés par voiture.
+- **26. Boîte manuelle** (effort faible) : passage des rapports au clavier ou à la manette.
+- **45. Score de dérapage** (effort faible) : l'angle et la glisse sont déjà mesurés ; il reste à les récompenser.
 
 ## Pilotes IA
 
 - **11. IA moins parfaites** (effort moyen) : petites erreurs sous pression et difficulté réglable.
+- **60. Radio de rivalités** (effort faible) : un pilote percuté s'en souvient, vous vise à la course suivante et le speaker le raconte.
 
 ## Image et caméra
 
@@ -48,6 +68,8 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **33. Décor** (effort moyen) : tribunes, arbres, panneaux et bâtiments, toujours en formes simples.
 - **46. Ciel et heure du jour** (effort faible) : matin, midi, coucher de soleil ou brume, au choix dans le menu.
 - **49. Mode photo** (effort faible) : caméra libre pendant la pause ou un ralenti, et capture enregistrée.
+- **23. Pluie** (effort moyen) : adhérence réduite, flaques, gerbes d'eau. Les revêtements sont déjà des ressources réglables.
+- **29. Course de nuit** (effort moyen) : vrais phares et feux de freinage qui s'allument.
 
 ## Son
 
@@ -59,3 +81,6 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **6. Menu principal** (effort moyen) : choix du circuit, du nombre de tours et de la difficulté.
 - **30. Écran d'options** (effort moyen) : volumes, qualité graphique et touches modifiables, conservés entre les parties.
 - **51. Statistiques et succès** (effort faible) : épaves, kilomètres, roues perdues et défis à accomplir.
+- **28. Championnat** (effort moyen) : plusieurs courses à la suite, points cumulés et progression sauvegardée.
+- **44. École de conduite** (effort moyen) : courtes épreuves de freinage, trajectoire et dérapage, qui expliquent aussi l'ABS et les réglages.
+- **61. Garage et argent** (effort élevé) : les courses rapportent de quoi réparer, améliorer et acheter des voitures. Donnerait un but au championnat (n° 28).
