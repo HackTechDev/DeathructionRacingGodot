@@ -1,0 +1,188 @@
+class_name CircuitDesign
+extends RefCounted
+## Circuit dessiné par le joueur : quelques points, arrondis pour former la piste.
+
+const TRACK_SCENE: String = "res://scenes/track.tscn"
+const MIN_POINTS: int = 4
+const MAX_POINTS: int = 60
+const MAX_NAME: int = 24
+## Un point reste dans ce carré autour du départ, et sous cette hauteur (m).
+const MAX_REACH: float = 700.0
+const MAX_HEIGHT: float = 40.0
+const WIDTHS: Vector2 = Vector2(9.0, 18.0)
+const RUNOFFS: Vector2 = Vector2(2.0, 14.0)
+const LENGTHS: Vector2 = Vector2(350.0, 6000.0)
+const MAX_SLOPE: float = 0.2
+const CHECK_SPACING: float = 4.0
+const CHECK_STEP: int = 3
+const ID_PREFIX: String = "circuit-"
+
+var name: String = "Mon circuit"
+## Le premier point est la ligne de départ.
+var points: PackedVector3Array = [
+	Vector3(0, 0, 0), Vector3(0, 0, 130), Vector3(70, 0, 215), Vector3(160, 0, 150),
+	Vector3(150, 0, 20), Vector3(170, 0, -90), Vector3(80, 0, -150), Vector3(0, 0, -75),
+]
+var road_width: float = 12.0
+var runoff_width: float = 6.0
+var is_desert: bool = false
+
+
+func id() -> String:
+	var text: String = name.strip_edges().to_lower().replace(" ", "-").replace(".", "-")
+	return ID_PREFIX + text.validate_filename()
+
+
+func copy() -> CircuitDesign:
+	var result: CircuitDesign = CircuitDesign.new()
+	result.name = name
+	result.points = points.duplicate()
+	result.road_width = road_width
+	result.runoff_width = runoff_width
+	result.is_desert = is_desert
+	return result
+
+
+func is_same(other: CircuitDesign) -> bool:
+	return points == other.points and road_width == other.road_width \
+			and runoff_width == other.runoff_width and is_desert == other.is_desert
+
+
+func has_relief() -> bool:
+	for point: Vector3 in points:
+		if point.y > 0.0:
+			return true
+	return false
+
+
+func curve() -> Curve3D:
+	var result: Curve3D = Curve3D.new()
+	for point: Vector3 in points:
+		result.add_point(point)
+	result.closed = true
+	result = TrackTools.smoothed(result)
+	# La ligne droite du départ le reste jusqu'à ses deux bouts.
+	var before: Vector3 = points[-1].direction_to(points[0])
+	var after: Vector3 = points[0].direction_to(points[1])
+	_straighten(result, points.size() - 1, before)
+	_straighten(result, 1, after)
+	return result
+
+
+## Construit le circuit. Des stands mal placés sont supprimés.
+func build() -> Track:
+	var track: Track = (load(TRACK_SCENE) as PackedScene).instantiate()
+	track.display_name = name
+	track.description = "Un de vos circuits."
+	track.road_width = road_width
+	track.runoff_width = runoff_width
+	track.has_relief = has_relief()
+	if is_desert:
+		track.ground_color = TrackGenerator.DESERT_COLOR
+		(track.get_node("Scenery") as TrackScenery).landscape = TrackScenery.Landscape.DESERT
+	(track.get_node("Centerline") as Path3D).curve = curve()
+	if not _has_room_for_pits(track):
+		track.pit_length = 0.0
+	return track
+
+
+## Ce qui empêche de courir, en clair. Vide si le circuit est bon.
+func problems() -> PackedStringArray:
+	var shape: Curve3D = curve()
+	var length: float = shape.get_baked_length()
+	if length < LENGTHS.x or length > LENGTHS.y:
+		return ["Longueur de %d m : restez entre %d et %d m." % [
+			roundi(length), roundi(LENGTHS.x), roundi(LENGTHS.y)]]
+	var line: TrackLine = TrackLine.new(shape, CHECK_SPACING, has_relief())
+	# Les croisements se jugent vus du dessus : une piste ne passe pas sous l'autre.
+	var flat: Curve3D = shape.duplicate()
+	TrackTools.flatten(flat)
+	var flat_line: TrackLine = TrackLine.new(flat, CHECK_SPACING)
+	var half: float = road_width * 0.5
+	var result: PackedStringArray = TrackTools.find_problems(flat_line, half, _wall_distance())
+	for tangent: Vector3 in line.tangents:
+		if absf(tangent.y) > MAX_SLOPE:
+			result.append("Pente trop forte : %d %% au plus. Étalez la montée." % roundi(MAX_SLOPE * 100.0))
+			break
+	if has_relief() and _has_landslide(line):
+		result.append("Un talus recouvre une autre portion de piste : écartez-les ou baissez la plus haute.")
+	return result
+
+
+func to_file(path: String) -> Error:
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("circuit", "name", name)
+	file.set_value("circuit", "points", points)
+	file.set_value("circuit", "road_width", road_width)
+	file.set_value("circuit", "runoff_width", runoff_width)
+	file.set_value("circuit", "desert", is_desert)
+	return file.save(path)
+
+
+## Renvoie null si le fichier est illisible ou abîmé.
+static func from_file(path: String) -> CircuitDesign:
+	var file: ConfigFile = ConfigFile.new()
+	if file.load(path) != OK:
+		return null
+	var result: CircuitDesign = CircuitDesign.new()
+	var saved: Variant = file.get_value("circuit", "points", null)
+	var title: Variant = file.get_value("circuit", "name", null)
+	if saved is not PackedVector3Array or title is not String \
+			or (title as String).strip_edges().is_empty():
+		return null
+	var list: PackedVector3Array = saved
+	if list.size() < MIN_POINTS or list.size() > MAX_POINTS:
+		return null
+	for i: int in list.size():
+		if not list[i].is_finite():
+			return null
+		list[i] = clamped(list[i])
+	result.name = (title as String).left(MAX_NAME)
+	result.points = list
+	result.road_width = _number(file, "road_width", result.road_width, WIDTHS)
+	result.runoff_width = _number(file, "runoff_width", result.runoff_width, RUNOFFS)
+	var desert: Variant = file.get_value("circuit", "desert", false)
+	result.is_desert = desert is bool and desert
+	return result
+
+
+static func clamped(point: Vector3) -> Vector3:
+	return point.clamp(Vector3(-MAX_REACH, 0.0, -MAX_REACH),
+			Vector3(MAX_REACH, MAX_HEIGHT, MAX_REACH))
+
+
+static func _number(file: ConfigFile, key: String, fallback: float, limits: Vector2) -> float:
+	var value: Variant = file.get_value("circuit", key, fallback)
+	return clampf(value, limits.x, limits.y) if value is float and is_finite(value as float) \
+			else fallback
+
+
+func _straighten(shape: Curve3D, index: int, along: Vector3) -> void:
+	shape.set_point_in(index, -along * shape.get_point_in(index).length())
+	shape.set_point_out(index, along * shape.get_point_out(index).length())
+
+
+func _wall_distance() -> float:
+	return road_width * 0.5 + 0.9 + runoff_width
+
+
+func _has_room_for_pits(track: Track) -> bool:
+	var line: TrackLine = TrackLine.new(
+			(track.get_node("Centerline") as Path3D).curve, CHECK_SPACING, has_relief())
+	return TrackTools.find_pit_problems(line, track.pit_start, track.pit_length).is_empty()
+
+
+## Vrai si le talus d'une portion haute atteint une portion plus basse.
+func _has_landslide(line: TrackLine) -> bool:
+	var gap: float = _wall_distance() * 2.0
+	for i: int in range(0, line.count, CHECK_STEP):
+		for j: int in range(i + CHECK_STEP, line.count, CHECK_STEP):
+			var drop: float = absf(line.positions[i].y - line.positions[j].y)
+			var needed: float = gap + drop * Track.EMBANKMENT_SLOPE
+			var along: float = (j - i) * line.spacing
+			if drop < 1.0 or minf(along, line.length - along) < needed * PI * 0.5 + 10.0:
+				continue
+			var between: Vector3 = line.positions[i] - line.positions[j]
+			if Vector2(between.x, between.z).length() < needed:
+				return true
+	return false

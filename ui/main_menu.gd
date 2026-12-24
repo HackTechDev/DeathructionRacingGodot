@@ -67,6 +67,8 @@ static var _remembered: Dictionary[StringName, int] = {
 static var opens_career: bool = false
 
 var _tracks: Array[PackedScene] = Catalog.tracks()
+## Circuits du joueur, après la ligne « Aléatoire ».
+var _designs: Array[CircuitDesign] = CircuitLibrary.playable()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
 var _skies: Array[SkyPreset] = Catalog.skies()
@@ -151,6 +153,8 @@ func _ready() -> void:
 		_start_button.grab_focus())
 	(%DailyButton as Button).pressed.connect(func() -> void:
 		_launch(DailyChallenge.config_for(DailyChallenge.today())))
+	(%EditorButton as Button).pressed.connect(
+			get_tree().change_scene_to_file.bind(TrackEditor.SCENE))
 	(%CareerButton as Button).pressed.connect(_open_career)
 	_career_screen.race_requested.connect(_launch)
 	_career_screen.car_changed.connect(func(specs: CarSpecs) -> void:
@@ -232,6 +236,14 @@ func _read_tracks() -> PackedStringArray:
 	_track_lanes.append(null)
 	_track_half_widths.append(0.0)
 	_track_lines.append(PackedVector3Array())
+	for design: CircuitDesign in _designs:
+		names.append(design.name)
+		_track_descriptions.append("")
+		_track_signatures.append(0)
+		_track_lanes.append(null)
+		_track_half_widths.append(0.0)
+		_track_lines.append(PackedVector3Array())
+		_describe_track(design.build(), names.size() - 1)
 	return names
 
 
@@ -252,6 +264,12 @@ func _describe_track(track: Track, index: int) -> void:
 
 func _is_random_track() -> bool:
 	return not _is_arena() and _track_row.selected == _tracks.size()
+
+
+## Circuit du joueur choisi, ou null.
+func _chosen_design() -> CircuitDesign:
+	var index: int = _track_row.selected - _tracks.size() - 1
+	return _designs[index] if index >= 0 and not _is_arena() else null
 
 
 func _draw_random_track(number: int) -> void:
@@ -422,6 +440,8 @@ func _show_record() -> void:
 
 
 func _track_id() -> String:
+	if _chosen_design():
+		return _chosen_design().id()
 	return RaceConfig.random_track_id(_track_number) if _is_random_track() \
 			else RecordBook.id_of(_tracks[_track_row.selected])
 
@@ -455,6 +475,10 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 		return RecordBook.id_of(specs) == data.get("car"))
 	var track: int = _tracks.find_custom(func(scene: PackedScene) -> bool:
 		return RecordBook.id_of(scene) == data.get("track"))
+	if track < 0:
+		track = _designs.find_custom(func(design: CircuitDesign) -> bool:
+			return design.id() == data.get("track"))
+		track += _tracks.size() + 1 if track >= 0 else 0
 	var number: int = RaceConfig.number_of(data.get("track", ""))
 	if data.is_empty() or car < 0 or (track < 0 and number == 0):
 		_record_text.text = "Ce fichier n'est pas un fantôme pour cette version du jeu."
@@ -490,6 +514,8 @@ func _build_config() -> RaceConfig:
 	config.mode = _mode_row.selected as RaceConfig.Mode
 	if _is_arena():
 		config.arena_scene = _arenas[_track_row.selected]
+	elif _chosen_design():
+		config.circuit = _chosen_design()
 	elif _is_random_track():
 		config.track_number = _track_number
 	else:

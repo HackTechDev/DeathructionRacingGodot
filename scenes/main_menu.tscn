@@ -178,6 +178,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Défi du jour"
 
+[node name="EditorButton" type="Button" parent="Interface/Root/Choices/Column/Extras"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Dessiner vos propres circuits"
+text = "Éditeur"
+
 [node name="Buttons" type="HBoxContainer" parent="Interface/Root/Choices/Column"]
 layout_mode = 2
 theme_override_constants/separation = 6

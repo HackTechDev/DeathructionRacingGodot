@@ -8,6 +8,10 @@ enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, 
 @export var track_scene: PackedScene
 ## Circuit tiré au hasard d'après ce numéro, à la place de `track_scene`. 0 = non.
 @export_range(0, 999999) var track_number: int = 0
+## Circuit dessiné par le joueur, à la place de `track_scene`.
+var circuit: CircuitDesign
+## Écran affiché en quittant la course. Vide = le menu.
+var return_scene: String = ""
 ## Arène des modes sans circuit. Vide = celle de la scène.
 @export var arena_scene: PackedScene
 @export_range(1, 50) var lap_count: int = 3
@@ -70,6 +74,8 @@ func create_mode() -> RaceMode:
 
 
 func create_track() -> Track:
+	if circuit:
+		return circuit.build()
 	if track_number > 0:
 		return TrackGenerator.generate(track_number)
 	return track_scene.instantiate()
@@ -77,6 +83,8 @@ func create_track() -> Track:
 
 ## Nom sous lequel les records du circuit sont rangés.
 func track_id() -> String:
+	if circuit:
+		return circuit.id()
 	var id: String = random_track_id(track_number) if track_number > 0 \
 			else RecordBook.id_of(track_scene)
 	# Une voiture améliorée ne bat pas les records ordinaires.

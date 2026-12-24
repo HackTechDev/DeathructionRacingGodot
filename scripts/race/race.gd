@@ -325,7 +325,7 @@ func _add_opponent(slot: int, profile: AIProfile) -> void:
 func _open_menu() -> void:
 	MainMenu.opens_career = config.is_career
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU_SCENE)
+	get_tree().change_scene_to_file(config.return_scene if config.return_scene else MENU_SCENE)
 
 
 func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
