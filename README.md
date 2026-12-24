@@ -59,7 +59,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 ## Modes de jeu
 
 - **Classique :** le premier à l'arrivée gagne.
-- **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Une voiture détruite repart réparée après trois secondes.
+- **Deathruction :** chaque choc que vous infligez rapporte des points, une épave en rapporte plus, et les places à l'arrivée comptent aussi. Points et classement sont figés à votre arrivée. Une voiture détruite repart réparée après trois secondes.
 - **Élimination :** à chaque tour, la dernière voiture à passer la ligne est éliminée.
 - **Arène :** pas de circuit ni de tours. Détruisez toutes les voitures d'une piste close, le plus vite possible. Elles vous fuient, et paniquent parfois quand vous les serrez de près.
 - **Proie :** les rôles s'inversent. Toutes les voitures vous chassent, de plus en plus vite, et celles que vous poussez à la faute reviennent réparées. Survivez le plus longtemps possible.

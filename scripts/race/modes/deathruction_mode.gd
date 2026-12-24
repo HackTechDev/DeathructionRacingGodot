@@ -2,6 +2,7 @@ class_name DeathructionMode
 extends RaceMode
 ## Le plus de points gagne : dégâts infligés, épaves et places à l'arrivée.
 ## Une voiture détruite repart réparée après quelques secondes.
+## Points et classement sont figés à l'arrivée du joueur.
 
 ## Remplace le réglage de dégâts de la course.
 const DAMAGE_INTENSITY: float = 3.0
@@ -26,6 +27,8 @@ var _last_attackers: Dictionary[LapTracker, LapTracker] = {}
 var _blame_timers: Dictionary[LapTracker, float] = {}
 var _repair_timers: Dictionary[LapTracker, float] = {}
 var _finisher_count: int = 0
+## Classement à l'arrivée du joueur. Vide tant qu'il court.
+var _final_ranking: Array[LapTracker] = []
 
 
 func setup(trackers: Array[LapTracker], player: LapTracker) -> void:
@@ -71,6 +74,8 @@ func has_marshal() -> bool:
 
 
 func ranked() -> Array[LapTracker]:
+	if _is_frozen():
+		return _final_ranking.duplicate()
 	var by_distance: Array[LapTracker] = Standings.ranked(_trackers)
 	var result: Array[LapTracker] = by_distance.duplicate()
 	result.sort_custom(func(a: LapTracker, b: LapTracker) -> bool:
@@ -94,7 +99,7 @@ func result_values(tracker: LapTracker) -> PackedStringArray:
 
 func _on_damaged(amount: float, _direction: Vector3, victim: LapTracker) -> void:
 	# Une épave ne rapporte plus rien en attendant sa réparation.
-	if _repair_timers.has(victim):
+	if _is_frozen() or _repair_timers.has(victim):
 		return
 	for body: Node3D in victim.car.get_colliding_bodies():
 		var attacker: LapTracker = _by_car.get(body as Car)
@@ -114,7 +119,7 @@ func _on_damaged(amount: float, _direction: Vector3, victim: LapTracker) -> void
 ## Une balle rapporte autant que les mêmes dégâts par choc.
 func _on_shot(shooter: Car, amount: float, victim: LapTracker) -> void:
 	var attacker: LapTracker = _by_car[shooter]
-	if attacker.is_finished or _repair_timers.has(victim):
+	if _is_frozen() or attacker.is_finished or _repair_timers.has(victim):
 		return
 	points[attacker] += amount * POINTS_PER_DAMAGE
 	_last_attackers[victim] = attacker
@@ -136,7 +141,7 @@ func _on_wrecked(victim: LapTracker) -> void:
 	_repair_timers[victim] = REPAIR_DELAY
 	if victim == _player:
 		announced.emit("Voiture détruite !")
-	if _blame_timers.get(victim, 0.0) <= 0.0:
+	if _is_frozen() or _blame_timers.get(victim, 0.0) <= 0.0:
 		return
 	var attacker: LapTracker = _last_attackers[victim]
 	points[attacker] += WRECK_BONUS
@@ -146,6 +151,14 @@ func _on_wrecked(victim: LapTracker) -> void:
 
 
 func _on_finished(_total_time: float, tracker: LapTracker) -> void:
+	if _is_frozen():
+		return
 	if _finisher_count < FINISH_BONUSES.size():
 		points[tracker] += FINISH_BONUSES[_finisher_count]
 	_finisher_count += 1
+	if tracker == _player:
+		_final_ranking = ranked()
+
+
+func _is_frozen() -> bool:
+	return not _final_ranking.is_empty()
