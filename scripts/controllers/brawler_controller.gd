@@ -26,13 +26,22 @@ func update(car: Car, delta: float) -> void:
 	super(car, delta)
 
 
+func _is_target(car: Car, other: Car) -> bool:
+	return other != car and not other.is_held
+
+
+## Attrait d'une cible, en mètres de distance gagnés.
+func _bonus(_car: Car, other: Car) -> float:
+	return (1.0 - other.damage.health()) * WEAKNESS_BONUS
+
+
 func _choose_rival(car: Car) -> void:
 	var nearest: Car = null
 	var nearest_gap: float = INF
 	var best: Car = null
 	var best_cost: float = INF
 	for other: Car in _others:
-		if other == car or other.is_held:
+		if not _is_target(car, other):
 			continue
 		var gap: float = car.global_position.distance_to(other.global_position)
 		if gap < nearest_gap:
@@ -41,7 +50,7 @@ func _choose_rival(car: Car) -> void:
 		var ahead: float = car.global_basis.z.dot(
 				car.global_position.direction_to(other.global_position))
 		var cost: float = gap + (1.0 - ahead) * TURN_PENALTY \
-				- (1.0 - other.damage.health()) * WEAKNESS_BONUS
+				- _bonus(car, other)
 		if other == _rival:
 			cost -= LOYALTY
 		if cost < best_cost:

@@ -38,6 +38,9 @@ var _profile: AIProfile
 var _obstacle_places: PackedVector3Array = []
 var _obstacle_radii: PackedFloat32Array = []
 var _movers: Array[MovingObstacle] = []
+## Marge négative déjà subie, contre un mur : seules les trajectoires qui l'aggravent sont des
+## chocs. Sinon, toutes se vaudraient et la voiture longerait le mur sans fin.
+var _squeeze: float = 0.0
 var _think_timer: float = randf() * THINK_INTERVAL
 var _wanted_steering: float = 0.0
 var _time_to_crash: float = INF
@@ -110,6 +113,8 @@ func _back_up() -> void:
 
 
 func _choose_path(car: Car) -> void:
+	_squeeze = 0.0
+	_squeeze = minf(_free_margin(car, _arena.to_local(car.global_position), 0.0) - 0.05, 0.0)
 	# Un pilote moyen n'ose pas braquer autant que ses pneus le permettraient.
 	var sharpest: float = _profile.cornering_usage * _profile.cornering_usage
 	var best_cost: float = INF
@@ -177,7 +182,7 @@ func _free_margin(car: Car, place: Vector3, time: float) -> float:
 			continue
 		var future: Vector3 = other.global_position + other.linear_velocity * time
 		margin = minf(margin, place.distance_to(_arena.to_local(future)) - CAR_RADIUS * 2.0)
-	return margin
+	return margin - _squeeze
 
 
 ## Distance au sol : un balancier est dangereux même quand il remonte.

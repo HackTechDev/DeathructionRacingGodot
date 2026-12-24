@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS }
 
 @export var mode: Mode = Mode.CLASSIC
 @export var track_scene: PackedScene
@@ -81,6 +81,8 @@ func create_arena_rules() -> ArenaRules:
 			return StuntRules.new()
 		Mode.TAG:
 			return TagRules.new()
+		Mode.TEAMS:
+			return TeamRules.new()
 	return HuntRules.new()
 
 

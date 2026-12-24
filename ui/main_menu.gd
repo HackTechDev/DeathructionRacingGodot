@@ -6,7 +6,8 @@ const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
 const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Élimination", "Arène", "Proie",
-	"Vagues", "Démolition totale", "Cascades", "Chat"]
+	"Vagues", "Démolition totale", "Cascades", "Chat",
+	"Équipes"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -17,6 +18,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Chacun pour soi : la dernière voiture qui roule gagne.",
 	"Tremplins et loopings : 90 secondes pour marquer des points.",
 	"Touché, vous devenez le chat. Soyez-le le moins longtemps possible.",
+	"Bleus contre rouges : détruisez l'autre équipe.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS]
