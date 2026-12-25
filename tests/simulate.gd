@@ -217,6 +217,27 @@ func _check_ride(race: Race) -> void:
 
 
 ## La ville ouverte : on roule partout, sans alerte ni tour, et l'eau rend la voiture.
+## Un lampadaire arrête la voiture, qu'il borde le circuit ou une rue.
+func _check_lamps(race: Race) -> void:
+	var car: Car = race.player_car
+	var intensity: float = car.damage.intensity
+	car.damage.intensity = 0.0
+	var posts: Array[Transform3D] = []
+	for node: Node in race.track.get_children():
+		if node is LampPost and CityPlan.is_land((node as LampPost).position):
+			posts.append((node as LampPost).global_transform)
+	_check(posts.size() > 20, "%d lampadaires au bord du circuit" % posts.size())
+	var street_lamps: Array[Transform3D] = race.track.get_scenery().lamps
+	for post: Transform3D in [posts[3], posts[10], street_lamps[5], street_lamps[40]] as Array[Transform3D]:
+		var ahead: Vector3 = -post.basis.z
+		car.place_at(Transform3D(Basis(Vector3.UP, atan2(ahead.x, ahead.z)), post.origin - ahead * 5.0 + Vector3.UP * 0.3))
+		car.thrust(ahead * 14.0)
+		await create_timer(0.8).timeout
+		var passed: float = (car.global_position - post.origin).dot(ahead)
+		_check(passed < 0.0, "lampadaire traversé en %s, de %.1f m" % [post.origin, passed])
+	car.damage.intensity = intensity
+
+
 func _check_city(race: Race) -> void:
 	var car: Car = race.player_car
 	var tracker: LapTracker = race._player_tracker
@@ -253,6 +274,7 @@ func _check_city(race: Race) -> void:
 			"voiture restée à l'eau")
 	_check(race._dusk.clock_text() > "19:40", "l'heure n'avance pas")
 	(race._ambience.get_children().filter(func(node: Node) -> bool: return node is CarRadio)[0] as CarRadio).next()
+	await _check_lamps(race)
 	# Un objet du trottoir cède, et l'orage mouille la route.
 	var loose: CityBreakables = race.track.get_scenery().breakables
 	_check(loose.count() > 200, "%d objets à renverser" % loose.count())

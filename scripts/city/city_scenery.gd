@@ -30,6 +30,8 @@ const WALKWAY: float = CityStreets.HALF_WIDTH + 3.6
 const SMALL_CELL: float = 96.0
 ## Volume solide d'un tronc de palmier (m).
 const TRUNK: Vector3 = Vector3(0.5, 7.0, 0.5)
+const HUT: Vector3 = Vector3(3.0, 4.2, 3.0)
+const BUS_SHELTER: Vector3 = Vector3(3.8, 2.6, 1.3)
 const PALM_SPACING: float = 17.0
 ## Place que prennent au sol un poteau, un tronc et le mobilier (m).
 const POST_RADIUS: float = 0.25
@@ -63,6 +65,8 @@ var towers: PackedVector3Array = []
 ## Mobilier que les voitures renversent, rempli à chaque construction.
 var breakables: CityBreakables
 var parking: CityParking = CityParking.new()
+## Lampadaires des rues, tournés vers la chaussée.
+var lamps: Array[Transform3D] = []
 ## Voitures garées, une fois leur place trouvée, et leur modèle.
 var parked: Array[Transform3D] = []
 var parked_kinds: Array[CityCars.Kind] = []
@@ -92,6 +96,7 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	breakables = CityBreakables.new()
 	parking = CityParking.new()
 	parked.clear()
+	lamps.clear()
 	parked_kinds.clear()
 	_wanted.clear()
 	_reserve_lamps()
@@ -257,6 +262,8 @@ func _add_verges() -> void:
 				if (i + int(side)) % 3 == 0:
 					_place(lamp, Transform3D(_facing(-out), foot))
 					parking.block(foot, POST_RADIUS)
+					lamps.append(Transform3D(_facing(-out), foot))
+					small_solids.add(lamps[-1], LampPost.POLE)
 					_reflect_on(middle.y, foot - out * 3.0, 7.2, 1.3, LampPost.COLOR * 0.8)
 				else:
 					_place(palm, Transform3D(_any_turn(_random.randf_range(0.85, 1.15)), foot), _pick(PALM_COLORS))
@@ -284,6 +291,8 @@ func _add_furniture(place: Transform3D) -> void:
 			CityFurniture.Kind.HYDRANT, CityFurniture.Kind.BIN, CityFurniture.Kind.PHONE, CityFurniture.Kind.PAPERS,
 			CityFurniture.Kind.BUS_STOP, CityFurniture.Kind.PLANTER, CityFurniture.Kind.PLANTER, CityFurniture.Kind.BIKES]
 		_place_variant(CityFurniture.item(kinds[pick]), null, SMALL_CELL, place, _pick(FABRICS))
+		if kinds[pick] == CityFurniture.Kind.BUS_STOP:
+			small_solids.add(place, BUS_SHELTER)
 		return
 	var idlers: Array[CityPeople.Idle] = [
 		CityPeople.Idle.DINERS, CityPeople.Idle.SAX, CityPeople.Idle.VENDOR, CityPeople.Idle.TALKERS]
@@ -479,9 +488,12 @@ func _add_beach() -> void:
 			small_solids.add(Transform3D(_facing(Vector3.LEFT), CityPlan.sand(z, 9.0)), Vector3(6.6, 2.6, 2.2))
 		if index % 26 == 0:
 			_place(CityProps.lifeguard_hut(), Transform3D(seaward, CityPlan.sand(z, width * 0.3)), _pick(PASTELS))
+			small_solids.add(Transform3D(seaward, CityPlan.sand(z, width * 0.3)), HUT)
 		if index % 3 == 0:
-			_place(CoastPlants.palm(false), Transform3D(_any_turn(_random.randf_range(0.9, 1.3)),
-					CityPlan.sand(z, _random.randf_range(3.0, 12.0))), _pick(PALM_COLORS))
+			var palm: Transform3D = Transform3D(_any_turn(_random.randf_range(0.9, 1.3)),
+					CityPlan.sand(z, _random.randf_range(3.0, 12.0)))
+			_place(CoastPlants.palm(false), palm, _pick(PALM_COLORS))
+			small_solids.add(Transform3D(Basis.IDENTITY, palm.origin), TRUNK)
 
 
 ## Bronzeurs près des parasols, baigneurs et surfeurs au bord de l'eau.
