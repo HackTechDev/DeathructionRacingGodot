@@ -78,6 +78,8 @@ func _try(specs: CarSpecs) -> void:
 			_check(shooter in hits, "%s : cible non touchée" % title)
 	if specs.house_weapon == HouseWeapon.Kind.JAMMER:
 		_check(has_stalled, "%s : moteur encore en marche" % title)
+	if specs.house_weapon == HouseWeapon.Kind.FLASH:
+		_check(slowest < SPEED - 3.0, "%s : cible à %.1f m/s" % [title, slowest])
 	if specs.house_weapon == HouseWeapon.Kind.SPIKES:
 		_check(target.tire_wear() >= 1.0, "%s : pneus intacts" % title)
 	_check(shooter.global_basis.y.y > 0.8, "%s : le tireur se renverse" % title)

@@ -5,7 +5,7 @@ extends RefCounted
 ## Enregistrés par leur rang dans les voitures : ajouter à la fin.
 enum Kind {
 	NONE, BULLBAR, WINCH, SPIKES, SPRING, NITRO, GRAVEL, HORN, BLAST, CRATES, SLICK, CHAPLET,
-	JAMMER,
+	JAMMER, FLASH,
 }
 ## Où doit se trouver la cible d'un pilote automatique.
 enum Aim { AHEAD, BEHIND, AROUND, NOWHERE }
@@ -13,14 +13,14 @@ enum Aim { AHEAD, BEHIND, AROUND, NOWHERE }
 const NAMES: PackedStringArray = [
 	"aucune", "pare-buffle", "treuil", "clous", "ressorts", "nitro", "jet de gravier",
 	"trompe de choc", "souffle", "caisses", "sable", "chapelet de mines",
-	"brouilleur",
+	"brouilleur", "flash",
 ]
 ## Temps de recharge (s).
-const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 9.0, 7.0, 9.0, 7.0, 10.0, 8.0, 9.0, 10.0, 12.0, 10.0]
+const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 9.0, 7.0, 9.0, 7.0, 10.0, 8.0, 9.0, 10.0, 12.0, 10.0, 9.0]
 const AIMS: Array[Aim] = [
 	Aim.NOWHERE, Aim.AHEAD, Aim.AHEAD, Aim.BEHIND, Aim.AROUND, Aim.NOWHERE, Aim.BEHIND,
 	Aim.AROUND, Aim.BEHIND, Aim.BEHIND, Aim.BEHIND, Aim.BEHIND,
-	Aim.AHEAD,
+	Aim.AHEAD, Aim.BEHIND,
 ]
 
 ## Distances de la cible d'un pilote automatique (m), et angle du cône (radians).
@@ -61,6 +61,12 @@ const JAM_RANGE: float = 30.0
 const JAM_ANGLE: float = 0.35
 const JAM_TIME: float = 2.5
 const JAM_COLOR: Color = Color(1.0, 0.1, 0.05)
+## Flash : portée vers l'arrière (m), angle (radians), part de vitesse perdue et écart (m/s).
+const FLASH_RANGE: float = 18.0
+const FLASH_ANGLE: float = 0.7
+const FLASH_LOSS: float = 0.25
+const FLASH_SWERVE: float = 3.0
+const FLASH_COLOR: Color = Color(1.0, 0.3, 0.75)
 const SPREAD: float = 1.3
 const MINE_SPREAD: float = 2.6
 const SAND_COLOR: Color = Color(0.8, 0.67, 0.42)
@@ -130,6 +136,8 @@ func use() -> bool:
 			return is_laid
 		Kind.JAMMER:
 			return _jam()
+		Kind.FLASH:
+			_dazzle()
 		_:
 			return false
 	return true
@@ -206,6 +214,16 @@ func _jam() -> bool:
 	victim.stall(JAM_TIME)
 	Shockwave.show_wave(_car, victim.global_position, 4.0, JAM_COLOR)
 	return true
+
+
+## Éclair rose vers l'arrière : ébloui, chaque poursuivant lève le pied et fait un écart.
+func _dazzle() -> void:
+	for other: Car in _gadget.targets(-1.0, FLASH_ANGLE, Vector2(0.0, FLASH_RANGE)):
+		other.shoved.emit(_car)
+		var away: float = signf(_car.to_local(other.global_position).x + 0.01)
+		other.thrust(-other.linear_velocity * FLASH_LOSS
+				+ other.global_basis.x * away * FLASH_SWERVE)
+	Shockwave.show_wave(_car, _car.global_position - _flat_front() * 4.0, 7.0, FLASH_COLOR)
 
 
 func _drop_crate(side: float) -> bool:

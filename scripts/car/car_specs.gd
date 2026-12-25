@@ -3,7 +3,7 @@ extends Resource
 ## Tous les réglages physiques d'une voiture. Unités SI sauf mention contraire.
 
 ## Dessins de jante. Enregistrés par leur rang : ajouter à la fin.
-enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE, BOWL }
+enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE, BOWL, BLADES }
 
 ## Prix au garage du championnat. 0 = offerte au départ.
 @export_range(0, 50000, 100, "suffix:€") var price: int = 0

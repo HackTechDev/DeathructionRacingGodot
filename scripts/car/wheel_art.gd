@@ -89,6 +89,11 @@ static func _build_rim(style: CarSpecs.RimStyle, bare: CylinderMesh) -> ArrayMes
 			nuts = 0
 			has_brake = false
 			hub = 0.05
+		CarSpecs.RimStyle.BLADES:
+			# Cinq branches larges, vrillées comme une hélice.
+			_add_spokes(merger, 5, Vector2(0.075, 0.075), half + 0.006, 0.45)
+			nuts = 0
+			hub = 0.05
 	if has_brake:
 		_add_ring(merger, BRAKE_RADII, half + 0.003)
 	_add_disc(merger, hub, half + 0.014, 14)
