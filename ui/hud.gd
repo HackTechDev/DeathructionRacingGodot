@@ -12,6 +12,7 @@ var _tracker: LapTracker
 var _paced: LapTracker
 var _pit_time: float = 0.0
 var _is_wear_announced: bool = false
+var _is_relaxed: bool = false
 
 @onready var _lap_label: Label = %LapLabel
 @onready var _position_label: Label = %PositionLabel
@@ -39,6 +40,13 @@ func _ready() -> void:
 	(_pit_order.get_parent() as Control).hide()
 
 
+## Ne garde que le plan et le tableau de bord : la vue est au paysage.
+func relax() -> void:
+	_is_relaxed = true
+	for panel: String in ["Status", "Ranking", "Times", "RecordPanel"] as Array[String]:
+		(get_node("Root/" + panel) as Control).hide()
+
+
 ## Choisit la voiture affichée. `paced` : celle dont les tours comptent.
 func follow(tracker: LapTracker, paced: LapTracker) -> void:
 	_tracker = tracker
@@ -64,7 +72,8 @@ func set_standings(ranked: Array[LapTracker], mode: RaceMode) -> void:
 
 
 func show_record(record: LapRecording, delta: float) -> void:
-	_record_panel.show_record(record, delta)
+	if not _is_relaxed:
+		_record_panel.show_record(record, delta)
 
 
 ## Temps restant avant de repartir des stands, 0 = pas à l'arrêt.
@@ -114,6 +123,8 @@ func _update_times() -> void:
 
 
 func _on_lap_completed(lap: int, time: float, is_best: bool) -> void:
+	if _is_relaxed:
+		return
 	var text: String = "Tour %d : %s" % [lap, TimeFormat.lap(time)]
 	if is_best and lap > 1:
 		text += "\nMeilleur tour"
@@ -123,4 +134,5 @@ func _on_lap_completed(lap: int, time: float, is_best: bool) -> void:
 
 
 func _on_finished(total_time: float) -> void:
-	show_message("Arrivée !\n%s" % TimeFormat.lap(total_time))
+	if not _is_relaxed:
+		show_message("Arrivée !\n%s" % TimeFormat.lap(total_time))

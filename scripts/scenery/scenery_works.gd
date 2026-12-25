@@ -259,7 +259,8 @@ static func lamp_post(height: float, reach: float, glow: Color) -> ArrayMesh:
 			model.beam(last, next, 0.1, STEEL)
 			last = next
 		model.box(Vector3(0.46, 0.14, 1.25), Vector3(0.0, height + 0.02, reach), DARK)
-		model.box(Vector3(0.36, 0.06, 1.05), Vector3(0.0, height - 0.08, reach), glow, LAMP))
+		model.box(Vector3(0.36, 0.06, 1.05), Vector3(0.0, height - 0.08, reach), glow,
+				SceneryModel.Finish.NIGHT_LAMP))
 
 
 static func _once(id: StringName, fill: Callable) -> ArrayMesh:

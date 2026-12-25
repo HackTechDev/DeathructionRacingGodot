@@ -192,3 +192,10 @@ common/physics_interpolation=true
 
 lights_and_shadows/directional_shadow/size=2048
 anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+night={
+"type": "float",
+"value": 0.0
+}

@@ -13,6 +13,8 @@ static var has_speaker: bool = true
 
 var _leader: Car
 var _elapsed: float = 0.0
+## Ni public ni speaker.
+var _is_calm: bool = false
 var _is_started: bool = false
 var _text_timer: float = 0.0
 
@@ -27,8 +29,16 @@ func _ready() -> void:
 	_commentator.said.connect(_show_text)
 
 
+## Une musique douce, et personne pour commenter.
+func relax() -> void:
+	_is_calm = true
+	($Music as MusicPlayer).tune = MusicBank.Tune.RIDE
+
+
 ## À appeler quand le décor est en place.
 func start() -> void:
+	if _is_calm:
+		return
 	_is_started = true
 	var stands: PackedVector3Array = []
 	for node: Node in get_tree().get_nodes_in_group(Scenery.GROUP):

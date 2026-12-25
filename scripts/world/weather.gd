@@ -16,16 +16,23 @@ static func install_on_track(track: Track, sky: SkyPreset) -> void:
 	if sky.wetness > 0.0:
 		rain_on_track(track)
 	if sky.is_night:
-		for i: int in int(track.line.length / LAMP_SPACING):
-			var side: float = 1.0 if i % 2 == 0 else -1.0
-			var place: Transform3D = track.ground_transform(
-					i * LAMP_SPACING, side * (track.wall_distance() + 1.6))
-			if track.is_crossed(track.to_local(place.origin), i * LAMP_SPACING, track.wall_distance() + 1.0):
-				continue
-			var post: LampPost = LampPost.new()
-			# Tourné vers la piste.
-			post.transform = place * Transform3D(Basis(Vector3.UP, -side * PI * 0.5), Vector3.ZERO)
-			track.add_child(post)
+		light_track(track)
+
+
+## Lampadaires, qui s'allument à la nuit.
+static func light_track(track: Track) -> void:
+	for i: int in int(track.line.length / LAMP_SPACING):
+		var offset: float = i * LAMP_SPACING
+		if not track.has_lamp(offset):
+			continue
+		var side: float = 1.0 if i % 2 == 0 else -1.0
+		var place: Transform3D = track.ground_transform(offset, side * (track.wall_distance() + 1.6))
+		if track.is_crossed(track.to_local(place.origin), offset, track.wall_distance() + 1.0):
+			continue
+		var post: LampPost = LampPost.new()
+		# Tourné vers la piste.
+		post.transform = place * Transform3D(Basis(Vector3.UP, -side * PI * 0.5), Vector3.ZERO)
+		track.add_child(post)
 
 
 ## Pluie et flaques d'un circuit.

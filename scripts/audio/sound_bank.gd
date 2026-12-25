@@ -43,6 +43,42 @@ static func rain() -> AudioStreamWAV:
 		return _loopable(_mix(_band_noise(2.0, 2600.0, 0.6), _band_noise(2.0, 700.0, 0.7), 0.5)), true)
 
 
+## Ressac : une vague enfle, se brise puis se retire.
+static func waves() -> AudioStreamWAV:
+	return _cached("waves", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = _mix(
+				_band_noise(8.0, 420.0, 0.5), _band_noise(8.0, 1900.0, 0.5), 0.5)
+		for i: int in samples.size():
+			var part: float = fposmod(float(i) / SAMPLE_RATE, 3.5) / 3.5
+			samples[i] *= 0.22 + smoothstep(0.0, 0.35, part) * pow(1.0 - part, 1.4) * 1.8
+		return _loopable(samples), true)
+
+
+## Cigales : un souffle aigu, haché très vite.
+static func cicadas() -> AudioStreamWAV:
+	return _cached("cicadas", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = _band_noise(2.0, 4600.0, 9.0)
+		for i: int in samples.size():
+			var time: float = float(i) / SAMPLE_RATE
+			samples[i] *= 0.35 + 0.65 * absf(sin(time * 90.0)) * (0.7 + 0.3 * sin(time * 6.3))
+		return _loopable(samples), true)
+
+
+## Grillons : trois stridulations, puis un silence.
+static func crickets() -> AudioStreamWAV:
+	return _cached("crickets", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = []
+		for i: int in roundi(2.4 * SAMPLE_RATE):
+			var time: float = float(i) / SAMPLE_RATE
+			var value: float = 0.0
+			for voice: int in 3:
+				var beat: float = fposmod(time + voice * 0.31, 0.8 if voice > 0 else 0.6)
+				var chirp: float = absf(sin(beat * PI / 0.055)) if beat < 0.165 else 0.0
+				value += sin(TAU * (3900.0 + voice * 230.0) * time) * chirp * (1.0 - 0.25 * voice)
+			samples.append(value)
+		return samples, true)
+
+
 ## Sirène à deux tons, en boucle.
 static func siren() -> AudioStreamWAV:
 	return _cached("siren", func() -> PackedFloat32Array:

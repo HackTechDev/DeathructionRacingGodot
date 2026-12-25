@@ -63,6 +63,8 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 			% (variant if variant in ["huit", "rallye", "hiver"] else "anneau"))
 	if mode == RaceConfig.Mode.CLIMB:
 		config.track_scene = Catalog.climbs()[0]
+	if mode == RaceConfig.Mode.RIDE:
+		config.track_scene = load("res://scenes/tracks/corniche.tscn")
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL,
 			RaceConfig.Mode.CLIMB]:
 		config.opponents = Catalog.drivers()
@@ -179,9 +181,39 @@ func _finish_climb(race: Race) -> void:
 	_check(race.track.line.has_road(tracker.offset), "la voiture a quitté la route")
 
 
+## Le jour tombe, les phares s'allument, et la circulation reste lente et à droite.
+func _check_ride(race: Race) -> void:
+	var ride: RideMode = race._mode as RideMode
+	_check(not race.player_car.get_node(^"CarLights")._beam, "phares allumés en plein jour")
+	for tracker: LapTracker in race.trackers:
+		if tracker == race._player_tracker:
+			continue
+		var name_of_car: String = tracker.car.driver_name
+		_check(tracker.car.forward_speed < RideMode.FASTEST + 1.5, "%s roule trop vite" % name_of_car)
+		_check(tracker.car.forward_speed > 8.0, "%s se traîne" % name_of_car)
+		_check(tracker.lateral < -0.8, "%s n'est pas à droite" % name_of_car)
+	# Posé juste après la première voiture : elle est doublée, puis reparaît devant.
+	var slow: LapTracker = race.trackers[1]
+	race.player_car.place_at(race.track.ground_transform(slow.offset + 20.0, 2.0))
+	await create_timer(0.3).timeout
+	_check(ride.overtaken >= 1, "dépassement non compté")
+	race.player_car.place_at(race.track.ground_transform(slow.offset + RideMode.LOST_DISTANCE + 60.0))
+	await create_timer(0.5).timeout
+	_check(race.track.signed_distance(race._player_tracker.offset, slow.offset) > 300.0,
+			"la voiture doublée ne reparaît pas devant")
+	race.player_car.impacted.emit(Vector3.FORWARD * 30.0)
+	_check(race.player_car.damage.health() == 1.0, "une balade abîme la voiture")
+	race._dusk._elapsed = Dusk.DURATION * 0.95
+	await create_timer(0.8).timeout
+	_check(Daylight.current.is_night, "la nuit ne tombe pas")
+	_check(race.player_car.get_node(^"CarLights")._beam != null, "phares éteints la nuit")
+
+
 func _check_variant(race: Race, variant: String) -> void:
 	if race.config.mode == RaceConfig.Mode.CLIMB:
 		await _finish_climb(race)
+	if race.config.mode == RaceConfig.Mode.RIDE:
+		await _check_ride(race)
 	match variant:
 		"tumbler":
 			await _check_rival_tumbler(race)

@@ -76,3 +76,19 @@ func test_mixed_sky() -> void:
 	equal(dry.mixed(wet, 0.0).wetness, 0.0, "ciel sec")
 	equal(dry.mixed(wet, 0.5).wetness, 0.5, "ciel intermédiaire")
 	equal(dry.wetness, 0.0, "ciel d'origine modifié")
+
+
+## Le soleil descend sans à-coup jusque dans la mer, et la lune ne le remplace qu'éteint.
+func test_dusk_is_smooth() -> void:
+	var skies: Array[SkyPreset] = Dusk.skies()
+	var before: SkyPreset = Dusk.sky_at(skies, 0.0)
+	check(not before.is_night and before.sun_elevation > 10.0, "la balade ne commence pas de jour")
+	for i: int in range(1, 201):
+		var sky: SkyPreset = Dusk.sky_at(skies, i / 200.0)
+		check(absf(sky.sun_energy - before.sun_energy) < 0.06, "lumière brusque à %d" % i)
+		check(absf(sky.stars - before.stars) < 0.05, "étoiles brusques à %d" % i)
+		check(sky.sky_horizon_color.r - before.sky_horizon_color.r < 0.05, "ciel brusque à %d" % i)
+		if absf(sky.sun_azimuth - before.sun_azimuth) > 1.0:
+			check(before.sun_energy < 0.06, "le soleil saute à %d" % i)
+		before = sky
+	check(before.is_night and before.stars == 1.0, "pas de nuit étoilée")

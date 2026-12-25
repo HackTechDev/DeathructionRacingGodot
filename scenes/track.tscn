@@ -30,6 +30,7 @@ uniform float track_length = 1000.0;
 uniform float finish_offset = 0.0;
 uniform vec3 asphalt : source_color = vec3(0.27, 0.27, 0.29);
 uniform bool has_edge_lines = true;
+uniform bool has_center_line = false;
 varying vec3 world;
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -55,6 +56,10 @@ void fragment() {
 		// Terre : deux ornières plus sombres, et des bords qui se perdent.
 		float rut = 1.0 - smoothstep(0.35, 0.9, abs(side - 1.5));
 		color *= 1.0 - 0.2 * rut + 0.12 * smoothstep(half_width - 2.0, half_width, side);
+	}
+	if (has_center_line) {
+		float dash = step(fract(UV.y / 9.0), 0.4);
+		color = mix(color, vec3(0.82), dash * (1.0 - smoothstep(0.07, 0.07 + blur, side)));
 	}
 	if (abs(along) < 1.0) {
 		vec2 cell = floor(vec2(UV.x, along + 1.0));

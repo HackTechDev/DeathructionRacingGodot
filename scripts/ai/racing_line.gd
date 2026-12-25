@@ -9,6 +9,11 @@ const ITERATIONS: int = 500
 ## Demi-fenêtre de mesure de la courbure, en échantillons.
 const CURVATURE_REACH: int = 2
 
+## Dernier calcul : tous les pilotes d'une course partagent le même, et il est long.
+static var _known_line: WeakRef
+static var _known_limit: float = 0.0
+static var _known_nodes: PackedFloat32Array = []
+
 var laterals: PackedFloat32Array = []
 var curvatures: PackedFloat32Array = []
 
@@ -18,7 +23,8 @@ var _line: TrackLine
 ## `limit` : écart maximal au milieu de piste (m).
 func _init(line: TrackLine, limit: float, amplitude: float, side_offset: float) -> void:
 	_line = line
-	var nodes: PackedFloat32Array = _relax(limit)
+	var nodes: PackedFloat32Array = _best_nodes(limit) if amplitude > 0.0 \
+			else PackedFloat32Array([0.0])
 	for i: int in line.count:
 		var at: float = float(i) / line.count * nodes.size()
 		var lateral: float = _interpolate(nodes, at) * amplitude + side_offset
@@ -31,6 +37,14 @@ func lateral_at(offset: float) -> float:
 	var index: float = fposmod(offset, _line.length) / _line.spacing
 	var first: int = int(index) % _line.count
 	return lerpf(laterals[first], laterals[(first + 1) % _line.count], index - floorf(index))
+
+
+func _best_nodes(limit: float) -> PackedFloat32Array:
+	if not _known_line or _known_line.get_ref() != _line or _known_limit != limit:
+		_known_nodes = _relax(limit)
+		_known_line = weakref(_line)
+		_known_limit = limit
+	return _known_nodes
 
 
 ## Minimise la courbure : chaque nœud glisse en travers de la piste vers la position

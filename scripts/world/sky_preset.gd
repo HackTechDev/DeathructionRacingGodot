@@ -25,6 +25,10 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var wetness: float = 0.0
 ## Phares, lampadaires et projecteurs allumés.
 @export var is_night: bool = false
+## Ciel d'une fin de journée : les lampes s'allument peu à peu, au rythme des étoiles.
+@export var has_dusk: bool = false
+## Étoiles visibles, de 0 à 1 : seulement dans le ciel d'une balade.
+@export_range(0.0, 1.0, 0.05) var stars: float = 0.0
 ## Luminosité de la fumée et de la poussière.
 @export_range(0.05, 1.0, 0.05) var smoke_light: float = 1.0
 
@@ -40,6 +44,11 @@ func mixed(other: SkyPreset, ratio: float) -> SkyPreset:
 	for property: StringName in [
 			&"sun_elevation", &"sun_azimuth", &"sun_color", &"sun_energy", &"sky_top_color",
 			&"sky_horizon_color", &"ground_horizon_color", &"ground_bottom_color", &"sky_energy",
-			&"wetness", &"smoke_light", &"fog_density", &"fog_color"] as Array[StringName]:
+			&"wetness", &"stars", &"smoke_light", &"fog_density", &"fog_color"] as Array[StringName]:
 		result.set(property, lerp(get(property), other.get(property), ratio))
 	return result
+
+
+## Part des lampes et des fenêtres allumées, de 0 à 1.
+func darkness() -> float:
+	return stars if has_dusk else float(is_night)

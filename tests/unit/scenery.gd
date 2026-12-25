@@ -9,20 +9,28 @@ const MAX_BUILT: int = 2500
 func test_detailed_models_stay_light() -> void:
 	for mesh: ArrayMesh in [SceneryNature.conifer(), SceneryNature.leafy_tree(),
 			SceneryNature.cactus(), SceneryNature.rock(), SceneryNature.tuft(),
-			SceneryNature.bush(), SceneryWorks.spectator()] as Array[ArrayMesh]:
+			SceneryNature.bush(), SceneryWorks.spectator(), CoastPlants.palm(true),
+			CoastPlants.umbrella_pine(true), CoastPlants.cypress(true), CoastPlants.olive_tree(true),
+			CoastPlants.lavender(true), CoastPlants.agave(true)] as Array[ArrayMesh]:
 		_check_model(mesh, MAX_REPEATED)
 	for mesh: ArrayMesh in [SceneryNature.mesa(), SceneryWorks.grandstand(),
 			SceneryWorks.garage(13.4), SceneryWorks.billboard(), SceneryWorks.floodlight(),
 			SceneryWorks.rooftop()] as Array[ArrayMesh]:
 		_check_model(mesh, MAX_BUILT)
+	# Sur une île en pente, les fondations descendent sous le sol.
+	for mesh: ArrayMesh in [CoastVillage.house(0, true), CoastVillage.house(1, true),
+			CoastVillage.house(2, true), CoastVillage.church(true), CoastVillage.windmill(),
+			CoastVillage.lighthouse(), CoastVillage.sailboat(), CoastVillage.pier(36.0)] as Array[ArrayMesh]:
+		_check_model(mesh, MAX_BUILT, 5.0)
 
 
-func _check_model(mesh: ArrayMesh, limit: int) -> void:
+## `depth` : enfoncement admis sous le sol (m).
+func _check_model(mesh: ArrayMesh, limit: int, depth: float = 1.0) -> void:
 	var points: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	@warning_ignore("integer_division")
 	var count: int = points.size() / 3
 	check(count > 20 and count <= limit, "modèle de %d triangles" % count)
-	check(points.find(Vector3.INF) < 0 and mesh.get_aabb().position.y > -1.0, "modèle sous le sol")
+	check(points.find(Vector3.INF) < 0 and mesh.get_aabb().position.y > -depth, "modèle sous le sol")
 
 
 ## Le modèle simple prend le relais là où s'arrête le modèle détaillé.
@@ -58,3 +66,22 @@ func test_props_keep_their_size() -> void:
 			check(size.x < before[i].size.x + 0.2 and size.y < before[i].size.y + 0.1,
 					"%s, morceau %d : %s au lieu de %s" % [id, i, size, before[i].size])
 		prop.free()
+
+
+## L'île : la route reste au sec, la mer borde tout le tour, et les collines dominent.
+func test_coast_surrounds_the_road() -> void:
+	var track: Track = (load("res://scenes/tracks/corniche.tscn") as PackedScene).instantiate()
+	var line: TrackLine = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve,
+			track.segment_length, true)
+	var terrain: CoastTerrain = CoastTerrain.new(line, track.wall_distance() + Track.WALL_THICKNESS)
+	for i: int in 200:
+		var offset: float = line.length * i / 200.0
+		check(line.position_at(offset).y > 2.0, "route trop basse à %d m" % roundi(offset))
+		var shore: float = terrain.shore_distance(offset)
+		check(shore > 4.0 and shore < 60.0, "rivage à %.0f m, à %d m" % [shore, roundi(offset)])
+		check(terrain.ground(offset, CoastTerrain.SEA, 200.0).y < -0.5, "pas de mer à %d m" % roundi(offset))
+		check(terrain.ground(offset, CoastTerrain.LAND, 400.0).y > 25.0, "pas de colline à %d m" % roundi(offset))
+		# Le relief ne déborde pas sur la route.
+		var foot: Vector3 = terrain.ground(offset, CoastTerrain.LAND, 0.0)
+		check(absf(foot.y - line.point_beside(offset, 0.0).y) < 1.5, "marche à %d m" % roundi(offset))
+	track.free()

@@ -24,11 +24,16 @@ var stripe_tint: int = 0
 ## Sang-froid : 1 = ne se trompe jamais, 0 = craque dès qu'on le talonne.
 @export_range(0.0, 1.0, 0.01) var composure: float = 0.6
 
+## Allure de promenade, à ne pas dépasser. 0 = aussi vite que possible.
+@export_range(0.0, 60.0, 0.5, "suffix:m/s") var cruise_speed: float = 0.0
+
 @export_group("Trajectoire")
 ## 0 = milieu de piste, 1 = toute la largeur utile.
 @export_range(0.0, 1.0, 0.01) var line_amplitude: float = 0.9
 ## Décalage constant, positif vers la gauche.
 @export_range(-2.0, 2.0, 0.1, "suffix:m") var line_offset: float = 0.0
+## Voie suivie, en part de la demi-largeur de la route : -1 = tout à droite. S'ajoute au reste.
+@export_range(-1.0, 1.0, 0.05) var lane: float = 0.0
 
 
 func livery() -> CarLivery:

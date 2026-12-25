@@ -4,7 +4,8 @@ extends RefCounted
 ## Assemble un objet du décor en une seule surface, donc en un seul appel de dessin.
 
 ## TINTED prend la teinte de l'exemplaire ; SKIN n'existe que pour les spectateurs.
-enum Finish { PAINT, TINTED, LAMP, GLASS, SKIN }
+## NIGHT_LAMP ne s'allume que la nuit, vitre sombre le jour.
+enum Finish { PAINT, TINTED, LAMP, GLASS, SKIN, NIGHT_LAMP }
 
 const SHADER: Shader = preload("res://resources/scenery/painted.gdshader")
 

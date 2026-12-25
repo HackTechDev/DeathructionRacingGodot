@@ -24,7 +24,14 @@ var _lamps: Array[Node3D] = []
 func _ready() -> void:
 	_tail.emission_energy_multiplier = TAIL_ENERGY
 	($"../CarBatch" as CarBatch).replace_material(TAIL, _tail)
+	add_to_group(Daylight.NIGHT_GROUP)
 	if Daylight.current and Daylight.current.is_night:
+		_switch_on()
+
+
+## La nuit peut tomber en route. Une fois allumés, les phares le restent.
+func apply_night(is_night: bool) -> void:
+	if is_night and not _beam:
 		_switch_on()
 
 

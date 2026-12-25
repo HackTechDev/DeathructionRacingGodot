@@ -65,7 +65,8 @@ func setup(
 	_nerves = DriverNerves.new(tracker, rivals, track, profile.composure)
 	_limit = track.road_width * 0.5 - EDGE_MARGIN
 	_racing_line = RacingLine.new(
-			track.line, _limit, profile.line_amplitude, profile.line_offset)
+			track.line, _limit, profile.line_amplitude,
+			profile.line_offset + profile.lane * track.road_width * 0.5)
 	_plan_speeds()
 
 
@@ -117,7 +118,7 @@ func update(car: Car, delta: float) -> void:
 	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
 	var aim_offset: float = _tracker.offset + look_ahead
 	var ideal: float = _racing_line.lateral_at(aim_offset)
-	_traffic.ideal_speed = _line_speeds.speed_at(_tracker.offset)
+	_traffic.ideal_speed = minf(_line_speeds.speed_at(_tracker.offset), _cruise_speed())
 	var lateral: float = _traffic.choose_lateral(ideal, _limit)
 	var change_rate: float = LANE_CHANGE_RATE
 	_prey = _hunter.choose_prey(delta) if _hunter else null
@@ -190,7 +191,11 @@ func _target_speed(offset: float) -> float:
 		speed *= COOL_DOWN_PACE
 	else:
 		speed *= _pace * _nerves.pace * _tire_pace()
-	return minf(speed, _traffic.speed_limit)
+	return minf(minf(speed, _cruise_speed()), _traffic.speed_limit)
+
+
+func _cruise_speed() -> float:
+	return _profile.cruise_speed if _profile.cruise_speed > 0.0 else INF
 
 
 ## Des pneus usés tiennent moins bien : la vitesse suit la racine de l'adhérence.

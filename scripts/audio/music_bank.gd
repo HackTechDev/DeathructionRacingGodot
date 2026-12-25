@@ -4,11 +4,11 @@ extends RefCounted
 ## se fait à part, sans bloquer le jeu, et une seule fois par lancement. Sur le web, qui
 ## n'a pas de fils d'exécution, il avance un peu à chaque image.
 
-enum Tune { MENU, RACE }
+enum Tune { MENU, RACE, RIDE }
 
 const RATE: int = SoundBank.SAMPLE_RATE
 const BEATS_PER_BAR: int = 4
-## Notes en demi-tons au-dessus du la grave (55 Hz) : la mineur dans les deux cas.
+## Notes en demi-tons au-dessus du la grave (55 Hz) : la mineur, ou do majeur en balade.
 const ROOT_FREQUENCY: float = 55.0
 ## Tableaux ordinaires : Godot 4.7 relit mal un tableau compact dans une constante typée.
 const RACE_CHORDS: Array[Array] = [
@@ -17,9 +17,14 @@ const RACE_CHORDS: Array[Array] = [
 const MENU_CHORDS: Array[Array] = [
 	[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17],
 ]
+## Accords de septième : fa, do, la mineur, sol.
+const RIDE_CHORDS: Array[Array] = [
+	[8, 12, 15, 19], [3, 7, 10, 14], [0, 3, 7, 10], [10, 14, 17, 21],
+]
 ## Rang de la note jouée dans l'accord, par double croche ; -1 = silence.
 const RACE_RIFF: PackedInt32Array = [0, -1, 1, 2, -1, 1, 0, 2, -1, 0, 1, -1, 2, 1, -1, 2]
 const MENU_RIFF: PackedInt32Array = [0, -1, -1, 1, -1, -1, 2, -1, 1, -1, -1, 2, -1, -1, 1, -1]
+const RIDE_RIFF: PackedInt32Array = [0, -1, -1, 2, -1, -1, 1, -1, -1, 3, -1, -1, 2, -1, -1, -1]
 
 ## Temps de calcul par image quand il n'y a pas de fils d'exécution (ms).
 const SLICE: int = 6
@@ -47,7 +52,14 @@ static func request(tune: Tune) -> AudioStreamWAV:
 
 
 static func _compose(tune: Tune) -> void:
-	var samples: PackedFloat32Array = await _race() if tune == Tune.RACE else await _menu()
+	var samples: PackedFloat32Array
+	match tune:
+		Tune.RACE:
+			samples = await _race()
+		Tune.RIDE:
+			samples = await _ride()
+		_:
+			samples = await _menu()
 	_streams[tune] = SoundBank.to_stream(samples, true)
 	# Le menu laisse le temps de préparer la musique de la course.
 	if not _has_threads and tune == Tune.MENU:
@@ -105,6 +117,29 @@ static func _menu() -> PackedFloat32Array:
 			await _breathe()
 			_add(mix, _pluck(chord[0] as int, 0.9, 3.0, 3), start + half * beat * 2, 0.4)
 		await _add_riff(mix, start, beat, chord, MENU_RIFF, 24, 0.14 if bar < 4 else 0.2)
+	return mix
+
+
+## Balade : nappes lentes, basse ronde et guitare qui s'égrène. Aucune percussion.
+static func _ride() -> PackedFloat32Array:
+	var beat: int = roundi(RATE * 60.0 / 74.0)
+	var bars: int = RIDE_CHORDS.size() * 2
+	var mix: PackedFloat32Array = _silence(beat * BEATS_PER_BAR * bars)
+	for bar: int in bars:
+		var start: int = bar * BEATS_PER_BAR * beat
+		var chord: Array = RIDE_CHORDS[bar % RIDE_CHORDS.size()]
+		for note: int in chord:
+			await _breathe()
+			# Les nappes se chevauchent : un accord fond dans le suivant.
+			_add(mix, _pad(note + 12, float(beat) * (BEATS_PER_BAR + 1.5) / RATE), start, 0.12)
+		for half: int in 2:
+			await _breathe()
+			_add(mix, _pluck(chord[0] as int, 1.4, 2.2, 2), start + half * beat * 2, 0.34)
+		await _add_riff(mix, start, beat, chord, RIDE_RIFF, 24, 0.13)
+		if bar >= RIDE_CHORDS.size():
+			await _breathe()
+			_add(mix, _pluck((chord[3 if bar % 2 == 0 else 2] as int) + 36, 1.6, 2.4, 3),
+					start + beat * 2, 0.12)
 	return mix
 
 

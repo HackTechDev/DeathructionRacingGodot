@@ -45,6 +45,8 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 ## Revêtement de la route : bitume si vide.
 @export var road_surface: SurfaceType: set = _set_road_surface
 @export var road_color: Color = Color(0.27, 0.27, 0.29): set = _set_road_color
+## Pointillés entre deux voies.
+@export var has_center_line: bool = false: set = _set_has_center_line
 
 ## Couleur du terrain autour de la piste.
 @export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
@@ -211,6 +213,11 @@ func road_grip() -> float:
 	return road_surface.grip if road_surface else 1.0
 
 
+## Vrai si un lampadaire se dresse ici, la nuit.
+func has_lamp(_offset: float) -> bool:
+	return true
+
+
 ## Vrai pour une course de côte, du bas au sommet.
 func is_climb() -> bool:
 	return course_length > 0.0
@@ -270,6 +277,7 @@ func _build_road(half: float) -> void:
 	material.set_shader_parameter("finish_offset", line.course)
 	material.set_shader_parameter("asphalt", road_color)
 	material.set_shader_parameter("has_edge_lines", road_surface == null)
+	material.set_shader_parameter("has_center_line", has_center_line)
 	if road_surface:
 		_road.surface = road_surface
 
@@ -425,8 +433,13 @@ func _build_slopes() -> void:
 				Vector2(wall_distance() + 1.0, 0.0), Vector2(-wall_distance() - 1.0, 0.0)]
 			_add_slope(TrackStrip.build(line, ridge, _plain_color, 0, 0,
 					func(index: int) -> bool: return not _is_roadless(index)))
-		_add_slope(TrackStrip.build_embankment(
-				line, side * (wall_distance() + WALL_THICKNESS), EMBANKMENT_SLOPE, Color.WHITE))
+		_build_bank(side)
+
+
+## Terrain au pied du mur, de ce côté.
+func _build_bank(side: float) -> void:
+	_add_slope(TrackStrip.build_embankment(
+			line, side * (wall_distance() + WALL_THICKNESS), EMBANKMENT_SLOPE, Color.WHITE))
 
 
 func _add_slope(mesh: ArrayMesh) -> void:
@@ -584,6 +597,11 @@ func _set_road_surface(value: SurfaceType) -> void:
 
 func _set_road_color(value: Color) -> void:
 	road_color = value
+	_queue_rebuild()
+
+
+func _set_has_center_line(value: bool) -> void:
+	has_center_line = value
 	_queue_rebuild()
 
 

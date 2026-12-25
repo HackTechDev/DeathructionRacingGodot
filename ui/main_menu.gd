@@ -10,7 +10,7 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
 	"École de conduite", "Poursuite", "Convoi", "Spéciale",
-	"Roi de la colline", "Convoi blindé", "Course de côte"]
+	"Roi de la colline", "Convoi blindé", "Course de côte", "Balade"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -33,11 +33,13 @@ const MODE_TEXTS: PackedStringArray = [
 	"Tenez la zone, seul, le plus longtemps possible. Elle se déplace.",
 	"Détruisez un Colosse escorté avant son arrivée.",
 	"Du bas au sommet, seul en piste, départ arrêté.",
+	"Le bord de mer au coucher du soleil, puis la nuit. Rien ne presse.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
 	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS,
-	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB]
+	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB,
+	RaceConfig.Mode.RIDE]
 const LOCKED_OPPONENTS: Dictionary[int, String] = {
 	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
 	RaceConfig.Mode.TIME_TRIAL: "Aucun", RaceConfig.Mode.SCHOOL: "Aucun",
@@ -58,13 +60,16 @@ const OWN_DAMAGE_MODES: Array[int] = [
 	RaceConfig.Mode.AMBUSH]
 ## Modes où tout se joue au chrono : le temps n'y change pas.
 const STEADY_MODES: Array[int] = [
-	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB]
+	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB,
+	RaceConfig.Mode.RIDE]
 
 ## Arène faite pour un mode, proposée quand on le choisit.
 const MODE_ARENAS: Dictionary[int, String] = {
 	RaceConfig.Mode.STUNTS: "cascades", RaceConfig.Mode.BALL: "terrain",
 	RaceConfig.Mode.SCHOOL: "ecole",
 }
+## Circuit de la balade, proposé la première fois.
+const RIDE_TRACK: String = "corniche"
 ## Arène proposée la première fois.
 const DEFAULT_ARENA: String = "classique"
 ## Ciel ajouté après ceux du dossier : sec au départ, puis la pluie arrive.
@@ -148,6 +153,7 @@ func _ready() -> void:
 	_fill_rows()
 	if not _remembered.has(&"ArenaRow"):
 		_remembered[&"ArenaRow"] = _find_arena(DEFAULT_ARENA)
+	_remembered.get_or_add(&"RideRow", _ids_of(_tracks).find(RIDE_TRACK))
 	_ids = _list_ids()
 	_track_number = maxi(MenuMemory.recall(_remembered, _ids), _track_number)
 	for row: OptionRow in _rows():
@@ -228,7 +234,7 @@ func _list_ids() -> Dictionary[StringName, PackedStringArray]:
 		arenas.append(design.id())
 	var skies: PackedStringArray = _ids_of(_skies)
 	skies.append("variable")
-	return {&"TrackRow": circuits, &"ClimbRow": _ids_of(_climbs), &"ArenaRow": arenas,
+	return {&"TrackRow": circuits, &"RideRow": circuits, &"ClimbRow": _ids_of(_climbs), &"ArenaRow": arenas,
 			&"CarRow": _ids_of(_cars), &"SkyRow": skies}
 
 
@@ -409,6 +415,8 @@ func _apply_mode_rules() -> void:
 		_opponents_row.selected = 1
 		_remembered[_opponents_row.name] = 1
 	_opponents_row.title = "Alliés" if mode == RaceConfig.Mode.BOSS else "Adversaires"
+	if mode == RaceConfig.Mode.RIDE:
+		_opponents_row.title = "Circulation"
 	_opponents_row.locked_text = LOCKED_OPPONENTS.get(mode, "")
 	# Les leçons ne tiennent que sur la piste d'essai.
 	_track_row.locked_text = _track_row.options[_track_row.selected] \
@@ -420,12 +428,16 @@ func _apply_mode_rules() -> void:
 		_laps_row.locked_text = str(_opponents_row.selected)
 	var has_own_damage: bool = mode in OWN_DAMAGE_MODES or _is_arena()
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
-	if mode == RaceConfig.Mode.SCHOOL:
+	if mode == RaceConfig.Mode.SCHOOL or _is_ride():
 		_damage_row.locked_text = "Aucun"
-	_tires_row.locked_text = "Inusables" if _is_arena() else ""
-	_debris_row.locked_text = DEBRIS_NAMES[0] if _is_arena() or _is_time_trial() else ""
+	_tires_row.locked_text = "Inusables" if _is_arena() or _is_ride() else ""
+	_debris_row.locked_text = DEBRIS_NAMES[0] \
+			if _is_arena() or _is_time_trial() or _is_ride() else ""
 	_sky_row.locked_text = _chosen_sky().display_name \
 			if _is_sky_changing() and mode in STEADY_MODES else ""
+	_difficulty_row.locked_text = "Aucune" if _is_ride() else ""
+	if _is_ride():
+		_sky_row.locked_text = Dusk.skies()[0].display_name
 
 
 func _is_arena() -> bool:
@@ -434,6 +446,10 @@ func _is_arena() -> bool:
 
 func _is_time_trial() -> bool:
 	return _mode_row.selected == RaceConfig.Mode.TIME_TRIAL or _is_climb()
+
+
+func _is_ride() -> bool:
+	return _mode_row.selected == RaceConfig.Mode.RIDE
 
 
 func _is_climb() -> bool:
@@ -480,6 +496,8 @@ func _key_of(row: OptionRow) -> StringName:
 func _track_key() -> StringName:
 	if _is_climb():
 		return &"ClimbRow"
+	if _is_ride():
+		return &"RideRow"
 	return &"ArenaRow" if _is_arena() else _track_row.name
 
 
@@ -516,6 +534,9 @@ func _show_car() -> void:
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
 func _show_record() -> void:
 	_ghost_buttons.visible = _is_time_trial()
+	if _is_ride():
+		_record_text.text = ""
+		return
 	if _is_arena():
 		var config: RaceConfig = _build_config()
 		var rules: ArenaRules = config.create_arena_rules()
@@ -655,7 +676,9 @@ func _build_config() -> RaceConfig:
 	config.sky = _chosen_sky()
 	config.has_changing_weather = _is_sky_changing() and config.mode not in STEADY_MODES
 	config.has_lasting_debris = _debris_row.selected == 1 and not _is_arena() \
-			and not _is_time_trial()
+			and not _is_time_trial() and not _is_ride()
+	if _is_ride():
+		config.sky = Dusk.skies()[0]
 	if _is_arena():
 		config.has_pickups = _laps_row.selected == 1 and config.mode != RaceConfig.Mode.SCHOOL
 	else:
@@ -664,6 +687,8 @@ func _build_config() -> RaceConfig:
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
 	config.player_livery = Settings.load_livery(model)
 	config.player_gadget = Settings.load_gadget(RecordBook.id_of(model))
+	if _is_ride():
+		config.player_gadget = CarGadget.Kind.NONE
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
 	config.tire_wear = TIRE_WEARS[_tires_row.selected]
 	var opponent_count: int = _opponents_row.selected

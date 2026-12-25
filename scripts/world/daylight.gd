@@ -2,6 +2,9 @@ class_name Daylight
 extends Node3D
 ## Applique un moment de la journée au ciel et au soleil.
 
+## Lampes prévenues quand la nuit tombe ou finit : `apply_night(is_night)`.
+const NIGHT_GROUP: StringName = &"night"
+
 ## Ciel de la partie en cours, consulté par les voitures.
 static var current: SkyPreset
 
@@ -9,10 +12,24 @@ static var current: SkyPreset
 @export var preset: SkyPreset
 
 @onready var _sun: DirectionalLight3D = $Sun
-@onready var _environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
+@onready var _world: WorldEnvironment = $WorldEnvironment
+@onready var _environment: Environment = _world.environment
 
 
 func _ready() -> void:
+	apply(preset)
+
+
+## Remplace le ciel, pour cette partie seulement : celui de la scène est partagé.
+func use_sky(material: ShaderMaterial) -> void:
+	_environment = _environment.duplicate_deep()
+	_environment.sky.sky_material = material
+	# Ce ciel change sans cesse, et ses reflets sont à refaire à chaque fois.
+	_environment.sky.radiance_size = Sky.RADIANCE_SIZE_128
+	# La brume garde ses distances avec le ciel, sinon elle le cacherait.
+	_environment.fog_sky_affect = 0.0
+	_environment.fog_aerial_perspective = 0.4
+	_world.environment = _environment
 	apply(preset)
 
 
@@ -20,18 +37,29 @@ func _ready() -> void:
 func apply(wanted: SkyPreset) -> void:
 	if not wanted:
 		return
+	var was_night: bool = current != null and current.is_night
 	preset = wanted
 	current = preset
 	CarWheel.wetness = preset.wetness
 	_sun.rotation_degrees = Vector3(-preset.sun_elevation, preset.sun_azimuth, 0.0)
 	_sun.light_color = preset.sun_color
 	_sun.light_energy = preset.sun_energy
-	var sky: ProceduralSkyMaterial = _environment.sky.sky_material
-	sky.sky_top_color = preset.sky_top_color
-	sky.sky_horizon_color = preset.sky_horizon_color
-	sky.ground_horizon_color = preset.ground_horizon_color
-	sky.ground_bottom_color = preset.ground_bottom_color
+	for color: StringName in [&"sky_top_color", &"sky_horizon_color", &"ground_horizon_color",
+			&"ground_bottom_color"] as Array[StringName]:
+		_paint_sky(color, preset.get(color))
+	_paint_sky(&"stars", preset.stars)
 	_environment.background_energy_multiplier = preset.sky_energy
 	_environment.fog_enabled = preset.fog_density > 0.0
 	_environment.fog_density = preset.fog_density
 	_environment.fog_light_color = preset.fog_color
+	RenderingServer.global_shader_parameter_set(&"night", preset.darkness())
+	if preset.is_night != was_night:
+		get_tree().call_group(NIGHT_GROUP, &"apply_night", preset.is_night)
+
+
+func _paint_sky(property: StringName, value: Variant) -> void:
+	var material: Material = _environment.sky.sky_material
+	if material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter(property, value)
+	elif property in material:
+		material.set(property, value)

@@ -18,6 +18,8 @@ var _medals: MedalTimes
 ## Vide si le mode de course s'en passe.
 var _marshal: Marshal
 var _radio: Radio
+## Vide si le moment de la journée ne change pas.
+var _dusk: Dusk
 ## Vide si la piste est nettoyée.
 var _traps: TrackTraps
 var _trackers_by_car: Dictionary[Car, LapTracker] = {}
@@ -34,7 +36,10 @@ func _ready() -> void:
 	_mode = config.create_mode()
 	track = config.create_track()
 	add_child(track)
-	Weather.install_on_track(track, config.sky)
+	if _mode.is_leisurely():
+		_install_dusk()
+	else:
+		Weather.install_on_track(track, config.sky)
 	_pit_crew = PitCrew.new(track.pit_lane)
 	if config.has_lasting_debris:
 		_traps = TrackTraps.new(track)
@@ -52,7 +57,8 @@ func _ready() -> void:
 		_marshal = Marshal.new(trackers, _player_tracker, track)
 		_marshal.flag_changed.connect(_hud.show_yellow_flag)
 		_marshal.penalized.connect(_on_penalized)
-	_ghost_run.setup(_player_tracker, track, config.track_id())
+	if not _mode.is_leisurely():
+		_ghost_run.setup(_player_tracker, track, config.track_id())
 	if _mode is TimeTrialMode:
 		_install_medals()
 	_follow_player()
@@ -80,7 +86,8 @@ func _physics_process(delta: float) -> void:
 		for tracker: LapTracker in trackers:
 			tracker.update(delta)
 		_catch_escapees(delta)
-		_ghost_run.update()
+		if not _mode.is_leisurely():
+			_ghost_run.update()
 		_mode.update(delta)
 		if _report and phase == Phase.PLAYING:
 			_report.update(delta)
@@ -120,6 +127,16 @@ func _has_pit_choice() -> bool:
 			and (config.tire_wear > 0.0 or _forecast != null)
 
 
+## Balade : le jour baisse, et l'écran comme l'ambiance se font discrets.
+func _install_dusk() -> void:
+	_dusk = Dusk.new($Environment as Daylight)
+	add_child(_dusk)
+	Weather.light_track(track)
+	_hud.relax()
+	_ambience.relax()
+	_countdown.seconds = 0
+
+
 ## Sous la pluie ou sur la terre, tout le monde part avec les pneus qu'il faut.
 func _install_weather() -> void:
 	var is_wet: bool = config.sky and config.sky.wetness > PitOrder.RAIN_WETNESS
@@ -129,7 +146,7 @@ func _install_weather() -> void:
 		for tracker: LapTracker in trackers:
 			tracker.car.renew_tires(compound)
 			_pit_crew.order_of(tracker).compound = compound
-	if not config.has_changing_weather or is_wet:
+	if not config.has_changing_weather or is_wet or _dusk:
 		return
 	var laps: int = _mode.paced_tracker().lap_count
 	_forecast = Forecast.new($Environment as Daylight, config.sky, Weather.rain_on_track(track),
@@ -205,6 +222,8 @@ func _connect_signals() -> void:
 func _start() -> void:
 	super()
 	_hud.show_countdown(0, _mode.start_text())
+	if _dusk:
+		_dusk.start()
 	_mode.start()
 
 
@@ -332,7 +351,7 @@ func _add_player(slot: int) -> void:
 	player_car.gadget.install(config.player_gadget)
 	if config.player_health < 1.0:
 		player_car.damage.start_worn(config.player_health)
-	_autopilot = _create_ai(_player_tracker, AIProfile.new())
+	_autopilot = _create_ai(_player_tracker, _mode.autopilot())
 	_take_control(_player_tracker, _player)
 
 
