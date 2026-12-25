@@ -25,6 +25,16 @@ func test_extra_parts_exist() -> void:
 		body.free()
 
 
+## La sculpture du pneu ne doit ni flotter ni s'enfoncer dans le sol.
+func test_tires_match_wheel_radius() -> void:
+	var material: Material = StandardMaterial3D.new()
+	for specs: CarSpecs in Catalog.cars():
+		var size: Vector3 = WheelArt.tire(specs.wheel_radius, 0.24, material).get_aabb().size
+		check(absf(maxf(size.x, size.z) * 0.5 - specs.wheel_radius) < 0.005,
+				"%s : rayon du pneu" % specs.display_name)
+		check(size.y <= 0.241, "%s : largeur du pneu" % specs.display_name)
+
+
 func test_factory_color_until_painted() -> void:
 	var specs: CarSpecs = load("res://resources/cars/intercepteur.tres")
 	equal(Settings.load_livery(specs).color, specs.factory_color, "couleur d'origine")

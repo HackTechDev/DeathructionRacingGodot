@@ -116,14 +116,11 @@ func setup(specs: CarSpecs) -> void:
 	grip = _tire_grip
 	wheel_friction_slip = grip
 	_merge_rim()
-	# Copie : le maillage est partagé entre toutes les voitures.
 	var tire: MeshInstance3D = $Tire
-	var tire_mesh: CylinderMesh = tire.mesh.duplicate()
-	tire.mesh = tire_mesh
-	tire_mesh.top_radius = specs.wheel_radius
-	tire_mesh.bottom_radius = specs.wheel_radius
+	var original: CylinderMesh = tire.mesh
+	tire.mesh = WheelArt.tire(specs.wheel_radius, original.height, original.material)
 	var width: float = specs.tire_width.x if is_front else specs.tire_width.y
-	var stretch: Basis = Basis.from_scale(Vector3(width / tire_mesh.height, 1.0, 1.0))
+	var stretch: Basis = Basis.from_scale(Vector3(width / original.height, 1.0, 1.0))
 	for part: Node in get_children():
 		(part as Node3D).transform.basis = stretch * (part as Node3D).basis
 
@@ -133,15 +130,13 @@ func _merge_rim() -> void:
 	if not has_node(RIM_PARTS[0]):
 		return
 	var rim: MeshInstance3D = $Rim
-	var merger: MeshMerger = MeshMerger.new()
-	merger.add(rim.mesh, Transform3D.IDENTITY)
+	var original: CylinderMesh = rim.mesh
+	var parts: Dictionary[Mesh, Array] = {original: [Transform3D.IDENTITY]}
 	for path: NodePath in RIM_PARTS:
 		var part: MeshInstance3D = get_node(path)
-		merger.add(part.mesh, rim.transform.affine_inverse() * part.transform)
+		parts.get_or_add(part.mesh, []).append(rim.transform.affine_inverse() * part.transform)
 		part.free()
-	var material: Material = rim.mesh.surface_get_material(0)
-	rim.mesh = merger.build()
-	rim.mesh.surface_set_material(0, material)
+	rim.mesh = WheelArt.rim(parts, original.top_radius, original.height, original.material)
 
 
 ## Le rayon peut changer en cours de route : la suspension s'y adapte.
