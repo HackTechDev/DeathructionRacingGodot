@@ -15,6 +15,7 @@ func _run() -> void:
 	await _test_menu_memory()
 	await _test_loading()
 	await _test_options()
+	await _test_quit()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT écrans, %d échecs" % _failures.size())
@@ -60,6 +61,43 @@ func _test_arena_editor() -> void:
 	editor._save()
 	editor._import(ArenaDesign.new().to_bytes())
 	_check(ArenaLibrary.all().size() == 2, "arène reçue non rangée")
+
+
+## La croix et Échap demandent confirmation ; Échap ou Annuler ramènent au jeu.
+func _test_quit() -> void:
+	await _open("res://scenes/main_menu.tscn")
+	var dialog: QuitDialog = QuitDialog._current
+	_check(not auto_accept_quit and dialog.is_inside_tree(), "la croix ferme le jeu sans demander")
+	var start: Control = root.gui_get_focus_owner()
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	await process_frame
+	_check(dialog.visible and paused, "la croix ne demande rien")
+	_check(root.gui_get_focus_owner() == dialog._stay_button, "Annuler n'est pas choisi d'office")
+	for key: Key in [KEY_DOWN, KEY_RIGHT, KEY_RIGHT, KEY_UP] as Array[Key]:
+		await _tap(key)
+		_check(root.gui_get_focus_owner() in [dialog._stay_button, dialog._quit_button], "le choix sort de la fenêtre")
+	await _tap(KEY_ESCAPE)
+	_check(not dialog.visible and not paused, "Échap ne referme pas la confirmation")
+	_check(root.gui_get_focus_owner() == start, "le bouton du menu a perdu la main")
+	await _tap(KEY_ESCAPE)
+	_check(dialog.visible, "Échap ne demande rien dans le menu")
+	dialog._stay_button.pressed.emit()
+	_check(not dialog.visible, "Annuler ne referme pas la confirmation")
+	# Un écran ouvert se referme d'abord.
+	var options: OptionsScreen = current_scene.get_node(^"OptionsScreen") as OptionsScreen
+	options.open()
+	await _tap(KEY_ESCAPE)
+	_check(not options.visible and not dialog.visible, "Échap dans les options demande à quitter")
+
+
+func _tap(key: Key) -> void:
+	for is_pressed: bool in [true, false] as Array[bool]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = is_pressed
+		Input.parse_input_event(event)
+		await create_timer(0.05).timeout
 
 
 ## Les options tiennent dans la fenêtre : la liste défile, le titre et les boutons restent là.

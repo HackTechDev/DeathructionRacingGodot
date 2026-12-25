@@ -84,12 +84,29 @@ func _fill_rows() -> void:
 		Settings.copilot = index as Settings.CopilotUse)
 	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
 		Settings.quality = index as Settings.Quality)
+	_add_resolution()
 	_add_row("Plein écran", SWITCH_NAMES, int(Settings.is_fullscreen), func(index: int) -> void:
 		Settings.is_fullscreen = index == 1)
 	_add_row("Synchro verticale", SWITCH_NAMES, int(Settings.has_vsync), func(index: int) -> void:
 		Settings.has_vsync = index == 1)
 	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
 		WreckCamera.is_wanted = index == 1)
+
+
+## Dans un navigateur, c'est la page qui décide.
+func _add_resolution() -> void:
+	if OS.has_feature("web"):
+		return
+	var heights: PackedInt32Array = GameResolution.heights(
+			DisplayServer.screen_get_size(DisplayServer.window_get_current_screen()))
+	# Un choix fait sur un plus grand écran reste affiché.
+	if not GameResolution.height in heights:
+		heights.append(GameResolution.height)
+	var names: PackedStringArray = []
+	for choice: int in heights:
+		names.append(GameResolution.name_of(choice))
+	_add_row("Résolution", names, heights.find(GameResolution.height), func(index: int) -> void:
+		GameResolution.height = heights[index])
 
 
 func _add_steering() -> void:

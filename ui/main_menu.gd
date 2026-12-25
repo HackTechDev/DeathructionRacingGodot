@@ -152,6 +152,7 @@ var _ids: Dictionary[StringName, PackedStringArray] = {}
 
 func _ready() -> void:
 	Settings.prepare(get_tree())
+	QuitDialog.install(get_tree())
 	_fill_rows()
 	if not _remembered.has(&"ArenaRow"):
 		_remembered[&"ArenaRow"] = _find_arena(DEFAULT_ARENA)
@@ -211,13 +212,20 @@ func _ready() -> void:
 	_stats_screen.closed.connect(_start_button.grab_focus)
 	(%OptionsButton as Button).pressed.connect(_options.open)
 	_options.closed.connect(_start_button.grab_focus)
-	(%QuitButton as Button).pressed.connect(get_tree().quit)
+	(%QuitButton as Button).pressed.connect(QuitDialog.ask)
 	# Un jeu ne peut pas fermer l'onglet du navigateur.
 	(%QuitButton as Button).visible = not OS.has_feature("web")
 	_start_button.grab_focus()
 	if opens_career:
 		opens_career = false
 		_open_career()
+
+
+## Les écrans ouverts par-dessus le menu se servent d'Échap avant lui.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _interface.visible:
+		get_viewport().set_input_as_handled()
+		QuitDialog.ask()
 
 
 func _open_career() -> void:

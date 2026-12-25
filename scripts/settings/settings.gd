@@ -76,16 +76,20 @@ static func apply_volumes() -> void:
 static func apply_video(tree: SceneTree) -> void:
 	var viewport: Viewport = tree.root
 	viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
-	viewport.scaling_3d_scale = 0.7 if quality == Quality.LOW else 1.0
+	viewport.scaling_3d_scale = (0.7 if quality == Quality.LOW else 1.0) \
+			* GameResolution.render_scale(DisplayServer.screen_get_size(), is_fullscreen)
 	RenderingServer.directional_shadow_atlas_set_size(
 			4096 if quality == Quality.HIGH else 2048, true)
 	tree.call_group(QUALITY_GROUP, &"apply_quality")
 	if DisplayServer.get_name() == "headless":
 		return
 	var mode: DisplayServer.WindowMode = DisplayServer.window_get_mode()
-	if is_fullscreen != (mode == DisplayServer.WINDOW_MODE_FULLSCREEN):
+	var was_fullscreen: bool = mode == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if is_fullscreen != was_fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if is_fullscreen
 				else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not is_fullscreen:
+		GameResolution.apply_to_window(was_fullscreen)
 	DisplayServer.window_set_vsync_mode(
 			DisplayServer.VSYNC_ENABLED if has_vsync else DisplayServer.VSYNC_DISABLED)
 
@@ -135,6 +139,7 @@ static func save() -> void:
 	_file.set_value("driving", "steering", steering_percent)
 	_file.set_value("video", "quality", quality)
 	_file.set_value("video", "fullscreen", is_fullscreen)
+	_file.set_value("video", "height", GameResolution.height)
 	_file.set_value("video", "vsync", has_vsync)
 	_file.set_value("video", "wreck_camera", WreckCamera.is_wanted)
 	_file.set_value("audio", "speaker", Ambience.has_speaker)
@@ -188,6 +193,7 @@ static func _read() -> void:
 	steering_percent = clampi(snappedi(_int("driving", "steering", steering_percent),
 			STEERING_STEP), STEERING_RANGE.x, STEERING_RANGE.y)
 	is_fullscreen = _bool("video", "fullscreen", is_fullscreen)
+	GameResolution.restore(_int("video", "height", GameResolution.AUTOMATIC))
 	has_vsync = _bool("video", "vsync", has_vsync)
 	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)
 	Ambience.has_speaker = _bool("audio", "speaker", Ambience.has_speaker)

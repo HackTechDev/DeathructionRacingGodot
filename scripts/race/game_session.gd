@@ -62,6 +62,7 @@ var _outside_times: Dictionary[Car, float] = {}
 
 func _prepare() -> void:
 	Settings.prepare(get_tree())
+	QuitDialog.install(get_tree())
 	if next_config:
 		config = next_config
 	($Environment as Daylight).apply(config.sky)
@@ -70,6 +71,11 @@ func _prepare() -> void:
 	add_child(_wall_slam)
 	add_child(ClipRecorder.new())
 	_wall_slam.slammed.connect(_on_slammed)
+
+
+## Vrai quand les résultats sont affichés : quitter ne fait plus rien perdre.
+func is_over() -> bool:
+	return _results.visible
 
 
 func _create_car(driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
@@ -114,11 +120,11 @@ func _connect_signals() -> void:
 	_countdown.finished.connect(_start)
 	_pause_menu.restart_requested.connect(_restart)
 	_pause_menu.menu_requested.connect(_leave)
-	_pause_menu.quit_requested.connect(get_tree().quit)
+	_pause_menu.quit_requested.connect(QuitDialog.ask)
 	_results.restart_requested.connect(_restart)
 	_results.replay_requested.connect(_show_replay)
 	_results.menu_requested.connect(_leave)
-	_results.quit_requested.connect(get_tree().quit)
+	_results.quit_requested.connect(QuitDialog.ask)
 
 
 ## Libère les voitures à la fin du décompte.
