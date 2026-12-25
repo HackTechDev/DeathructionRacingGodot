@@ -42,6 +42,19 @@ const TURN_ASSIST_SETTLING: Vector2 = Vector2(0.05, 0.18)
 const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
 const MAX_BULLET_INTENSITY: float = 1.5
+## Braquer à l'opposé d'un mur qu'on longe en écarte le nez : sans cette aide, l'arrière bute
+## dessus et la voiture reste collée. Poussée (m/s²), appliquée en avant du centre de gravité
+## (part de l'empattement), et temps où elle dure après le contact (s).
+const WALL_ESCAPE: float = 5.0
+const WALL_ESCAPE_LEVER: float = 0.25
+const WALL_ESCAPE_TIME: float = 1.5
+## Part de l'adhérence perdue hors de la route que les pneus retrouvent alors, et temps où elle
+## repart (s).
+const WALL_ESCAPE_BITE: float = 0.8
+const WALL_ESCAPE_FADE: float = 0.5
+const WALL_ESCAPE_MIN_SPEED: float = 4.0
+## Au-delà de cet angle avec le mur, la voiture en sort toute seule (rad).
+const WALL_ESCAPE_ANGLE: float = 0.4
 ## Au-delà de ce changement en un tick, ce n'est plus la conduite (m/s).
 const IMPACT_THRESHOLD: float = 1.0
 ## Vitesse de glissement à partir de laquelle la tôle s'use (m/s).
@@ -77,6 +90,9 @@ var wheels: Array[CarWheel] = []
 var contact_point: Vector3 = Vector3.ZERO
 ## Vrai si la carrosserie touche un mur ou un obstacle fixe.
 var touches_wall: bool = false
+## Direction qui s'écarte du mur longé, et temps d'aide restant (s).
+var _wall_normal: Vector3 = Vector3.ZERO
+var _wall_timer: float = 0.0
 
 ## Peinture, noircie quand la voiture est hors d'usage.
 var paint_color: Color:
@@ -148,6 +164,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
 	_apply_turn_assist(controller.handbrake if controller else 0.0)
+	_apply_wall_escape(controller.steering if controller else 0.0, delta)
 	_apply_aerodynamics()
 	_apply_surface_push()
 
@@ -167,7 +184,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 				- state.get_contact_collider_velocity_at_position(i)
 		slide = maxf(slide, velocity.slide(normal).length())
 		point += to_local(state.get_contact_local_position(i))
-		touches_wall = touches_wall or state.get_contact_collider_object(i) is StaticBody3D
+		if state.get_contact_collider_object(i) is StaticBody3D:
+			touches_wall = true
+			_note_wall(normal, state.get_contact_local_position(i))
 		count += 1
 	if count > 0:
 		contact_point = point / count
@@ -179,6 +198,32 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if _scrape_distance > 0.0:
 			scraped.emit(_scrape_distance, _side_of(contact_point))
 			_scrape_distance = 0.0
+
+
+## Retient un mur longé ; un choc de face n'en est pas un.
+func _note_wall(normal: Vector3, place: Vector3) -> void:
+	var away: Vector3 = normal if normal.dot(global_position - place) > 0.0 else -normal
+	if absf(away.dot(global_basis.x)) > 0.7:
+		_wall_normal = away
+		_wall_timer = WALL_ESCAPE_TIME
+
+
+func _apply_wall_escape(steer_input: float, delta: float) -> void:
+	_wall_timer = maxf(_wall_timer - delta, 0.0)
+	for wheel: CarWheel in wheels:
+		wheel.bite = 0.0
+	var effort: float = steer_input * signf(_wall_normal.dot(global_basis.x))
+	if _wall_timer <= 0.0 or effort <= 0.0 or forward_speed < WALL_ESCAPE_MIN_SPEED:
+		return
+	if not wheels.any(func(wheel: CarWheel) -> bool: return wheel.is_in_contact()):
+		return
+	var angle: float = asin(clampf(global_basis.z.dot(_wall_normal), -1.0, 1.0))
+	var share: float = effort * clampf(1.0 - angle / WALL_ESCAPE_ANGLE, 0.0, 1.0)
+	# Dans l'herbe d'un virage rapide, la poussée seule laisserait la voiture revenir au mur.
+	for wheel: CarWheel in wheels:
+		wheel.bite = WALL_ESCAPE_BITE * effort * minf(_wall_timer / WALL_ESCAPE_FADE, 1.0)
+	apply_force(_wall_normal * mass * WALL_ESCAPE * share,
+			global_basis.z * specs.wheelbase * WALL_ESCAPE_LEVER)
 
 
 ## Face de la voiture la plus proche d'un point : avant, arrière, gauche ou droite.
@@ -201,6 +246,7 @@ func place_at(ground: Transform3D) -> void:
 	angular_velocity = Vector3.ZERO
 	steering = 0.0
 	_stall_timer = 0.0
+	_wall_timer = 0.0
 	drivetrain.reset()
 	for wheel: CarWheel in wheels:
 		wheel.reset()

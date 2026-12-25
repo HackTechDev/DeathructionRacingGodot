@@ -58,7 +58,7 @@ export -f run_test
 
 "$godot" --headless --path . --import > "$work/import" 2>&1 || { cat "$work/import"; exit 1; }
 
-tests=("unit" "screens" "walls" "steering" "ram" "weapons" "loop")
+tests=("unit" "screens" "walls" "steering" "ram" "weapons" "loop" "unstick")
 if [[ -z "$quick" ]]; then
 	# Les modes tiennent sur la ligne de leur énumération.
 	modes="$(grep '^enum Mode ' scripts/race/race_config.gd | tr ',' '\n' | wc -l)"

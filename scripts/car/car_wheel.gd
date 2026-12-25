@@ -58,6 +58,8 @@ var wear: float = 0.0
 var compound: PitOrder.Compound = PitOrder.Compound.MEDIUM
 ## Multiplie l'usure. 0 = pneus inusables.
 var wear_rate: float = 0.0
+## Part de l'adhérence perdue sur un mauvais revêtement qui est rendue, de 0 à 1.
+var bite: float = 0.0
 
 var _specs: CarSpecs
 var _tire_grip: float = 1.0
@@ -166,7 +168,7 @@ func reset() -> void:
 func update_contact(car: RigidBody3D) -> void:
 	var ground: SurfaceBody = get_contact_body() as SurfaceBody
 	surface = ground.surface if ground else null
-	grip = TORN_GRIP if is_torn else _tire_grip * (surface.grip if surface else 1.0) \
+	grip = TORN_GRIP if is_torn else _tire_grip * _surface_grip() \
 			* (1.0 - WORN_GRIP_LOSS * wear) \
 			* PitOrder.grip_of(compound, surface != null and surface.is_loose) \
 			* weather_grip(compound)
@@ -184,6 +186,12 @@ func update_contact(car: RigidBody3D) -> void:
 	_rolling_speed = velocity.dot(forward)
 	_side_speed = velocity.dot(xform.basis.y.cross(forward))
 	_update_load(xform, contact, velocity.dot(get_contact_normal()), car.mass)
+
+
+func _surface_grip() -> float:
+	if not surface:
+		return 1.0
+	return maxf(surface.grip, lerpf(surface.grip, 1.0, bite))
 
 
 ## Part d'adhérence que laisse la météo.
