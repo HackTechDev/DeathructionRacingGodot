@@ -2,10 +2,11 @@ extends SceneTree
 ## Une voiture qui frotte un mur, dans l'herbe d'un virage rapide, s'en décolle dès qu'on braque
 ## à l'opposé. Sans braquer, rien ne la pousse.
 
-const CARS: PackedStringArray = ["ventura", "sprint", "puce", "colosse"]
+## Essais par voiture : le hasard des premiers contacts change le résultat.
+const TRIES: int = 3
 const SPEED: float = 28.0
 ## Écart au mur attendu (m), et temps accordé (s).
-const FREE_GAP: float = 1.2
+const FREE_GAP: float = 1.5
 const FREE_TIME: float = 2.0
 const TICKS: int = 120
 
@@ -22,11 +23,14 @@ func _run() -> void:
 	root.add_child(track)
 	await physics_frame
 	var offset: float = _left_bend(track)
-	for id: String in CARS:
+	for specs: CarSpecs in Catalog.cars():
+		var id: String = specs.resource_path.get_file().get_basename()
 		# Mur extérieur à droite, puis mur intérieur à gauche.
 		for side: float in [-1.0, 1.0] as Array[float]:
-			var time: float = await _escape(track, offset, id, side, -side)
-			print("INFO  %s, mur %s : %.1f s" % [id, "droit" if side < 0.0 else "gauche", time])
+			var time: float = 0.0
+			for attempt: int in TRIES if side < 0.0 else 1:
+				time = maxf(time, await _escape(track, offset, id, side, -side))
+			print("INFO  %s, mur %s : %.2f s" % [id, "droit" if side < 0.0 else "gauche", time])
 			if time > FREE_TIME:
 				_failures.append("%s reste collée au mur, côté %d" % [id, roundi(side)])
 	if await _escape(track, offset, "sprint", -1.0, 0.0) <= FREE_TIME:

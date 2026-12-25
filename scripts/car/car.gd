@@ -52,6 +52,10 @@ const WALL_ESCAPE_TIME: float = 1.5
 ## repart (s).
 const WALL_ESCAPE_BITE: float = 0.8
 const WALL_ESCAPE_FADE: float = 0.5
+## L'aide continue tant que le mur est à cette distance du flanc (m) : une voiture lourde
+## s'en écarte moins vite, et y reviendrait.
+const WALL_ESCAPE_REACH: float = 1.5
+const WALL_LAYER: int = 1
 const WALL_ESCAPE_MIN_SPEED: float = 4.0
 ## Au-delà de cet angle avec le mur, la voiture en sort toute seule (rad).
 const WALL_ESCAPE_ANGLE: float = 0.4
@@ -208,6 +212,16 @@ func _note_wall(normal: Vector3, place: Vector3) -> void:
 		_wall_timer = WALL_ESCAPE_TIME
 
 
+## Suit le mur qu'on vient de quitter, tant qu'il reste tout près.
+func _watch_wall() -> void:
+	var reach: float = ($BodyShape.shape as BoxShape3D).size.x * 0.5 + WALL_ESCAPE_REACH
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			global_position, global_position - _wall_normal * reach, WALL_LAYER)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit and hit.collider is StaticBody3D:
+		_note_wall(hit.normal, hit.position)
+
+
 func _apply_wall_escape(steer_input: float, delta: float) -> void:
 	_wall_timer = maxf(_wall_timer - delta, 0.0)
 	for wheel: CarWheel in wheels:
@@ -217,6 +231,7 @@ func _apply_wall_escape(steer_input: float, delta: float) -> void:
 		return
 	if not wheels.any(func(wheel: CarWheel) -> bool: return wheel.is_in_contact()):
 		return
+	_watch_wall()
 	var angle: float = asin(clampf(global_basis.z.dot(_wall_normal), -1.0, 1.0))
 	var share: float = effort * clampf(1.0 - angle / WALL_ESCAPE_ANGLE, 0.0, 1.0)
 	# Dans l'herbe d'un virage rapide, la poussée seule laisserait la voiture revenir au mur.
