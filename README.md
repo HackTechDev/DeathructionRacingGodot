@@ -39,7 +39,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Replacer la voiture | R | Y |
 | Changer de vue : poursuite, capot, habitacle | C | R1 / RB |
 | Regarder derrière (maintenir) | V | L1 / LB |
-| Turbo (Tumbler) | Maj | X |
+| Turbo (Tumbler, Intercepteur) | Maj | X |
 | Sauter (Tumbler) | E | B |
 | Tirer à la mitrailleuse (Tumbler, maintenir) | X | Clic du stick droit |
 | Utiliser l'arme montée à l'atelier | W (AZERTY) ou Z (QWERTY) | Clic du stick gauche |
@@ -119,7 +119,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 ## Contenu
 
 - **Conduite :** couple moteur selon le régime, vraie rotation des roues avec patinage et blocage, boîte automatique ou manuelle, transferts de charge, appui, aspiration, ABS et antipatinage.
-- **Voitures :** dix modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), un coupé (Mistral), un pick-up (Bison), un fourgon (Cargo), un camion américain (Colosse), un buggy (Dune) et un blindé à turbine (Tumbler).
+- **Voitures :** onze modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), deux coupés (Mistral, et Intercepteur, un V8 noir à compresseur inspiré de *Mad Max*), un pick-up (Bison), un fourgon (Cargo), un camion américain (Colosse), un buggy (Dune) et un blindé à turbine (Tumbler).
 - **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. La tôle se froisse au point d'impact. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
 - **Décor destructible :** pneus, chevrons, cônes, barrières et caisses volent en éclats, puis se remettent en place après 25 secondes.
 - **Circuits :** cinq tracés, dont un de montagne avec côtes et virages relevés et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
@@ -191,7 +191,7 @@ Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans 
 1. Dans l'éditeur, faites un clic droit sur `scenes/bodies/berline.tscn`, puis « Nouvelle scène héritée ». Déplacez, masquez ou ajoutez des pièces, sans renommer celles d'origine. Portières, ailes, `Nose` et `Tail` gardent un maillage `TaperedBoxMesh`, dont dépendent les rayures. Une pièce sans matériau prend la couleur de la voiture.
 2. Sur la racine, réglez la collision de l'habitacle, les points de vue du conducteur, la position du moteur, le recul de la caméra (`chase_scale`), celle de l'équipement et la liste des pièces ajoutées qui peuvent s'arracher.
 3. Les pièces sont réunies au lancement en un maillage par matériau (`CarBatch`). Réutilisez les matériaux de `resources/materials/` : chaque matériau de plus coûte un dessin. Un script qui modifie une pièce doit ensuite appeler `car.batch.refresh()`.
-4. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique. Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
+4. Dupliquez un fichier de `resources/cars/`, choisissez la nouvelle scène dans `body_scene`, puis réglez la physique et la couleur d'origine (`factory_color`). Le groupe « Équipement » donne à n'importe quel modèle un turbo, un saut ou une mitrailleuse ; cette dernière demande aussi des canons dans la carrosserie.
 
 ## Tester le jeu
 

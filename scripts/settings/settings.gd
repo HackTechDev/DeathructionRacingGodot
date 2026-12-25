@@ -98,9 +98,11 @@ static func store_setup(car_id: String, setup: CarSetup) -> void:
 		_file.erase_section_key("setups", car_id)
 
 
-static func load_livery(car_id: String) -> CarLivery:
-	var saved: Variant = _file.get_value("liveries", car_id, {})
-	return CarLivery.from_dictionary(saved if saved is Dictionary else {})
+static func load_livery(specs: CarSpecs) -> CarLivery:
+	var saved: Variant = _file.get_value("liveries", RecordBook.id_of(specs), {})
+	if saved is Dictionary and not (saved as Dictionary).is_empty():
+		return CarLivery.from_dictionary(saved)
+	return specs.factory_livery()
 
 
 static func store_livery(car_id: String, livery: CarLivery) -> void:

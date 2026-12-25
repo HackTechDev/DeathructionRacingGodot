@@ -175,7 +175,7 @@ func _ready() -> void:
 	(%CareerButton as Button).pressed.connect(_open_career)
 	_career_screen.race_requested.connect(_launch)
 	_career_screen.car_changed.connect(func(specs: CarSpecs) -> void:
-		_showcase.show_car(specs, Settings.load_livery(RecordBook.id_of(specs))))
+		_showcase.show_car(specs, Settings.load_livery(specs)))
 	_career_screen.closed.connect(func() -> void:
 		_interface.show()
 		_show_car()
@@ -435,7 +435,7 @@ func _any_number() -> int:
 
 func _show_car() -> void:
 	var specs: CarSpecs = _cars[_car_row.selected]
-	_showcase.show_car(specs, Settings.load_livery(RecordBook.id_of(specs)))
+	_showcase.show_car(specs, Settings.load_livery(specs))
 	var layout: String = "propulsion"
 	if specs.front_drive_ratio >= 1.0:
 		layout = "traction"
@@ -586,7 +586,7 @@ func _build_config() -> RaceConfig:
 		config.lap_count = LAP_CHOICES[_laps_row.selected]
 	var model: CarSpecs = _cars[_car_row.selected]
 	config.player_car = Settings.load_setup(RecordBook.id_of(model)).applied_to(model)
-	config.player_livery = Settings.load_livery(RecordBook.id_of(model))
+	config.player_livery = Settings.load_livery(model)
 	config.player_gadget = Settings.load_gadget(RecordBook.id_of(model))
 	config.damage_intensity = DAMAGE_INTENSITIES[_damage_row.selected]
 	config.tire_wear = TIRE_WEARS[_tires_row.selected]

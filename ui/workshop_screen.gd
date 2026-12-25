@@ -5,6 +5,7 @@ extends CanvasLayer
 signal closed
 signal livery_changed(livery: CarLivery)
 
+var _specs: CarSpecs
 var _car_id: String
 var _livery: CarLivery
 ## Rang dans CarLivery de chaque choix proposé : les récompenses à gagner n'y sont pas.
@@ -40,15 +41,16 @@ func _ready() -> void:
 		row.option_changed.connect(_on_changed.unbind(1))
 	_number_box.value_changed.connect(_on_changed.unbind(1))
 	_close_button.pressed.connect(close)
-	(%ResetButton as Button).pressed.connect(func() -> void: _show(CarLivery.new()))
+	(%ResetButton as Button).pressed.connect(func() -> void: _show(_specs.factory_livery()))
 
 
 func open(specs: CarSpecs) -> void:
+	_specs = specs
 	_car_id = RecordBook.id_of(specs)
 	_title.text = "Atelier : %s" % specs.display_name
 	_gadget_row.selected = Settings.load_gadget(_car_id)
 	_list_rewards()
-	_show(Settings.load_livery(_car_id))
+	_show(Settings.load_livery(specs))
 	show()
 	_sliders[0].grab_focus()
 

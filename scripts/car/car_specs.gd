@@ -13,6 +13,8 @@ extends Resource
 ## Échelle de la carrosserie et de ses collisions. Les essieux se règlent dans Châssis.
 @export var body_scale: Vector3 = Vector3.ONE
 @export var has_wing: bool = true
+## Peinture d'origine, tant que le joueur n'en a pas choisi une autre à l'atelier.
+@export var factory_color: Color = Color(0.8, 0.1, 0.1)
 
 @export_group("Châssis")
 @export_range(500.0, 3000.0, 10.0, "suffix:kg") var mass: float = 1200.0
@@ -141,6 +143,12 @@ extends Resource
 
 ## Modèle d'origine d'une voiture réglée par le joueur, sinon vide.
 var model: CarSpecs
+
+
+func factory_livery() -> CarLivery:
+	var livery: CarLivery = CarLivery.new()
+	livery.color = factory_color
+	return livery
 
 
 ## Angle de braquage maximal (radians) à une vitesse donnée (m/s).

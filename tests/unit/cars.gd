@@ -25,6 +25,16 @@ func test_extra_parts_exist() -> void:
 		body.free()
 
 
+func test_factory_color_until_painted() -> void:
+	var specs: CarSpecs = load("res://resources/cars/intercepteur.tres")
+	equal(Settings.load_livery(specs).color, specs.factory_color, "couleur d'origine")
+	var painted: CarLivery = CarLivery.new()
+	painted.color = Color.BLUE
+	Settings.store_livery(RecordBook.id_of(specs), painted)
+	equal(Settings.load_livery(specs).color, Color.BLUE, "couleur de l'atelier")
+	Settings.store_livery(RecordBook.id_of(specs), specs.factory_livery())
+
+
 func _body_of(specs: CarSpecs) -> CarBody:
 	var scene: PackedScene = specs.body_scene
 	if not scene:

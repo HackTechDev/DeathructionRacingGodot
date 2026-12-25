@@ -129,7 +129,7 @@ static func race_config() -> RaceConfig:
 	config.lap_count = stage.laps
 	config.sky = stage.sky_preset()
 	config.player_car = _improved(Settings.load_setup(car_id).applied_to(current_car()))
-	config.player_livery = Settings.load_livery(car_id)
+	config.player_livery = Settings.load_livery(current_car())
 	config.player_health = maxf(garage[car_id], MIN_HEALTH)
 	var offset: float = minf(FIRST_OFFSET + SEASON_OFFSET * (season - 1), MAX_OFFSET)
 	for driver: AIProfile in Catalog.drivers():

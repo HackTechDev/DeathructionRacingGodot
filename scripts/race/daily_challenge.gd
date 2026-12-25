@@ -17,7 +17,7 @@ static func config_for(date: String) -> RaceConfig:
 	config.track_number = random.randi_range(1, TrackGenerator.MAX_NUMBER)
 	var cars: Array[CarSpecs] = Catalog.cars()
 	config.player_car = cars[random.randi_range(0, cars.size() - 1)]
-	config.player_livery = Settings.load_livery(RecordBook.id_of(config.player_car))
+	config.player_livery = Settings.load_livery(config.player_car)
 	var skies: Array[SkyPreset] = Catalog.skies()
 	config.sky = skies[random.randi_range(0, skies.size() - 1)]
 	config.lap_count = LAPS
