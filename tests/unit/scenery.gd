@@ -178,6 +178,38 @@ func test_city_streets_connect() -> void:
 	track.free()
 
 
+## Aucune voiture garée ne touche un poteau, un tronc ou une autre voiture.
+func _check_parking(scenery: CityScenery, line: TrackLine, wall: float) -> void:
+	var cars: Array[Transform3D] = scenery.parked
+	check(cars.size() > 150, "%d voitures garées seulement" % cars.size())
+	var posts: PackedVector3Array = []
+	for i: int in int(line.length / Weather.LAMP_SPACING):
+		posts.append(line.point_beside(i * Weather.LAMP_SPACING, (1.0 if i % 2 == 0 else -1.0) * (wall + Weather.LAMP_GAP)))
+	var trunks: PackedVector3Array = scenery.small_solids.build().surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	# Une boîte solide compte 30 sommets ; les fines sont des troncs et des mâts.
+	for i: int in range(0, trunks.size(), 30):
+		var low: Vector3 = trunks[i]
+		var high: Vector3 = trunks[i]
+		for k: int in 30:
+			low = low.min(trunks[i + k])
+			high = high.max(trunks[i + k])
+		if maxf(high.x - low.x, high.z - low.z) < 0.6:
+			posts.append((low + high) * 0.5)
+	for i: int in cars.size():
+		var half: Vector3 = CityCars.SIZES[scenery.parked_kinds[i]] * 0.5
+		for post: Vector3 in posts:
+			var local: Vector3 = cars[i].affine_inverse() * post
+			check(absf(local.x) > half.x + 0.1 or absf(local.z) > half.z + 0.1,
+					"poteau dans une voiture garée en %s" % cars[i].origin)
+		for j: int in i:
+			if cars[i].origin.distance_to(cars[j].origin) > 6.0:
+				continue
+			var other: Vector3 = CityCars.SIZES[scenery.parked_kinds[j]] * 0.5
+			for corner: Vector3 in [Vector3(1, 0, 1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, -1)] as Array[Vector3]:
+				var local: Vector3 = cars[i].affine_inverse() * (cars[j] * (corner * other))
+				check(absf(local.x) > half.x or absf(local.z) > half.z, "voitures garées l'une dans l'autre en %s" % cars[i].origin)
+
+
 ## La ville : trottoirs sous la chaussée, deux traversées de la baie, et aucun bâtiment sur
 ## la route.
 func test_city_stays_beside_the_road() -> void:
@@ -200,6 +232,7 @@ func test_city_stays_beside_the_road() -> void:
 	var scenery: CityScenery = CityScenery.new()
 	scenery.streets = (track as CityTrack).streets()
 	scenery.build(line, edge, null)
+	_check_parking(scenery, line, track.wall_distance())
 	check(scenery._hotel_count > 20, "%d hôtels seulement" % scenery._hotel_count)
 	for taken: Vector3 in scenery._taken:
 		var place: Vector3 = Vector3(taken.x, 0.0, taken.y)

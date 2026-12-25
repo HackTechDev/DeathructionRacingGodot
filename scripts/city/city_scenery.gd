@@ -31,6 +31,10 @@ const SMALL_CELL: float = 96.0
 ## Volume solide d'un tronc de palmier (m).
 const TRUNK: Vector3 = Vector3(0.5, 7.0, 0.5)
 const PALM_SPACING: float = 17.0
+## Place que prennent au sol un poteau, un tronc et le mobilier (m).
+const POST_RADIUS: float = 0.25
+const TRUNK_RADIUS: float = 0.45
+const FURNITURE_RADIUS: float = 0.8
 ## Mobilier trop léger pour arrêter une voiture.
 const LOOSE_KINDS: Array[CityFurniture.Kind] = [
 	CityFurniture.Kind.HYDRANT, CityFurniture.Kind.BIN, CityFurniture.Kind.PHONE, CityFurniture.Kind.PAPERS,
@@ -58,6 +62,12 @@ var small_solids: SolidBlocks = SolidBlocks.new()
 var towers: PackedVector3Array = []
 ## Mobilier que les voitures renversent, rempli à chaque construction.
 var breakables: CityBreakables
+var parking: CityParking = CityParking.new()
+## Voitures garées, une fois leur place trouvée, et leur modèle.
+var parked: Array[Transform3D] = []
+var parked_kinds: Array[CityCars.Kind] = []
+## Places souhaitées : les voitures se garent quand tout le reste est posé.
+var _wanted: Array[Transform3D] = []
 ## Modèles qui cèdent.
 var _loose: Dictionary[Mesh, bool] = {}
 ## Lumières à refléter : sur le bitume, puis sur l'eau de la baie.
@@ -80,6 +90,11 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_hotel_count = 0
 	towers.clear()
 	breakables = CityBreakables.new()
+	parking = CityParking.new()
+	parked.clear()
+	parked_kinds.clear()
+	_wanted.clear()
+	_reserve_lamps()
 	_loose.clear()
 	for kind: CityFurniture.Kind in LOOSE_KINDS as Array[CityFurniture.Kind]:
 		_loose[CityFurniture.item(kind)] = kind == CityFurniture.Kind.HYDRANT
@@ -97,6 +112,7 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_add_roadside()
 	_add_verges()
 	_add_crossroads()
+	_park_cars()
 	_add_islets()
 	add_child(breakables)
 	_commit([])
@@ -169,10 +185,34 @@ func _solid(place: Transform3D, size: Vector3) -> void:
 	solids.add(place, size)
 
 
+## Les lampadaires du circuit, posés à part, tiennent aussi sur ce trottoir.
+func _reserve_lamps() -> void:
+	for i: int in int(_line.length / Weather.LAMP_SPACING):
+		var side: float = 1.0 if i % 2 == 0 else -1.0
+		parking.block(_line.point_beside(i * Weather.LAMP_SPACING,
+				side * (_wall - Track.WALL_THICKNESS + Weather.LAMP_GAP)), POST_RADIUS)
+
+
+func _park_cars() -> void:
+	for place: Transform3D in _wanted:
+		_park(place)
+
+
+func _is_curb(place: Vector3) -> bool:
+	return CityPlan.is_land(place) and streets.distance_to(place) > VERGE - 0.4 \
+			and streets.distance_to_line(place) > _wall + 1.6
+
+
 func _park(place: Transform3D) -> void:
 	var kind: CityCars.Kind = _random.randi_range(0, CityCars.PARKED_COUNT - 1) as CityCars.Kind
 	if kind == CityCars.Kind.TAXI and _random.randf() < 0.5:
 		kind = CityCars.Kind.SEDAN
+	var shift: float = parking.take(place, CityCars.SIZES[kind], _is_curb)
+	if is_nan(shift):
+		return
+	place = place.translated_local(Vector3(0.0, 0.0, shift))
+	parked.append(place)
+	parked_kinds.append(kind)
 	_place_variant(CityCars.parked(kind), CityProps.parked_car() if kind != CityCars.Kind.SCOOTER else null,
 			SMALL_CELL, place, _pick(CAR_COLORS))
 	small_solids.add(place, CityCars.SIZES[kind])
@@ -216,15 +256,17 @@ func _add_verges() -> void:
 					continue
 				if (i + int(side)) % 3 == 0:
 					_place(lamp, Transform3D(_facing(-out), foot))
+					parking.block(foot, POST_RADIUS)
 					_reflect_on(middle.y, foot - out * 3.0, 7.2, 1.3, LampPost.COLOR * 0.8)
 				else:
 					_place(palm, Transform3D(_any_turn(_random.randf_range(0.85, 1.15)), foot), _pick(PALM_COLORS))
 					small_solids.add(Transform3D(Basis.IDENTITY, foot), TRUNK)
+					parking.block(foot, TRUNK_RADIUS)
 				var spot: Vector3 = foot + way * PALM_SPACING * 0.5
 				if not _is_verge(spot):
 					continue
 				if _random.randf() < parked_share:
-					_park(Transform3D(_facing(way * -side), spot))
+					_wanted.append(Transform3D(_facing(way * -side), spot))
 				spot += out * (WALKWAY - VERGE)
 				if _random.randf() < 0.35 * furniture:
 					_add_furniture(Transform3D(_facing(-out), spot + out * 0.8))
@@ -235,6 +277,7 @@ func _add_verges() -> void:
 func _add_furniture(place: Transform3D) -> void:
 	if not _is_open(place.origin, 1.0):
 		return
+	parking.block(place.origin, FURNITURE_RADIUS)
 	var pick: int = _random.randi_range(0, 11)
 	if pick < 8:
 		var kinds: Array[CityFurniture.Kind] = [
@@ -270,6 +313,8 @@ func _add_crossroads() -> void:
 					_add_crossers(streets.point_at(road, spot + side * 1.2), right)
 				small_solids.add(Transform3D(Basis.IDENTITY, foot), Vector3(0.3, 5.0, 0.3))
 				_place(plate, Transform3D(_facing(-way), foot + right * 1.0 + way * 0.8))
+				parking.block(foot, POST_RADIUS)
+				parking.block(foot + right * 1.0 + way * 0.8, POST_RADIUS)
 
 
 ## Front de mer : hôtels à néons, puis immeubles jusqu'à la baie.
@@ -465,13 +510,15 @@ func _add_roadside() -> void:
 			if _is_street(offset, side):
 				continue
 			var foot: Vector3 = _spot(offset, side, 2.6).origin
-			if CityPlan.is_land(foot):
+			# Un palmier au pied d'un lampadaire le traverserait.
+			if CityPlan.is_land(foot) and parking.is_free(Transform3D(Basis.IDENTITY, foot), Vector3.ZERO, 1.4):
 				_place(palm, Transform3D(_any_turn(_random.randf_range(0.9, 1.25)), foot), _pick(PALM_COLORS))
 				_place(hedge, Transform3D(_any_turn(0.8), foot), _pick(HEDGE_COLORS))
 				small_solids.add(Transform3D(Basis.IDENTITY, foot), TRUNK)
+				parking.block(foot, TRUNK_RADIUS)
 			var curb: Transform3D = _spot(offset + 8.0, side, 1.9)
 			if _random.randf() < parked_share and CityPlan.is_land(curb.origin) and not _is_street(offset + 8.0, side):
-				_park(Transform3D(_facing(_line.direction_at(offset + 8.0) * side), curb.origin))
+				_wanted.append(Transform3D(_facing(_line.direction_at(offset + 8.0) * side), curb.origin))
 			var walk: Transform3D = _spot(offset + _random.randf_range(0.0, PALM_SPACING), side,
 					_random.randf_range(3.5, 4.6))
 			if CityPlan.is_land(walk.origin) and _random.randf() < crowd:

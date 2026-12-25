@@ -5,6 +5,8 @@ extends RefCounted
 const TRACK_PUDDLE_SPACING: float = 70.0
 const ARENA_PUDDLES: int = 9
 const LAMP_SPACING: float = 48.0
+## Du mur au pied d'un lampadaire (m).
+const LAMP_GAP: float = 1.6
 ## Projecteurs d'une arène.
 const FLOODLIGHTS: int = 4
 const FLOODLIGHT_HEIGHT: float = 24.0
@@ -26,7 +28,7 @@ static func light_track(track: Track) -> void:
 		if not track.has_lamp(offset):
 			continue
 		var side: float = 1.0 if i % 2 == 0 else -1.0
-		var place: Transform3D = track.ground_transform(offset, side * (track.wall_distance() + 1.6))
+		var place: Transform3D = track.ground_transform(offset, side * (track.wall_distance() + LAMP_GAP))
 		if track.is_crossed(track.to_local(place.origin), offset, track.wall_distance() + 1.0):
 			continue
 		var post: LampPost = LampPost.new()

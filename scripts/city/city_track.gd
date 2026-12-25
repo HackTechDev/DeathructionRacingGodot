@@ -134,7 +134,7 @@ func side_streets() -> Array[PackedVector3Array]:
 
 func has_lamp(offset: float) -> bool:
 	for side: float in [1.0, -1.0] as Array[float]:
-		if streets().distance_to(line.point_beside(offset, side * (wall_distance() + 1.6))) < LAMP_CLEARANCE:
+		if streets().distance_to(line.point_beside(offset, side * (wall_distance() + Weather.LAMP_GAP))) < LAMP_CLEARANCE:
 			return false
 	return true
 
