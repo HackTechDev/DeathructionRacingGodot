@@ -52,9 +52,11 @@ func _init(streets: CityStreets, player: LapTracker, drivers: Dictionary[LapTrac
 
 
 func _ready() -> void:
+	_place_garages()
+	for garage: CityMarker in _garages:
+		jobs.reserved.append(garage.position)
 	add_child(jobs)
 	add_child(flamingos)
-	_place_garages()
 
 
 func use_hud(hud: Hud, trackers: Array[LapTracker], track: Track) -> void:

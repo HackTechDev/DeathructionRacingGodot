@@ -32,9 +32,17 @@ const PASS_GAP: float = 2.8
 const PASS_LIMIT: float = 3.6
 ## Allure gardée en plus de celle du fuyard, pour le toucher (m/s).
 const RAM_SPEED: float = 5.0
+## Au-dessous de cette allure, elle l'escorte sans le toucher (m/s).
+const RAM_FROM: float = 10.0
 ## Un fuyard presque immobile n'est plus poussé : on s'arrête à côté (m/s et m).
 const CAUGHT_SPEED: float = 3.0
 const CAUGHT_GAP: float = 9.0
+## Distance où la poursuite quitte le trajet pour viser le fuyard (m), si le trajet n'est pas
+## bien plus long que la ligne droite.
+const CONTACT: float = 32.0
+const DETOUR: float = 1.3
+const APPROACH_BRAKING: float = 4.5
+const BACKING_SPEED: float = 6.0
 
 var cruise_speed: float = 14.0
 ## Vrai pour qui ne s'arrête pas aux feux.
@@ -47,7 +55,7 @@ var stuck_time: float = 0.0
 var is_held: bool = false
 ## Vrai quand elle suit un trajet imposé : poursuite ou duel.
 var is_guided: bool = false
-## Voiture à serrer de près, ou null.
+## Voiture poursuivie, ou null.
 var prey: Car
 
 var _streets: CityStreets
@@ -153,17 +161,13 @@ func _drive_hard(car: Car, delta: float) -> void:
 	var speed: float = maxf(car.forward_speed, 0.0)
 	stuck_time = stuck_time + delta if speed < STUCK_SPEED else 0.0
 	handbrake = 0.0
+	var left: float = INF
 	if prey:
-		_steer_toward(car, prey.global_position + prey.linear_velocity * 0.25)
-		if prey.linear_velocity.length() < CAUGHT_SPEED \
-				and prey.global_position.distance_to(car.global_position) < CAUGHT_GAP:
-			stuck_time = 0.0
-			throttle = 0.0
-			brake = 1.0 if speed > 1.5 else 0.0
-			handbrake = 1.0
+		left = prey.global_position.distance_to(car.global_position)
+		# Un immeuble peut séparer deux rues voisines : le trajet, lui, le contourne.
+		if left < CONTACT and _path_left(car) < left * DETOUR + CAUGHT_GAP:
+			_press(car, speed, left)
 			return
-		_pedal(car, speed, maxf(prey.linear_velocity.length() + RAM_SPEED, 7.0))
-		return
 	while _path.size() > 2 and (car.global_position - _path[1]).dot(_path[1] - _path[0]) > 0.0:
 		_path.remove_at(0)
 		_speeds.remove_at(0)
@@ -179,10 +183,49 @@ func _drive_hard(car: Car, delta: float) -> void:
 	for i: int in range(1, mini(_path.size(), SPORT_POINTS)):
 		distance += _path[i - 1].distance_to(_path[i])
 		target = minf(target, sqrt(_speeds[i] * _speeds[i] + 2.0 * SPORT_BRAKING * distance))
+	if prey:
+		target = minf(target, _approach_speed(maxf(_path_left(car), left)))
 	var to_bridge: float = span.distance_to_gate(car) if span else INF
 	if to_bridge < INF:
 		target = minf(target, sqrt(2.0 * SPORT_BRAKING * maxf(to_bridge, 0.0)))
 	_pedal(car, speed, target)
+
+
+## Serre le fuyard de près ; arrêté, il n'est plus poussé.
+func _press(car: Car, speed: float, distance: float) -> void:
+	var place: Vector3 = car.to_local(prey.global_position)
+	var is_slow: bool = prey.linear_velocity.length() < CAUGHT_SPEED
+	if is_slow and distance < CAUGHT_GAP:
+		stuck_time = 0.0
+		throttle = 0.0
+		brake = 1.0 if absf(car.forward_speed) > 1.5 else 0.0
+		handbrake = 1.0
+		return
+	# Dépassé : une marche arrière vaut mieux qu'un demi-tour.
+	if is_slow and place.z < 0.0:
+		stuck_time = 0.0
+		throttle = 0.0
+		brake = 1.0 if car.forward_speed > -BACKING_SPEED else 0.0
+		steering = clampf(atan2(place.x, -place.z) * 2.0, -1.0, 1.0)
+		return
+	_steer_toward(car, prey.global_position + prey.linear_velocity * 0.25)
+	_pedal(car, speed, _approach_speed(distance))
+
+
+## Allure qui permet de s'arrêter près du fuyard, ou de rester à sa hauteur s'il roule (m/s).
+func _approach_speed(distance: float) -> float:
+	var pace: float = prey.linear_velocity.length()
+	var room: float = maxf(distance - CAUGHT_GAP + 2.0, 0.0)
+	# Le pousser quand il va lentement l'emporterait de plus en plus vite.
+	pace = pace + RAM_SPEED if pace > RAM_FROM else pace * 0.8
+	return pace + sqrt(2.0 * APPROACH_BRAKING * room)
+
+
+## Longueur du trajet qui reste (m).
+func _path_left(car: Car) -> float:
+	if _path.size() < 2:
+		return 0.0
+	return car.global_position.distance_to(_path[1]) + CityNavigator.length_of(_path.slice(1))
 
 
 func _pedal(car: Car, speed: float, target: float) -> void:

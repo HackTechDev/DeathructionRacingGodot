@@ -20,9 +20,8 @@ const ARREST_SPEED: float = 3.0
 const ARREST_RANGE: float = 11.0
 const ARREST_TIME: float = 3.0
 const CHASE_SPEED: float = 34.0
-## Entre deux calculs de l'itinéraire (s), et distance où elle fonce droit sur le fuyard (m).
+## Entre deux calculs de l'itinéraire (s).
 const ROUTE_INTERVAL: float = 1.2
-const CONTACT: float = 32.0
 const CHECK_INTERVAL: float = 0.2
 ## Pas de nouvelle infraction juste après une amende (s).
 const GRACE: float = 8.0
@@ -129,7 +128,7 @@ func _hunt(delta: float) -> void:
 		for car: Car in _patrols:
 			if car.damage.health() > 0.0:
 				_patrols[car].guide(_navigator.route(car.global_position, _player.global_position), CHASE_SPEED)
-				_patrols[car].prey = _player if car.global_position.distance_to(_player.global_position) < CONTACT else null
+				_patrols[car].prey = _player
 	_lost = _lost + delta if _nearest() > LOST_DISTANCE else 0.0
 	if _lost > LOST_TIME:
 		calm_down()

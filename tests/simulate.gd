@@ -330,6 +330,10 @@ func _check_missions(race: Race) -> void:
 		await create_timer(0.6).timeout
 		_check(jobs.kind == CityJobs.Kind.NONE and CityWallet.cash() > before, "mission %d non payée" % wanted)
 	_check(jobs._offers.size() == CityJobs.CUSTOMERS + CityJobs.PARCELS, "%d offres" % jobs._offers.size())
+	for i: int in 300:
+		var spot_of_job: Vector3 = jobs._place_away(car.global_position, CityJobs.TRIP).origin
+		_check(city._garages.all(func(garage: CityMarker) -> bool:
+			return garage.global_position.distance_to(spot_of_job) > CityMarker.RADIUS * 4.0), "mission sur un atelier")
 	# La carte pose un repère, et l'itinéraire suit.
 	city._map.open()
 	_check(paused and city._map.visible, "carte non ouverte")
@@ -363,13 +367,15 @@ func _check_missions(race: Race) -> void:
 	var police: CityPolice = city.police
 	_check(police._patrols.size() == 2, "%d patrouilles" % police._patrols.size())
 	var patrol: Car = police._patrols.keys()[0]
-	var spot: Transform3D = ride._streets.lane_near(patrol.global_transform.translated_local(Vector3(0.0, 0.0, 60.0)))
-	car.place_at(spot)
+	# Sur une rue plate : dans la pente d'une digue, la voiture roulerait toute seule.
+	var roads: CityStreets = ride._streets
+	patrol.place_at(CityStreets.lane(roads.point_at(0, 400.0), roads.way_at(0, 400.0)))
+	car.place_at(CityStreets.lane(roads.point_at(0, 460.0), roads.way_at(0, 460.0)))
 	police._grace = 0.0
 	police.report("Accrochage")
 	_check(police.is_hunting, "infraction ignorée")
 	var cash: int = CityWallet.cash()
-	for i: int in 60:
+	for i: int in 40:
 		await create_timer(0.5).timeout
 		if not police.is_hunting:
 			break

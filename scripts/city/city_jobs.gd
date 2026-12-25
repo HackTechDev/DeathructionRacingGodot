@@ -40,6 +40,8 @@ var goal: CityMarker
 var is_thrill_seeker: bool = false
 var rival: CityDriver
 var time: float = 0.0
+## Places prises par les ateliers : s'y arrêter ferait aussi repeindre la voiture.
+var reserved: PackedVector3Array = []
 
 var _navigator: CityNavigator
 var _streets: CityStreets
@@ -262,6 +264,8 @@ func _place_away(from: Vector3, distances: Vector2) -> Transform3D:
 		var place: Vector3 = link.points[middle]
 		var gap: float = place.distance_to(from)
 		if gap < distances.x or gap > distances.y or place.y > CityStreets.LEVEL + 0.5:
+			continue
+		if Array(reserved).any(func(other: Vector3) -> bool: return other.distance_to(place) < 40.0):
 			continue
 		if _offers.keys().any(func(other: CityMarker) -> bool: return other.position.distance_to(place) < 60.0):
 			continue
