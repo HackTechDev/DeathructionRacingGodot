@@ -299,18 +299,28 @@ func _check_rival_tumbler(session: GameSession) -> void:
 	var rivals: Array[Car] = session._cars.filter(func(car: Car) -> bool:
 		return car != session.player_car and car.specs.ram_impulse > 0.0)
 	_check(rivals.size() == 1, "%d Tumbler adverses" % rivals.size())
-	if rivals.is_empty() or rivals[0].is_held:
+	if rivals.is_empty() or rivals[0].is_held or session.player_car.is_retired:
 		return
 	var rival: Car = rivals[0]
 	var hits: Array[Car] = []
 	rival.ram.struck.connect(func(target: Car) -> void: hits.append(target))
-	rival.ram.charge = 1.0
+	# Le bélier vise la voiture la plus proche : les autres ne comptent plus.
+	for car: Car in session._cars:
+		car.is_held = car != rival and car != session.player_car
 	var place: Transform3D = rival.global_transform
 	place.origin -= Vector3.UP * rival.specs.center_of_mass_height
 	# À l'arrêt aussi : lancée, elle serait déjà loin quand le bélier part.
 	rival.place_at(place)
-	place.origin += place.basis.x * 2.7
+	# Du côté libre : contre un mur, le bélier prendrait appui dessus au lieu de frapper.
+	var left: Vector3 = place.basis.x
+	var eye: Vector3 = rival.global_position
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			eye, eye + left * 5.0, 1)
+	var is_left_free: bool = session.get_world_3d().direct_space_state.intersect_ray(
+			query).is_empty()
+	place.origin += left * (2.7 if is_left_free else -2.7)
 	session.player_car.place_at(place)
+	rival.ram.charge = 1.0
 	await create_timer(0.5).timeout
 	_check(session.player_car in hits, "la Tumbler adverse garde son bélier")
 
