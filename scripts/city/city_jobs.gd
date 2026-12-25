@@ -10,6 +10,15 @@ enum Kind { NONE, TAXI, DELIVERY, DUEL }
 const TAXI_COLOR: Color = Color(1.0, 0.8, 0.15)
 const DELIVERY_COLOR: Color = Color(0.3, 0.9, 1.0)
 const DUEL_COLOR: Color = Color(1.0, 0.3, 0.6)
+const GOAL_HINTS: Dictionary[Kind, String] = {
+	Kind.TAXI: "Destination\nArrêtez-vous pour déposer le client",
+	Kind.DELIVERY: "Livraison\nArrêtez-vous pour remettre le colis",
+	Kind.DUEL: "Arrivée du duel",
+}
+const OFFER_HINTS: Dictionary[Kind, String] = {
+	Kind.TAXI: "Client de taxi\nArrêtez-vous pour le prendre",
+	Kind.DELIVERY: "Colis à livrer\nArrêtez-vous pour le charger",
+}
 const CUSTOMERS: int = 4
 const PARCELS: int = 2
 ## Longueur des trajets, à vol d'oiseau (m).
@@ -110,6 +119,11 @@ func status(left: float) -> String:
 	return ""
 
 
+## Cercles où l'on peut s'arrêter en ce moment.
+func markers() -> Array[CityMarker]:
+	return [goal] if goal else _offers.keys()
+
+
 func pins() -> Array[CityPin]:
 	var result: Array[CityPin] = []
 	if goal:
@@ -134,7 +148,7 @@ func challenge(drivers: Dictionary[Car, CityDriver]) -> bool:
 	_rival_car = best
 	rival = drivers[best]
 	_begin(Kind.DUEL, finish, DUEL_COLOR, "Arrivée")
-	rival.guide(_navigator.route(best.global_position, finish.origin), DUEL_SPEED)
+	rival.guide(_navigator.route_ahead(best.global_transform, finish.origin), DUEL_SPEED)
 	announced.emit("Duel ! Premier à l'arrivée")
 	return true
 
@@ -185,6 +199,7 @@ func _begin(new_kind: Kind, place: Transform3D, color: Color, label: String) -> 
 	_length = CityNavigator.length_of(_navigator.route(_player.global_position, place.origin))
 	_limit = _length / TAXI_PACE + TAXI_SLACK
 	goal = CityMarker.new(place, color, label)
+	goal.hint = GOAL_HINTS[new_kind]
 	add_child(goal)
 	for marker: CityMarker in _offers:
 		marker.hide()
@@ -249,6 +264,7 @@ func _offer(what: Kind) -> void:
 	var marker: CityMarker = CityMarker.new(place, TAXI_COLOR if what == Kind.TAXI else DELIVERY_COLOR,
 			"Client" if what == Kind.TAXI else "Colis",
 			randi() % CityPeople.Walker.OFFICER if what == Kind.TAXI else CityPeople.Walker.PARTNER)
+	marker.hint = OFFER_HINTS[what]
 	add_child(marker)
 	_offers[marker] = what
 

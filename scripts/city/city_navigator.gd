@@ -62,6 +62,34 @@ func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return _slice(first.points, start.index, 0 if node == first.from else first.points.size() - 1) + path
 
 
+## Chemin qui part dans le sens où l'on roule, et tourne au premier carrefour plutôt que de faire
+## demi-tour dans la rue. À défaut, le plus court.
+func route_ahead(pose: Transform3D, to: Vector3) -> PackedVector3Array:
+	var direct: PackedVector3Array = route(pose.origin, to)
+	if direct.size() > 1 and (direct[1] - direct[0]).dot(pose.basis.z) > 0.0:
+		return direct
+	var start: Spot = spot_near(pose.origin)
+	var link: CityStreets.Link = _streets.links[start.link]
+	var is_forward: bool = (link.points[-1] - link.points[0]).dot(pose.basis.z) > 0.0
+	var node: int = link.to if is_forward else link.from
+	var first: PackedVector3Array = _slice(link.points, start.index, link.points.size() - 1 if is_forward else 0)
+	var best: PackedVector3Array = []
+	for exit: int in _streets.exits[node]:
+		var next: PackedVector3Array = _streets.links[exit].points.duplicate()
+		if exit == start.link:
+			continue
+		if _streets.links[exit].from != node:
+			next.reverse()
+		var rest: PackedVector3Array = route(next[-1], to)
+		# Revenir sur ses pas n'avance à rien.
+		if rest.size() > 1 and (rest[1] - rest[0]).dot(next[-1] - next[-2]) < 0.0:
+			continue
+		var path: PackedVector3Array = first + next + rest
+		if best.is_empty() or length_of(path) < length_of(best):
+			best = path
+	return best if not best.is_empty() else direct
+
+
 func spot_near(place: Vector3) -> Spot:
 	var best: float = INF
 	var result: Spot = Spot.new()

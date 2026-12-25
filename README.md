@@ -94,6 +94,7 @@ Les modes sans circuit se jouent dans l'une des neuf arènes. Certaines ont leur
 
 En balade, la ville d'Ocean Drive propose de quoi s'occuper. L'argent gagné se garde d'une partie à l'autre, à part de celui du championnat.
 
+- **Cercles au sol :** chacun marque un lieu où s'arrêter, avec un rayon lumineux visible de loin. Son nom et ce qu'on y fait s'affichent quand vous approchez.
 - **Taxi :** arrêtez-vous dans un anneau jaune pour prendre un client, puis dans celui de sa destination. Certains veulent du calme : chaque choc réduit le pourboire. D'autres veulent des sensations : glissez et sautez. En retard, la course est payée moitié prix.
 - **Livraisons :** même principe avec les anneaux bleus. Les chocs abîment le colis, et la police le saisit si elle vous arrête.
 - **Duels :** faites un appel de phares près d'une autre voiture. Le premier au point indiqué gagne 120 $. Le bus et la police refusent.

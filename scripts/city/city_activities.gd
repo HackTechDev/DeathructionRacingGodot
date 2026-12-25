@@ -13,6 +13,13 @@ const GARAGES: int = 2
 const GARAGE_COLOR: Color = Color(0.75, 0.5, 1.0)
 const WAYPOINT_COLOR: Color = Color(0.4, 1.0, 0.5)
 const REPAIR_PRICE: int = 25
+const GARAGE_HINT: String = "Atelier de peinture\nArrêtez-vous pour réparer et repeindre : %d $" % REPAIR_PRICE
+## Un lieu est présenté à cette distance (m), ou plus tôt si l'on roule vite (s) ; de nouveau
+## après s'en être éloigné (m).
+const HINT_DISTANCE: float = 30.0
+const HINT_TIME: float = 2.5
+const HINT_LIMIT: float = 75.0
+const HINT_RESET: float = 100.0
 const PATROL_FROM: int = 2
 const SECOND_PATROL_FROM: int = 5
 
@@ -33,6 +40,8 @@ var _garage_wait: float = 0.0
 var _target: Vector3 = Vector3.INF
 var _route_timer: float = 0.0
 var _map: CityMap
+## Dernier lieu présenté au joueur, ou null.
+var _hinted: CityMarker
 
 
 func _init(streets: CityStreets, player: LapTracker, drivers: Dictionary[LapTracker, CityDriver]) -> void:
@@ -76,6 +85,7 @@ func update(delta: float) -> void:
 	if _route_timer <= 0.0:
 		_route_timer = ROUTE_INTERVAL
 		_update_route()
+		_introduce_places()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -165,6 +175,23 @@ func _update_route() -> void:
 		route = route.slice(nearest)
 
 
+## Dit ce qu'est le cercle dont le joueur approche, une fois par passage.
+func _introduce_places() -> void:
+	var car: Car = _player.car
+	if is_instance_valid(_hinted) and not _hinted.is_queued_for_deletion() \
+			and _hinted.global_position.distance_to(car.global_position) < HINT_RESET:
+		return
+	_hinted = null
+	var reach: float = clampf(car.linear_velocity.length() * HINT_TIME, HINT_DISTANCE, HINT_LIMIT)
+	for marker: CityMarker in jobs.markers() + _garages:
+		var gap: Vector3 = marker.global_position - car.global_position
+		if gap.length() > reach or gap.dot(car.global_basis.z) < 0.0:
+			continue
+		_hinted = marker
+		announced.emit(marker.hint)
+		return
+
+
 ## Deux ateliers de peinture, toujours aux mêmes coins de rue, loin l'un de l'autre.
 func _place_garages() -> void:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -181,6 +208,7 @@ func _place_garages() -> void:
 		if _garages.any(func(other: CityMarker) -> bool: return other.position.distance_to(place.origin) < 900.0):
 			continue
 		var garage: CityMarker = CityMarker.new(place, GARAGE_COLOR, "Peinture")
+		garage.hint = GARAGE_HINT
 		add_child(garage)
 		_garages.append(garage)
 

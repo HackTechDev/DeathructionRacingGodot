@@ -330,6 +330,12 @@ func _check_missions(race: Race) -> void:
 		await create_timer(0.6).timeout
 		_check(jobs.kind == CityJobs.Kind.NONE and CityWallet.cash() > before, "mission %d non payée" % wanted)
 	_check(jobs._offers.size() == CityJobs.CUSTOMERS + CityJobs.PARCELS, "%d offres" % jobs._offers.size())
+	# Un cercle est présenté à l'approche, une seule fois.
+	var hints: PackedStringArray = []
+	city.announced.connect(func(text: String) -> void: hints.append(text))
+	car.place_at(city._garages[0].global_transform.translated_local(Vector3(0.0, 0.0, -20.0)))
+	await create_timer(1.5).timeout
+	_check(hints.count(CityActivities.GARAGE_HINT) == 1, "atelier présenté %d fois" % hints.count(CityActivities.GARAGE_HINT))
 	for i: int in 300:
 		var spot_of_job: Vector3 = jobs._place_away(car.global_position, CityJobs.TRIP).origin
 		_check(city._garages.all(func(garage: CityMarker) -> bool:
@@ -352,11 +358,10 @@ func _check_missions(race: Race) -> void:
 	city.flash()
 	_check(jobs.kind == CityJobs.Kind.DUEL, "duel refusé")
 	if jobs.kind == CityJobs.Kind.DUEL:
-		var goal: Vector3 = jobs.goal.global_position
-		var start: float = CityNavigator.length_of(city.navigator.route(jobs._rival_car.global_position, goal))
+		var start: float = CityNavigator.length_of(jobs.rival._path)
 		await create_timer(12.0).timeout
 		if jobs.kind == CityJobs.Kind.DUEL:
-			var left: float = CityNavigator.length_of(city.navigator.route(jobs._rival_car.global_position, goal))
+			var left: float = CityNavigator.length_of(jobs.rival._path)
 			print("INFO  duel : %d m puis %d m" % [start, left])
 			_check(left < start - 100.0, "adversaire lent : %d m puis %d m" % [start, left])
 			var prize: int = CityWallet.cash()

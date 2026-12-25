@@ -11,6 +11,8 @@ static var _ring: TorusMesh
 static var _column: CylinderMesh
 
 var pin: CityPin
+## Ce qu'on peut y faire, dit au joueur qui approche.
+var hint: String = ""
 
 var _glow: StandardMaterial3D = StandardMaterial3D.new()
 var _person: MeshInstance3D
