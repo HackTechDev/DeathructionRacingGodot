@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "herbe"
+is_loose = true
 grip = 0.5
 rolling_resistance = 9.0
 mark_color = Color(0.13, 0.08, 0.03, 1)

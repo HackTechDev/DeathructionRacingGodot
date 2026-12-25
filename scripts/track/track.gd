@@ -198,6 +198,11 @@ func road_grip() -> float:
 	return road_surface.grip if road_surface else 1.0
 
 
+## Vrai si la route est en terre ou en neige : on y roule en pneus terre.
+func is_loose() -> bool:
+	return road_surface != null and road_surface.is_loose
+
+
 ## Distance de `from` à `to` par le plus court chemin sur la boucle, positive vers l'avant.
 func signed_distance(from: float, to: float) -> float:
 	return wrapf(to - from, -line.length * 0.5, line.length * 0.5)

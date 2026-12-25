@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 
 
 func test_compound_tables() -> void:
-	for table: Array in [PitOrder.GRIPS, PitOrder.WEARS] as Array[Array]:
+	for table: Array in [PitOrder.GRIPS, PitOrder.WEARS, PitOrder.WET_LOSSES] as Array[Array]:
 		equal(table.size(), PitOrder.Compound.size(), "réglages des gommes")
 	equal(PitOrder.NAMES.size(), PitOrder.Compound.size(), "noms des gommes")
 
@@ -18,17 +18,37 @@ func test_no_tire_is_changed_in_between() -> void:
 	# Entre les deux seuils, chacun garde ses pneus : pas d'allers-retours aux stands.
 	var middle: float = (PitOrder.DRY_WETNESS + PitOrder.RAIN_WETNESS) * 0.5
 	for compound: int in PitOrder.Compound.values():
-		check(not PitOrder.is_wrong_for(compound as PitOrder.Compound, middle), "gomme %d" % compound)
+		if compound != PitOrder.Compound.DIRT:
+			check(not PitOrder.is_wrong_for(compound as PitOrder.Compound, middle), "gomme %d" % compound)
 
 
 func test_rain_tires_win_only_in_the_wet() -> void:
 	var before: float = CarWheel.wetness
 	var rain: float = PitOrder.GRIPS[PitOrder.Compound.RAIN]
 	CarWheel.wetness = 0.0
-	check(rain * CarWheel.weather_grip(true) < CarWheel.weather_grip(), "meilleurs sur le sec")
+	check(rain * CarWheel.weather_grip(PitOrder.Compound.RAIN) < CarWheel.weather_grip(), "meilleurs sur le sec")
 	CarWheel.wetness = 1.0
-	check(rain * CarWheel.weather_grip(true)
+	check(rain * CarWheel.weather_grip(PitOrder.Compound.RAIN)
 			> PitOrder.GRIPS[PitOrder.Compound.SOFT] * CarWheel.weather_grip(), "moins bons sous la pluie")
+	CarWheel.wetness = before
+
+
+## Les pneus terre gagnent sur un sol meuble, par tous les temps, et perdent sur le bitume.
+func test_dirt_tires_need_loose_ground() -> void:
+	var before: float = CarWheel.wetness
+	var dirt: PitOrder.Compound = PitOrder.Compound.DIRT
+	for wetness: float in [0.0, 1.0] as Array[float]:
+		CarWheel.wetness = wetness
+		for is_loose: bool in [false, true]:
+			var best: PitOrder.Compound = PitOrder.best_for(5, wetness, is_loose)
+			equal(best == dirt, is_loose, "pneus conseillés")
+			check(not PitOrder.is_wrong_for(best, wetness, is_loose), "pneus conseillés refusés")
+			for other: int in PitOrder.Compound.values():
+				var kind: PitOrder.Compound = other as PitOrder.Compound
+				if kind != best and kind != PitOrder.Compound.SOFT:
+					check(PitOrder.grip_of(best, is_loose) * CarWheel.weather_grip(best)
+							>= PitOrder.grip_of(kind, is_loose) * CarWheel.weather_grip(kind),
+							"%s mieux que %s" % [PitOrder.NAMES[kind], PitOrder.NAMES[best]])
 	CarWheel.wetness = before
 
 

@@ -119,13 +119,15 @@ func _has_pit_choice() -> bool:
 			and (config.tire_wear > 0.0 or _forecast != null)
 
 
-## Sous la pluie, tout le monde part en pneus pluie, si les stands permettent d'en changer.
+## Sous la pluie ou sur la terre, tout le monde part avec les pneus qu'il faut.
 func _install_weather() -> void:
 	var is_wet: bool = config.sky and config.sky.wetness > PitOrder.RAIN_WETNESS
-	if is_wet and _mode.has_pit_stops():
+	if _mode.has_fitted_tires() and (is_wet or track.is_loose()):
+		var compound: PitOrder.Compound = PitOrder.Compound.DIRT if track.is_loose() \
+				else PitOrder.Compound.RAIN
 		for tracker: LapTracker in trackers:
-			tracker.car.renew_tires(PitOrder.Compound.RAIN)
-			_pit_crew.order_of(tracker).compound = PitOrder.Compound.RAIN
+			tracker.car.renew_tires(compound)
+			_pit_crew.order_of(tracker).compound = compound
 	if not config.has_changing_weather or is_wet:
 		return
 	var laps: int = _mode.paced_tracker().lap_count
@@ -137,7 +139,8 @@ func _install_weather() -> void:
 
 func _on_weather_news(text: String) -> void:
 	if phase == Phase.PLAYING:
-		_hud.show_message(text + "\nPensez aux pneus" if _has_pit_choice() else text)
+		_hud.show_message(text + "\nPensez aux pneus"
+				if _has_pit_choice() and not track.is_loose() else text)
 
 
 func _install_medals() -> void:

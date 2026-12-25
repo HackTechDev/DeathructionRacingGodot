@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "terre"
+is_loose = true
 grip = 0.8
 rolling_resistance = 2.0
 mark_color = Color(0.2, 0.13, 0.07, 1)

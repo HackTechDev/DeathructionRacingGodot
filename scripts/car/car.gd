@@ -213,7 +213,7 @@ func tire_wear() -> float:
 
 ## Part d'adhérence que la météo laisse à ses pneus.
 func weather_grip() -> float:
-	return CarWheel.weather_grip(compound == PitOrder.Compound.RAIN)
+	return CarWheel.weather_grip(compound)
 
 
 func set_tire_wear_rate(rate: float) -> void:
@@ -225,9 +225,7 @@ func renew_tires(new_compound: PitOrder.Compound = PitOrder.Compound.MEDIUM) -> 
 	compound = new_compound
 	for wheel: CarWheel in wheels:
 		wheel.wear = 0.0
-		wheel.compound_grip = PitOrder.GRIPS[compound]
-		wheel.compound_wear = PitOrder.WEARS[compound]
-		wheel.has_rain_tire = compound == PitOrder.Compound.RAIN
+		wheel.compound = compound
 	wheel_loss.restore()
 
 

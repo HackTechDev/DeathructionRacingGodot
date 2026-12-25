@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "poudreuse"
+is_loose = true
 grip = 0.42
 rolling_resistance = 10.0
 mark_color = Color(0.6, 0.66, 0.74, 1)

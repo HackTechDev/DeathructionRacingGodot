@@ -67,6 +67,11 @@ func has_pit_stops() -> bool:
 	return true
 
 
+## Vrai si chacun part avec les pneus qui conviennent à la route et au temps.
+func has_fitted_tires() -> bool:
+	return has_pit_stops()
+
+
 ## Vrai si une voiture arrêtée aux stands y est servie.
 func has_open_pits() -> bool:
 	return true

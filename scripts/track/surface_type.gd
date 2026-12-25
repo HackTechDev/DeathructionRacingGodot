@@ -10,6 +10,8 @@ extends Resource
 @export_range(0.0, 30.0, 0.1) var rolling_resistance: float = 1.0
 ## Accélération donnée à la voiture vers son avant (m/s²).
 @export_range(0.0, 60.0, 0.5) var push: float = 0.0
+## Sol meuble, où mordent les pneus terre.
+@export var is_loose: bool = false
 @export_group("Effets")
 ## Couleur des traces laissées par un pneu qui glisse.
 @export var mark_color: Color = Color(0.02, 0.02, 0.02)

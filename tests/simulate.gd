@@ -155,6 +155,7 @@ func _check_variant(race: Race, variant: String) -> void:
 		"hiver":
 			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
 				return wheel.surface and wheel.surface.display_name == "neige"), "pas de neige")
+			_check(race.player_car.compound == PitOrder.Compound.DIRT, "pas de pneus terre")
 			var spot: Vector3 = race.track.ice_patches[0]
 			race.player_car.place_at(race.track.ground_transform(spot.x, spot.y))
 			await create_timer(0.3).timeout

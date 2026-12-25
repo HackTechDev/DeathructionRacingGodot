@@ -188,7 +188,7 @@ func _target_speed(offset: float) -> float:
 ## Des pneus usés tiennent moins bien : la vitesse suit la racine de l'adhérence.
 func _tire_pace() -> float:
 	return sqrt((1.0 - CarWheel.WORN_GRIP_LOSS * _tracker.car.tire_wear())
-			* PitOrder.GRIPS[_tracker.car.compound])
+			* PitOrder.grip_of(_tracker.car.compound, _track.is_loose()))
 
 
 ## Part d'adhérence que laissent la météo et le revêtement.

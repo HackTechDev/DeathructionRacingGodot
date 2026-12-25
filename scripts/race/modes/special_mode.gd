@@ -72,6 +72,10 @@ func has_pit_stops() -> bool:
 	return false
 
 
+func has_fitted_tires() -> bool:
+	return true
+
+
 func has_open_pits() -> bool:
 	return false
 

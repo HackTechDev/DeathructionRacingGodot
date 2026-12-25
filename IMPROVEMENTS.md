@@ -9,7 +9,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Rallye
 
-- [ ] **84. Pneus terre** (effort faible) : un choix de plus aux stands, bon sur la terre et mauvais sur le bitume.
 - [ ] **85. Revêtement dans l'éditeur** (effort faible) : terre, bitume ou neige pour les circuits dessinés, y compris ceux qu'on partage.
 
 ## Combat
