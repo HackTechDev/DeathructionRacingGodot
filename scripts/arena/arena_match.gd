@@ -69,6 +69,8 @@ func _physics_process(delta: float) -> void:
 	if phase != Phase.COUNTDOWN:
 		_recorder.update()
 	if phase == Phase.PLAYING:
+		if _report:
+			_report.update(delta)
 		_rules.update(delta)
 		_catch_escapees(delta)
 	_hud.show_progress(_rules.clock(), _rules.wrecks_title(), _rules.wrecks_text())
@@ -160,6 +162,7 @@ func _finish(title: String, counts: bool) -> void:
 	_results.show_note(note)
 	_results.add_note(_stats.drift_text())
 	if config.is_career:
+		_report.goals = _rules.player_goals()
 		_results.add_note(_close_career_round(
 				_rules.ranked_cars(), player_car.damage.health()))
 	_stats.finish(_rules.is_victory())

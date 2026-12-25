@@ -145,6 +145,10 @@ func result_headers() -> PackedStringArray:
 	return ["", "Pilote", "Équipe", "Buts"]
 
 
+func player_goals() -> int:
+	return _scorers[_player]
+
+
 ## L'équipe gagnante d'abord ; dans une équipe ou à égalité, les buteurs.
 func ranked_cars() -> Array[Car]:
 	var ranked: Array[Car] = _scorers.keys()

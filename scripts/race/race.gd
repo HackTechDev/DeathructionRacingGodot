@@ -82,6 +82,8 @@ func _physics_process(delta: float) -> void:
 		_catch_escapees(delta)
 		_ghost_run.update()
 		_mode.update(delta)
+		if _report and phase == Phase.PLAYING:
+			_report.update(delta)
 		if _marshal:
 			_marshal.update(delta)
 		if _mode.has_open_pits():
@@ -254,6 +256,9 @@ func _end_race() -> void:
 	await _wait_for_place()
 	_stats.finish(_mode.is_victory())
 	# Avant le délai : recommencer depuis la pause n'efface plus le résultat.
+	if _report:
+		_report.penalty = _player_tracker.penalty
+		_report.is_arrived = _player_tracker.is_finished
 	var ranked: Array[Car] = []
 	for tracker: LapTracker in _mode.ranked():
 		ranked.append(tracker.car)

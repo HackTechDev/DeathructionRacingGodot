@@ -107,6 +107,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **76. Série du défi du jour** (effort faible) : jours consécutifs, historique et résultat à copier pour ses amis.
 - **77. Récompenses à débloquer** (effort faible) : jantes, bandes et couleurs gagnées avec les succès.
 - **68. Arènes au championnat** (effort moyen) : des manches de Démolition totale ou de Bagnole-ball, avec un calendrier qui change à chaque saison.
+- **69. Contrats de sponsors** (effort faible) : un objectif facultatif par manche contre une prime, comme détruire un pilote désigné ou finir sans pénalité.
 
 ## Développement
 

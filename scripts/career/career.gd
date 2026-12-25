@@ -69,6 +69,10 @@ static func current_round() -> CareerRound:
 	return calendar()[round_index]
 
 
+static func current_contract() -> SponsorContract:
+	return SponsorContract.offer(season, round_index, current_round().mode)
+
+
 static func current_car() -> CarSpecs:
 	return load("res://resources/cars/%s.tres" % car_id)
 
@@ -126,8 +130,8 @@ static func race_config() -> RaceConfig:
 	var stage: CareerRound = current_round()
 	var config: RaceConfig = RaceConfig.new()
 	config.is_career = true
-	config.title = "Saison %d, manche %d/%d" % [
-		season, round_index + 1, calendar().size()]
+	config.title = "Saison %d, manche %d/%d\n%s" % [
+		season, round_index + 1, calendar().size(), current_contract().offer_text()]
 	config.mode = stage.mode
 	if stage.is_arena():
 		config.arena_scene = stage.scene()
@@ -146,18 +150,24 @@ static func race_config() -> RaceConfig:
 	return config
 
 
-## Enregistre une manche terminée. `names` : pilotes dans l'ordre d'arrivée.
-## Renvoie le bilan à afficher.
-static func finish_round(names: PackedStringArray, health: float) -> String:
+## Enregistre une manche terminée. Renvoie le bilan à afficher.
+static func finish_round(report: RoundReport) -> String:
+	var names: PackedStringArray = report.names
+	var contract: SponsorContract = current_contract()
 	for i: int in names.size():
 		points[names[i]] = points.get(names[i], 0) + (POINTS[i] if i < POINTS.size() else 0)
 	var place: int = names.find(PLAYER)
 	var prize: int = PRIZES[mini(place, PRIZES.size() - 1)]
 	money += prize
-	garage[car_id] = clampf(health, 0.0, 1.0)
+	garage[car_id] = clampf(report.health, 0.0, 1.0)
 	round_index += 1
 	var text: String = "Championnat : +%d points, +%d €" % [
 		POINTS[mini(place, POINTS.size() - 1)], prize]
+	if contract.is_met(report):
+		money += contract.reward()
+		text += "\nContrat rempli : +%d €" % contract.reward()
+	else:
+		text += "\nContrat manqué : %s" % contract.text()
 	if round_index >= calendar().size():
 		text += "\n" + _finish_season()
 	save()

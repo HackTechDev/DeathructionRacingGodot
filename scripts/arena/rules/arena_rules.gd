@@ -145,6 +145,11 @@ func ball() -> Node3D:
 	return null
 
 
+## Buts marqués par le joueur.
+func player_goals() -> int:
+	return 0
+
+
 ## Toutes les voitures, de la première à la dernière. Demandé aux modes du championnat.
 func ranked_cars() -> Array[Car]:
 	return []

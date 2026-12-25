@@ -28,6 +28,8 @@ var _wall_slam: WallSlam = WallSlam.new()
 var _forecast: Forecast
 ## Vrai une fois la manche du championnat enregistrée.
 var _is_round_closed: bool = false
+## Relevé de la manche du championnat, ou null.
+var _report: RoundReport
 var _outside_times: Dictionary[Car, float] = {}
 
 @onready var _player: PlayerController = $PlayerController
@@ -63,6 +65,8 @@ func _prepare() -> void:
 	if next_config:
 		config = next_config
 	($Environment as Daylight).apply(config.sky)
+	if config.is_career:
+		_report = RoundReport.new()
 	add_child(_wall_slam)
 	_wall_slam.slammed.connect(_on_slammed)
 
@@ -90,12 +94,16 @@ func _observe(car: Car) -> void:
 	_recorder.watch(car)
 	_ambience.watch(car)
 	_wall_slam.watch(car)
+	if _report and car.driver_name != Career.PLAYER:
+		_report.watch(car)
 
 
 func _follow_player() -> void:
 	_camera.follow(player_car)
 	_wreck_camera.follow(player_car)
 	_debug_overlay.car = player_car
+	if _report:
+		_report.follow(player_car)
 
 
 func _connect_signals() -> void:
@@ -127,6 +135,8 @@ func _on_slammed(attacker: Car, victim: Car) -> void:
 	if phase != Phase.PLAYING:
 		return
 	_recorder.mark_slam(attacker, victim)
+	if _report and attacker == player_car:
+		_report.slams += 1
 	var points: int = _reward_slam(attacker, victim)
 	if attacker == player_car and points > 0:
 		_wreck_camera.show_slam(victim)
@@ -178,12 +188,12 @@ func _show_replay() -> void:
 
 ## Enregistre la manche du championnat et renvoie son bilan. `ranked` : du premier au dernier.
 func _close_career_round(ranked: Array[Car], health: float) -> String:
-	var names: PackedStringArray = []
 	for car: Car in ranked:
-		names.append(car.driver_name)
+		_report.names.append(car.driver_name)
+	_report.health = health
 	_results.set_restart_text("Continuer")
 	_is_round_closed = true
-	return Career.finish_round(names, health)
+	return Career.finish_round(_report)
 
 
 func _restart() -> void:

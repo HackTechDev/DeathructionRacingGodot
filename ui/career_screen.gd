@@ -133,6 +133,7 @@ func _show_round() -> void:
 		Career.season, Career.round_index + 1, rounds.size(),
 		stage.place_name(), MainMenu.MODE_NAMES[stage.mode].to_lower(),
 		stage.sky_preset().display_name.to_lower()]
+	_round_text.text += "\n%s" % Career.current_contract().offer_text()
 	if Career.round_index + 1 < rounds.size():
 		var next: CareerRound = rounds[Career.round_index + 1]
 		_round_text.text += "\nEnsuite : %s, %s" % [

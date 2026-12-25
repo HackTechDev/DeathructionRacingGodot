@@ -16,7 +16,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Championnat et progression
 
-- [ ] **69. Contrats de sponsors** (effort faible) : un objectif facultatif par manche contre une prime, comme détruire un pilote désigné ou finir sans pénalité.
 - [ ] **78. Pilotes qui évoluent** (effort moyen) : selon les rivalités, un pilote devient un ennemi juré ou un allié, et change de voiture entre les saisons.
 
 ## Confort et diffusion
@@ -33,6 +32,5 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 1. Manette (n° 14), rapide à vérifier avec du matériel, puis vibrations (n° 66).
 2. Version téléchargeable (n° 34), avant de faire essayer le jeu à d'autres.
 3. Accessibilité (n° 65), pour que ces autres puissent tous jouer.
-4. Contrats de sponsors (n° 69) : peu d'effort, et les modes existants fournissent déjà les objectifs.
-5. Sensibilité de la direction (n° 94) : peu d'effort.
-6. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.
+4. Sensibilité de la direction (n° 94) : peu d'effort.
+5. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.

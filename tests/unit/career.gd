@@ -43,8 +43,66 @@ func test_a_season_goes_by() -> void:
 		names.append(driver.display_name)
 	for index: int in CareerRound.calendar(1).size():
 		equal(Career.round_index, index, "manche")
-		Career.finish_round(names, 0.8)
+		var report: RoundReport = RoundReport.new()
+		report.names = names
+		report.health = 0.8
+		Career.finish_round(report)
 	equal(Career.season, 2, "saison suivante")
 	equal(Career.round_index, 0, "première manche")
 	check(Career.points.is_empty(), "points gardés")
+	Career.reset()
+
+
+func test_contracts() -> void:
+	for season: int in range(1, 12):
+		var rounds: Array[CareerRound] = CareerRound.calendar(season)
+		for index: int in rounds.size():
+			var contract: SponsorContract = SponsorContract.offer(season, index, rounds[index].mode)
+			check(contract.reward() > 0 and not contract.text().is_empty(), "contrat vide")
+			equal(contract.offer_text(), SponsorContract.offer(
+					season, index, rounds[index].mode).offer_text(), "contrat instable")
+	var report: RoundReport = RoundReport.new()
+	report.names = ["Vega", Career.PLAYER, "Orion"]
+	report.wrecked = ["Orion"]
+	report.health = 0.6
+	report.penalty = 5.0
+	var expected: Dictionary[SponsorContract.Goal, bool] = {
+		SponsorContract.Goal.WRECK_DRIVER: true, SponsorContract.Goal.BEAT_DRIVER: true,
+		SponsorContract.Goal.NO_PENALTY: false, SponsorContract.Goal.KEEP_HEALTH: false,
+		SponsorContract.Goal.WRECKS: false, SponsorContract.Goal.SLAMS: false,
+		SponsorContract.Goal.GOALS: false,
+	}
+	for goal: SponsorContract.Goal in expected:
+		var contract: SponsorContract = SponsorContract.new()
+		contract.goal = goal
+		contract.target = "Orion"
+		equal(contract.is_met(report), expected[goal], contract.text())
+	report.names = ["Orion", Career.PLAYER]
+	report.wrecked = ["Vega", "Vega"]
+	report.health = 0.9
+	report.penalty = 0.0
+	report.slams = 2
+	report.goals = 2
+	for goal: SponsorContract.Goal in expected:
+		var contract: SponsorContract = SponsorContract.new()
+		contract.goal = goal
+		contract.target = "Orion"
+		equal(contract.is_met(report), not expected[goal], contract.text())
+
+
+func test_contract_pays() -> void:
+	Career.reset()
+	Career.round_index = 2
+	var contract: SponsorContract = Career.current_contract()
+	for is_met: bool in [true, false]:
+		Career.reset()
+		Career.round_index = 2
+		var report: RoundReport = RoundReport.new()
+		report.names = [Career.PLAYER]
+		if is_met:
+			report.wrecked = [contract.target, "Vega", "Vega"]
+			report.slams = 2
+		Career.finish_round(report)
+		equal(Career.money, Career.START_MONEY + Career.PRIZES[0]
+				+ (contract.reward() if is_met else 0), "prime")
 	Career.reset()
