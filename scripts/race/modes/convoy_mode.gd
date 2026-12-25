@@ -32,6 +32,12 @@ var _is_warned: bool = false
 
 ## Le fourgon part en tête, le joueur juste derrière.
 func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
+	var result: Array[AIProfile] = [_van_driver()]
+	result.append_array(profiles)
+	return result
+
+
+func _van_driver() -> AIProfile:
 	var driver: AIProfile = AIProfile.new()
 	driver.display_name = VAN_NAME
 	driver.color = VAN_COLOR
@@ -39,9 +45,7 @@ func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
 	driver.cornering_usage = VAN_CORNERING
 	driver.braking_usage = VAN_BRAKING
 	driver.composure = 1.0
-	var result: Array[AIProfile] = [driver]
-	result.append_array(profiles)
-	return result
+	return driver
 
 
 func player_slot(_wanted: int) -> int:
@@ -59,7 +63,6 @@ func setup(trackers: Array[LapTracker], player: LapTracker, track: Track) -> voi
 	player.lap_count = ENDLESS
 	player.car.damage.intensity = PLAYER_INTENSITY
 	player.car.damage.wrecked.connect(_on_wrecked.bind(player, REPAIR_DELAY))
-	player.car.gadget.allies.append(_van.car)
 	for tracker: LapTracker in trackers:
 		if tracker == player or tracker == _van:
 			continue
@@ -67,7 +70,14 @@ func setup(trackers: Array[LapTracker], player: LapTracker, track: Track) -> voi
 		tracker.lap_count = ENDLESS
 		tracker.car.damage.intensity = RAIDER_INTENSITY
 		tracker.car.damage.wrecked.connect(_on_wrecked.bind(tracker, RAIDER_DELAY))
-		(tracker.car.controller as AIController).hunt(_van, WAITING_PACE)
+	_give_orders()
+
+
+## Dit à chacun qui viser et qui épargner.
+func _give_orders() -> void:
+	_player.car.gadget.allies.append(_van.car)
+	for raider: LapTracker in _raiders:
+		(raider.car.controller as AIController).hunt(_van, WAITING_PACE)
 
 
 func update(delta: float) -> void:
@@ -78,7 +88,11 @@ func update(delta: float) -> void:
 			_bring_back(tracker)
 	if not _is_warned and _van.car.damage.health() < LOW_HEALTH and not _is_over:
 		_is_warned = true
-		announced.emit("Le convoi ne tiendra plus longtemps !")
+		announced.emit(_warning())
+
+
+func _warning() -> String:
+	return "Le convoi ne tiendra plus longtemps !"
 
 
 func has_pit_stops() -> bool:

@@ -10,7 +10,7 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
 	"École de conduite", "Poursuite", "Convoi", "Spéciale",
-	"Roi de la colline"]
+	"Roi de la colline", "Convoi blindé"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -31,6 +31,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Escortez un fourgon fragile jusqu'à l'arrivée.",
 	"Départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.",
 	"Tenez la zone, seul, le plus longtemps possible. Elle se déplace.",
+	"Détruisez un Colosse escorté avant son arrivée.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
@@ -51,7 +52,8 @@ const TIRE_WEARS: Array[float] = [0.0, 1.0, 3.0]
 
 ## Modes sur circuit qui fixent eux-mêmes les dégâts.
 const OWN_DAMAGE_MODES: Array[int] = [
-	RaceConfig.Mode.DEATHRUCTION, RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]
+	RaceConfig.Mode.DEATHRUCTION, RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY,
+	RaceConfig.Mode.AMBUSH]
 ## Modes où tout se joue au chrono : le temps n'y change pas.
 const STEADY_MODES: Array[int] = [RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]
 

@@ -123,6 +123,8 @@ func _finish_race(race: Race, variant: String) -> void:
 	if race.config.mode == RaceConfig.Mode.SPECIAL:
 		_check_rally(race)
 	var mode: int = race.config.mode
+	if mode == RaceConfig.Mode.AMBUSH:
+		_check(race._mode.is_victory() == (variant == "detruit"), "victoire mal jugée")
 	if mode in [RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]:
 		_check(race._mode.is_victory() == (variant in ["", "huit", "rallye"]),
 				"victoire mal jugée : %s" % race._mode.result_title(1))
