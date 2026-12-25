@@ -6,6 +6,9 @@ extends GameSession
 const RESPAWN_CLEARANCE: float = 8.0
 ## Emplacements comparés pour ce retour.
 const RESPAWN_CHOICES: int = 12
+## Distance laissée à l'enceinte et aux autres voitures en sortant d'un obstacle (m).
+const WALL_CLEARANCE: float = 4.0
+const CAR_CLEARANCE: float = 5.0
 
 ## Arène jouée si `config` n'en précise pas.
 @export var arena_scene: PackedScene
@@ -239,14 +242,20 @@ func _bring_back(car: Car) -> void:
 	car.place_at(best)
 
 
-## Redresse la voiture sur place, en gardant son cap.
+## Redresse la voiture sur place, ou tout près si un obstacle l'y coincerait, en gardant son cap.
 func _set_upright(car: Car) -> void:
 	if phase == Phase.COUNTDOWN or car.is_held:
 		return
 	var forward: Vector3 = car.global_basis.z
 	var ground: Vector3 = car.global_position
 	ground.y = arena.global_position.y
-	car.place_at(Transform3D(Basis(Vector3.UP, atan2(forward.x, forward.z)), ground))
+	var place: Transform3D = Transform3D(
+			Basis(Vector3.UP, atan2(forward.x, forward.z)), ground)
+	car.place_at(FreeSpot.near(get_world_3d().direct_space_state, place,
+			func(spot: Vector3) -> bool:
+				return arena.wall_margin(arena.to_local(spot)) > WALL_CLEARANCE \
+						and _is_free(spot, car, CAR_CLEARANCE),
+			arena.spawn_transform(0, RESPAWN_CHOICES)))
 
 
 func _reward_slam(attacker: Car, victim: Car) -> int:
