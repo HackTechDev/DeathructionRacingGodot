@@ -32,11 +32,11 @@ const WINDOW: Material = preload("res://resources/materials/window.tres")
 const TURN_ASSIST_MIN_SPEED: float = 3.0
 ## Rotation visée, par rapport à celle que tiennent les pneus, à basse puis à haute vitesse
 ## (m/s). Au-delà, la voiture part en glisse.
-const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.3, 1.6)
+const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.15, 1.3)
 const TURN_ASSIST_MARGIN_SPEEDS: Vector2 = Vector2(14.0, 28.0)
 ## Une fois le virage pris, la marge se réduit entre ces angles de glisse (rad) : sinon la
 ## glisse grandirait jusqu'à couper l'aide.
-const TURN_ASSIST_SETTLED_MARGIN: float = 1.2
+const TURN_ASSIST_SETTLED_MARGIN: float = 1.1
 const TURN_ASSIST_SETTLING: Vector2 = Vector2(0.05, 0.18)
 ## Angles de glisse entre lesquels l'aide au virage s'efface (rad).
 const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)

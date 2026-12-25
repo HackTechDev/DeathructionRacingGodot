@@ -16,3 +16,6 @@ description = "Propulsion équilibrée, à l'aise partout."
 torque_curve = SubResource("torque")
 rim_style = 4
 house_weapon = 5
+inertia = Vector3(1700, 1530, 500)
+front_grip = 1.29
+rear_grip = 1.48
