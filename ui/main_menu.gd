@@ -90,6 +90,7 @@ var _track_lines: Array[PackedVector3Array] = []
 ## Tracé échantillonné et demi-largeur, pour calculer les médailles.
 var _track_lanes: Array[TrackLine] = []
 var _track_half_widths: PackedFloat32Array = []
+var _track_grips: PackedFloat32Array = []
 var _track_names: PackedStringArray = []
 var _arenas: Array[PackedScene] = Catalog.arenas()
 ## Arènes du joueur, après celles du dossier.
@@ -247,6 +248,7 @@ func _read_tracks() -> PackedStringArray:
 		_track_signatures.append(0)
 		_track_lanes.append(null)
 		_track_half_widths.append(0.0)
+		_track_grips.append(1.0)
 		_track_lines.append(PackedVector3Array())
 		_describe_track(track, names.size() - 1)
 	names.append(RANDOM_TRACK_NAME)
@@ -254,6 +256,7 @@ func _read_tracks() -> PackedStringArray:
 	_track_signatures.append(0)
 	_track_lanes.append(null)
 	_track_half_widths.append(0.0)
+	_track_grips.append(1.0)
 	_track_lines.append(PackedVector3Array())
 	for design: CircuitDesign in _designs:
 		names.append(design.name)
@@ -261,6 +264,7 @@ func _read_tracks() -> PackedStringArray:
 		_track_signatures.append(0)
 		_track_lanes.append(null)
 		_track_half_widths.append(0.0)
+		_track_grips.append(1.0)
 		_track_lines.append(PackedVector3Array())
 		_describe_track(design.build(), names.size() - 1)
 	return names
@@ -274,6 +278,7 @@ func _describe_track(track: Track, index: int) -> void:
 	_track_signatures[index] = track.signature()
 	_track_lanes[index] = TrackLine.new(curve, track.segment_length, track.has_relief)
 	_track_half_widths[index] = track.road_width * 0.5
+	_track_grips[index] = track.road_grip()
 	var points: PackedVector3Array = []
 	for i: int in PREVIEW_POINTS:
 		points.append(curve.sample_baked(length * i / PREVIEW_POINTS))
@@ -492,7 +497,8 @@ func _track_id() -> String:
 ## Temps des médailles, et bouton d'export si le joueur a un tour à partager.
 func _show_medals(record_time: float) -> void:
 	var medals: MedalTimes = MedalTimes.new(_track_lanes[_track_row.selected],
-			_track_half_widths[_track_row.selected], _cars[_car_row.selected])
+			_track_half_widths[_track_row.selected], _cars[_car_row.selected],
+			_track_grips[_track_row.selected])
 	var won: int = medals.medal_for(record_time)
 	_record_text.text = "Votre record : %s%s\n%s" % [TimeFormat.lap(record_time),
 			" (%s)" % MedalTimes.NAMES[won] if won >= 0 else "", medals.text()]

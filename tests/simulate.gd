@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, rallye.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -51,7 +51,7 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	config.player_car = load("res://resources/cars/colosse.tres") if variant == "camion" \
 			else Catalog.cars()[0]
 	config.track_scene = load("res://scenes/tracks/%s.tscn"
-			% ("huit" if variant == "huit" else "anneau"))
+			% (variant if variant in ["huit", "rallye"] else "anneau"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:
 		config.opponents = Catalog.drivers()
 	config.player_grid_slot = config.opponents.size()
@@ -119,7 +119,7 @@ func _finish_race(race: Race, variant: String) -> void:
 	_check(race.phase == Race.Phase.FINISHED, "course non terminée")
 	var mode: int = race.config.mode
 	if mode in [RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]:
-		_check(race._mode.is_victory() == (variant.is_empty() or variant == "huit"),
+		_check(race._mode.is_victory() == (variant in ["", "huit", "rallye"]),
 				"victoire mal jugée : %s" % race._mode.result_title(1))
 
 
@@ -132,6 +132,9 @@ func _provoke_spills(race: Race) -> void:
 
 func _check_variant(race: Race, variant: String) -> void:
 	match variant:
+		"rallye":
+			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
+				return wheel.surface and wheel.surface.display_name == "terre"), "pas de terre")
 		"huit":
 			_check(race.track.crossings.size() == 1, "croisement absent")
 		"pluie":

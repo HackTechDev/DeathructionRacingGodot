@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur cinq circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-sept modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur six circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-sept modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -123,7 +123,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Voitures :** onze modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), deux coupés (Mistral, et Intercepteur, un V8 noir à compresseur inspiré de *Mad Max*), un pick-up (Bison), un fourgon (Cargo), un camion américain (Colosse), un buggy (Dune) et un blindé à turbine (Tumbler). Chacun a ses détails : phares ronds et galerie chargée pour la Puce, rampe de phares pour la Rallye, calandre chromée pour la Titan, V10 visible sous la lunette de la Mistral, treuil et snorkel pour le Bison, ressorts apparents pour le Dune… Les vitres laissent voir l'habitacle et le pilote, casqué aux couleurs de la voiture. Chaque modèle a son dessin de jante, et les plus grandes roues portent des pneus à crampons.
 - **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. La tôle se froisse au point d'impact. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
 - **Décor destructible :** pneus, chevrons, cônes, barrières et caisses volent en éclats, puis se remettent en place après 25 secondes.
-- **Circuits :** cinq tracés, dont un de montagne avec côtes et virages relevés et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
+- **Circuits :** six tracés, dont un de montagne avec côtes et virages relevés, un rallye en terre, glissant, qui grimpe en lacets puis plonge entre les épingles, et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
 
@@ -154,7 +154,7 @@ Les stands disparaissent s'il n'y a pas assez de ligne droite après le départ.
 
 1. Pour modifier un circuit, ouvrez une scène de `scenes/tracks/`. Pour en créer un, dupliquez-la d'abord : le nouveau fichier apparaîtra tout seul dans le menu.
 2. Sélectionnez le nœud `Centerline`. Dans la vue 3D, déplacez les points et leurs poignées, ou servez-vous de la barre d'outils de la courbe pour en ajouter ou en supprimer. Le circuit se reconstruit aussitôt. La courbe reste fermée, et à plat sauf si `has_relief` est coché sur la racine.
-3. Sélectionnez le nœud racine pour changer le nom, la largeur, les murs ou la couleur du terrain. Le bouton **Arrondir toute la courbe** recalcule toutes les poignées, et **Inverser le sens** retourne le circuit. Ctrl+Z annule les deux.
+3. Sélectionnez le nœud racine pour changer le nom, la largeur, les murs, le revêtement et la couleur de la route ou celle du terrain. Le bouton **Arrondir toute la courbe** recalcule toutes les poignées, et **Inverser le sens** retourne le circuit. Ctrl+Z annule les deux.
 4. Si un triangle jaune apparaît sur la racine, survolez-le : il signale un virage trop serré, deux portions trop proches ou une grille de départ ou des stands en virage.
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille, et 110 m après pour les stands. Ces derniers se déplacent ou se suppriment avec `pit_start` et `pit_length` sur la racine.

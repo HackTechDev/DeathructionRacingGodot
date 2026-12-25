@@ -38,6 +38,10 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 ## Côtes et virages relevés. Sinon, l'éditeur ramène tous les points à y = 0.
 @export var has_relief: bool = false: set = _set_has_relief
 
+## Revêtement de la route : bitume si vide.
+@export var road_surface: SurfaceType: set = _set_road_surface
+@export var road_color: Color = Color(0.27, 0.27, 0.29): set = _set_road_color
+
 ## Couleur du terrain autour de la piste.
 @export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
 
@@ -172,7 +176,16 @@ func signature() -> int:
 		shape.append(curve.get_point_position(i))
 		shape.append(curve.get_point_in(i))
 		shape.append(curve.get_point_out(i))
-	return hash([shape, road_width, curb_width, runoff_width])
+	var values: Array = [shape, road_width, curb_width, runoff_width]
+	# Ajouté seulement s'il change : les records sur bitume restent valables.
+	if road_surface:
+		values.append(road_surface.grip)
+	return hash(values)
+
+
+## Adhérence de la route par rapport au bitume. Utilisable hors de la scène.
+func road_grip() -> float:
+	return road_surface.grip if road_surface else 1.0
 
 
 ## Distance de `from` à `to` par le plus court chemin sur la boucle, positive vers l'avant.
@@ -221,6 +234,10 @@ func _build_road(half: float) -> void:
 	var material: ShaderMaterial = _road.get_node("Mesh0").material_override
 	material.set_shader_parameter("half_width", half)
 	material.set_shader_parameter("track_length", line.length)
+	material.set_shader_parameter("asphalt", road_color)
+	material.set_shader_parameter("has_edge_lines", road_surface == null)
+	if road_surface:
+		_road.surface = road_surface
 
 
 func _build_curbs(half: float) -> void:
@@ -461,6 +478,16 @@ func _set_pit_length(value: float) -> void:
 
 func _set_has_relief(value: bool) -> void:
 	has_relief = value
+	_queue_rebuild()
+
+
+func _set_road_surface(value: SurfaceType) -> void:
+	road_surface = value
+	_queue_rebuild()
+
+
+func _set_road_color(value: Color) -> void:
+	road_color = value
 	_queue_rebuild()
 
 

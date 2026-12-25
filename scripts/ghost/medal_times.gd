@@ -21,13 +21,15 @@ var times: PackedFloat32Array = []
 var _line: TrackLine
 var _racing_line: RacingLine
 var _specs: CarSpecs
+var _grip: float
 ## Vitesses de passage pour chaque médaille.
 var _speeds: Array[PackedFloat32Array] = []
 
 
-## `half_road` : demi-largeur de la route (m). Les réglages de l'atelier sont ignorés.
-func _init(line: TrackLine, half_road: float, specs: CarSpecs) -> void:
+## `half_road` : demi-largeur de la route (m). `road_grip` : adhérence du revêtement. Les réglages de l'atelier sont ignorés.
+func _init(line: TrackLine, half_road: float, specs: CarSpecs, road_grip: float = 1.0) -> void:
 	_line = line
+	_grip = CarWheel.weather_grip() * road_grip
 	_specs = specs.model if specs.model else specs
 	_racing_line = RacingLine.new(line, half_road - EDGE_MARGIN, 0.9, 0.0)
 	for medal: int in Medal.size():
@@ -94,7 +96,7 @@ func _measure_speeds(usage: float) -> PackedFloat32Array:
 	profile.cornering_usage = usage
 	profile.braking_usage = usage * 0.9
 	var limits: SpeedProfile = SpeedProfile.new(
-			_racing_line.curvatures, _line.spacing, _specs, profile, _line.crests)
+			_racing_line.curvatures, _line.spacing, _specs, profile, _line.crests, _grip)
 	var speeds: PackedFloat32Array = []
 	speeds.resize(_line.count)
 	var speed: float = 15.0
@@ -119,7 +121,7 @@ func _acceleration(speed: float, usage: float) -> float:
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 	var driven_share: float = 1.0 if _specs.front_drive_ratio > 0.0 \
 			and _specs.front_drive_ratio < 1.0 else 0.55
-	var traction: float = _specs.rear_grip * CarWheel.weather_grip() * usage \
+	var traction: float = _specs.rear_grip * _grip * usage \
 			* driven_share * _specs.mass * gravity
 	force = minf(force * ENGINE_USE, traction)
 	return (force - _specs.drag_coefficient * speed * speed) / _specs.mass \

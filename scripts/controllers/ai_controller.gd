@@ -49,7 +49,7 @@ var _limit: float = 0.0
 ## Écart actuel par rapport à la trajectoire idéale, pour éviter les autres.
 var _shift: float = 0.0
 var _stuck_timer: float = 0.0
-## Adhérence laissée par la météo quand l'allure a été calculée.
+## Adhérence laissée par la météo et la route quand l'allure a été calculée.
 var _known_grip: float = 1.0
 ## Au hasard : les pilotes ne refont pas tous leurs calculs au même tick.
 var _weather_timer: float = randf() * WEATHER_INTERVAL
@@ -72,7 +72,7 @@ func setup(
 func _plan_speeds() -> void:
 	var line: TrackLine = _track.line
 	var specs: CarSpecs = _tracker.car.specs
-	_known_grip = _tracker.car.weather_grip()
+	_known_grip = _grip_of(_tracker.car)
 	_line_speeds = SpeedProfile.new(
 			_racing_line.curvatures, line.spacing, specs, _profile, line.crests, _known_grip)
 	_center_speeds = SpeedProfile.new(
@@ -106,7 +106,7 @@ func update(car: Car, delta: float) -> void:
 	_weather_timer -= delta
 	if _weather_timer <= 0.0:
 		_weather_timer = WEATHER_INTERVAL
-		if absf(car.weather_grip() - _known_grip) > GRIP_CHANGE:
+		if absf(_grip_of(car) - _known_grip) > GRIP_CHANGE:
 			_plan_speeds()
 	var look_ahead: float = LOOK_AHEAD_BASE + maxf(car.forward_speed, 0.0) * LOOK_AHEAD_TIME
 	var aim_offset: float = _tracker.offset + look_ahead
@@ -191,13 +191,18 @@ func _tire_pace() -> float:
 			* PitOrder.GRIPS[_tracker.car.compound])
 
 
+## Part d'adhérence que laissent la météo et le revêtement.
+func _grip_of(car: Car) -> float:
+	return car.weather_grip() * _track.road_grip()
+
+
 ## Dose l'accélérateur : moins de gaz quand les pneus servent déjà à tourner.
 func _throttle_limit(car: Car) -> float:
 	if car.forward_speed < 5.0:
 		return 1.0
 	var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 	var lateral: float = absf(car.forward_speed * car.angular_velocity.dot(car.global_basis.y))
-	var usage: float = minf(lateral / (car.specs.rear_grip * car.weather_grip() * gravity), 1.0)
+	var usage: float = minf(lateral / (car.specs.rear_grip * _grip_of(car) * gravity), 1.0)
 	var slip: float = absf(atan2(car.linear_velocity.dot(car.global_basis.x), car.forward_speed))
 	var stability: float = 1.0 - smoothstep(deg_to_rad(6.0), deg_to_rad(18.0), slip)
 	return clampf(sqrt(1.0 - usage * usage) + 0.15, 0.0, 1.0) * stability

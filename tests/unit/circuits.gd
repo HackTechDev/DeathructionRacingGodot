@@ -89,6 +89,20 @@ func test_received_circuit_keeps_both() -> void:
 		CircuitLibrary.erase(design)
 
 
+## Sur la terre, les pilotes et les médailles visent une allure plus basse.
+func test_dirt_is_slower() -> void:
+	var track: Track = (load("res://scenes/tracks/rallye.tscn") as PackedScene).instantiate()
+	check(track.road_grip() < 0.9, "la terre adhère comme du bitume")
+	var specs: CarSpecs = load("res://resources/cars/rallye.tres")
+	var line: TrackLine = _line_of(track)
+	var on_dirt: MedalTimes = MedalTimes.new(line, 5.0, specs, track.road_grip())
+	check(on_dirt.times[0] > MedalTimes.new(line, 5.0, specs).times[0], "médailles inchangées")
+	var before: int = track.signature()
+	track.road_surface = null
+	check(track.signature() != before, "le revêtement ne change pas la signature")
+	track.free()
+
+
 static func _line_of(track: Track) -> TrackLine:
 	return TrackLine.new((track.get_node("Centerline") as Path3D).curve,
 			track.segment_length, track.has_relief)

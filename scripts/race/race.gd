@@ -136,7 +136,8 @@ func _on_weather_news(text: String) -> void:
 
 
 func _install_medals() -> void:
-	_medals = MedalTimes.new(track.line, track.road_width * 0.5, player_car.specs)
+	_medals = MedalTimes.new(
+			track.line, track.road_width * 0.5, player_car.specs, track.road_grip())
 	(_mode as TimeTrialMode).medals = _medals
 	_show_next_medal()
 	var rival: LapRecording = GhostFile.load_rival(
