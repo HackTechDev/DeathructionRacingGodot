@@ -15,6 +15,9 @@ const DARK: Color = Color(0.08, 0.08, 0.1)
 const WHITE: Color = Color(0.95, 0.94, 0.92)
 const LEAF: Color = Color(0.22, 0.42, 0.2)
 
+static var _bulbs: ArrayMesh
+static var _bulb_material: ShaderMaterial
+
 
 static func item(kind: Kind) -> ArrayMesh:
 	return CityBuildings.once(StringName("furniture%d" % kind), _assemble.bind(kind))
@@ -149,9 +152,28 @@ static func traffic_light() -> ArrayMesh:
 			var place: Vector3 = Vector3(x, 5.4 if x != 0.0 else 3.6, 0.12)
 			model.box(Vector3(0.42, 1.2, 0.32), place, Color(0.95, 0.72, 0.1))
 			for i: int in 3:
-				model.tube(0.13, 0.13, 0.06, 9, place + Vector3(0.0, 0.37 - i * 0.37, 0.17),
-						[Color(0.25, 0.03, 0.03), Color(0.3, 0.2, 0.03), Color(0.1, 1.0, 0.4)][i],
-						NEON if i == 2 else PAINT, Vector3(PI * 0.5, 0.0, 0.0))
 				model.box(Vector3(0.34, 0.03, 0.2), place + Vector3(0.0, 0.52 - i * 0.37, 0.24), DARK)
 		model.box(Vector3(0.24, 0.34, 0.14), Vector3(0.16, 2.3, 0.0), DARK)
 		model.box(Vector3(0.02, 0.2, 0.1), Vector3(0.29, 2.3, 0.0), Color(1.0, 0.4, 0.1), NEON))
+
+
+## Ampoules du feu, à poser au même endroit. Leur matière suit l'horloge des feux.
+static func traffic_bulbs() -> ArrayMesh:
+	if not _bulbs:
+		var model: SceneryModel = SceneryModel.new()
+		for place: Vector3 in [Vector3(0.0, 3.6, 0.12), Vector3(-4.2, 5.4, 0.12)] as Array[Vector3]:
+			for i: int in 3:
+				model.tube(0.13, 0.13, 0.06, 10, place + Vector3(0.0, 0.37 - i * 0.37, 0.17),
+						Color(i * 0.5, 0.0, 0.0), PAINT, Vector3(PI * 0.5, 0.0, 0.0))
+		_bulbs = model.build(bulb_material())
+	return _bulbs
+
+
+static func bulb_material() -> ShaderMaterial:
+	if not _bulb_material:
+		_bulb_material = ShaderMaterial.new()
+		_bulb_material.shader = preload("res://resources/city/signal.gdshader")
+		_bulb_material.set_shader_parameter("green_time", CitySignals.GREEN_TIME)
+		_bulb_material.set_shader_parameter("phase_time", CitySignals.PHASE_TIME)
+		_bulb_material.set_shader_parameter("cycle", CitySignals.CYCLE)
+	return _bulb_material

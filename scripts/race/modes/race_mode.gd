@@ -28,6 +28,16 @@ func setup(trackers: Array[LapTracker], player: LapTracker, _course: Track) -> v
 	_player = player
 
 
+## Balade : reçoit la soirée, pour les modes qui en jouent.
+func use_dusk(_dusk: Dusk) -> void:
+	pass
+
+
+## Pour les modes qui ont leur propre affichage.
+func use_hud(_hud: Hud) -> void:
+	pass
+
+
 ## Pilotes adverses, dans l'ordre de la grille.
 func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
 	return profiles

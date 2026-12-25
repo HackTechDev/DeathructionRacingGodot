@@ -18,15 +18,18 @@ const HAIRS: PackedColorArray = [
 enum Walker { TOURIST, DRESS, DETECTIVE, PARTNER, BUSINESS, JOGGER, SKATER, GRANNY, CHILD, OFFICER, DOG_WALKER, STEREO }
 ## Ceux de la plage, puis ceux qui ne marchent pas.
 enum Beach { SURFER, SWIMMER, STROLLER }
+## Façon de bouger : sur place, le long du trottoir, ou en travers de la rue au feu.
+enum Gait { STILL, STROLLING, CROSSING }
 enum Idle { SUNBATHER, READER, DINERS, SAX, VENDOR, TALKERS }
 
 static var _known: Dictionary[StringName, ArrayMesh] = {}
-static var _walking: ShaderMaterial
-static var _standing: ShaderMaterial
+static var _materials: Dictionary[Gait, ShaderMaterial] = {}
+## Temps de marche écoulé, qui s'accélère sous l'orage (s).
+static var _walk_time: float = 0.0
 
 
-static func walker(kind: Walker) -> ArrayMesh:
-	return _once(StringName("walker%d" % kind), true, _dress_walker.bind(kind))
+static func walker(kind: Walker, gait: Gait = Gait.STROLLING) -> ArrayMesh:
+	return _once(StringName("walker%d-%d" % [kind, gait]), gait, _dress_walker.bind(kind))
 
 
 static func _dress_walker(model: SceneryModel, kind: Walker) -> void:
@@ -164,7 +167,7 @@ static func _dress_walker(model: SceneryModel, kind: Walker) -> void:
 
 
 static func beachgoer(kind: Beach) -> ArrayMesh:
-	return _once(StringName("beach%d" % kind), true, _dress_beachgoer.bind(kind))
+	return _once(StringName("beach%d" % kind), Gait.STROLLING, _dress_beachgoer.bind(kind))
 
 
 static func _dress_beachgoer(model: SceneryModel, kind: Beach) -> void:
@@ -197,7 +200,7 @@ static func _dress_beachgoer(model: SceneryModel, kind: Beach) -> void:
 
 
 static func idler(kind: Idle) -> ArrayMesh:
-	return _once(StringName("idle%d" % kind), false, _dress_idler.bind(kind))
+	return _once(StringName("idle%d" % kind), Gait.STILL, _dress_idler.bind(kind))
 
 
 static func _dress_idler(model: SceneryModel, kind: Idle) -> void:
@@ -369,25 +372,35 @@ static func _sitter(model: SceneryModel, place: Transform3D, hair: Color) -> voi
 	model.add_model(sitter, place)
 
 
-static func _once(id: StringName, is_walking: bool, fill: Callable) -> ArrayMesh:
+static func _once(id: StringName, gait: Gait, fill: Callable) -> ArrayMesh:
 	if not _known.has(id):
 		var model: SceneryModel = SceneryModel.new()
 		fill.call(model)
-		_known[id] = model.build(material(is_walking))
+		_known[id] = model.build(material(gait))
 	return _known[id]
 
 
-## `is_walking` : va et vient sur le trottoir, au lieu de rester sur place.
-static func material(is_walking: bool) -> ShaderMaterial:
-	if not _walking:
-		_walking = ShaderMaterial.new()
-		_walking.shader = preload("res://resources/city/walker.gdshader")
-		_standing = _walking.duplicate()
-		_standing.set_shader_parameter("stride", 0.0)
-	return _walking if is_walking else _standing
+static func material(gait: Gait) -> ShaderMaterial:
+	if not _materials.has(gait):
+		var made: ShaderMaterial = ShaderMaterial.new()
+		made.shader = preload("res://resources/city/walker.gdshader")
+		made.set_shader_parameter("stride", 1.0 if gait == Gait.STROLLING else 0.0)
+		made.set_shader_parameter("crossing", 1.0 if gait == Gait.CROSSING else 0.0)
+		made.set_shader_parameter("walk_start", CitySignals.PHASE_TIME * 2.0)
+		made.set_shader_parameter("cycle", CitySignals.CYCLE)
+		_materials[gait] = made
+	return _materials[gait]
 
 
 ## Ceux que cette voiture va toucher s'écartent d'un bond.
 static func dodge(place: Vector3) -> void:
-	material(true).set_shader_parameter("danger", place)
-	material(false).set_shader_parameter("danger", place)
+	for gait: Gait in Gait.values() as Array[Gait]:
+		material(gait).set_shader_parameter("danger", place)
+
+
+## Fait marcher tout le monde. `alarm` : de 0 à 1, on court s'abriter et les rues se vident.
+static func advance(delta: float, alarm: float) -> void:
+	_walk_time += delta * (1.0 + alarm * 1.6)
+	for gait: Gait in Gait.values() as Array[Gait]:
+		material(gait).set_shader_parameter("walk_time", _walk_time)
+		material(gait).set_shader_parameter("alarm", alarm)

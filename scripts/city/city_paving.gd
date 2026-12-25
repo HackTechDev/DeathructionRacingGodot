@@ -28,7 +28,8 @@ static func build_streets(streets: CityStreets) -> ArrayMesh:
 			stops.append(i * CityStreets.STEP)
 		stops.sort()
 		for i: int in stops.size() - 1:
-			if stops[i + 1] - stops[i] > 0.01:
+			if stops[i + 1] - stops[i] > 0.01 \
+					and not streets.is_draw_span(road, (stops[i] + stops[i + 1]) * 0.5):
 				_add_slab(tool, streets, road, stops[i], stops[i + 1])
 	return tool.commit()
 
@@ -68,7 +69,8 @@ static func build_causeways(streets: CityStreets) -> ArrayMesh:
 		for i: int in ceili(streets.lengths[road] / CityStreets.STEP):
 			var from: float = i * CityStreets.STEP
 			var to: float = minf(from + CityStreets.STEP, streets.lengths[road])
-			if not is_causeway(streets, road, (from + to) * 0.5):
+			if not is_causeway(streets, road, (from + to) * 0.5) \
+					or streets.is_draw_span(road, (from + to) * 0.5):
 				continue
 			var ends: Array[Transform3D] = [_across(streets, road, from), _across(streets, road, to)]
 			tool.set_color(DECK_COLOR)

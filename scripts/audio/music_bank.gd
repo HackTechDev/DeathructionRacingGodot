@@ -4,7 +4,7 @@ extends RefCounted
 ## se fait à part, sans bloquer le jeu, et une seule fois par lancement. Sur le web, qui
 ## n'a pas de fils d'exécution, il avance un peu à chaque image.
 
-enum Tune { MENU, RACE, RIDE, NEON }
+enum Tune { MENU, RACE, RIDE, NEON, TROPIC, CHROME }
 
 const RATE: int = SoundBank.SAMPLE_RATE
 const BEATS_PER_BAR: int = 4
@@ -36,6 +36,27 @@ const RACE_RIFF: PackedInt32Array = [0, -1, 1, 2, -1, 1, 0, 2, -1, 0, 1, -1, 2, 
 const MENU_RIFF: PackedInt32Array = [0, -1, -1, 1, -1, -1, 2, -1, 1, -1, -1, 2, -1, -1, 1, -1]
 const NEON_RIFF: PackedInt32Array = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 2, 1]
 const RIDE_RIFF: PackedInt32Array = [0, -1, -1, 2, -1, -1, 1, -1, -1, 3, -1, -1, 2, -1, -1, -1]
+
+## Radio des îles : do, fa, sol, en majeur.
+const TROPIC_CHORDS: Array[Array] = [
+	[3, 7, 10, 15], [8, 12, 15, 20], [10, 14, 17, 22], [3, 7, 10, 15],
+	[0, 3, 7, 12], [8, 12, 15, 20], [10, 14, 17, 20], [3, 7, 10, 15],
+]
+const TROPIC_RIFF: PackedInt32Array = [3, -1, 2, 3, -1, 1, -1, 2, 3, -1, 1, 2, -1, 0, 1, -1]
+const TROPIC_LEAD: PackedInt32Array = [
+	-1, 15, 19, 22, 20, -1, 19, 15, 17, -1, 22, 17, 19, -1, 15, -1,
+	12, 15, 19, -1, 20, 24, 20, 19, 22, -1, 20, 17, 15, -1, -1, -1,
+]
+## Radio rapide : la mineur, sol, fa, mi.
+const CHROME_CHORDS: Array[Array] = [
+	[0, 3, 7, 12], [0, 3, 7, 12], [10, 14, 17, 22], [10, 14, 17, 22],
+	[8, 12, 15, 20], [8, 12, 15, 20], [7, 11, 14, 19], [7, 11, 14, 17],
+]
+const CHROME_RIFF: PackedInt32Array = [0, -1, 3, -1, 2, -1, 3, 1, 0, -1, 3, -1, 2, 1, 3, 2]
+const CHROME_LEAD: PackedInt32Array = [
+	24, -1, 22, 19, -1, 19, 22, -1, 22, -1, 19, 17, -1, 14, 17, -1,
+	20, -1, 19, 15, -1, 15, 20, -1, 19, -1, 23, -1, 26, 23, 19, -1,
+]
 
 ## Temps de calcul par image quand il n'y a pas de fils d'exécution (ms).
 const SLICE: int = 6
@@ -71,6 +92,12 @@ static func _compose(tune: Tune) -> void:
 			samples = await _ride()
 		Tune.NEON:
 			samples = await _neon()
+		Tune.TROPIC:
+			samples = await _station(108.0, TROPIC_CHORDS, TROPIC_RIFF, TROPIC_LEAD,
+					[0, 8], [4, 12], [0, 3, 6, 10, 12], 7.0)
+		Tune.CHROME:
+			samples = await _station(126.0, CHROME_CHORDS, CHROME_RIFF, CHROME_LEAD,
+					[0, 4, 8, 12], [4, 12], [2, 3, 6, 7, 10, 11, 14, 15], 4.0)
 		_:
 			samples = await _menu()
 	_streams[tune] = SoundBank.to_stream(samples, true)
@@ -191,6 +218,46 @@ static func _neon() -> PackedFloat32Array:
 			if note >= 0:
 				await _breathe()
 				_add(mix, _pluck(note + 24, 0.95, 2.6, 5), start + step * beat, 0.15)
+	return mix
+
+
+## Station de radio. Grosse caisse, caisse claire et basse : doubles croches où elles jouent.
+## `softness` : amorti de la mélodie, une note sèche ou tenue.
+static func _station(
+		tempo: float, chords: Array[Array], riff: PackedInt32Array, lead: PackedInt32Array,
+		kicks: Array[int], snares: Array[int], basses: Array[int], softness: float
+) -> PackedFloat32Array:
+	var beat: int = roundi(RATE * 60.0 / tempo)
+	var bars: int = chords.size() * 2
+	var mix: PackedFloat32Array = _silence(beat * BEATS_PER_BAR * bars)
+	var kick: PackedFloat32Array = _kick()
+	var snare: PackedFloat32Array = _noise_hit(0.16, 18.0)
+	var hat: PackedFloat32Array = _noise_hit(0.05, 70.0)
+	for bar: int in bars:
+		var start: int = bar * BEATS_PER_BAR * beat
+		var chord: Array = chords[bar % chords.size()]
+		for note: int in chord:
+			await _breathe()
+			_add(mix, _pad(note + 12, float(beat) * (BEATS_PER_BAR + 0.5) / RATE), start, 0.045)
+		var bass: PackedFloat32Array = _pluck(chord[0] as int, 0.24, 7.0, 6)
+		for step: int in 16:
+			await _breathe()
+			var at: int = start + floori(step * beat / 4.0)
+			if step in kicks:
+				_add(mix, kick, at, 0.72)
+			if step in snares:
+				_add(mix, snare, at, 0.26)
+			if step in basses:
+				_add(mix, bass, at, 0.42)
+			_add(mix, hat, at, 0.1 if step % 4 == 2 else 0.035)
+		await _add_riff(mix, start, beat, chord, riff, 24, 0.1)
+		if bar < chords.size():
+			continue
+		for step: int in BEATS_PER_BAR:
+			var note: int = lead[(bar - chords.size()) * BEATS_PER_BAR + step]
+			if note >= 0:
+				await _breathe()
+				_add(mix, _pluck(note + 24, 0.7, softness, 4), start + step * beat, 0.16)
 	return mix
 
 

@@ -7,16 +7,21 @@ const TAIL_ENERGY: float = 0.6
 const BRAKE_ENERGY: float = 5.0
 ## Appui sur la pédale à partir duquel les feux s'allument.
 const BRAKE_THRESHOLD: float = 0.05
+## Appel de phares : durée et éclat.
+const FLASH_TIME: float = 0.55
+const FLASH_ENERGY: float = 26.0
 
 ## Le rendu des navigateurs n'accepte que quelques lumières par objet, et la route est un seul
 ## objet : seule la voiture du joueur éclaire vraiment.
 var _has_few_lights: bool = \
 		RenderingServer.get_current_rendering_method() == "gl_compatibility"
 var _is_player: bool = false
+var _is_night: bool = true
 var _tail: StandardMaterial3D = TAIL.duplicate()
 var _beam: SpotLight3D
 var _glow: OmniLight3D
 var _lamps: Array[Node3D] = []
+var _flash_timer: float = 0.0
 
 @onready var _car: Car = get_parent()
 
@@ -29,9 +34,17 @@ func _ready() -> void:
 		_switch_on()
 
 
-## La nuit peut tomber en route. Une fois allumés, les phares le restent.
+## La nuit peut tomber en route, et le jour revenir.
 func apply_night(is_night: bool) -> void:
+	_is_night = is_night
 	if is_night and not _beam:
+		_switch_on()
+
+
+## Deux coups de pleins phares, de jour comme de nuit.
+func flash() -> void:
+	_flash_timer = FLASH_TIME
+	if not _beam:
 		_switch_on()
 
 
@@ -61,14 +74,16 @@ func _switch_on() -> void:
 	add_child(_glow)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var is_braking: bool = _car.controller != null and not _car.is_held \
 			and _car.drivetrain.brake_pedal > BRAKE_THRESHOLD
 	_tail.emission_energy_multiplier = BRAKE_ENERGY if is_braking else TAIL_ENERGY
 	if not _beam:
 		return
+	_flash_timer -= delta
+	var is_flashing: bool = _flash_timer > 0.0 and fmod(_flash_timer, 0.28) > 0.1
 	_is_player = _is_player or _car.controller is PlayerController
-	if _has_few_lights and not _is_player:
+	if (_has_few_lights and not _is_player) or (not _is_night and not is_flashing):
 		_beam.hide()
 		_glow.hide()
 		return
@@ -78,4 +93,4 @@ func _process(_delta: float) -> void:
 	for lamp: Node3D in _lamps:
 		working += int(_car.batch.is_attached(lamp))
 	_beam.visible = working > 0 and _car.damage.health() > 0.0
-	_beam.light_energy = 9.0 * working
+	_beam.light_energy = FLASH_ENERGY if is_flashing else 9.0 * working

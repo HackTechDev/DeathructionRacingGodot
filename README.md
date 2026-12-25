@@ -47,6 +47,9 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Rapport supérieur, inférieur (boîte manuelle) | F, A (AZERTY) ou Q (QWERTY) | Croix haut, bas |
 | Pneus du prochain arrêt | T | Croix gauche |
 | Réparer ou non au prochain arrêt | Y | Croix droite |
+| Grande carte (Ocean Drive) | I | |
+| Appel de phares (Ocean Drive) | L | |
+| Changer de station de radio (balades) | O | |
 | Mode photo | P | |
 | Pause | Échap | Start |
 | ABS | F1 | |
@@ -81,10 +84,26 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Convoi blindé :** l'inverse. Un Colosse escorté file vers l'arrivée : détruisez-le avant. Seuls vos coups l'abîment vraiment. Son escorte ne vise que vous ; détruite, elle revient douze secondes plus tard, et vous après trois.
 - **Spéciale :** un rallye contre la montre. Les voitures partent toutes les cinq secondes, une par une, pour un seul passage. Le classement additionne les temps ; les dégâts restent d'une spéciale à l'autre, chacune sur un autre circuit. Choisissez le nombre de spéciales dans le menu.
 - **Course de côte :** du bas au sommet, seul en piste, départ arrêté et un seul passage. Des médailles, un record et des fantômes, comme au contre-la-montre. Deux routes : le Col du Vautour, en bitume, et la Mine abandonnée, en terre.
-- **Balade :** aucune course, juste le paysage. La route de la Corniche fait le tour d'une île, la mer à droite : plages, falaises, villages, champs de lavande, pinèdes et phare. Le soleil se couche sur l'eau, puis viennent les étoiles, la lune et les fenêtres éclairées. Des voitures tranquilles sont à doubler ; la ligne **Circulation** règle leur nombre, « Aucun » compris. Ni chrono, ni dégâts, ni usure, et une musique calme. La nuit tombe en quatre minutes environ, un tour d'île sans se presser. Sur le circuit **Ocean Drive**, la balade passe en ville, ambiance années 80, et la ville est ouverte : on prend n'importe quelle rue, dans n'importe quel sens, on roule sur les trottoirs et la plage, on traverse la baie par le grand pont ou l'une des deux digues. Ni tour, ni arrivée, ni alerte de contresens ; l'heure de la ville s'affiche en haut à gauche, et la carte montre les rues. Les immeubles, eux, sont solides, et une voiture tombée à l'eau revient dans la rue la plus proche. La circulation choisit sa route à chaque carrefour. Passants de toutes sortes, qui s'écartent d'un bond, terrasses, marchands de glaces, voitures garées d'époque ; hôtels Art déco à néons devant la plage, grand pont à haubans face au soleil couchant, tours dont les fenêtres s'allument une à une, marina et ses yachts. Le bitume mouillé reflète les lumières sans rien changer à l'adhérence, la circulation est plus dense, la nuit tombe en trois minutes, et la musique est au synthétiseur. Dans les autres modes, Ocean Drive reste un circuit fermé. Les autres circuits s'y prêtent aussi.
+- **Balade :** aucune course, juste le paysage. La route de la Corniche fait le tour d'une île, la mer à droite : plages, falaises, villages, champs de lavande, pinèdes et phare. Le soleil se couche sur l'eau, puis viennent les étoiles, la lune et les fenêtres éclairées. Des voitures tranquilles sont à doubler ; la ligne **Circulation** règle leur nombre, « Aucun » compris. Ni chrono, ni dégâts, ni usure, et une musique calme. La nuit tombe en quatre minutes environ, un tour d'île sans se presser. Sur le circuit **Ocean Drive**, la balade passe en ville, ambiance années 80, et la ville est ouverte : on prend n'importe quelle rue, dans n'importe quel sens, on roule sur les trottoirs et la plage, on traverse la baie par le grand pont ou l'une des deux digues. Ni tour, ni arrivée, ni alerte de contresens ; l'heure de la ville s'affiche en haut à gauche, et la carte montre les rues. Les immeubles, eux, sont solides, et ici les chocs abîment les voitures ; détruite, la vôtre est réparée après trois secondes. Une voiture tombée à l'eau revient dans la rue la plus proche. La circulation choisit sa route à chaque carrefour. Passants de toutes sortes, qui s'écartent d'un bond, terrasses, marchands de glaces, voitures garées d'époque ; hôtels Art déco à néons devant la plage, grand pont à haubans face au soleil couchant, tours dont les fenêtres s'allument une à une, marina et ses yachts. Le bitume mouillé reflète les lumières sans rien changer à l'adhérence, sauf pendant un orage ; la circulation est plus dense, la nuit tombe en trois minutes, et la musique est au synthétiseur. Dans les autres modes, Ocean Drive reste un circuit fermé. Ce qu'on peut y faire est décrit dans [Vivre à Ocean Drive](#vivre-à-ocean-drive). Les autres circuits s'y prêtent aussi.
 - **École de conduite :** cinq leçons de freinage, d'ABS, de slalom, de trajectoire et de dérapage. Trois essais par leçon.
 
 Les modes sans circuit se jouent dans l'une des neuf arènes. Certaines ont leurs pièges : glace et huile dans la Patinoire, scies et presses dans l'Usine. Des bonus à ramasser peuvent s'y ajouter. Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.
+
+## Vivre à Ocean Drive
+
+En balade, la ville d'Ocean Drive propose de quoi s'occuper. L'argent gagné se garde d'une partie à l'autre, à part de celui du championnat.
+
+- **Taxi :** arrêtez-vous dans un anneau jaune pour prendre un client, puis dans celui de sa destination. Certains veulent du calme : chaque choc réduit le pourboire. D'autres veulent des sensations : glissez et sautez. En retard, la course est payée moitié prix.
+- **Livraisons :** même principe avec les anneaux bleus. Les chocs abîment le colis, et la police le saisit si elle vous arrête.
+- **Duels :** faites un appel de phares près d'une autre voiture. Le premier au point indiqué gagne 120 $. Le bus et la police refusent.
+- **Police :** une patrouille roule en ville dès que la circulation compte deux voitures, et une seconde à partir de cinq. Un accrochage, un excès de vitesse (120 km/h), un feu rouge grillé ou du mobilier renversé sous ses yeux lance la poursuite. Restez assez loin d'elle, ou passez à l'atelier de peinture (anneau violet) hors de sa vue. Immobile près d'elle, vous êtes arrêté et payez l'amende.
+- **Peinture :** l'anneau violet répare et repeint la voiture pour 25 $, ou pour ce qu'il vous reste.
+- **Grande carte :** elle arrête le jeu et montre missions, ateliers et circulation. Un clic, ou les flèches puis Entrée, pose un repère ; l'itinéraire s'affiche sur le petit plan. Retour arrière l'enlève, ou abandonne la mission.
+- **Flamants roses :** vingt sont cachés au bord des rues. Les trouver tous débloque une teinte.
+- **Rues vivantes :** la circulation s'arrête aux feux et les piétons traversent. Taxi, bus et modèles des années 80 y roulent. Bornes d'incendie, poubelles et parasols s'envolent sous vos roues.
+- **Pont basculant :** la digue du sud se lève de temps en temps pour un yacht. Au début, elle fait un tremplin.
+- **Ciel :** la nuit laisse place à l'aube puis au jour, avant un nouveau couchant. Un orage éclate parfois ; la route devient alors glissante.
+- **Radio :** cinq stations, ou le silence. Elle marche dans toutes les balades.
 
 ## Fantôme et records
 
@@ -104,7 +123,7 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 
 - **Réglages :** appui, répartition du freinage, longueur des rapports, motricité et suspension se règlent dans le menu, et sont conservés pour chaque voiture. Les records restent communs à tous les réglages d'un modèle.
 - **Équipement de la Tumbler :** quatre jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut, l'échauffement de la mitrailleuse et la recharge du bélier. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi. Le bélier sort du flanc gauche ou droit, au choix, et repousse violemment la voiture d'à côté ; une légère part plus loin qu'un camion. Contre un mur, il déporte brutalement la Tumbler de l'autre côté, sans l'abîmer. Les deux côtés partagent la même recharge. Les touches sont rappelées au départ.
-- **Atelier :** couleur, peinture, bandes, numéro, jantes et vitres (fumées, noires ou colorées), conservés pour chaque voiture. Dix-sept décorations sont à gagner avec les succès.
+- **Atelier :** couleur, peinture, bandes, numéro, jantes et vitres (fumées, noires ou colorées), conservés pour chaque voiture. Dix-huit décorations sont à gagner avec les succès.
 - **Choix conservés :** au lancement, le menu reprend le mode, le circuit, la voiture et les autres réglages de la dernière fois.
 - **Voir la voiture de près :** au menu, à l'atelier et au garage, la molette zoome, le clic droit maintenu tourne autour de la voiture, et le clic gauche arrête ou relance la rotation automatique.
 - **Armes :** l'atelier monte sur n'importe quelle voiture un bidon d'huile, des mines ou un harpon. Les adversaires sont alors armés eux aussi.
@@ -139,9 +158,9 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 - **Rivalités :** un pilote que vous percutez vous le dit à la radio, s'en souvient, et peut vous viser à la course suivante.
 - **Dérapages :** une belle glisse rapporte des points, ajoutés à vos statistiques.
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
-- **Mode photo :** depuis la pause ou pendant un ralenti, avec caméra libre et zoom. Les images vont dans le dossier Images, sous `Deathruction Racing`.
+- **Mode photo :** depuis la pause ou pendant un ralenti, avec caméra libre et zoom, et six filtres : néon, carte postale, noir et blanc, sépia, cassette vidéo et cinéma. Les touches de changement de rapport passent de l'un à l'autre. Les images vont dans le dossier Images, sous `Deathruction Racing`.
 - **Ambiance :** le public réagit aux chocs près des tribunes et un speaker commente. La musique et le speaker se règlent dans les options.
-- **Succès :** dix-sept défis, chacun avec sa récompense, et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
+- **Succès :** dix-huit défis, chacun avec sa récompense, et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
 - **Options :** volumes, qualité graphique, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse.
 
 ## Contenu
@@ -192,6 +211,7 @@ Ouvrez `scenes/tracks/ocean_drive.tscn`. La ville se reconstruit à chaque chang
 
 - **Rues :** chaque `Path3D` rangé sous le nœud `Streets` est une rue. Déplacez ses points, dupliquez-la ou supprimez-la. Elle se raccorde au circuit ou à une rue voisine si son bout en est proche, et forme un carrefour là où elle en croise une autre. Au-dessus de l'eau, elle devient une digue ; élevez alors ses points.
 - **Bâtiments :** ajoutez un nœud `CityLandmark` sous la racine, choisissez son genre (hôtel, tour, villa, camion à glaces, panneau…) et sa couleur, puis placez-le. Le décor automatique lui laisse la place.
+- **Pont basculant :** le repère `Drawbridge` se déplace ; le pont s'installe sur la digue la plus proche. Supprimez-le pour s'en passer.
 - **Animation :** sur le nœud `Scenery`, le groupe **Ville** règle les voitures garées, les passants et le mobilier. `layout_seed` redistribue le tout.
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille, et 110 m après pour les stands. Ces derniers se déplacent ou se suppriment avec `pit_start` et `pit_length` sur la racine.

@@ -35,6 +35,13 @@ func relax(tune: MusicBank.Tune) -> void:
 	($Music as MusicPlayer).tune = tune
 
 
+## Autoradio branché sur la musique de la balade.
+func open_radio() -> CarRadio:
+	var radio: CarRadio = CarRadio.new($Music as MusicPlayer)
+	add_child(radio)
+	return radio
+
+
 ## À appeler quand le décor est en place.
 func start() -> void:
 	if _is_calm:

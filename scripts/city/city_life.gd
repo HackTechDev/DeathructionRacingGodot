@@ -15,6 +15,9 @@ const BOATS: int = 5
 const BOAT_SPEED: float = 17.0
 const BAY_REACH: Vector2 = Vector2(270.0, 620.0)
 
+## Orage : de 0 à 1.
+var alarm: float = 0.0
+
 var _elapsed: float = 0.0
 var _plane: Node3D
 var _copter: Node3D
@@ -36,6 +39,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	CityPeople.advance(delta, alarm)
 	var flight: float = PLANE_FROM.distance_to(PLANE_TO) / PLANE_SPEED
 	var part: float = fmod(_elapsed + flight * 0.35, flight + PLANE_PAUSE) / flight
 	_plane.visible = part < 1.0

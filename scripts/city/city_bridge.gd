@@ -41,7 +41,8 @@ static func build_piers(streets: CityStreets) -> ArrayMesh:
 	for road: int in streets.roads.size():
 		for i: int in int(streets.lengths[road] / CityStreets.STEP):
 			var along: float = i * CityStreets.STEP
-			if not CityPaving.is_causeway(streets, road, along + CityStreets.STEP * 0.5):
+			if not CityPaving.is_causeway(streets, road, along + CityStreets.STEP * 0.5) \
+					or streets.is_draw_span(road, along + CityStreets.STEP * 0.5):
 				continue
 			is_empty = false
 			var place: Vector3 = streets.point_at(road, along)

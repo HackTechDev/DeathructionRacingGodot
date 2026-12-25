@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/track.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/city/city_track.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/city/city_scenery.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/city/city_drawbridge.gd" id="drawbridge"]
 [ext_resource type="Resource" path="res://resources/surfaces/asphalt.tres" id="4"]
 
 [sub_resource type="Curve3D" id="curve"]
@@ -293,3 +294,7 @@ curve = SubResource("street_West12")
 
 [node name="East12" type="Path3D" parent="Streets"]
 curve = SubResource("street_East12")
+
+[node name="Drawbridge" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, -340)
+script = ExtResource("drawbridge")

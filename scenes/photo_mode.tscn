@@ -3,6 +3,11 @@
 [ext_resource type="Script" path="res://scripts/camera/photo_mode.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2"]
 
+[ext_resource type="Shader" path="res://resources/city/photo.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="filter"]
+shader = ExtResource("3")
+
 [node name="PhotoMode" type="Node"]
 process_mode = 3
 script = ExtResource("1")
@@ -10,6 +15,19 @@ script = ExtResource("1")
 [node name="Camera" type="Camera3D" parent="."]
 physics_interpolation_mode = 2
 far = 2000.0
+
+[node name="FilterLayer" type="CanvasLayer" parent="."]
+layer = 5
+visible = false
+
+[node name="Filter" type="ColorRect" parent="FilterLayer"]
+material = SubResource("filter")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Screen" type="CanvasLayer" parent="."]
 layer = 6

@@ -70,6 +70,8 @@ const MODE_ARENAS: Dictionary[int, String] = {
 }
 ## Circuit de la balade, proposé la première fois.
 const RIDE_TRACK: String = "corniche"
+## En balade, cette ville est ouverte : ni tours, et de vrais chocs.
+const CITY_TRACK: String = "ocean_drive"
 ## Arène proposée la première fois.
 const DEFAULT_ARENA: String = "classique"
 ## Ciel ajouté après ceux du dossier : sec au départ, puis la pluie arrive.
@@ -430,6 +432,9 @@ func _apply_mode_rules() -> void:
 	_damage_row.locked_text = "Élevés" if has_own_damage else ""
 	if mode == RaceConfig.Mode.SCHOOL or _is_ride():
 		_damage_row.locked_text = "Aucun"
+	if _is_city_ride():
+		_damage_row.locked_text = DAMAGE_NAMES[1]
+		_laps_row.locked_text = "Sans"
 	_tires_row.locked_text = "Inusables" if _is_arena() or _is_ride() else ""
 	_debris_row.locked_text = DEBRIS_NAMES[0] \
 			if _is_arena() or _is_time_trial() or _is_ride() else ""
@@ -450,6 +455,10 @@ func _is_time_trial() -> bool:
 
 func _is_ride() -> bool:
 	return _mode_row.selected == RaceConfig.Mode.RIDE
+
+
+func _is_city_ride() -> bool:
+	return _is_ride() and _track_row.selected == _ids_of(_tracks).find(CITY_TRACK)
 
 
 func _is_climb() -> bool:

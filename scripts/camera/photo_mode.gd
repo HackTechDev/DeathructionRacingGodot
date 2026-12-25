@@ -19,15 +19,19 @@ const MAX_DISTANCE: float = 150.0
 const FOLDER: String = "Deathruction Racing"
 const HELP: String = "Souris : regarder    Molette : zoom    Accélérer, freiner, tourner : se déplacer\n" \
 		+ "Sauter / changer de vue : monter, descendre    Turbo : plus vite\n" \
-		+ "Entrée ou clic : photo    Échap : revenir"
+		+ "Rapport supérieur ou inférieur : filtre    Entrée ou clic : photo    Échap : revenir"
+const FILTERS: PackedStringArray = [
+	"Aucun", "Néon", "Carte postale", "Noir et blanc", "Sépia", "Cassette vidéo", "Cinéma"]
 
 var _start: Vector3
 var _previous_camera: Camera3D
 var _hidden_layers: Array[CanvasLayer] = []
 var _is_saving: bool = false
+var _filter: int = 0
 
 @onready var _camera: Camera3D = $Camera
 @onready var _screen: CanvasLayer = $Screen
+@onready var _filter_layer: CanvasLayer = $FilterLayer
 @onready var _help: Label = %Help
 @onready var _flash: ColorRect = %Flash
 
@@ -45,10 +49,10 @@ func open() -> void:
 	_hidden_layers.clear()
 	for node: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
 		var layer: CanvasLayer = node as CanvasLayer
-		if layer != _screen and layer.visible:
+		if layer != _screen and layer != _filter_layer and layer.visible:
 			_hidden_layers.append(layer)
 			layer.hide()
-	_help.text = HELP
+	_show_filter()
 	_flash.modulate.a = 0.0
 	_screen.show()
 	_camera.make_current()
@@ -60,6 +64,7 @@ func close() -> void:
 	_set_active(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_screen.hide()
+	_filter_layer.hide()
 	for layer: CanvasLayer in _hidden_layers:
 		layer.show()
 	_previous_camera.make_current()
@@ -88,6 +93,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		close.call_deferred()
 	elif event.is_action_pressed("ui_accept"):
 		_take_photo()
+	elif event.is_action_pressed("shift_up"):
+		_filter = (_filter + 1) % FILTERS.size()
+		_show_filter()
+	elif event.is_action_pressed("shift_down"):
+		_filter = posmod(_filter - 1, FILTERS.size())
+		_show_filter()
 	elif event is InputEventMouseMotion:
 		_turn((event as InputEventMouseMotion).screen_relative * MOUSE_SENSITIVITY)
 	elif event is InputEventMouseButton and event.is_pressed():
@@ -100,6 +111,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoom(FOV_STEP)
 	# Rien ne passe aux écrans cachés dessous.
 	get_viewport().set_input_as_handled()
+
+
+func _show_filter() -> void:
+	_filter_layer.visible = _filter > 0
+	(($FilterLayer/Filter as ColorRect).material as ShaderMaterial).set_shader_parameter("filter", _filter)
+	_help.text = "%s\nFiltre : %s" % [HELP, FILTERS[_filter]]
 
 
 func _set_active(is_active: bool) -> void:

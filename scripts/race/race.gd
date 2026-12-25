@@ -54,6 +54,8 @@ func _ready() -> void:
 		else:
 			_add_opponent(slot, opponents.pop_front())
 	_mode.setup(trackers, _player_tracker, track)
+	if _dusk:
+		_mode.use_dusk(_dusk)
 	_install_weather()
 	if _mode.has_marshal() and trackers.size() > 1:
 		_marshal = Marshal.new(trackers, _player_tracker, track)
@@ -72,6 +74,7 @@ func _ready() -> void:
 	_open_radio()
 	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
+	_mode.use_hud(_hud)
 	var is_rally: bool = track.road_surface != null or _mode is SpecialMode or track.is_climb()
 	if not track.is_open_world and (Settings.copilot == Settings.CopilotUse.ALWAYS \
 			or (Settings.copilot == Settings.CopilotUse.RALLY and is_rally)):
@@ -139,6 +142,7 @@ func _install_dusk() -> void:
 	_hud.relax()
 	_ambience.relax(track.ride_tune())
 	_countdown.seconds = 0
+	_ambience.open_radio().tuned.connect(_hud.show_message)
 
 
 ## Sous la pluie ou sur la terre, tout le monde part avec les pneus qu'il faut.

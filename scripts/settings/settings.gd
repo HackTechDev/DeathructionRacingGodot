@@ -26,6 +26,7 @@ const ACTIONS: Dictionary[StringName, String] = {
 	&"next_tires": "Pneus du prochain arrêt", &"toggle_repair": "Réparer à l'arrêt",
 	&"shift_up": "Rapport supérieur", &"shift_down": "Rapport inférieur",
 	&"gadget": "Utiliser l'arme",
+	&"map": "Carte de la ville", &"next_station": "Changer de station", &"flash_lights": "Appel de phares",
 	&"photo": "Mode photo", &"toggle_ghost": "Fantôme", &"toggle_sound": "Couper le son",
 	&"toggle_abs": "ABS", &"toggle_traction_control": "Antipatinage",
 }

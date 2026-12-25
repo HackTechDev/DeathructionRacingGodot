@@ -30,6 +30,9 @@ var _is_relaxed: bool = false
 
 ## Heure affichée, vide pour une course.
 var _clock: String = ""
+## Missions d'une ville ouverte, ou null, et leur texte.
+var _activities: CityActivities
+var _objective: Label
 
 
 func _init() -> void:
@@ -58,6 +61,15 @@ func show_clock(time: String) -> void:
 		(get_node("Root/Status/Grid/" + label) as Control).hide()
 	(get_node("Root/Status/Grid/LapTitle") as Label).text = "Heure"
 	_clock = time
+
+
+## Mission, argent et police sous l'heure ; repères et trajet sur le plan.
+func show_activities(activities: CityActivities) -> void:
+	_activities = activities
+	_minimap.show_activities(activities)
+	_objective = Label.new()
+	_objective.add_theme_font_size_override(&"font_size", 17)
+	get_node(^"Root/Status/Grid").add_child(_objective)
 
 
 ## Choisit la voiture affichée. `paced` : celle dont les tours comptent.
@@ -129,6 +141,8 @@ func _warn_about_tires() -> void:
 func _update_times() -> void:
 	if _clock:
 		_lap_label.text = _clock
+		if _objective:
+			_objective.text = _activities.status()
 		return
 	_lap_label.text = "%d/%d" % [maxi(_paced.current_lap, 1), _paced.lap_count]
 	_total_label.text = TimeFormat.lap(_tracker.total_time)

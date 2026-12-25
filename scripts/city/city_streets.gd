@@ -10,6 +10,12 @@ class Link:
 	var to: int
 	## De `from` à `to`, au milieu de la chaussée.
 	var points: PackedVector3Array = []
+	## Feu à chaque bout : rang de la rue pour CitySignals, ou -1 sans feu.
+	var from_phase: int = -1
+	var to_phase: int = -1
+
+	func phase_at(node: int) -> int:
+		return from_phase if node == from else to_phase
 
 	func other(node: int) -> int:
 		return to if node == from else from
@@ -41,6 +47,12 @@ var links: Array[Link] = []
 var exits: Array[PackedInt32Array] = []
 ## Croisements entre rues, circuit exclu, pour chaque rue : distance depuis son début (m).
 var crossings: Array[PackedFloat32Array] = []
+## Rang de la rue à chacun de ces croisements, pour les feux.
+var phases: Array[PackedInt32Array] = []
+
+## Pont basculant : sa rue, ou -1 sans pont, et la distance de son milieu (m).
+var draw_road: int = -1
+var draw_along: float = 0.0
 
 ## Pour chaque rue : distance depuis son début, puis numéro du carrefour.
 var _stops: Array[Array] = []
@@ -73,6 +85,29 @@ func _init(track_line: TrackLine, curves: Array[Curve3D]) -> void:
 			_store(_cells, road[k], road[k + 1])
 	for i: int in line.count:
 		_store(_line_cells, line.positions[i], line.positions[(i + 1) % line.count])
+
+
+## Installe un pont basculant sur la digue la plus proche de ce point.
+func add_drawbridge(place: Vector3) -> void:
+	var best: float = CELL
+	for road: int in roads.size():
+		for i: int in range(3, int(lengths[road] / STEP) - 3):
+			var gap: float = _flat(point_at(road, i * STEP)).distance_to(_flat(place))
+			if gap < best and CityPaving.is_causeway(self, road, i * STEP):
+				best = gap
+				draw_road = road
+				draw_along = i * STEP
+
+
+## Vrai si la chaussée est remplacée ici par le pont basculant.
+func is_draw_span(road: int, along: float) -> bool:
+	return road == draw_road and absf(along - draw_along) < DrawSpan.LEAF
+
+
+## Repère du milieu du pont : +Z suit la rue.
+func draw_place() -> Transform3D:
+	var way: Vector3 = way_at(draw_road, draw_along)
+	return Transform3D(Basis(Vector3.UP.cross(way), Vector3.UP, way), point_at(draw_road, draw_along))
 
 
 ## Milieu de la chaussée d'une rue, à cette distance de son début.
@@ -148,6 +183,7 @@ func _add_road(curve: Curve3D) -> void:
 	roads.append(points)
 	lengths.append(length)
 	crossings.append(PackedFloat32Array())
+	phases.append(PackedInt32Array())
 	_stops.append([] as Array[Vector2])
 
 
@@ -230,6 +266,8 @@ func _meet(i: int, first: float, j: int, second: float, place: Vector3) -> void:
 	_stops[j].append(Vector2(second, node))
 	crossings[i].append(first)
 	crossings[j].append(second)
+	phases[i].append(0)
+	phases[j].append(1)
 
 
 func _is_new_stop(road: int, along: float, clearance: float) -> bool:
@@ -271,7 +309,14 @@ func _link_road(road: int, from: Vector2, to: Vector2) -> void:
 		points.append(point_at(road, lerpf(from.x, to.x, float(i) / steps)))
 	points[0] = nodes[roundi(from.y)]
 	points[-1] = nodes[roundi(to.y)]
-	_add_link(roundi(from.y), roundi(to.y), points)
+	_add_link(roundi(from.y), roundi(to.y), points, _phase_of(road, from.x), _phase_of(road, to.x))
+
+
+func _phase_of(road: int, along: float) -> int:
+	for i: int in crossings[road].size():
+		if absf(crossings[road][i] - along) < 0.5:
+			return phases[road][i]
+	return -1
 
 
 func _link_line(from: Vector2, to: Vector2) -> void:
@@ -283,13 +328,15 @@ func _link_line(from: Vector2, to: Vector2) -> void:
 	_add_link(roundi(from.y), roundi(to.y), points)
 
 
-func _add_link(from: int, to: int, points: PackedVector3Array) -> void:
+func _add_link(from: int, to: int, points: PackedVector3Array, from_phase: int = -1, to_phase: int = -1) -> void:
 	if from == to:
 		return
 	var link: Link = Link.new()
 	link.from = from
 	link.to = to
 	link.points = points
+	link.from_phase = from_phase
+	link.to_phase = to_phase
 	exits[from].append(links.size())
 	exits[to].append(links.size())
 	links.append(link)

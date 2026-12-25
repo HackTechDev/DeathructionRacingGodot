@@ -65,7 +65,7 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 		config.track_scene = Catalog.climbs()[0]
 	if mode == RaceConfig.Mode.RIDE:
 		config.track_scene = load("res://scenes/tracks/%s.tscn"
-				% ("ocean_drive" if variant == "ville" else "corniche"))
+				% ("ocean_drive" if variant in ["ville", "missions"] else "corniche"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL,
 			RaceConfig.Mode.CLIMB]:
 		config.opponents = Catalog.drivers()
@@ -185,7 +185,10 @@ func _finish_climb(race: Race) -> void:
 ## Le jour tombe, les phares s'allument, et la circulation reste lente et à droite.
 func _check_ride(race: Race) -> void:
 	if race.track.is_open_world:
-		await _check_city(race)
+		if "missions" in OS.get_cmdline_user_args():
+			await _check_missions(race)
+		else:
+			await _check_city(race)
 		return
 	var ride: RideMode = race._mode as RideMode
 	_check(not race.player_car.get_node(^"CarLights")._beam, "phares allumés en plein jour")
@@ -225,7 +228,8 @@ func _check_city(race: Race) -> void:
 	await create_timer(5.0).timeout
 	var moving: int = 0
 	for other: LapTracker in ride._drivers:
-		moving += int(other.car.global_position.distance_to(starts[other]) > 15.0)
+		# Attendre au feu, c'est rouler normalement.
+		moving += int(other.car.global_position.distance_to(starts[other]) > 15.0 or ride._drivers[other].is_held)
 		_check(race.track.streets().lane_near(other.car.global_transform).origin.distance_to(
 				other.car.global_position) < 6.0, "%s roule hors des rues" % other.car.driver_name)
 	_check(moving >= ride._drivers.size() - 1, "circulation arrêtée : %d roulent" % moving)
@@ -248,6 +252,145 @@ func _check_city(race: Race) -> void:
 	_check(street.lane_near(car.global_transform).origin.distance_to(car.global_position) < 6.0,
 			"voiture restée à l'eau")
 	_check(race._dusk.clock_text() > "19:40", "l'heure n'avance pas")
+	(race._ambience.get_children().filter(func(node: Node) -> bool: return node is CarRadio)[0] as CarRadio).next()
+	# Un objet du trottoir cède, et l'orage mouille la route.
+	var loose: CityBreakables = race.track.get_scenery().breakables
+	_check(loose.count() > 200, "%d objets à renverser" % loose.count())
+	var item: CityBreakables.Item = loose.nearest_hydrant(street.point_at(0, 500.0))
+	car.place_at(Transform3D(Basis.IDENTITY, item.place.origin - Vector3.BACK * 3.5))
+	car.thrust(Vector3.BACK * 14.0)
+	await create_timer(0.8).timeout
+	_check(item.down_time > 0.0, "objet resté debout en %s, voiture en %s" % [item.place.origin, car.global_position])
+	# Le pont se lève, sert de tremplin, puis se referme.
+	var span: DrawSpan = race.track.span
+	span.phase = DrawSpan.Phase.RISING
+	span.time = DrawSpan.TIMES[DrawSpan.Phase.RISING] - 0.2
+	car.place_at(span.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.05, -34.0)))
+	await create_timer(0.4).timeout
+	car.thrust(car.global_basis.z * 32.0)
+	var highest: float = 0.0
+	for i: int in 30:
+		await create_timer(0.1).timeout
+		highest = maxf(highest, span.to_local(car.global_position).y)
+	_check(highest > 3.0 and span.to_local(car.global_position).z > DrawSpan.LEAF, "saut du pont : %.1f m de haut, arrivée %s" % [
+			highest, span.to_local(car.global_position)])
+	car.damage.repair()
+	ride._storm.begin(car.global_position)
+	await create_timer(CityStorm.FRONT + 1.0).timeout
+	_check(CarWheel.wetness > 0.5, "route sèche sous l'orage")
+	ride._storm._strike(car.global_position)
+	# Le jour revient après la nuit.
+	race._dusk._elapsed = race._dusk.duration + Dusk.NIGHT_TIME + Dusk.DAWN_TIME * 0.8
+	await create_timer(1.0).timeout
+	_check(not Daylight.current.is_night, "l'aube ne vient pas")
+	_check(race._dusk.clock_text() > "05:30" and race._dusk.clock_text() < "08:00", race._dusk.clock_text())
+	# Un vrai choc contre un hôtel laisse des traces ; une épave repart réparée.
+	car.damage.repair()
+	var wall: Vector3 = Vector3.ZERO
+	for hotel: Vector3 in (race.track._scenery as CityScenery)._taken:
+		if hotel.x > 500.0 and hotel.x < 590.0:
+			wall = Vector3(hotel.x, CityPlan.GROUND, hotel.y)
+			break
+	var from: Vector3 = Vector3(race.track.line.position_at(race.track.line.closest_offset(wall)).x, 2.3, wall.z)
+	car.place_at(Transform3D(Basis(Vector3.UP, -PI * 0.5), from))
+	car.thrust(Vector3.LEFT * 25.0)
+	await create_timer(1.5).timeout
+	print("INFO  solidité après le mur : %.2f" % car.damage.health())
+	_check(car.damage.health() < 1.0, "aucun dégât contre un immeuble")
+	car.damage.receive(5.0, Vector3.BACK)
+	_check(car.is_held, "épave encore conduite")
+	await create_timer(CityRideMode.REPAIR_DELAY + 1.0).timeout
+	_check(not car.is_held and car.damage.health() > 0.95, "épave non réparée")
+	_check(street.lane_near(car.global_transform).origin.distance_to(car.global_position) < 8.0,
+			"épave réparée hors de la rue")
+
+
+## Taxi, colis, duel, police, peinture, flamants et carte.
+func _check_missions(race: Race) -> void:
+	var car: Car = race.player_car
+	var ride: CityRideMode = race._mode as CityRideMode
+	var city: CityActivities = ride._activities
+	var jobs: CityJobs = city.jobs
+	car.damage.intensity = 0.0
+	_check(race._hud._objective.text.contains("$"), "argent non affiché")
+	for wanted: CityJobs.Kind in [CityJobs.Kind.TAXI, CityJobs.Kind.DELIVERY] as Array[CityJobs.Kind]:
+		var before: int = CityWallet.cash()
+		var marker: CityMarker = jobs._offers.find_key(wanted)
+		car.place_at(marker.global_transform)
+		await create_timer(0.6).timeout
+		_check(jobs.kind == wanted, "mission %d non commencée" % wanted)
+		if jobs.kind != wanted:
+			return
+		await create_timer(0.6).timeout
+		_check(city.route.size() > 5, "pas d'itinéraire")
+		if wanted == CityJobs.Kind.DELIVERY:
+			car.impacted.emit(Vector3.BACK * 5.0)
+			_check(jobs._quality < 0.9, "colis incassable")
+		car.place_at(jobs.goal.global_transform)
+		await create_timer(0.6).timeout
+		_check(jobs.kind == CityJobs.Kind.NONE and CityWallet.cash() > before, "mission %d non payée" % wanted)
+	_check(jobs._offers.size() == CityJobs.CUSTOMERS + CityJobs.PARCELS, "%d offres" % jobs._offers.size())
+	# La carte pose un repère, et l'itinéraire suit.
+	city._map.open()
+	_check(paused and city._map.visible, "carte non ouverte")
+	city._map.choose(city._map._plan.map_of(ride._streets.nodes[3]))
+	city._map.close()
+	_check(not paused and city.waypoint.distance_to(ride._streets.nodes[3]) < 12.0, "repère mal posé")
+	_check(city.route.size() > 1, "pas d'itinéraire vers le repère")
+	city.set_waypoint(Vector3.INF)
+	# Duel : l'autre file vers l'arrivée.
+	var racer: LapTracker = ride._drivers.keys()[0]
+	var link: CityStreets.Link = ride._streets.links[ride._drivers[racer]._link]
+	car.place_at(CityStreets.lane(link.points[2], (link.points[1] - link.points[2]).normalized()))
+	racer.car.place_at(car.global_transform.translated_local(Vector3(0.0, -0.4, 12.0)))
+	city.flash()
+	_check(jobs.kind == CityJobs.Kind.DUEL, "duel refusé")
+	if jobs.kind == CityJobs.Kind.DUEL:
+		var goal: Vector3 = jobs.goal.global_position
+		var start: float = CityNavigator.length_of(city.navigator.route(jobs._rival_car.global_position, goal))
+		await create_timer(12.0).timeout
+		if jobs.kind == CityJobs.Kind.DUEL:
+			var left: float = CityNavigator.length_of(city.navigator.route(jobs._rival_car.global_position, goal))
+			print("INFO  duel : %d m puis %d m" % [start, left])
+			_check(left < start - 100.0, "adversaire lent : %d m puis %d m" % [start, left])
+			var prize: int = CityWallet.cash()
+			car.place_at(jobs.goal.global_transform)
+			await create_timer(0.3).timeout
+			_check(CityWallet.cash() == prize + CityJobs.DUEL_PRIZE, "duel non payé")
+	# Police : une infraction vue lance la chasse, qui rejoint puis arrête le joueur.
+	var police: CityPolice = city.police
+	_check(police._patrols.size() == 2, "%d patrouilles" % police._patrols.size())
+	var patrol: Car = police._patrols.keys()[0]
+	var spot: Transform3D = ride._streets.lane_near(patrol.global_transform.translated_local(Vector3(0.0, 0.0, 60.0)))
+	car.place_at(spot)
+	police._grace = 0.0
+	police.report("Accrochage")
+	_check(police.is_hunting, "infraction ignorée")
+	var cash: int = CityWallet.cash()
+	for i: int in 60:
+		await create_timer(0.5).timeout
+		if not police.is_hunting:
+			break
+	_check(not police.is_hunting and CityWallet.cash() < cash, "joueur jamais arrêté, police à %d m" % police._nearest())
+	# Hors de vue, une peinture neuve suffit.
+	police._grace = 0.0
+	car.place_at(patrol.global_transform.translated_local(Vector3(0.0, 0.0, 20.0)))
+	police.report("Accrochage")
+	for other: Car in police._patrols:
+		other.place_at(Transform3D(Basis.IDENTITY, city._garages[0].global_position + Vector3(0.0, 0.0, 130.0)))
+	var color: Color = car.body_color
+	car.place_at(city._garages[0].global_transform)
+	await create_timer(0.5).timeout
+	_check(not police.is_hunting and car.body_color != color, "peinture sans effet")
+	# Un flamant trouvé le reste.
+	_check(city.flamingos.found.is_empty(), "flamants déjà trouvés")
+	car.place_at(Transform3D(Basis.IDENTITY, city.flamingos.places_left()[0]))
+	await create_timer(0.3).timeout
+	_check(city.flamingos.found.size() == 1 and CityFlamingos._load() == city.flamingos.found, "flamant perdu")
+	# La circulation reprend sa vie.
+	await create_timer(4.0).timeout
+	for tracker: LapTracker in ride._drivers:
+		_check(not ride._drivers[tracker].is_guided or police.is_hunting, "%s encore guidé" % tracker.car.driver_name)
 
 
 func _check_variant(race: Race, variant: String) -> void:

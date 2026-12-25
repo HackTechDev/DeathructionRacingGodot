@@ -15,6 +15,9 @@ const LAMP_CLEARANCE: float = CityStreets.HALF_WIDTH + 2.0
 ## Les voitures ne voient pas la même chose que la caméra : un palmier ne la gêne pas.
 const CAR_LAYER: int = 2
 
+## Pont basculant, ou null.
+var span: DrawSpan
+
 var _streets: CityStreets
 
 
@@ -47,11 +50,11 @@ func _watch_street(street: Node) -> void:
 
 
 func _watch_landmark(node: Node) -> void:
-	var landmark: CityLandmark = node as CityLandmark
-	if not landmark:
+	if node is not CityLandmark and node is not CityDrawbridge:
 		return
-	if not landmark.changed.is_connected(_queue_rebuild):
-		landmark.changed.connect(_queue_rebuild)
+	var changed: Signal = Signal(node, &"changed")
+	if not changed.is_connected(_queue_rebuild):
+		changed.connect(_queue_rebuild)
 	_queue_rebuild()
 
 
@@ -64,6 +67,9 @@ func open_for_ride() -> RaceMode:
 func streets() -> CityStreets:
 	if not _streets or _streets.line != line:
 		_streets = CityStreets.new(line, _street_curves())
+		for marker: Node in find_children("*", "Marker3D", true, false):
+			if marker is CityDrawbridge:
+				_streets.add_drawbridge((marker as CityDrawbridge).position)
 	return _streets
 
 
@@ -87,6 +93,13 @@ func _street_curves() -> Array[Curve3D]:
 func rebuild() -> void:
 	_streets = null
 	super()
+	span = null
+	if streets().draw_road >= 0:
+		var place: Transform3D = streets().draw_place()
+		span = DrawSpan.new(place.origin.y)
+		span.transform = place
+		span.add_to_group(NODE_GROUP)
+		add_child(span)
 	if not is_open_world:
 		return
 	var scenery: CityScenery = _scenery as CityScenery
@@ -94,8 +107,21 @@ func rebuild() -> void:
 	_add_body([scenery.small_solids.build()], null).collision_layer = CAR_LAYER
 
 
+## Le décor généré, avec ses rues et ses objets.
+func get_scenery() -> CityScenery:
+	return _scenery as CityScenery
+
+
 func road_near(pose: Transform3D) -> Transform3D:
-	return global_transform * streets().lane_near(global_transform.affine_inverse() * pose)
+	var place: Transform3D = streets().lane_near(global_transform.affine_inverse() * pose)
+	# Jamais sur le pont pendant qu'il bouge.
+	if span and not span.is_passable():
+		var spot: Vector3 = span.transform.affine_inverse() * place.origin
+		if absf(spot.x) < DrawSpan.WIDTH and absf(spot.z) < DrawSpan.GATE:
+			var side: float = 1.0 if spot.z > 0.0 else -1.0
+			place = streets().lane_near(Transform3D(place.basis,
+					span.transform * Vector3(spot.x, 0.0, side * (DrawSpan.GATE + DrawSpan.STOP + 4.0))))
+	return global_transform * place
 
 
 func is_lost(world_position: Vector3) -> bool:

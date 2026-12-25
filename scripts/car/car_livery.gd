@@ -18,7 +18,7 @@ const FINISHES: Array[Vector2] = [
 const TINT_NAMES: PackedStringArray = [
 	"Blanc", "Noir", "Rouge", "Bleu", "Vert", "Jaune", "Orange", "Rose", "Or", "Acier",
 	"Turquoise", "Violet", "Citron vert", "Cuivre", "Rubis", "Bleu nuit", "Menthe",
-	"Chrome noir",
+	"Chrome noir", "Rose flamant",
 ]
 const TINTS: Array[Color] = [
 	Color(0.93, 0.93, 0.93), Color(0.05, 0.05, 0.06), Color(0.8, 0.08, 0.08),
@@ -28,6 +28,7 @@ const TINTS: Array[Color] = [
 	Color(0.05, 0.7, 0.72), Color(0.45, 0.15, 0.75), Color(0.65, 0.95, 0.1),
 	Color(0.72, 0.38, 0.2), Color(0.55, 0.02, 0.16), Color(0.04, 0.07, 0.28),
 	Color(0.6, 0.95, 0.78), Color(0.16, 0.16, 0.19),
+	Color(1.0, 0.36, 0.6),
 ]
 const WINDOW_NAMES: PackedStringArray = [
 	"D'origine", "Fumées claires", "Fumées", "Noires", "Bleues", "Vertes", "Ambrées", "Rouges",

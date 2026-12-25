@@ -8,6 +8,9 @@ const SIZE: Vector3 = Vector3(0.34, 0.13, 0.22)
 const SIREN_VOLUME: float = -10.0
 const SIREN_RANGE: float = 130.0
 
+## Faux pour une patrouille tranquille.
+var is_active: bool = true
+
 var _lamps: Array[MeshInstance3D] = []
 var _siren: AudioStreamPlayer3D
 var _clock: float = randf()
@@ -45,7 +48,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	var is_on: bool = _car.damage.health() > 0.0
+	var is_on: bool = is_active and _car.damage.health() > 0.0
 	var lit: int = int(_clock / BLINK) % 2
 	for i: int in _lamps.size():
 		_lamps[i].visible = is_on and i == lit

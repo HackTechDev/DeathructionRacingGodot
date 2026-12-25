@@ -66,4 +66,6 @@ static func all() -> Array[Achievement]:
 				Reward.Kind.STRIPE, CarLivery.Stripe.BOLT),
 		Achievement.new("Fumée blanche", "Cumuler 50 000 points de dérapage", &"drift", 50000.0,
 				Reward.Kind.TINT, 15),
+		Achievement.new("Ornithologue", "Trouver les 20 flamants d'Ocean Drive", &"flamingos", 20.0,
+				Reward.Kind.TINT, 18),
 	]

@@ -100,6 +100,31 @@ static func gunshot() -> AudioStreamWAV:
 	return _cached("gunshot", _gunshot_samples, false)
 
 
+## Craquement, puis grondement qui roule et s'éloigne.
+static func thunder() -> AudioStreamWAV:
+	return _cached("thunder", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = _mix(_band_noise(3.2, 70.0, 0.9), _band_noise(3.2, 170.0, 0.8), 0.5)
+		var crack: PackedFloat32Array = _band_noise(3.2, 1400.0, 0.7)
+		for i: int in samples.size():
+			var time: float = float(i) / SAMPLE_RATE
+			samples[i] *= minf(time * 30.0, 1.0) * exp(-time * 1.15) * (1.0 + 0.6 * sin(time * 11.0) * sin(time * 4.3))
+			samples[i] += crack[i] * exp(-time * 11.0) * 0.5
+		return samples, false)
+
+
+## Cloche d'un passage qui se ferme.
+static func bell() -> AudioStreamWAV:
+	return _cached("bell", func() -> PackedFloat32Array:
+		var samples: PackedFloat32Array = []
+		for i: int in roundi(0.55 * SAMPLE_RATE):
+			var time: float = float(i) / SAMPLE_RATE
+			var value: float = 0.0
+			for partial: float in [880.0, 1310.0, 2210.0] as Array[float]:
+				value += sin(TAU * partial * time) * exp(-time * 9.0) * 440.0 / partial
+			samples.append(value)
+		return samples, false)
+
+
 ## Murmure d'une foule, en boucle.
 static func crowd() -> AudioStreamWAV:
 	return _cached("crowd", func() -> PackedFloat32Array:

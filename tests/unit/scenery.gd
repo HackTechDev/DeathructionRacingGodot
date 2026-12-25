@@ -114,6 +114,37 @@ func test_city_models_stay_light() -> void:
 
 
 ## Le plan des rues : tout se rejoint, et chaque tronçon part bien de ses carrefours.
+## L'itinéraire suit les rues sans saut, et les flamants ont toujours les mêmes places.
+func test_city_routes() -> void:
+	var track: CityTrack = (load("res://scenes/tracks/ocean_drive.tscn") as PackedScene).instantiate()
+	track.line = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve, track.segment_length, true)
+	var streets: CityStreets = track.streets()
+	var navigator: CityNavigator = CityNavigator.new(streets)
+	for pair: Array in [[0, 40], [10, 3], [25, 60], [5, 5]] as Array[Array]:
+		var from: Vector3 = streets.nodes[(pair[0] as int) % streets.nodes.size()]
+		var to: Vector3 = streets.nodes[(pair[1] as int) % streets.nodes.size()]
+		var route: PackedVector3Array = navigator.route(from, to)
+		check(not route.is_empty() and route[0].distance_to(from) < 8.0 and route[-1].distance_to(to) < 8.0,
+				"trajet %s incomplet" % [pair])
+		for i: int in route.size() - 1:
+			check(route[i].distance_to(route[i + 1]) < CityStreets.STEP * 2.5, "saut dans le trajet %s" % [pair])
+		check(CityNavigator.length_of(route) >= from.distance_to(to) - 16.0, "trajet trop court")
+	var places: Array[Transform3D] = CityFlamingos._places(streets)
+	equal(places.size(), CityFlamingos.COUNT, "flamants")
+	equal(CityFlamingos._places(streets), places, "places des flamants")
+	check(streets.draw_road >= 0, "pas de pont basculant")
+	track.free()
+
+
+## Deux rues qui se croisent n'ont jamais le vert ensemble.
+func test_city_signals_alternate() -> void:
+	for i: int in 330:
+		CitySignals.set_clock(i * 0.1)
+		check(CitySignals.state_of(0) == CitySignals.State.RED or CitySignals.state_of(1) == CitySignals.State.RED,
+				"deux feux ouverts à %.1f s" % (i * 0.1))
+	CitySignals.set_clock(0.0)
+
+
 func test_city_streets_connect() -> void:
 	var track: CityTrack = (load("res://scenes/tracks/ocean_drive.tscn") as PackedScene).instantiate()
 	track.line = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve, track.segment_length, true)

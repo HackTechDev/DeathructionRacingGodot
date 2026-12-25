@@ -14,9 +14,11 @@ const NAMES: Dictionary[StringName, String] = {
 	&"medals": "Médailles", &"gold_medals": "Médailles d'or",
 	&"titles": "Titres de champion", &"lessons": "Leçons réussies",
 	&"drift": "Points de dérapage", &"best_drift": "Meilleur dérapage",
+	&"city_cash": "Argent gagné en ville", &"flamingos": "Flamants roses trouvés",
 }
 const FORMATS: Dictionary[StringName, String] = {
 	&"kilometers": "%.1f km", &"top_speed": "%.0f km/h",
+	&"city_cash": "%.0f $",
 }
 
 static var _values: Dictionary[StringName, float] = {}

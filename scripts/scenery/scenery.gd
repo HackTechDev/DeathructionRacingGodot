@@ -142,11 +142,20 @@ func _add_batches(mesh: Mesh, is_thinned: bool) -> void:
 		if not _simple.has(mesh):
 			add_child(SceneryBatch.new(mesh, places, colors, is_thinned))
 			continue
-		add_child(SceneryBatch.new(mesh, places, colors, is_thinned,
-				SceneryBatch.View.NEAR, _reaches[mesh]))
+		var batch: SceneryBatch = SceneryBatch.new(mesh, places, colors, is_thinned,
+				SceneryBatch.View.NEAR, _reaches[mesh])
+		add_child(batch)
+		_on_batch(batch.multimesh, mesh, places, colors)
 		if _simple[mesh]:
 			add_child(SceneryBatch.new(_simple[mesh], places, colors, is_thinned,
 					SceneryBatch.View.FAR, _reaches[mesh]))
+
+
+## Un lot de modèles détaillés vient d'être créé.
+func _on_batch(
+		_batch: MultiMesh, _mesh: Mesh, _spots: Array[Transform3D], _tints: PackedColorArray
+) -> void:
+	pass
 
 
 ## Mélange un lot, pour que les exemplaires masqués soient répartis partout.

@@ -14,6 +14,18 @@ func _ready() -> void:
 	set_process(SoundBank.is_audible)
 
 
+## Change de musique ; le silence dure le temps de composer la suivante.
+func switch_to(wanted: MusicBank.Tune) -> void:
+	tune = wanted
+	stop()
+	set_process(SoundBank.is_audible)
+
+
+func turn_off() -> void:
+	stop()
+	set_process(false)
+
+
 func _process(_delta: float) -> void:
 	stream = MusicBank.request(tune)
 	if not stream:

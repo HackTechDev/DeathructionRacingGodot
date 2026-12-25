@@ -31,6 +31,10 @@ const SMALL_CELL: float = 96.0
 ## Volume solide d'un tronc de palmier (m).
 const TRUNK: Vector3 = Vector3(0.5, 7.0, 0.5)
 const PALM_SPACING: float = 17.0
+## Mobilier trop léger pour arrêter une voiture.
+const LOOSE_KINDS: Array[CityFurniture.Kind] = [
+	CityFurniture.Kind.HYDRANT, CityFurniture.Kind.BIN, CityFurniture.Kind.PHONE, CityFurniture.Kind.PAPERS,
+	CityFurniture.Kind.PLANTER, CityFurniture.Kind.SIGN, CityFurniture.Kind.BIKES]
 ## Rangées de bâtiments, en distance au mur (m).
 const ISLAND_ROWS: PackedFloat32Array = [15.0, 44.0, 72.0, 104.0, 136.0]
 const TOWN_ROWS: PackedFloat32Array = [21.0, 62.0, 104.0, 150.0, 205.0, 265.0]
@@ -50,6 +54,12 @@ var streets: CityStreets
 ## Volumes contre lesquels bute une voiture : ceux que la caméra évite aussi, puis les petits.
 var solids: SolidBlocks = SolidBlocks.new()
 var small_solids: SolidBlocks = SolidBlocks.new()
+## Pieds des tours, à leur sommet : la foudre les vise.
+var towers: PackedVector3Array = []
+## Mobilier que les voitures renversent, rempli à chaque construction.
+var breakables: CityBreakables
+## Modèles qui cèdent.
+var _loose: Dictionary[Mesh, bool] = {}
 ## Lumières à refléter : sur le bitume, puis sur l'eau de la baie.
 var _road_lights: Array[Transform3D] = []
 var _road_colors: PackedColorArray = []
@@ -68,6 +78,12 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_bay_lights.clear()
 	_bay_colors.clear()
 	_hotel_count = 0
+	towers.clear()
+	breakables = CityBreakables.new()
+	_loose.clear()
+	for kind: CityFurniture.Kind in LOOSE_KINDS as Array[CityFurniture.Kind]:
+		_loose[CityFurniture.item(kind)] = kind == CityFurniture.Kind.HYDRANT
+	_loose[CoastVillage.parasol()] = false
 	_random.seed = layout_seed
 	solids = SolidBlocks.new()
 	small_solids = SolidBlocks.new()
@@ -82,6 +98,7 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_add_verges()
 	_add_crossroads()
 	_add_islets()
+	add_child(breakables)
 	_commit([])
 	var bridge: MeshInstance3D = MeshInstance3D.new()
 	bridge.mesh = CityBridge.build(line, wall)
@@ -98,6 +115,15 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 			_reflect(i * Weather.LAMP_SPACING, line.point_beside(i * Weather.LAMP_SPACING,
 					(1.0 if i % 2 == 0 else -1.0) * (wall - 2.4)), 7.2, 1.3, LampPost.COLOR * 0.8)
 	_add_glimmers()
+
+
+func _on_batch(
+		batch: MultiMesh, mesh: Mesh, spots: Array[Transform3D], tints: PackedColorArray
+) -> void:
+	if not _loose.has(mesh):
+		return
+	for i: int in spots.size():
+		breakables.add_item(batch, i, mesh, spots[i], tints[i], _loose[mesh])
 
 
 func _district(offset: float) -> CityPlan.District:
@@ -144,7 +170,7 @@ func _solid(place: Transform3D, size: Vector3) -> void:
 
 
 func _park(place: Transform3D) -> void:
-	var kind: CityCars.Kind = _random.randi_range(0, CityCars.Kind.size() - 1) as CityCars.Kind
+	var kind: CityCars.Kind = _random.randi_range(0, CityCars.PARKED_COUNT - 1) as CityCars.Kind
 	if kind == CityCars.Kind.TAXI and _random.randf() < 0.5:
 		kind = CityCars.Kind.SEDAN
 	_place_variant(CityCars.parked(kind), CityProps.parked_car() if kind != CityCars.Kind.SCOOTER else null,
@@ -156,6 +182,15 @@ func _park(place: Transform3D) -> void:
 func _add_walker(place: Transform3D) -> void:
 	var kind: CityPeople.Walker = _random.randi_range(0, CityPeople.Walker.size() - 1) as CityPeople.Walker
 	_place_variant(CityPeople.walker(kind), CityProps.walker(), SMALL_CELL, place, _pick(CLOTHES))
+
+
+## Piétons qui attendent leur tour, puis traversent sur les bandes blanches.
+func _add_crossers(middle: Vector3, across: Vector3) -> void:
+	for i: int in 2:
+		var kind: CityPeople.Walker = _random.randi_range(0, CityPeople.Walker.size() - 1) as CityPeople.Walker
+		var place: Vector3 = middle + Vector3.UP.cross(across) * (i - 0.5) * 1.3
+		_place_variant(CityPeople.walker(kind, CityPeople.Gait.CROSSING), null, SMALL_CELL,
+				Transform3D(_facing(across), Vector3(place.x, CityPlan.GROUND, place.z)), _pick(CLOTHES))
 
 
 ## Vrai si ce bout de trottoir est à l'écart des autres rues, du circuit et de l'eau.
@@ -216,8 +251,10 @@ func _add_furniture(place: Transform3D) -> void:
 func _add_crossroads() -> void:
 	var light: Mesh = _variant(CityFurniture.traffic_light(), null, SMALL_CELL)
 	var plate: Mesh = _variant(CityFurniture.item(CityFurniture.Kind.SIGN), null, SMALL_CELL)
+	var bulbs: Mesh = _variant(CityFurniture.traffic_bulbs(), null, SMALL_CELL)
 	for road: int in streets.roads.size():
-		for along: float in streets.crossings[road]:
+		for index: int in streets.crossings[road].size():
+			var along: float = streets.crossings[road][index]
 			for side: float in [1.0, -1.0] as Array[float]:
 				# Après le croisement, à droite de qui arrive.
 				var spot: float = along + side * (CityStreets.HALF_WIDTH + 1.4)
@@ -228,6 +265,9 @@ func _add_crossroads() -> void:
 				var foot: Vector3 = streets.point_at(road, spot) + right * (CityStreets.HALF_WIDTH + 1.2)
 				foot.y = CityPlan.GROUND
 				_place(light, Transform3D(_facing(-way), foot))
+				_place(bulbs, Transform3D(_facing(-way), foot), Color(streets.phases[road][index], 0.0, 0.0))
+				if _random.randf() < 0.8 * crowd:
+					_add_crossers(streets.point_at(road, spot + side * 1.2), right)
 				small_solids.add(Transform3D(Basis.IDENTITY, foot), Vector3(0.3, 5.0, 0.3))
 				_place(plate, Transform3D(_facing(-way), foot + right * 1.0 + way * 0.8))
 
@@ -325,6 +365,7 @@ func _add_towers() -> void:
 				place.basis = place.basis.scaled_local(Vector3(1.0, rise, 1.0))
 				_place(_tower(style, row == 0), place, _pick(GLASSES))
 				_solid(place, CityBuildings.TOWER_SIZES[style])
+				towers.append(place * Vector3(0.0, CityBuildings.TOWER_SIZES[style].y, 0.0))
 				var neon: Color = CityBuildings.TOWER_NEONS[style]
 				if row == 0:
 					_reflect(offset, place * Vector3(0.0, 0.0, CityBuildings.TOWER_SIZES[style].z * 0.5 + 2.0),
@@ -373,7 +414,7 @@ func _add_marina() -> void:
 
 ## Sable, parasols, postes de secours et promeneurs.
 func _add_beach() -> void:
-	var parasol: Mesh = _pair(CoastVillage.parasol(), CoastVillage.parasol())
+	var parasol: Mesh = _pair(CoastVillage.parasol(), null, 1.6)
 	var seaward: Basis = _facing(Vector3.RIGHT)
 	var z: float = CityPlan.BEACH_Z.x + 90.0
 	var index: int = 0

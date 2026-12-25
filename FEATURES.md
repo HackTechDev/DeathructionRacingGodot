@@ -111,6 +111,23 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **68. Arènes au championnat** (effort moyen) : des manches de Démolition totale ou de Bagnole-ball, avec un calendrier qui change à chaque saison.
 - **69. Contrats de sponsors** (effort faible) : un objectif facultatif par manche contre une prime, comme détruire un pilote désigné ou finir sans pénalité.
 
+## Ocean Drive, ville ouverte
+
+- **95. Courses de taxi** (effort moyen) : prendre un passager au bord du trottoir et le déposer à temps, avec un pourboire pour une conduite douce ou spectaculaire.
+- **96. Poursuite de police** (effort élevé) : trop de chocs ou de vitesse, et une patrouille prend le joueur en chasse. On la sème dans les ruelles, ou dans un atelier de peinture.
+- **97. Courses de rue** (effort moyen) : des pilotes attendent à certains feux ; un appel de phares lance un duel jusqu'à un point de la carte.
+- **98. Livraisons discrètes** (effort faible) : traverser la baie avec un colis, sans abîmer la voiture.
+- **99. Flamants roses à trouver** (effort faible) : cachés dans toute la ville, ils débloquent une peinture.
+- **100. Feux qui fonctionnent** (effort moyen) : la circulation s'y arrête et les piétons traversent.
+- **101. Orage tropical** (effort moyen) : averse soudaine, éclairs sur les tours, passants qui courent s'abriter.
+- **102. Circulation d'époque** (effort moyen) : les modèles des années 80 déjà garés prennent la route, avec un bus et des taxis.
+- **103. Pont basculant** (effort moyen) : une digue se lève pour laisser passer un yacht, et sert de tremplin.
+- **104. Mobilier qui casse** (effort moyen) : bornes d'incendie qui jaillissent, poubelles, parasols et distributeurs de journaux qui volent.
+- **105. Autoradio** (effort moyen) : plusieurs stations générées par le jeu, à changer en roulant.
+- **106. Lever du soleil** (effort faible) : la nuit finit par laisser place à l'aube.
+- **107. Grande carte** (effort moyen) : plein écran, avec un point à choisir et un itinéraire tracé sur la mini-carte.
+- **108. Filtres du mode photo** (effort faible) : des ambiances de couleur pour les images.
+
 ## Développement
 
 - **35. Tests automatiques** (effort moyen) : garder dans le dépôt les courses simulées qui servent aujourd'hui de vérification ponctuelle.
