@@ -138,7 +138,8 @@ func _hunt(delta: float) -> void:
 	var is_cornered: bool = _player.linear_velocity.length() < ARREST_SPEED and _nearest() < ARREST_RANGE
 	if is_cornered and _cornered == 0.0:
 		announced.emit("Repartez, ou vous êtes arrêté !")
-	_cornered = _cornered + delta if is_cornered else 0.0
+	# Une bousculade ne fait pas tout recommencer.
+	_cornered = maxf(_cornered + (delta if is_cornered else -delta), 0.0)
 	if _cornered > ARREST_TIME:
 		arrest()
 

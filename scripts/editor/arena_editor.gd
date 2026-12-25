@@ -231,4 +231,4 @@ func _test() -> void:
 	config.opponents = Catalog.drivers().slice(0, TEST_OPPONENTS)
 	config.return_scene = SCENE
 	ArenaMatch.next_config = config
-	get_tree().change_scene_to_file(ARENA_SCENE)
+	LoadingScreen.cover(get_tree(), get_tree().change_scene_to_file.bind(ARENA_SCENE))

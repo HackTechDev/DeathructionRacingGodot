@@ -660,10 +660,10 @@ func _start() -> void:
 func _launch(config: RaceConfig) -> void:
 	if config.is_arena():
 		ArenaMatch.next_config = config
-		get_tree().change_scene_to_file(ARENA_MATCH_SCENE)
+		LoadingScreen.cover(get_tree(), get_tree().change_scene_to_file.bind(ARENA_MATCH_SCENE))
 	else:
 		Race.next_config = config
-		get_tree().change_scene_to_file(RACE_SCENE)
+		LoadingScreen.cover(get_tree(), get_tree().change_scene_to_file.bind(RACE_SCENE))
 
 
 func _build_config() -> RaceConfig:

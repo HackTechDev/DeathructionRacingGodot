@@ -32,6 +32,7 @@ const PARCEL_DAMAGE: float = 0.04
 const DUEL_PRIZE: int = 120
 const DUEL_RANGE: float = 28.0
 const DUEL_SPEED: float = 27.0
+const DUEL_ATTEMPTS: int = 25
 
 var kind: Kind = Kind.NONE
 var goal: CityMarker
@@ -127,13 +128,31 @@ func challenge(drivers: Dictionary[Car, CityDriver]) -> bool:
 			best = car
 	if not best:
 		return false
-	var finish: Transform3D = _place_away(_player.global_position, DUEL_TRIP)
+	var finish: Transform3D = _finish_ahead(best)
 	_rival_car = best
 	rival = drivers[best]
 	_begin(Kind.DUEL, finish, DUEL_COLOR, "Arrivée")
 	rival.guide(_navigator.route(best.global_position, finish.origin), DUEL_SPEED)
 	announced.emit("Duel ! Premier à l'arrivée")
 	return true
+
+
+## Arrivée d'un duel, dont le trajet part devant la voiture : personne n'a de demi-tour à faire.
+func _finish_ahead(car: Car) -> Transform3D:
+	var best: Transform3D = _place_away(car.global_position, DUEL_TRIP)
+	var best_share: float = -INF
+	for attempt: int in DUEL_ATTEMPTS:
+		var finish: Transform3D = _place_away(car.global_position, DUEL_TRIP)
+		var path: PackedVector3Array = _navigator.route(car.global_position, finish.origin)
+		if path.size() < 5:
+			continue
+		var share: float = (path[4] - path[0]).normalized().dot(car.global_basis.z)
+		if share > best_share:
+			best = finish
+			best_share = share
+		if share > 0.8:
+			break
+	return best
 
 
 ## Met fin à la mission en cours, sans rien gagner.

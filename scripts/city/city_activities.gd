@@ -90,6 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func flash() -> void:
 	(_player.car.get_node(^"CarLights") as CarLights).flash()
 	if police.is_hunting:
+		announced.emit("Pas de duel avec la police aux trousses")
 		return
 	var racers: Dictionary[Car, CityDriver] = {}
 	for tracker: LapTracker in _drivers:

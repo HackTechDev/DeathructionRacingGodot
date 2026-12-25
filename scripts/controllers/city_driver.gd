@@ -32,6 +32,9 @@ const PASS_GAP: float = 2.8
 const PASS_LIMIT: float = 3.6
 ## Allure gardée en plus de celle du fuyard, pour le toucher (m/s).
 const RAM_SPEED: float = 5.0
+## Un fuyard presque immobile n'est plus poussé : on s'arrête à côté (m/s et m).
+const CAUGHT_SPEED: float = 3.0
+const CAUGHT_GAP: float = 9.0
 
 var cruise_speed: float = 14.0
 ## Vrai pour qui ne s'arrête pas aux feux.
@@ -152,6 +155,13 @@ func _drive_hard(car: Car, delta: float) -> void:
 	handbrake = 0.0
 	if prey:
 		_steer_toward(car, prey.global_position + prey.linear_velocity * 0.25)
+		if prey.linear_velocity.length() < CAUGHT_SPEED \
+				and prey.global_position.distance_to(car.global_position) < CAUGHT_GAP:
+			stuck_time = 0.0
+			throttle = 0.0
+			brake = 1.0 if speed > 1.5 else 0.0
+			handbrake = 1.0
+			return
 		_pedal(car, speed, maxf(prey.linear_velocity.length() + RAM_SPEED, 7.0))
 		return
 	while _path.size() > 2 and (car.global_position - _path[1]).dot(_path[1] - _path[0]) > 0.0:

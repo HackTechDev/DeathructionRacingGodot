@@ -13,6 +13,7 @@ func _run() -> void:
 	await _test_arena_editor()
 	await _test_menu()
 	await _test_menu_memory()
+	await _test_loading()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT écrans, %d échecs" % _failures.size())
@@ -124,6 +125,32 @@ func _test_menu_memory() -> void:
 	menu = await _relaunch(defaults)
 	_check(menu._car_row.selected == defaults[&"CarRow"], "voiture disparue mal remplacée")
 	_check(menu._build_config() != null, "menu inutilisable")
+
+
+## Le message couvre tout le chargement, puis s'efface, au départ comme en recommençant.
+func _test_loading() -> void:
+	await _open("res://scenes/main_menu.tscn")
+	(current_scene as MainMenu)._start()
+	(current_scene as MainMenu)._start()
+	await _check_loading("départ")
+	_check(current_scene is GameSession, "partie non lancée")
+	if current_scene is GameSession:
+		var session: GameSession = current_scene
+		paused = true
+		session._restart()
+		await _check_loading("nouvelle partie")
+		_check(current_scene is GameSession and not paused, "partie non recommencée")
+	await _open("res://scenes/main_menu.tscn")
+
+
+func _check_loading(moment: String) -> void:
+	var is_loading: Callable = func(node: Node) -> bool:
+		return node is LoadingScreen and not node.is_queued_for_deletion()
+	_check(root.get_children().filter(is_loading).size() == 1, moment + " : pas de message")
+	await scene_changed
+	_check(root.get_children().any(is_loading), moment + " : message retiré trop tôt")
+	await create_timer(0.5).timeout
+	_check(not root.get_children().any(is_loading), moment + " : message resté")
 
 
 ## Rouvre le menu comme au lancement du jeu.

@@ -51,6 +51,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Appel de phares (Ocean Drive) | L | |
 | Changer de station de radio (balades) | O | |
 | Mode photo | P | |
+| Filmer la partie, puis arrêter | K | |
 | Pause | Échap | Start |
 | ABS | F1 | |
 | Antipatinage | F2 | |
@@ -159,8 +160,10 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 - **Dérapages :** une belle glisse rapporte des points, ajoutés à vos statistiques.
 - **Ralenti :** à la fin, « Revoir les meilleurs moments » rejoue les épaves, les gros chocs et votre arrivée.
 - **Mode photo :** depuis la pause ou pendant un ralenti, avec caméra libre et zoom, et six filtres : néon, carte postale, noir et blanc, sépia, cassette vidéo et cinéma. Les touches de changement de rapport passent de l'un à l'autre. Les images vont dans le dossier Images, sous `Deathruction Racing`.
+- **Vidéo :** K commence à filmer la partie, et K arrête. La vidéo (AVI, son compris) va dans le dossier Vidéos, sous `Deathruction Racing`. Le compteur rouge en haut de l'écran apparaît aussi dans la vidéo. Comptez environ 200 Mo par minute, et dix minutes au plus ; quitter la partie l'enregistre aussi. Indisponible dans la version web.
 - **Ambiance :** le public réagit aux chocs près des tribunes et un speaker commente. La musique et le speaker se règlent dans les options.
 - **Succès :** dix-huit défis, chacun avec sa récompense, et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
+- **Chargement :** un message couvre l'écran pendant que le décor se construit, quelques secondes pour Ocean Drive.
 - **Options :** volumes, qualité graphique, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse.
 
 ## Contenu

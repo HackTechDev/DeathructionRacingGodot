@@ -68,6 +68,7 @@ func _prepare() -> void:
 	if config.is_career:
 		_report = RoundReport.new()
 	add_child(_wall_slam)
+	add_child(ClipRecorder.new())
 	_wall_slam.slammed.connect(_on_slammed)
 
 
@@ -205,8 +206,12 @@ func _restart() -> void:
 	if _is_round_closed:
 		_open_menu()
 		return
+	LoadingScreen.cover(get_tree(), _reload)
+
+
+func _reload() -> Error:
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	return get_tree().reload_current_scene()
 
 
 ## Le joueur demande le menu principal.

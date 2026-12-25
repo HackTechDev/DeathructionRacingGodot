@@ -260,4 +260,4 @@ func _test() -> void:
 	config.tire_wear = 0.0
 	config.return_scene = SCENE
 	Race.next_config = config
-	get_tree().change_scene_to_file(RACE_SCENE)
+	LoadingScreen.cover(get_tree(), get_tree().change_scene_to_file.bind(RACE_SCENE))

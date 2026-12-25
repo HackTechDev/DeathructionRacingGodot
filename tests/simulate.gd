@@ -341,8 +341,10 @@ func _check_missions(race: Race) -> void:
 	# Duel : l'autre file vers l'arrivée.
 	var racer: LapTracker = ride._drivers.keys()[0]
 	var link: CityStreets.Link = ride._streets.links[ride._drivers[racer]._link]
-	car.place_at(CityStreets.lane(link.points[2], (link.points[1] - link.points[2]).normalized()))
+	var half: int = floori(link.points.size() * 0.5)
+	car.place_at(CityStreets.lane(link.points[half], (link.points[half - 1] - link.points[half]).normalized()))
 	racer.car.place_at(car.global_transform.translated_local(Vector3(0.0, -0.4, 12.0)))
+	city.police.calm_down()
 	city.flash()
 	_check(jobs.kind == CityJobs.Kind.DUEL, "duel refusé")
 	if jobs.kind == CityJobs.Kind.DUEL:
@@ -383,10 +385,11 @@ func _check_missions(race: Race) -> void:
 	await create_timer(0.5).timeout
 	_check(not police.is_hunting and car.body_color != color, "peinture sans effet")
 	# Un flamant trouvé le reste.
-	_check(city.flamingos.found.is_empty(), "flamants déjà trouvés")
+	# Il a pu en ramasser en chemin.
+	var found: int = city.flamingos.found.size()
 	car.place_at(Transform3D(Basis.IDENTITY, city.flamingos.places_left()[0]))
 	await create_timer(0.3).timeout
-	_check(city.flamingos.found.size() == 1 and CityFlamingos._load() == city.flamingos.found, "flamant perdu")
+	_check(city.flamingos.found.size() == found + 1 and CityFlamingos._load() == city.flamingos.found, "flamant perdu")
 	# La circulation reprend sa vie.
 	await create_timer(4.0).timeout
 	for tracker: LapTracker in ride._drivers:
