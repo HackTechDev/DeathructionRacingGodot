@@ -83,6 +83,7 @@ func _test_menu() -> void:
 			continue
 		_check(config.arena_design != null if config.is_arena() else config.circuit != null,
 				"mode %d : dernier terrain dessiné non repris" % mode)
+	await _test_showcase(menu._showcase as CarShowcase)
 	_test_received_ghost(menu)
 	(menu._daily_screen as DailyScreen).open()
 	await create_timer(0.2).timeout
@@ -94,6 +95,43 @@ func _test_menu() -> void:
 		if button:
 			button.pressed.emit()
 			await create_timer(0.2).timeout
+## La souris commande la caméra autour de la voiture.
+func _test_showcase(showcase: CarShowcase) -> void:
+	var free_place: Vector2 = Vector2(700.0, 330.0)
+	_press(MOUSE_BUTTON_LEFT, true, free_place)
+	_press(MOUSE_BUTTON_LEFT, false, free_place)
+	var angle: float = showcase._pivot.rotation.y
+	await create_timer(0.3).timeout
+	_check(is_equal_approx(showcase._pivot.rotation.y, angle), "rotation non arrêtée")
+	for i: int in 30:
+		_press(MOUSE_BUTTON_WHEEL_UP, true, free_place)
+	await create_timer(1.0).timeout
+	_check(absf(showcase._distance - CarShowcase.DISTANCES.x) < 0.05,
+			"zoom à %.1f m" % showcase._distance)
+	_press(MOUSE_BUTTON_RIGHT, true, free_place)
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = free_place
+	motion.relative = Vector2(80.0, 40.0)
+	motion.button_mask = MOUSE_BUTTON_MASK_RIGHT
+	root.push_input(motion, true)
+	_press(MOUSE_BUTTON_RIGHT, false, free_place)
+	var turned: float = showcase._pivot.rotation.y
+	_check(not is_equal_approx(turned, angle), "caméra non tournée")
+	_check(showcase._pitch > CarShowcase.START_PITCH, "caméra non levée")
+	motion.button_mask = 0
+	root.push_input(motion, true)
+	_check(is_equal_approx(showcase._pivot.rotation.y, turned), "caméra tournée sans le bouton")
+	_press(MOUSE_BUTTON_LEFT, true, free_place)
+	await create_timer(0.3).timeout
+	_check(not is_equal_approx(showcase._pivot.rotation.y, turned), "rotation non relancée")
+
+
+func _press(button: MouseButton, is_pressed: bool, place: Vector2) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = is_pressed
+	event.position = place
+	root.push_input(event, true)
 
 
 ## Un fantôme retrouve son circuit même si celui-ci porte ici un autre nom.
