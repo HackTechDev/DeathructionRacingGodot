@@ -15,6 +15,9 @@ const LOOP_BONUS: float = 600.0
 
 ## Vrai dès que les roues ne touchent plus rien.
 var is_airborne: bool = false
+## Temps depuis le plus beau moment de la figure en cours : le sommet du saut, ou la voiture
+## sur le toit (s).
+var moment_age: float = 0.0
 
 var _car: Car
 var _air_time: float = 0.0
@@ -22,7 +25,9 @@ var _takeoff: Vector3
 var _peak: float = 0.0
 var _turn: Vector3 = Vector3.ZERO
 var _landing_timer: float = 0.0
+var _figure_age: float = 0.0
 var _pending_points: float = 0.0
+var _pending_best: float = 0.0
 var _pending_text: String = ""
 ## Passé la tête en bas, roues au contact : c'est un looping.
 var _is_looping: bool = false
@@ -35,6 +40,8 @@ func _init(car: Car) -> void:
 
 ## À appeler à chaque tick physique.
 func update(delta: float) -> void:
+	moment_age += delta
+	_figure_age += delta
 	var contacts: int = 0
 	for wheel: CarWheel in _car.wheels:
 		contacts += int(wheel.is_in_contact())
@@ -45,6 +52,7 @@ func update(delta: float) -> void:
 		_touch_down()
 	if _car.global_basis.y.y < -0.5 and contacts >= 2:
 		_is_looping = true
+		_figure_age = 0.0
 	var is_upright: bool = _car.global_basis.y.y > 0.8 and contacts >= 3
 	if is_upright and _is_looping:
 		_is_looping = false
@@ -68,9 +76,12 @@ func _fly(delta: float) -> void:
 		_takeoff = _car.global_position
 		_peak = _takeoff.y
 		_turn = Vector3.ZERO
+		_figure_age = 0.0
 	_air_time += delta
 	_landing_timer = 0.0
-	_peak = maxf(_peak, _car.global_position.y)
+	if _car.global_position.y > _peak:
+		_peak = _car.global_position.y
+		_figure_age = 0.0
 	_turn += _car.global_basis.inverse() * _car.angular_velocity * delta
 
 
@@ -91,10 +102,14 @@ func _touch_down() -> void:
 
 
 func _pend(points: float, text: String) -> void:
+	if points > _pending_best:
+		_pending_best = points
+		moment_age = _figure_age
 	_pending_points += points
 	_pending_text = text if _pending_text.is_empty() else "%s + %s" % [_pending_text, text]
 
 
 func _clear_pending() -> void:
+	_pending_best = 0.0
 	_pending_points = 0.0
 	_pending_text = ""

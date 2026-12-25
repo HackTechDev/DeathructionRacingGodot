@@ -7,6 +7,8 @@ var index: int
 var car: Car
 var title: String
 var score: float
+## Points marqués par cette cascade, 0 si ce n'en est pas une.
+var stunt_points: int = 0
 
 
 func _init(at: int, of_car: Car, text: String, points: float) -> void:

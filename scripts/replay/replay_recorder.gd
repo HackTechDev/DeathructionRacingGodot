@@ -13,6 +13,9 @@ const WRECK_SCORE: float = 100.0
 const FINISH_SCORE: float = 70.0
 const SLAM_SCORE: float = 85.0
 const IMPACT_SCORE: float = 4.0
+## Par point marqué : une cascade à 1 000 points vaut une voiture détruite.
+const STUNT_SCORE: float = 0.1
+const MAX_STUNTS: int = 6
 ## Les moments du joueur l'intéressent davantage.
 const PLAYER_BONUS: float = 1.4
 
@@ -72,6 +75,25 @@ func mark_finish() -> void:
 func mark_slam(attacker: Car, victim: Car) -> void:
 	_add(victim, "Écrasé contre le mur : %s" % victim.driver_name,
 			SLAM_SCORE * (PLAYER_BONUS if attacker == _player else 1.0))
+
+
+## Cascade du joueur, dont le plus beau moment date de `age` (s).
+func mark_stunt(title: String, points: int, age: float) -> void:
+	if _is_stopped or _count == 0:
+		return
+	var moment: Highlight = Highlight.new(maxi(_count - roundi(age / step), 0), _player,
+			title, points * STUNT_SCORE * PLAYER_BONUS)
+	moment.stunt_points = points
+	_moments.append(moment)
+
+
+## Les cascades qui ont rapporté le plus, de la meilleure à la moins bonne.
+func stunts() -> Array[Highlight]:
+	var ranked: Array[Highlight] = _moments.filter(
+			func(moment: Highlight) -> bool: return moment.stunt_points > 0)
+	ranked.sort_custom(func(a: Highlight, b: Highlight) -> bool:
+		return a.stunt_points > b.stunt_points)
+	return ranked.slice(0, MAX_STUNTS)
 
 
 ## Les meilleurs moments, dans l'ordre de la partie.

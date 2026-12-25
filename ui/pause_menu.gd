@@ -36,6 +36,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Rouvre la pause, là où un autre écran l'avait remplacée.
+func reopen() -> void:
+	enabled = true
+	_set_paused(true)
+
+
 func _set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	visible = paused

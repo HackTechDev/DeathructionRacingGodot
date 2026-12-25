@@ -40,9 +40,9 @@ func _ready() -> void:
 
 
 ## Faux s'il n'y a rien à revoir.
-func play(recorder: ReplayRecorder) -> bool:
+func play(recorder: ReplayRecorder, moments: Array[Highlight]) -> bool:
 	_recorder = recorder
-	_moments = recorder.highlights()
+	_moments = moments
 	if _moments.is_empty():
 		return false
 	_boom.stream = SoundBank.impact()
@@ -107,7 +107,8 @@ func _process(delta: float) -> void:
 		debris.advance(film_delta)
 	if gap >= 0.0 and not _is_boomed:
 		_is_boomed = true
-		if SoundBank.is_audible and moment.score != ReplayRecorder.FINISH_SCORE:
+		if SoundBank.is_audible and moment.stunt_points == 0 \
+				and moment.score != ReplayRecorder.FINISH_SCORE:
 			_boom.play()
 	_camera.update(delta)
 

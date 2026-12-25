@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Message court pour le joueur.
 @warning_ignore("unused_signal")
+## Figure réussie par le joueur ; son plus beau moment date de `age` (s).
+signal stunt_landed(title: String, points: int, age: float)
 signal announced(text: String)
 ## La partie est terminée. `counts` : le score peut devenir un record.
 @warning_ignore("unused_signal")

@@ -112,11 +112,11 @@ func _connect_signals() -> void:
 	_countdown.ticked.connect(_game_hud().show_countdown)
 	_countdown.finished.connect(_start)
 	_pause_menu.restart_requested.connect(_restart)
-	_pause_menu.menu_requested.connect(_open_menu)
+	_pause_menu.menu_requested.connect(_leave)
 	_pause_menu.quit_requested.connect(get_tree().quit)
 	_results.restart_requested.connect(_restart)
 	_results.replay_requested.connect(_show_replay)
-	_results.menu_requested.connect(_open_menu)
+	_results.menu_requested.connect(_leave)
 	_results.quit_requested.connect(get_tree().quit)
 
 
@@ -177,13 +177,17 @@ func _open_results() -> void:
 ## Rejoue les meilleurs moments, puis revient aux résultats.
 func _show_replay() -> void:
 	_results.hide()
+	await _play_moments(_recorder.highlights())
+	_results.open(true)
+
+
+func _play_moments(moments: Array[Highlight]) -> void:
 	_wreck_camera.stop()
 	_skid_marks.hide()
-	if _replay.play(_recorder):
+	if _replay.play(_recorder, moments):
 		await _replay.finished
 	_skid_marks.show()
 	_camera.make_current()
-	_results.open(true)
 
 
 ## Enregistre la manche du championnat et renvoie son bilan. `ranked` : du premier au dernier.
@@ -203,6 +207,11 @@ func _restart() -> void:
 		return
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+
+## Le joueur demande le menu principal.
+func _leave() -> void:
+	_open_menu()
 
 
 func _open_menu() -> void:

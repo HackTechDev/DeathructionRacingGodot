@@ -222,11 +222,46 @@ func _finish_arena(arena_match: ArenaMatch, variant: String) -> void:
 		await _check_rival_tumbler(arena_match)
 	if arena_match.config.mode == RaceConfig.Mode.HILL:
 		await _check_hill(arena_match)
+	if arena_match.config.mode == RaceConfig.Mode.STUNTS:
+		await _check_stunts(arena_match)
 	if arena_match.phase == ArenaMatch.Phase.PLAYING:
 		arena_match._rules.finished.emit("Fin du test", false)
 	await _wait_results(arena_match._results)
 	if variant == "championnat":
 		_check_career(arena_match)
+
+
+## Quitter pour le menu propose de revoir les cascades ; y renoncer rend la partie intacte.
+func _check_stunts(arena_match: ArenaMatch) -> void:
+	var screen: StuntScreen = arena_match._stunt_screen
+	var rules: StuntRules = arena_match._rules as StuntRules
+	rules._meter.moment_age = 0.0
+	rules._on_landed(300.0, "Petit saut")
+	await create_timer(1.0).timeout
+	rules._meter.moment_age = 0.0
+	rules._on_landed(900.0, "Grand saut")
+	_check(arena_match._recorder.stunts()[0].title == "Grand saut", "cascades mal classées")
+	var car: Car = arena_match.player_car
+	var points: float = rules.score()
+	arena_match._pause_menu.reopen()
+	arena_match._leave()
+	var place: Vector3 = car.global_position
+	var velocity: Vector3 = car.linear_velocity
+	_check(screen.visible and paused, "cascades non proposées")
+	screen._replay_button.pressed.emit()
+	await create_timer(1.0).timeout
+	_check(arena_match._replay._moments.size() >= 2, "cascades non rejouées")
+	_check(arena_match._replay._moments[0].title != "Grand saut", "cascades rejouées en désordre")
+	arena_match._replay.stop()
+	_check(screen.visible and paused, "pas de retour aux cascades")
+	screen.close()
+	_check(arena_match._pause_menu.visible and paused, "pas de retour à la pause")
+	_check(car.global_position.distance_to(place) < 0.01
+			and car.linear_velocity.distance_to(velocity) < 0.01, "voiture déplacée par le ralenti")
+	arena_match._pause_menu._set_paused(false)
+	await create_timer(0.5).timeout
+	_check(rules.score() == points and arena_match.phase == ArenaMatch.Phase.PLAYING,
+			"partie non reprise")
 
 
 ## La manche est comptée une fois, avec des points pour tout le monde.

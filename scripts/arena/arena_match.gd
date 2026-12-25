@@ -18,8 +18,10 @@ var _opponents: Array[Car] = []
 var _record: float = INF
 ## Vide sans bonus.
 var _pickups: PickupField
+var _are_results_open: bool = false
 
 @onready var _hud: ArenaHud = $ArenaHud
+@onready var _stunt_screen: StuntScreen = $StuntScreen
 
 
 func _ready() -> void:
@@ -80,6 +82,10 @@ func _physics_process(delta: float) -> void:
 func _connect_signals() -> void:
 	super()
 	_rules.announced.connect(_hud.show_message)
+	_rules.stunt_landed.connect(_recorder.mark_stunt)
+	_stunt_screen.replay_requested.connect(_replay_stunts)
+	_stunt_screen.menu_requested.connect(_open_menu)
+	_stunt_screen.closed.connect(_stay)
 	_rules.finished.connect(_finish)
 	_rules.respawn_needed.connect(_bring_back)
 	_rules.opponent_needed.connect(_on_opponent_needed)
@@ -173,6 +179,43 @@ func _finish(title: String, counts: bool) -> void:
 	_stats.finish(_rules.is_victory())
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_open_results()
+
+
+## Après des cascades, propose de les revoir avant de partir.
+func _leave() -> void:
+	var stunts: Array[Highlight] = _recorder.stunts()
+	if stunts.is_empty():
+		super()
+		return
+	_results.hide()
+	_pause_menu.hide()
+	_pause_menu.enabled = false
+	_hud.hide()
+	get_tree().paused = true
+	_stunt_screen.open(stunts)
+
+
+func _replay_stunts(moments: Array[Highlight]) -> void:
+	_stunt_screen.hide()
+	await _play_moments(moments)
+	# Le ralenti relance le jeu en se terminant.
+	get_tree().paused = true
+	_stunt_screen.resume()
+
+
+## Le joueur renonce à partir : il retrouve les résultats ou la pause.
+func _stay() -> void:
+	if _are_results_open:
+		get_tree().paused = false
+		_results.open(true)
+	else:
+		_hud.show()
+		_pause_menu.reopen()
+
+
+func _open_results() -> void:
+	_are_results_open = true
+	super()
 
 
 func _record_section() -> String:

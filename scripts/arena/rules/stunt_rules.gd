@@ -92,6 +92,7 @@ func _on_landed(points: float, text: String) -> void:
 	_points += gain
 	_jumps.append(PackedStringArray(["", text, "×%d" % _combo, str(roundi(gain))]))
 	announced.emit("%s\n+%d" % [text, roundi(gain)])
+	stunt_landed.emit(text, roundi(gain), _meter.moment_age)
 	_combo = mini(_combo + 1, MAX_COMBO)
 	_combo_timer = COMBO_TIME
 
