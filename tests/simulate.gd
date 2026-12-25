@@ -180,6 +180,10 @@ func _check_variant(race: Race, variant: String) -> void:
 		"rallye":
 			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
 				return wheel.surface and wheel.surface.display_name == "terre"), "pas de terre")
+			_check(race.trackers.any(func(tracker: LapTracker) -> bool:
+				return tracker.car.mud.level > 0.1), "les voitures restent propres")
+			race.player_car.mud.wash()
+			_check(race.player_car.mud.level == 0.0, "voiture mal lavée")
 		"hiver":
 			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
 				return wheel.surface and wheel.surface.display_name == "neige"), "pas de neige")

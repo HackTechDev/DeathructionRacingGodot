@@ -12,7 +12,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Sensations
 
-- [ ] **93. Poussière et boue** (effort faible) : un nuage derrière les roues sur la terre, et une carrosserie qui se salit.
 - [ ] **94. Sensibilité de la direction** (effort faible) : un curseur dans les options, car la vivacité est une affaire de goût.
 
 ## Championnat et progression
@@ -37,5 +36,5 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 3. Accessibilité (n° 65), pour que ces autres puissent tous jouer.
 4. Arènes au championnat (n° 68), pour varier la progression.
 5. Contrats de sponsors (n° 69) : peu d'effort, et les modes existants fournissent déjà les objectifs.
-6. Poussière (n° 93) et sensibilité de la direction (n° 94) : peu d'effort, et le rallye y gagne tout de suite.
+6. Sensibilité de la direction (n° 94) : peu d'effort.
 7. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.

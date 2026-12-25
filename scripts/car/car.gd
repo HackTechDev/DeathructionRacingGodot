@@ -100,6 +100,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var perks: CarPerks = $CarPerks
 @onready var gadget: CarGadget = $CarGadget
 @onready var batch: CarBatch = $CarBatch
+@onready var mud: CarMud = $CarMud
 @onready var _decals: CarDecals = $CarDecals
 
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/car/car_wheel.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/effects/tire_smoke.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/tire_puff.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/car/car_mud.gd" id="mud"]
 [ext_resource type="Script" path="res://scripts/audio/car_audio.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/car/car_damage.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/car/car_wreckage.gd" id="8"]
@@ -230,6 +231,9 @@ script = ExtResource("loss")
 
 [node name="CarBatch" type="Node3D" parent="."]
 script = ExtResource("batch")
+
+[node name="CarMud" type="Node" parent="."]
+script = ExtResource("mud")
 
 [node name="CarDecals" type="Node3D" parent="."]
 script = ExtResource("decals")

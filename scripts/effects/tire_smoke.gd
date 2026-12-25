@@ -8,6 +8,12 @@ const FULL_SLIDE: float = 11.0
 const SPRAY_SPEEDS: Vector2 = Vector2(7.0, 32.0)
 const SPRAY_STRENGTH: float = 0.3
 const SPRAY_COLOR: Color = Color(0.72, 0.77, 0.82)
+## Nuage soulevé sur la terre ou la neige, même sans glisser, entre ces vitesses (m/s).
+const DUST_SPEEDS: Vector2 = Vector2(4.0, 26.0)
+const DUST_STRENGTH: float = 0.5
+## Taille des bouffées : fumée, puis poussière.
+const PUFF_SCALES: Vector2 = Vector2(0.6, 1.0)
+const DUST_SCALES: Vector2 = Vector2(1.2, 2.6)
 const DEFAULT_COLOR: Color = Color(0.85, 0.85, 0.87)
 
 @export var puff_scene: PackedScene
@@ -37,14 +43,22 @@ func _update_puff(puff: GPUParticles3D, wheel: CarWheel) -> void:
 	var strength: float = smoothstep(FAINT_SLIDE, FULL_SLIDE, wheel.slide_speed)
 	var spray: float = CarWheel.wetness * SPRAY_STRENGTH * smoothstep(
 			SPRAY_SPEEDS.x, SPRAY_SPEEDS.y, absf(_car.forward_speed))
-	var is_spray: bool = spray > strength
-	strength = maxf(strength, spray)
+	# Une terre détrempée ne poudroie plus.
+	var dust: float = 0.0
+	if wheel.surface and wheel.surface.is_loose:
+		dust = DUST_STRENGTH * (1.0 - CarWheel.wetness) * smoothstep(
+				DUST_SPEEDS.x, DUST_SPEEDS.y, absf(_car.forward_speed))
+	var is_spray: bool = spray > maxf(strength, dust)
+	strength = maxf(maxf(strength, spray), dust)
 	puff.emitting = strength > 0.02 and wheel.is_in_contact()
 	if not puff.emitting:
 		return
 	puff.global_position = wheel.get_contact_point()
 	puff.amount_ratio = maxf(strength, 0.15)
 	var material: ParticleProcessMaterial = puff.process_material
+	var scales: Vector2 = DUST_SCALES if dust > 0.0 else PUFF_SCALES
+	material.scale_min = scales.x
+	material.scale_max = scales.y
 	var color: Color = wheel.surface.smoke_color if wheel.surface else DEFAULT_COLOR
 	if is_spray:
 		color = SPRAY_COLOR

@@ -76,5 +76,6 @@ func _finish(tracker: LapTracker) -> void:
 	if order_of(tracker).has_repair:
 		tracker.car.damage.repair()
 	tracker.car.renew_tires(order_of(tracker).compound)
+	tracker.car.mud.wash()
 	tracker.car.is_held = false
 	service_finished.emit(tracker)

@@ -89,6 +89,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **49. Mode photo** (effort faible) : caméra libre pendant la pause ou un ralenti, et capture enregistrée.
 - **23. Pluie** (effort moyen) : adhérence réduite, flaques, gerbes d'eau. Les revêtements sont déjà des ressources réglables.
 - **29. Course de nuit** (effort moyen) : vrais phares et feux de freinage qui s'allument.
+- **93. Poussière et boue** (effort faible) : un nuage derrière les roues sur la terre, et une carrosserie qui se salit.
 
 ## Son
 

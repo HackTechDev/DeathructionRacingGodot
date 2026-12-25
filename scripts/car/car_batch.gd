@@ -7,6 +7,8 @@ extends Node3D
 ## les masquent ou les froissent. Elles ne sont plus dessinées elles-mêmes ; après chaque
 ## changement, `refresh` reconstruit les maillages réunis.
 
+## La boue ne couvre pas les vitres : le pilote doit voir la route.
+const GLASS: Material = preload("res://resources/materials/glass.tres")
 ## Temps minimal entre deux reconstructions, pendant une suite de chocs (ms).
 const INTERVAL: int = 100
 
@@ -20,6 +22,8 @@ var _barrel_meshes: Dictionary[Array, MeshInstance3D] = {}
 var _scratch_meshes: Dictionary[Array, MeshInstance3D] = {}
 ## Matériaux propres à cette voiture, à la place de ceux que les modèles partagent.
 var _replacements: Dictionary[Material, Material] = {}
+## Couche posée par-dessus toute la carrosserie, ou null.
+var _cover: Material
 var _is_body_dirty: bool = false
 var _last_build: int = -INTERVAL
 ## Pièces réunies pendant la reconstruction, avec leur place.
@@ -54,6 +58,14 @@ func _process(_delta: float) -> void:
 ## À appeler avant le premier affichage.
 func replace_material(shared: Material, own: Material) -> void:
 	_replacements[shared] = own
+
+
+## Pose une couche transparente sur toute la carrosserie, hors vitres et rayures.
+func cover(material: Material) -> void:
+	_cover = material
+	for key: Array in _body_meshes:
+		if key[0] != GLASS:
+			_body_meshes[key].material_overlay = material
 
 
 ## À appeler quand une pièce a changé : tout est reconstruit dès que possible.
@@ -148,6 +160,8 @@ func _show(
 		if not shown.has(key):
 			var instance: MeshInstance3D = MeshInstance3D.new()
 			instance.material_override = _replacements.get(key[0], key[0])
+			if shown == _body_meshes and key[0] != GLASS:
+				instance.material_overlay = _cover
 			instance.layers = key[1]
 			instance.cast_shadow = key[2]
 			holder.add_child(instance)
