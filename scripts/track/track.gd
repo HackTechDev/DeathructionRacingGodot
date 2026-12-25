@@ -47,6 +47,9 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export var road_color: Color = Color(0.27, 0.27, 0.29): set = _set_road_color
 ## Pointillés entre deux voies.
 @export var has_center_line: bool = false: set = _set_has_center_line
+## Bitume luisant après l'averse : le ciel et les lumières s'y reflètent, sans rien changer
+## à l'adhérence.
+@export var is_glossy: bool = false: set = _set_is_glossy
 
 ## Couleur du terrain autour de la piste.
 @export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
@@ -54,6 +57,10 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export var ground_surface: SurfaceType
 ## Plaques de verglas : distance depuis la ligne, écart vers la gauche et longueur (m).
 @export var ice_patches: PackedVector3Array = []: set = _set_ice_patches
+
+@export_group("Balade")
+## Dossier des ciels de la soirée, dans `resources/skies/`.
+@export var evening: String = "soir"
 
 @export_group("Édition")
 @export_tool_button("Arrondir toute la courbe", "Curve3D") var smooth_action: Callable = _smooth_curve
@@ -218,6 +225,16 @@ func has_lamp(_offset: float) -> bool:
 	return true
 
 
+## Écart entre les voitures d'une balade, par rapport à une route de campagne.
+func traffic_spacing() -> float:
+	return 1.0
+
+
+## Musique d'une balade ici.
+func ride_tune() -> MusicBank.Tune:
+	return MusicBank.Tune.RIDE
+
+
 ## Vrai pour une course de côte, du bas au sommet.
 func is_climb() -> bool:
 	return course_length > 0.0
@@ -278,6 +295,7 @@ func _build_road(half: float) -> void:
 	material.set_shader_parameter("asphalt", road_color)
 	material.set_shader_parameter("has_edge_lines", road_surface == null)
 	material.set_shader_parameter("has_center_line", has_center_line)
+	material.set_shader_parameter("is_glossy", is_glossy)
 	if road_surface:
 		_road.surface = road_surface
 
@@ -602,6 +620,11 @@ func _set_road_color(value: Color) -> void:
 
 func _set_has_center_line(value: bool) -> void:
 	has_center_line = value
+	_queue_rebuild()
+
+
+func _set_is_glossy(value: bool) -> void:
+	is_glossy = value
 	_queue_rebuild()
 
 

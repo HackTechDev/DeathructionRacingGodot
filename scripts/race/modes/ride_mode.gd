@@ -64,7 +64,7 @@ func player_slot(_wanted: int) -> int:
 func setup(trackers: Array[LapTracker], player: LapTracker, track: Track) -> void:
 	super(trackers, player, track)
 	_track = track
-	var place: float = FIRST_GAP
+	var place: float = FIRST_GAP * track.traffic_spacing()
 	for tracker: LapTracker in trackers:
 		tracker.car.damage.intensity = 0.0
 		tracker.car.set_tire_wear_rate(0.0)
@@ -76,7 +76,7 @@ func setup(trackers: Array[LapTracker], player: LapTracker, track: Track) -> voi
 		_move(tracker, minf(place, track.line.length * 0.8))
 		tracker.resume_here()
 		_ahead[tracker] = true
-		place += minf(randf_range(GAPS.x, GAPS.y), track.line.length * 0.8 / trackers.size())
+		place += minf(randf_range(GAPS.x, GAPS.y) * track.traffic_spacing(), track.line.length * 0.8 / trackers.size())
 
 
 func update(_delta: float) -> void:
@@ -92,7 +92,8 @@ func update(_delta: float) -> void:
 ## Elle repart loin devant, comme si c'en était une autre.
 func _bring_ahead(tracker: LapTracker) -> void:
 	var distance: float = minf(
-			randf_range(RETURN_DISTANCES.x, RETURN_DISTANCES.y), _track.line.length * 0.4)
+			randf_range(RETURN_DISTANCES.x, RETURN_DISTANCES.y) * _track.traffic_spacing(),
+			_track.line.length * 0.4)
 	var offset: float = _player.offset + distance
 	for other: LapTracker in _trackers:
 		if other != tracker and absf(_track.signed_distance(other.offset, offset)) < 15.0:

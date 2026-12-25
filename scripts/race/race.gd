@@ -129,11 +129,11 @@ func _has_pit_choice() -> bool:
 
 ## Balade : le jour baisse, et l'écran comme l'ambiance se font discrets.
 func _install_dusk() -> void:
-	_dusk = Dusk.new($Environment as Daylight)
+	_dusk = Dusk.new($Environment as Daylight, track.evening)
 	add_child(_dusk)
 	Weather.light_track(track)
 	_hud.relax()
-	_ambience.relax()
+	_ambience.relax(track.ride_tune())
 	_countdown.seconds = 0
 
 

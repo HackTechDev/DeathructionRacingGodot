@@ -230,8 +230,8 @@ static func beach_hut() -> ArrayMesh:
 
 ## Voilier au mouillage, étrave vers +Z.
 static func sailboat() -> ArrayMesh:
-	return _floating(&"sailboat", func(model: SceneryModel) -> void:
-		_hull(model, 7.5, 2.4, WHITE)
+	return floating(&"sailboat", func(model: SceneryModel) -> void:
+		hull(model, 7.5, 2.4, WHITE)
 		model.box(Vector3(1.3, 0.5, 2.6), Vector3(0.0, 1.15, 0.2), WHITE)
 		model.box(Vector3(1.34, 0.22, 1.9), Vector3(0.0, 1.2, 0.2), WARM, NIGHT_LAMP)
 		var foot: Vector3 = Vector3(0.0, 0.9, 0.7)
@@ -250,8 +250,8 @@ static func sailboat() -> ArrayMesh:
 
 ## Barque de pêche à cabine.
 static func fishing_boat() -> ArrayMesh:
-	return _floating(&"fishing_boat", func(model: SceneryModel) -> void:
-		_hull(model, 5.6, 2.2, Color.WHITE, TINTED)
+	return floating(&"fishing_boat", func(model: SceneryModel) -> void:
+		hull(model, 5.6, 2.2, Color.WHITE, TINTED)
 		model.box(Vector3(1.4, 1.5, 1.5), Vector3(0.0, 1.5, -0.7), WHITE)
 		model.box(Vector3(1.7, 0.12, 1.9), Vector3(0.0, 2.3, -0.7), SHUTTERS[0])
 		model.box(Vector3(1.44, 0.5, 1.2), Vector3(0.0, 1.8, -0.7), WARM, NIGHT_LAMP)
@@ -259,7 +259,8 @@ static func fishing_boat() -> ArrayMesh:
 		model.ball(0.12, 0.2, 6, Vector3(0.0, 3.65, 0.8), WARM, NIGHT_LAMP))
 
 
-static func _hull(
+## Coque, étrave vers +Z.
+static func hull(
 		model: SceneryModel, length: float, width: float, color: Color,
 		finish: SceneryModel.Finish = PAINT
 ) -> void:
@@ -319,7 +320,7 @@ static func _once(id: StringName, fill: Callable) -> ArrayMesh:
 
 
 ## Un modèle qui se balance sur l'eau.
-static func _floating(id: StringName, fill: Callable) -> ArrayMesh:
+static func floating(id: StringName, fill: Callable) -> ArrayMesh:
 	if not _known.has(id):
 		var model: SceneryModel = SceneryModel.new()
 		fill.call(model)

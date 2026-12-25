@@ -31,9 +31,17 @@ uniform float finish_offset = 0.0;
 uniform vec3 asphalt : source_color = vec3(0.27, 0.27, 0.29);
 uniform bool has_edge_lines = true;
 uniform bool has_center_line = false;
+// Mouillée : plus sombre, et lisse comme un miroir dans les creux.
+uniform bool is_glossy = false;
 varying vec3 world;
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+float noise(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 part = smoothstep(0.0, 1.0, fract(p));
+	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), part.x),
+			mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), part.x), part.y);
 }
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -67,6 +75,13 @@ void fragment() {
 	}
 	ALBEDO = color;
 	ROUGHNESS = 0.9;
+	if (is_glossy) {
+		float pool = smoothstep(0.45, 0.7, noise(world.xz * vec2(0.23, 0.31)) * 0.7
+				+ noise(world.xz * 0.9) * 0.3);
+		ALBEDO *= mix(0.62, 0.4, pool);
+		ROUGHNESS = mix(0.38, 0.08, pool);
+		SPECULAR = 0.65;
+	}
 }
 "
 

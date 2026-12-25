@@ -64,7 +64,8 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	if mode == RaceConfig.Mode.CLIMB:
 		config.track_scene = Catalog.climbs()[0]
 	if mode == RaceConfig.Mode.RIDE:
-		config.track_scene = load("res://scenes/tracks/corniche.tscn")
+		config.track_scene = load("res://scenes/tracks/%s.tscn"
+				% ("ocean_drive" if variant == "ville" else "corniche"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL,
 			RaceConfig.Mode.CLIMB]:
 		config.opponents = Catalog.drivers()
@@ -203,7 +204,7 @@ func _check_ride(race: Race) -> void:
 			"la voiture doublée ne reparaît pas devant")
 	race.player_car.impacted.emit(Vector3.FORWARD * 30.0)
 	_check(race.player_car.damage.health() == 1.0, "une balade abîme la voiture")
-	race._dusk._elapsed = Dusk.DURATION * 0.95
+	race._dusk._elapsed = race._dusk.duration * 0.95
 	await create_timer(0.8).timeout
 	_check(Daylight.current.is_night, "la nuit ne tombe pas")
 	_check(race.player_car.get_node(^"CarLights")._beam != null, "phares éteints la nuit")

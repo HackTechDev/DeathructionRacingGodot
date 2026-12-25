@@ -7,6 +7,8 @@ extends Node3D
 const GROUP: StringName = &"scenery"
 ## Côté des zones : un lot par zone, pour ne dessiner que celles qui sont à l'écran (m).
 const CELL: float = 64.0
+## Côté des zones des objets toujours lointains : moins de lots à dessiner (m).
+const FAR_CELL: float = 320.0
 ## Les spectateurs, petits et nombreux, se simplifient plus tôt.
 const CROWD_REACH: float = 0.7
 
@@ -19,6 +21,8 @@ var _colors: Dictionary[Mesh, PackedColorArray] = {}
 ## Modèle simple qui remplace au loin un modèle détaillé, et part de la portée des détails.
 var _simple: Dictionary[Mesh, Mesh] = {}
 var _reaches: Dictionary[Mesh, float] = {}
+## Modèles qu'on ne voit jamais de près.
+var _backdrops: Dictionary[Mesh, bool] = {}
 
 
 func _init() -> void:
@@ -31,6 +35,7 @@ func clear() -> void:
 	_colors.clear()
 	_simple.clear()
 	_reaches.clear()
+	_backdrops.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -41,6 +46,12 @@ func _pair(detailed: Mesh, simple: Mesh, reach: float = 1.0) -> Mesh:
 	_simple[detailed] = simple
 	_reaches[detailed] = reach
 	return detailed
+
+
+## Renvoie le modèle, regroupé par grandes zones.
+func _backdrop(mesh: Mesh) -> Mesh:
+	_backdrops[mesh] = true
+	return mesh
 
 
 func _place(mesh: Mesh, place: Transform3D, color: Color = Color.WHITE) -> void:
@@ -73,8 +84,9 @@ func _commit(thinned: Array[Mesh]) -> void:
 
 func _add_batches(mesh: Mesh, is_thinned: bool) -> void:
 	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
+	var size: float = FAR_CELL if _backdrops.has(mesh) else CELL
 	for i: int in _places[mesh].size():
-		var spot: Vector3 = (_places[mesh][i] as Transform3D).origin / CELL
+		var spot: Vector3 = (_places[mesh][i] as Transform3D).origin / size
 		cells.get_or_add(Vector2i(floori(spot.x), floori(spot.z)), PackedInt32Array()).append(i)
 	for cell: Vector2i in cells:
 		var places: Array[Transform3D] = []

@@ -5,9 +5,12 @@ extends Node
 
 ## Durée du coucher de soleil jusqu'à la nuit noire (s).
 const DURATION: float = 250.0
+## En ville, la nuit tombe plus vite : elle y est plus belle.
+const DURATIONS: Dictionary[String, float] = {"neon": 185.0}
 ## Le ciel n'est pas recalculé à chaque image : c'est coûteux (s).
 const REFRESH_INTERVAL: float = 0.75
-const FOLDER: String = "res://resources/skies/soir/"
+const FOLDER: String = "res://resources/skies/"
+const DEFAULT_EVENING: String = "soir"
 ## Chargés à la demande : gardés en constante, Godot les laisserait ouverts en quittant.
 const SKIES: PackedStringArray = [
 	"1_apres_midi", "2_dore", "3_couchant", "4_crepuscule", "5_lune", "6_nuit"]
@@ -17,14 +20,19 @@ const TIMES: PackedFloat32Array = [0.0, 0.26, 0.46, 0.64, 0.64, 1.0]
 ## Les phares s'allument un peu avant la nuit.
 const NIGHT_START: float = 0.55
 
+## Durée de cette soirée (s).
+var duration: float = DURATION
+
 var _daylight: Daylight
-var _skies: Array[SkyPreset] = skies()
+var _skies: Array[SkyPreset]
 var _elapsed: float = 0.0
 var _refresh_timer: float = 0.0
 
 
-func _init(daylight: Daylight = null) -> void:
+func _init(daylight: Daylight = null, evening: String = DEFAULT_EVENING) -> void:
 	_daylight = daylight
+	_skies = skies(evening)
+	duration = DURATIONS.get(evening, DURATION)
 
 
 func _ready() -> void:
@@ -50,10 +58,10 @@ func show_at(moment: float) -> void:
 
 
 ## Les ciels de la soirée, dans l'ordre.
-static func skies() -> Array[SkyPreset]:
+static func skies(evening: String = DEFAULT_EVENING) -> Array[SkyPreset]:
 	var result: Array[SkyPreset] = []
 	for file: String in SKIES:
-		result.append(load(FOLDER + file + ".tres"))
+		result.append(load(FOLDER.path_join(evening).path_join(file + ".tres")))
 	return result
 
 
@@ -73,6 +81,6 @@ func _physics_process(delta: float) -> void:
 	if _refresh_timer > 0.0:
 		return
 	_refresh_timer = REFRESH_INTERVAL
-	show_at(_elapsed / DURATION)
-	if _elapsed >= DURATION:
+	show_at(_elapsed / duration)
+	if _elapsed >= duration:
 		set_physics_process(false)

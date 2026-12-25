@@ -30,9 +30,9 @@ func _ready() -> void:
 
 
 ## Une musique douce, et personne pour commenter.
-func relax() -> void:
+func relax(tune: MusicBank.Tune) -> void:
 	_is_calm = true
-	($Music as MusicPlayer).tune = MusicBank.Tune.RIDE
+	($Music as MusicPlayer).tune = tune
 
 
 ## À appeler quand le décor est en place.

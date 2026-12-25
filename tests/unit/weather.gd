@@ -80,7 +80,12 @@ func test_mixed_sky() -> void:
 
 ## Le soleil descend sans à-coup jusque dans la mer, et la lune ne le remplace qu'éteint.
 func test_dusk_is_smooth() -> void:
-	var skies: Array[SkyPreset] = Dusk.skies()
+	for evening: String in ["soir", "neon"]:
+		_check_evening(evening)
+
+
+func _check_evening(evening: String) -> void:
+	var skies: Array[SkyPreset] = Dusk.skies(evening)
 	var before: SkyPreset = Dusk.sky_at(skies, 0.0)
 	check(not before.is_night and before.sun_elevation > 10.0, "la balade ne commence pas de jour")
 	for i: int in range(1, 201):

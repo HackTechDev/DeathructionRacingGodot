@@ -5,7 +5,9 @@ extends RefCounted
 
 ## TINTED prend la teinte de l'exemplaire ; SKIN n'existe que pour les spectateurs.
 ## NIGHT_LAMP ne s'allume que la nuit, vitre sombre le jour.
-enum Finish { PAINT, TINTED, LAMP, GLASS, SKIN, NIGHT_LAMP }
+## Les suivantes demandent la matière de la ville (`city.gdshader`) : mur-rideau, façade à
+## fenêtres, puis tube au néon fixe ou clignotant.
+enum Finish { PAINT, TINTED, LAMP, GLASS, SKIN, NIGHT_LAMP, CURTAIN, ROOMS, NEON, BLINK }
 
 const SHADER: Shader = preload("res://resources/scenery/painted.gdshader")
 

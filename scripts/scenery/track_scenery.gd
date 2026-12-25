@@ -250,6 +250,26 @@ func _is_clear(center: Vector3, radius: float, is_kept: bool = true) -> bool:
 	return true
 
 
+func _any_turn(size: float) -> Basis:
+	return Basis(Vector3.UP, _random.randf() * TAU).scaled(Vector3.ONE * size)
+
+
+## Réserve un disque pour une construction. Faux s'il est déjà pris.
+func _claim(center: Vector3, radius: float) -> bool:
+	if not _is_open(center, radius):
+		return false
+	_taken.append(Vector3(center.x, center.z, radius))
+	return true
+
+
+func _is_open(center: Vector3, radius: float) -> bool:
+	var spot: Vector2 = Vector2(center.x, center.z)
+	for taken: Vector3 in _taken:
+		if spot.distance_squared_to(Vector2(taken.x, taken.y)) < pow(radius + taken.z, 2.0):
+			return false
+	return true
+
+
 func _set_is_enabled(value: bool) -> void:
 	is_enabled = value
 	changed.emit()

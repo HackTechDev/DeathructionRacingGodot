@@ -4,7 +4,7 @@ extends RefCounted
 ## se fait à part, sans bloquer le jeu, et une seule fois par lancement. Sur le web, qui
 ## n'a pas de fils d'exécution, il avance un peu à chaque image.
 
-enum Tune { MENU, RACE, RIDE }
+enum Tune { MENU, RACE, RIDE, NEON }
 
 const RATE: int = SoundBank.SAMPLE_RATE
 const BEATS_PER_BAR: int = 4
@@ -21,9 +21,20 @@ const MENU_CHORDS: Array[Array] = [
 const RIDE_CHORDS: Array[Array] = [
 	[8, 12, 15, 19], [3, 7, 10, 14], [0, 3, 7, 10], [10, 14, 17, 21],
 ]
+## Balade en ville : la mineur, fa, do, sol, puis fa, sol, la mineur.
+const NEON_CHORDS: Array[Array] = [
+	[0, 3, 7, 12], [8, 12, 15, 20], [3, 7, 10, 15], [10, 14, 17, 22],
+	[8, 12, 15, 20], [10, 14, 17, 22], [0, 3, 7, 12], [0, 3, 7, 10],
+]
+## Mélodie, en demi-tons, une note par temps ; -1 = silence.
+const NEON_LEAD: PackedInt32Array = [
+	12, -1, 15, 19, 20, -1, 19, 15, 22, -1, 19, -1, 17, 14, 17, -1,
+	15, -1, 20, 19, 17, -1, 22, 26, 24, -1, -1, 19, 15, -1, 12, -1,
+]
 ## Rang de la note jouée dans l'accord, par double croche ; -1 = silence.
 const RACE_RIFF: PackedInt32Array = [0, -1, 1, 2, -1, 1, 0, 2, -1, 0, 1, -1, 2, 1, -1, 2]
 const MENU_RIFF: PackedInt32Array = [0, -1, -1, 1, -1, -1, 2, -1, 1, -1, -1, 2, -1, -1, 1, -1]
+const NEON_RIFF: PackedInt32Array = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 2, 1]
 const RIDE_RIFF: PackedInt32Array = [0, -1, -1, 2, -1, -1, 1, -1, -1, 3, -1, -1, 2, -1, -1, -1]
 
 ## Temps de calcul par image quand il n'y a pas de fils d'exécution (ms).
@@ -58,6 +69,8 @@ static func _compose(tune: Tune) -> void:
 			samples = await _race()
 		Tune.RIDE:
 			samples = await _ride()
+		Tune.NEON:
+			samples = await _neon()
 		_:
 			samples = await _menu()
 	_streams[tune] = SoundBank.to_stream(samples, true)
@@ -140,6 +153,44 @@ static func _ride() -> PackedFloat32Array:
 			await _breathe()
 			_add(mix, _pluck((chord[3 if bar % 2 == 0 else 2] as int) + 36, 1.6, 2.4, 3),
 					start + beat * 2, 0.12)
+	return mix
+
+
+## Balade en ville : basse de synthétiseur en croches, arpège, batterie électronique, puis
+## une mélodie sur la seconde moitié.
+static func _neon() -> PackedFloat32Array:
+	var beat: int = roundi(RATE * 60.0 / 98.0)
+	var bars: int = NEON_CHORDS.size() * 2
+	var mix: PackedFloat32Array = _silence(beat * BEATS_PER_BAR * bars)
+	var kick: PackedFloat32Array = _kick()
+	# Caisse claire à longue traîne, coupée net.
+	var snare: PackedFloat32Array = _noise_hit(0.26, 9.0)
+	var hat: PackedFloat32Array = _noise_hit(0.04, 90.0)
+	for bar: int in bars:
+		var start: int = bar * BEATS_PER_BAR * beat
+		var chord: Array = NEON_CHORDS[bar % NEON_CHORDS.size()]
+		for note: int in chord:
+			await _breathe()
+			_add(mix, _pad(note + 12, float(beat) * (BEATS_PER_BAR + 0.7) / RATE), start, 0.055)
+		var bass: PackedFloat32Array = _pluck(chord[0] as int, 0.26, 6.0, 7)
+		for step: int in 16:
+			await _breathe()
+			var at: int = start + floori(step * beat / 4.0)
+			if step % 8 == 0 or step == 10:
+				_add(mix, kick, at, 0.7)
+			if step % 8 == 4:
+				_add(mix, snare, at, 0.26)
+			if step % 2 == 0:
+				_add(mix, hat, at, 0.1)
+				_add(mix, bass, at, 0.4)
+		await _add_riff(mix, start, beat, chord, NEON_RIFF, 24, 0.085)
+		if bar < NEON_CHORDS.size():
+			continue
+		for step: int in BEATS_PER_BAR:
+			var note: int = NEON_LEAD[(bar - NEON_CHORDS.size()) * BEATS_PER_BAR + step]
+			if note >= 0:
+				await _breathe()
+				_add(mix, _pluck(note + 24, 0.95, 2.6, 5), start + step * beat, 0.15)
 	return mix
 
 

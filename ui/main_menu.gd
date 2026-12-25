@@ -33,7 +33,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Tenez la zone, seul, le plus longtemps possible. Elle se déplace.",
 	"Détruisez un Colosse escorté avant son arrivée.",
 	"Du bas au sommet, seul en piste, départ arrêté.",
-	"Le bord de mer au coucher du soleil, puis la nuit. Rien ne presse.",
+	"Une île ou une ville au coucher du soleil, puis la nuit. Rien ne presse.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [

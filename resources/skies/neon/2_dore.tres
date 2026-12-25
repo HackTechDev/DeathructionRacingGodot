@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkyPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/sky_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Couchant, puis nuit"
+sun_elevation = 5.5
+sun_azimuth = 255
+sun_color = Color(1, 0.58, 0.38, 1)
+sun_energy = 1.3
+sky_top_color = Color(0.2, 0.24, 0.58, 1)
+sky_horizon_color = Color(1, 0.52, 0.4, 1)
+ground_horizon_color = Color(0.55, 0.38, 0.5, 1)
+ground_bottom_color = Color(0.13, 0.13, 0.3, 1)
+sky_energy = 1
+is_night = false
+has_dusk = true
+stars = 0
+smoke_light = 1
+fog_density = 0.0006
+fog_color = Color(0.92, 0.52, 0.46, 1)

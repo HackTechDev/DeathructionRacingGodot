@@ -22,6 +22,15 @@ func test_detailed_models_stay_light() -> void:
 			CoastVillage.house(2, true), CoastVillage.church(true), CoastVillage.windmill(),
 			CoastVillage.lighthouse(), CoastVillage.sailboat(), CoastVillage.pier(36.0)] as Array[ArrayMesh]:
 		_check_model(mesh, MAX_BUILT, 5.0)
+	for style: int in CityBuildings.HOTEL_SIZES.size():
+		_check_model(CityBuildings.hotel(style, true), MAX_BUILT)
+	for style: int in CityBuildings.TOWER_SIZES.size():
+		_check_model(CityBuildings.tower(style, true), MAX_REPEATED)
+	for mesh: ArrayMesh in [CityBuildings.condo(true), CityBuildings.villa(), CityProps.street(),
+			CityProps.yacht(), CityProps.speedboat(), CityProps.lifeguard_hut()] as Array[ArrayMesh]:
+		_check_model(mesh, MAX_BUILT)
+	for mesh: ArrayMesh in [CityProps.walker(), CityProps.parked_car()] as Array[ArrayMesh]:
+		_check_model(mesh, MAX_REPEATED)
 
 
 ## `depth` : enfoncement admis sous le sol (m).
@@ -84,4 +93,33 @@ func test_coast_surrounds_the_road() -> void:
 		# Le relief ne déborde pas sur la route.
 		var foot: Vector3 = terrain.ground(offset, CoastTerrain.LAND, 0.0)
 		check(absf(foot.y - line.point_beside(offset, 0.0).y) < 1.5, "marche à %d m" % roundi(offset))
+	track.free()
+
+
+## La ville : trottoirs sous la chaussée, deux traversées de la baie, et aucun bâtiment sur
+## la route.
+func test_city_stays_beside_the_road() -> void:
+	var track: Track = (load("res://scenes/tracks/ocean_drive.tscn") as PackedScene).instantiate()
+	var line: TrackLine = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve,
+			track.segment_length, true)
+	var edge: float = track.wall_distance() + Track.WALL_THICKNESS
+	var crossings: int = 0
+	var was_land: bool = true
+	for i: int in line.count:
+		var is_land: bool = CityPlan.is_land(line.positions[i])
+		if was_land and not is_land:
+			crossings += 1
+		was_land = is_land
+		for side: float in [edge, -edge] as Array[float]:
+			check(line.point_beside(i * line.spacing, side).y > CityPlan.GROUND,
+					"chaussée sous le trottoir à %d m" % roundi(i * line.spacing))
+	equal(crossings, 2, "traversées de la baie")
+	var scenery: CityScenery = CityScenery.new()
+	scenery.build(line, edge, null)
+	check(scenery._hotel_count > 20, "%d hôtels seulement" % scenery._hotel_count)
+	for taken: Vector3 in scenery._taken:
+		var place: Vector3 = Vector3(taken.x, 0.0, taken.y)
+		var nearest: Vector3 = line.position_at(line.closest_offset(place))
+		check(Vector2(nearest.x - taken.x, nearest.z - taken.y).length() > edge, "bâtiment sur la route")
+	scenery.free()
 	track.free()
