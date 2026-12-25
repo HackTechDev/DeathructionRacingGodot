@@ -12,6 +12,7 @@ func _run() -> void:
 	await _test_circuit_editor()
 	await _test_arena_editor()
 	await _test_menu()
+	await _test_menu_memory()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT écrans, %d échecs" % _failures.size())
@@ -95,6 +96,45 @@ func _test_menu() -> void:
 		if button:
 			button.pressed.emit()
 			await create_timer(0.2).timeout
+
+
+## Mode, circuit et voiture reviennent au lancement suivant.
+func _test_menu_memory() -> void:
+	await _open("res://scenes/main_menu.tscn")
+	var menu: MainMenu = current_scene as MainMenu
+	var defaults: Dictionary[StringName, int] = MainMenu._remembered.duplicate()
+	_choose(menu._mode_row, RaceConfig.Mode.CLASSIC)
+	_choose(menu._track_row, menu._tracks.size() + 1)
+	_choose(menu._car_row, 3)
+	menu = await _relaunch(defaults)
+	_check(menu._mode_row.selected == RaceConfig.Mode.CLASSIC, "mode oublié")
+	_check(menu._chosen_design() == menu._designs[0], "circuit dessiné oublié")
+	_check(menu._car_row.selected == 3, "voiture oubliée")
+	_choose(menu._track_row, menu._tracks.size())
+	menu._draw_random_track(1234)
+	menu = await _relaunch(defaults)
+	_check(menu._is_random_track() and MainMenu._track_number == 1234, "numéro oublié")
+	# Un fichier abîmé, ou un contenu disparu, ne gêne pas le menu.
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("choices", "ModeRow", 9999)
+	file.set_value("choices", "CarRow", "voiture-disparue")
+	file.set_value("choices", "TrackRow", [1, 2])
+	file.set_value("choices", "track_number", "x")
+	file.save(MenuMemory.PATH)
+	menu = await _relaunch(defaults)
+	_check(menu._car_row.selected == defaults[&"CarRow"], "voiture disparue mal remplacée")
+	_check(menu._build_config() != null, "menu inutilisable")
+
+
+## Rouvre le menu comme au lancement du jeu.
+func _relaunch(defaults: Dictionary[StringName, int]) -> MainMenu:
+	MainMenu._remembered = defaults.duplicate()
+	MainMenu._track_number = 0
+	MenuMemory._is_loaded = false
+	await _open("res://scenes/main_menu.tscn")
+	return current_scene as MainMenu
+
+
 ## La souris commande la caméra autour de la voiture.
 func _test_showcase(showcase: CarShowcase) -> void:
 	var free_place: Vector2 = Vector2(700.0, 330.0)

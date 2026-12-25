@@ -110,6 +110,8 @@ var _arena_descriptions: PackedStringArray = []
 var _arena_signatures: PackedInt64Array = []
 var _arena_lines: Array[PackedVector3Array] = []
 var _arena_names: PackedStringArray = []
+## Noms sous lesquels les choix sont enregistrés, par ligne.
+var _ids: Dictionary[StringName, PackedStringArray] = {}
 
 @onready var _mode_row: OptionRow = %ModeRow
 @onready var _mode_text: Label = %ModeText
@@ -146,6 +148,8 @@ func _ready() -> void:
 	_fill_rows()
 	if not _remembered.has(&"ArenaRow"):
 		_remembered[&"ArenaRow"] = _find_arena(DEFAULT_ARENA)
+	_ids = _list_ids()
+	_track_number = maxi(MenuMemory.recall(_remembered, _ids), _track_number)
 	for row: OptionRow in _rows():
 		if row == _track_row or row == _laps_row:
 			continue
@@ -212,6 +216,27 @@ func _open_career() -> void:
 	# La voiture reste visible à côté du garage.
 	_interface.hide()
 	_career_screen.open()
+
+
+func _list_ids() -> Dictionary[StringName, PackedStringArray]:
+	var circuits: PackedStringArray = _ids_of(_tracks)
+	circuits.append("aleatoire")
+	for design: CircuitDesign in _designs:
+		circuits.append(design.id())
+	var arenas: PackedStringArray = _ids_of(_arenas)
+	for design: ArenaDesign in _arena_designs:
+		arenas.append(design.id())
+	var skies: PackedStringArray = _ids_of(_skies)
+	skies.append("variable")
+	return {&"TrackRow": circuits, &"ClimbRow": _ids_of(_climbs), &"ArenaRow": arenas,
+			&"CarRow": _ids_of(_cars), &"SkyRow": skies}
+
+
+func _ids_of(resources: Array) -> PackedStringArray:
+	var result: PackedStringArray = []
+	for resource: Resource in resources:
+		result.append(RecordBook.id_of(resource))
+	return result
 
 
 func _find_arena(file: String) -> int:
@@ -327,6 +352,7 @@ func _draw_random_track(number: int) -> void:
 	_describe_track(TrackGenerator.generate(_track_number), _tracks.size())
 	_show_track()
 	_show_record()
+	_store_choices()
 
 
 func _read_arenas() -> PackedStringArray:
@@ -368,6 +394,11 @@ func _on_option_changed(index: int, row: OptionRow) -> void:
 	if row != _sky_row and (row != _laps_row or _is_arena()) and row != _damage_row \
 			and row != _tires_row and row != _debris_row:
 		_show_record()
+	_store_choices()
+
+
+func _store_choices() -> void:
+	MenuMemory.store(_remembered, _ids, _track_number)
 
 
 ## Certains modes imposent des tours, des dégâts ou au moins un adversaire.
