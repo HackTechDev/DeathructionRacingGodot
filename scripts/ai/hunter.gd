@@ -20,6 +20,8 @@ const REVENGE_WAITING_PACE: float = 0.93
 
 ## Seule cible, ou null pour chasser tout le monde.
 var grudge_target: LapTracker
+## Voiture à laisser tranquille, ou null.
+var spared: LapTracker
 ## Allure pour attendre cette cible, passée derrière.
 var waiting_pace: float = REVENGE_WAITING_PACE
 
@@ -85,5 +87,5 @@ func _find_nearest() -> LapTracker:
 
 ## On n'achève ni les épaves ni ceux qui ont fini.
 func _is_target(other: LapTracker) -> bool:
-	return other != _me and (not grudge_target or other == grudge_target) and not other.is_out and not other.is_finished \
+	return other != _me and other != spared and (not grudge_target or other == grudge_target) and not other.is_out and not other.is_finished \
 			and not other.car.is_held

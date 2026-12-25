@@ -106,3 +106,45 @@ func test_contract_pays() -> void:
 		equal(Career.money, Career.START_MONEY + Career.PRIZES[0]
 				+ (contract.reward() if is_met else 0), "prime")
 	Career.reset()
+
+
+func test_bonds_make_friends_and_enemies() -> void:
+	var story: DriverStory = DriverStory.new()
+	var report: RoundReport = RoundReport.new()
+	report.names = [Career.PLAYER, "Vega", "Orion"]
+	report.wrecked = ["Vega"]
+	report.hurt = {"Vega": 0.8}
+	equal(story.nemesis() + story.ally(), "", "relations dès le départ")
+	for i: int in 5:
+		story.remember(report)
+	equal(story.nemesis(), "Vega", "ennemi juré")
+	equal(story.ally(), "Orion", "allié")
+	equal(story.bond_of("Vega"), -1.0, "relation hors limites")
+
+
+func test_drivers_change_cars() -> void:
+	for season: int in range(2, 9):
+		var story: DriverStory = DriverStory.new()
+		story.bonds = {"Vega": -1.0}
+		var before: Dictionary[String, CarSpecs] = {}
+		for driver: AIProfile in Catalog.drivers():
+			before[driver.display_name] = story.car_of(driver)
+		story.change_cars(
+				[Career.PLAYER, "Altaïr", "Lyra", "Orion", "Rigel", "Vega"], season)
+		var seen: Array[CarSpecs] = []
+		for driver: AIProfile in Catalog.drivers():
+			var specs: CarSpecs = story.car_of(driver)
+			check(not seen.has(specs), "deux pilotes en " + specs.display_name)
+			check(specs.ram_impulse <= 0.0, "Tumbler en course")
+			equal(specs == before[driver.display_name], driver.display_name == "Altaïr",
+					"voiture de " + driver.display_name)
+			seen.append(specs)
+		check(story.bond_of("Vega") > -1.0, "rancune intacte")
+
+
+func test_story_survives_a_tampered_file() -> void:
+	var story: DriverStory = DriverStory.new()
+	story.restore({"Vega": 9.0, "Orion": "ami", "Lyra": NAN, "Inconnu": 1.0},
+			{"Vega": "../../secret", "Orion": "bison", 3: 4})
+	equal(story.bonds, {"Vega": 1.0} as Dictionary[String, float], "relations")
+	equal(story.cars, {"Orion": "bison"} as Dictionary[String, String], "voitures")

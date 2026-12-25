@@ -8,6 +8,8 @@ signal race_requested(config: RaceConfig)
 signal car_changed(specs: CarSpecs)
 
 const HIGHLIGHT: Color = Color(1.0, 0.8, 0.25)
+const NEMESIS_COLOR: Color = Color(1.0, 0.45, 0.4)
+const ALLY_COLOR: Color = Color(0.5, 0.9, 0.55)
 
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _upgrade_buttons: Array[Button] = []
@@ -145,10 +147,22 @@ func _show_standings() -> void:
 		_standings.remove_child(child)
 		child.queue_free()
 	var names: PackedStringArray = Career.ranking()
+	var cars: Dictionary[String, String] = {}
+	for driver: AIProfile in Catalog.drivers():
+		cars[driver.display_name] = Career.story.car_of(driver).display_name
 	for i: int in names.size():
 		var color: Color = HIGHLIGHT if names[i] == Career.PLAYER else Color.WHITE
 		_add_label(str(i + 1), color)
-		_add_label(names[i], color).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var text: String = names[i]
+		if cars.has(names[i]):
+			text += " (%s)" % cars[names[i]]
+		if names[i] == Career.story.nemesis():
+			color = NEMESIS_COLOR
+			text += ", ennemi juré"
+		elif names[i] == Career.story.ally():
+			color = ALLY_COLOR
+			text += ", allié"
+		_add_label(text, color).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_add_label("%d pts" % Career.points.get(names[i], 0), color)
 
 

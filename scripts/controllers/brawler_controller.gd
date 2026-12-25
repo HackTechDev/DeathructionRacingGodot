@@ -15,6 +15,13 @@ const TURN_PENALTY: float = 14.0
 const WARY_HEALTH: float = 0.35
 const WARY_DISTANCE: float = 22.0
 
+## Attrait d'un ennemi juré, en mètres de distance gagnés.
+const HATRED_BONUS: float = 25.0
+
+## Voiture visée de préférence, et voiture épargnée tant qu'il en reste une autre, ou null.
+var hated: Car
+var spared: Car
+
 var _choice_timer: float = 0.0
 
 
@@ -27,12 +34,19 @@ func update(car: Car, delta: float) -> void:
 
 
 func _is_target(car: Car, other: Car) -> bool:
-	return other != car and not other.is_held
+	return other != car and not other.is_held and (other != spared or _is_last(car, other))
+
+
+## Vrai si `other` est la seule voiture encore en jeu avec celle-ci.
+func _is_last(car: Car, other: Car) -> bool:
+	return not _others.any(func(third: Car) -> bool:
+		return third != car and third != other and not third.is_held)
 
 
 ## Attrait d'une cible, en mètres de distance gagnés.
 func _bonus(_car: Car, other: Car) -> float:
-	return (1.0 - other.damage.health()) * WEAKNESS_BONUS
+	return (1.0 - other.damage.health()) * WEAKNESS_BONUS \
+			+ (HATRED_BONUS if other == hated else 0.0)
 
 
 func _choose_rival(car: Car) -> void:

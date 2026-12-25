@@ -48,6 +48,7 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 		Career.reset()
 		Career.round_index = Career.calendar().find_custom(
 				func(stage: CareerRound) -> bool: return stage.mode == mode)
+		Career.story.bonds = {"Vega": -1.0, "Orion": 1.0}
 		return Career.race_config()
 	var config: RaceConfig = RaceConfig.new()
 	config.mode = mode

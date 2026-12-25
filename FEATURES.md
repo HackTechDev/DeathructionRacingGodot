@@ -77,6 +77,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 
 - **11. IA moins parfaites** (effort moyen) : petites erreurs sous pression et difficulté réglable.
 - **60. Radio de rivalités** (effort faible) : un pilote percuté s'en souvient, vous vise à la course suivante et le speaker le raconte.
+- **78. Pilotes qui évoluent** (effort moyen) : selon les rivalités, un pilote devient un ennemi juré ou un allié, et change de voiture entre les saisons.
 
 ## Image et caméra
 

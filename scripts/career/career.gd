@@ -38,6 +38,7 @@ static var points: Dictionary[String, int] = {}
 static var garage: Dictionary[String, float] = {}
 ## Niveaux d'amélioration de chaque voiture possédée.
 static var upgrades: Dictionary[String, Array] = {}
+static var story: DriverStory = DriverStory.new()
 
 static var _is_loaded: bool = false
 
@@ -55,6 +56,7 @@ static func reset() -> void:
 	points.clear()
 	garage.clear()
 	upgrades.clear()
+	story.clear()
 	for specs: CarSpecs in Catalog.cars():
 		if specs.price == 0:
 			_receive(RecordBook.id_of(specs))
@@ -145,7 +147,13 @@ static func race_config() -> RaceConfig:
 	config.player_health = maxf(garage[car_id], MIN_HEALTH)
 	var offset: float = minf(FIRST_OFFSET + SEASON_OFFSET * (season - 1), MAX_OFFSET)
 	for driver: AIProfile in Catalog.drivers():
-		config.opponents.append(driver.adjusted(offset))
+		var is_nemesis: bool = driver.display_name == story.nemesis()
+		var opponent: AIProfile = driver.adjusted(
+				offset + (DriverStory.NEMESIS_OFFSET if is_nemesis else 0.0))
+		opponent.car = story.car_of(driver)
+		config.opponents.append(opponent)
+	config.nemesis = story.nemesis()
+	config.ally = story.ally()
 	config.player_grid_slot = config.opponents.size()
 	return config
 
@@ -160,6 +168,7 @@ static func finish_round(report: RoundReport) -> String:
 	var prize: int = PRIZES[mini(place, PRIZES.size() - 1)]
 	money += prize
 	garage[car_id] = clampf(report.health, 0.0, 1.0)
+	var bonds_note: String = _update_bonds(report)
 	round_index += 1
 	var text: String = "Championnat : +%d points, +%d €" % [
 		POINTS[mini(place, POINTS.size() - 1)], prize]
@@ -168,6 +177,7 @@ static func finish_round(report: RoundReport) -> String:
 		text += "\nContrat rempli : +%d €" % contract.reward()
 	else:
 		text += "\nContrat manqué : %s" % contract.text()
+	text += bonds_note
 	if round_index >= calendar().size():
 		text += "\n" + _finish_season()
 	save()
@@ -189,6 +199,8 @@ static func save() -> void:
 	file.set_value("season", "number", season)
 	file.set_value("season", "round", round_index)
 	file.set_value("season", "points", points)
+	file.set_value("drivers", "bonds", story.bonds)
+	file.set_value("drivers", "cars", story.cars)
 	file.set_value("garage", "money", money)
 	file.set_value("garage", "car", car_id)
 	file.set_value("garage", "cars", garage)
@@ -196,6 +208,19 @@ static func save() -> void:
 	var error: Error = file.save(PATH)
 	if error != OK:
 		push_warning("Championnat non enregistré : %s" % error_string(error))
+
+
+## Renvoie la nouvelle à annoncer, si un pilote devient un ennemi juré ou un allié.
+static func _update_bonds(report: RoundReport) -> String:
+	var old_nemesis: String = story.nemesis()
+	var old_ally: String = story.ally()
+	story.remember(report)
+	var note: String = ""
+	if story.nemesis() and story.nemesis() != old_nemesis:
+		note += "\n%s devient votre ennemi juré" % story.nemesis()
+	if story.ally() and story.ally() != old_ally:
+		note += "\n%s devient votre allié" % story.ally()
+	return note
 
 
 static func _finish_season() -> String:
@@ -207,6 +232,7 @@ static func _finish_season() -> String:
 		text = "Champion de la saison %d !   +%d €" % [season, TITLE_PRIZE]
 		PlayerStats.add(&"titles")
 	season += 1
+	story.change_cars(final, season)
 	round_index = 0
 	points.clear()
 	return text
@@ -241,6 +267,7 @@ static func _read() -> void:
 	for name: Variant in saved:
 		if name is String and saved[name] is int:
 			points[name as String] = saved[name]
+	story.restore(_dictionary(file, "drivers", "bonds"), _dictionary(file, "drivers", "cars"))
 	var cars: Dictionary = _dictionary(file, "garage", "cars")
 	var levels: Dictionary = _dictionary(file, "garage", "upgrades")
 	for specs: CarSpecs in Catalog.cars():

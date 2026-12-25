@@ -14,9 +14,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 - [ ] **94. Sensibilité de la direction** (effort faible) : un curseur dans les options, car la vivacité est une affaire de goût.
 
-## Championnat et progression
-
-- [ ] **78. Pilotes qui évoluent** (effort moyen) : selon les rivalités, un pilote devient un ennemi juré ou un allié, et change de voiture entre les saisons.
 
 ## Confort et diffusion
 

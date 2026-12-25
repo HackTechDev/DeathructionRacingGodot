@@ -53,6 +53,9 @@ var daily_date: String = ""
 var title: String = ""
 ## Manche du championnat : l'état de la voiture et le résultat comptent.
 var is_career: bool = false
+## Pilotes du championnat qui visent le joueur, ou l'épargnent. Vide = personne.
+var nemesis: String = ""
+var ally: String = ""
 ## Rallye dont cette course est une spéciale, sinon vide.
 var rally: RallyEvent
 ## Solidité de la voiture du joueur au départ.

@@ -97,7 +97,7 @@ Le **défi du jour** tire de la date un circuit, une voiture et un ciel : les m�
 
 ## Championnat
 
-Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démolition totale et une de Bagnole-ball. Le calendrier change à chaque saison. Un sponsor propose un contrat à chaque manche, comme détruire un pilote désigné, finir sans pénalité ou marquer deux buts : le remplir rapporte une prime, le manquer ne coûte rien. Chaque place rapporte des points et de l'argent. Au garage, vous réparez la voiture, dont les dégâts restent d'une manche à l'autre, vous améliorez moteur, pneus et blindage, et vous achetez d'autres modèles. Les adversaires progressent à chaque saison. Tout est conservé dans `user://career.cfg`.
+Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démolition totale et une de Bagnole-ball. Le calendrier change à chaque saison. Un sponsor propose un contrat à chaque manche, comme détruire un pilote désigné, finir sans pénalité ou marquer deux buts : le remplir rapporte une prime, le manquer ne coûte rien. Les pilotes se souviennent de vous : malmené, l'un d'eux devient votre ennemi juré, plus rapide et toujours sur vous ; respecté, un autre devient votre allié et vous épargne. Entre deux saisons, ils changent de voiture, sauf le mieux classé. Chaque place rapporte des points et de l'argent. Au garage, vous réparez la voiture, dont les dégâts restent d'une manche à l'autre, vous améliorez moteur, pneus et blindage, et vous achetez d'autres modèles. Les adversaires progressent à chaque saison. Tout est conservé dans `user://career.cfg`.
 
 ## Avant et pendant la course
 

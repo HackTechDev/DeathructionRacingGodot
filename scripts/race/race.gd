@@ -310,7 +310,12 @@ func _open_radio() -> void:
 		if not pilot:
 			continue
 		_radio.watch(tracker.car)
-		if _mode.has_grudges() and Rivalries.wants_revenge(tracker.car.driver_name):
+		var name_of_pilot: String = tracker.car.driver_name
+		if name_of_pilot == config.ally:
+			pilot.spare(_player_tracker)
+			tracker.car.gadget.allies.append(player_car)
+		elif name_of_pilot == config.nemesis \
+				or (_mode.has_grudges() and Rivalries.wants_revenge(name_of_pilot)):
 			pilot.seek_revenge(_player_tracker)
 
 

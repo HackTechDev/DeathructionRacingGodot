@@ -90,6 +90,12 @@ func seek_revenge(target: LapTracker) -> void:
 	_hunter.grudge_target = target
 
 
+## Un allié ne chasse jamais cette voiture.
+func spare(friend: LapTracker) -> void:
+	if _hunter:
+		_hunter.spared = friend
+
+
 ## Mission donnée par les règles : ne jamais lâcher une voiture.
 ## `waiting_pace` : allure pour l'attendre, une fois devant elle.
 func hunt(target: LapTracker, waiting_pace: float) -> void:

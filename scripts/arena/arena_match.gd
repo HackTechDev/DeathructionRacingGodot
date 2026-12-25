@@ -105,6 +105,11 @@ func _add_opponent() -> Car:
 	pilot.setup(player_car, _cars, arena, profile)
 	if _pickups:
 		pilot.lures = _pickups.pickups
+	var brawler: BrawlerController = pilot as BrawlerController
+	if brawler and profile.display_name == config.nemesis:
+		brawler.hated = player_car
+	elif brawler and profile.display_name == config.ally:
+		brawler.spared = player_car
 	_rules.brief(pilot, car)
 	_take_control(car, pilot)
 	return car
