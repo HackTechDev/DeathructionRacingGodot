@@ -4,6 +4,8 @@ extends SceneTree
 
 ## Vitesse minimale d'une berline repoussée (m/s).
 const MIN_PUSH: float = 7.0
+## La même avec le bélier de l'atelier.
+const MIN_WORKSHOP_PUSH: float = 4.0
 const SPEED: float = 25.0
 
 var _failures: PackedStringArray = []
@@ -27,6 +29,13 @@ func _run() -> void:
 	for side: int in [1, -1]:
 		if await _hit("sprint", side, 2.7, -side) > 1.0:
 			_failures.append("le bélier sort du mauvais côté")
+	# Monté à l'atelier, sur des voitures étroites ou larges.
+	for striker: String in ["puce", "sprint", "colosse"]:
+		for side: float in [1.0, -1.0]:
+			var push: float = await _hit("sprint", side, 2.7, roundi(side), striker)
+			print("INFO  %s équipée %+d : %.1f m/s" % [striker, roundi(side), push])
+			if push < MIN_WORKSHOP_PUSH or push > 10.0:
+				_failures.append("%s équipée : poussée de %.1f m/s" % [striker, push])
 	await _check_keys()
 	await _meet_wall()
 	for failure: String in _failures:
@@ -36,8 +45,9 @@ func _run() -> void:
 
 
 ## Vitesse de côté donnée à une voiture qui roule de front, à cette distance (m).
-func _hit(id: String, side: float, distance: float, ram_side: int = roundi(side)) -> float:
-	var striker: Car = await _place("tumbler", 0.0)
+func _hit(id: String, side: float, distance: float, ram_side: int = roundi(side),
+		striker_id: String = "tumbler") -> float:
+	var striker: Car = await _place(striker_id, 0.0)
 	var target: Car = await _place(id, side * distance)
 	var shoves: Array[Car] = []
 	target.shoved.connect(func(attacker: Car) -> void: shoves.append(attacker))
@@ -47,6 +57,8 @@ func _hit(id: String, side: float, distance: float, ram_side: int = roundi(side)
 		for wheel: CarWheel in car.wheels:
 			wheel.spin = SPEED / car.specs.wheel_radius
 	await _wait(5)
+	if striker_id != "tumbler":
+		striker.gadget.install(CarGadget.Kind.RAM)
 	striker.controller.ram = ram_side
 	var push: float = 0.0
 	var lowest: float = 1.0
@@ -57,7 +69,7 @@ func _hit(id: String, side: float, distance: float, ram_side: int = roundi(side)
 	if push > 1.0 and shoves != [striker]:
 		_failures.append("%s : choc non attribué, ou répété" % id)
 	if lowest < 0.8 or striker.damage.health() < 0.95:
-		_failures.append("%s : la Tumbler souffre de son propre bélier" % id)
+		_failures.append("%s : le tireur souffre de son propre bélier" % id)
 	if striker.ram.extension != 0.0:
 		_failures.append("%s : le bélier n'est pas rentré" % id)
 	_remove(striker)

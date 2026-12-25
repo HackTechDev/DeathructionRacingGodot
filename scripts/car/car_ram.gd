@@ -1,7 +1,8 @@
 class_name CarRam
 extends Node3D
 ## Bélier latéral : sort du flanc, à gauche ou à droite, et repousse violemment la
-## voiture d'à côté. Contre un mur, c'est lui qui repousse la voiture. Enfant d'une voiture ; caché si le modèle n'en a pas.
+## voiture d'à côté. Contre un mur, c'est lui qui repousse la voiture. Enfant d'une voiture.
+## Caché si le modèle n'en a pas, sauf si l'atelier en a monté un.
 
 signal struck(target: Car)
 
@@ -33,11 +34,23 @@ const MAX_SPIN: float = 2.0
 const REACH: Vector2 = Vector2(3.0, 1.8)
 const SPARKS_TIME: float = 0.12
 
+## Bélier monté à l'atelier : poussée (N·s) et temps de recharge (s).
+const WORKSHOP_IMPULSE: float = 9000.0
+const WORKSHOP_RECHARGE: float = 7.0
+## Sur une voiture qui a déjà un bélier, l'atelier ne fait que l'accélérer.
+const TUNED_RECHARGE: float = 0.6
+## La tête rentrée dépasse à peine de la tôle (m).
+const HEAD_GAP: float = 0.04
+
+## Poussée (N·s), 0 sans bélier, et temps de recharge (s).
+var impulse: float = 0.0
+var recharge_time: float = 5.0
 ## De 0 à 1 (prêt).
 var charge: float = 1.0
 ## Sortie du bélier (m) : positive à gauche, négative à droite.
 var extension: float = 0.0
 
+var _rest_x: float = HEAD_REST.x
 var _side: float = 1.0
 var _is_out: bool = false
 var _has_struck: bool = false
@@ -53,10 +66,30 @@ var _sound: AudioStreamPlayer3D
 
 
 func _ready() -> void:
-	visible = has_ram()
-	set_physics_process(has_ram())
-	if not has_ram():
+	hide()
+	set_physics_process(false)
+	if _car.specs.ram_impulse > 0.0:
+		_install(_car.specs.ram_impulse, _car.specs.ram_recharge_time)
+
+
+## Monte le bélier de l'atelier, moins puissant que celui de la Tumbler.
+func mount() -> void:
+	if has_ram():
+		recharge_time = _car.specs.ram_recharge_time * TUNED_RECHARGE
 		return
+	# La forme de collision, déjà à l'échelle du modèle, donne la place du flanc.
+	var hull: BoxShape3D = ($"../BodyShape" as CollisionShape3D).shape
+	_rest_x = hull.size.x * 0.5 + HEAD_GAP
+	for side: Node3D in [$Left, $Right] as Array[Node3D]:
+		(side.get_node("Housing") as Node3D).position.x += _rest_x - HEAD_REST.x
+	_install(WORKSHOP_IMPULSE, WORKSHOP_RECHARGE)
+
+
+func _install(new_impulse: float, new_recharge_time: float) -> void:
+	impulse = new_impulse
+	recharge_time = new_recharge_time
+	show()
+	set_physics_process(true)
 	_probe.size = HEAD_SIZE
 	pose(0.0)
 	_car.teleported.connect(_reset)
@@ -72,7 +105,7 @@ func _ready() -> void:
 
 
 func has_ram() -> bool:
-	return _car.specs.ram_impulse > 0.0
+	return impulse > 0.0
 
 
 ## Côté de la voiture à portée la plus proche : 1 à gauche, -1 à droite. 0 s'il n'y en a pas,
@@ -84,7 +117,7 @@ func side_in_reach() -> int:
 	var nearest: float = REACH.x
 	for node: Node in get_tree().get_nodes_in_group(Car.GROUP):
 		var other: Car = node as Car
-		if other == _car or other.is_retired or other.is_held:
+		if other == _car or other in _car.gadget.allies or other.is_retired or other.is_held:
 			continue
 		var gap: Vector3 = _car.to_local(other.global_position)
 		if absf(gap.x) < nearest and absf(gap.z) < REACH.y and absf(gap.y) < 1.5:
@@ -98,7 +131,7 @@ func pose(new_extension: float) -> void:
 	extension = new_extension
 	for i: int in _arms.size():
 		var length: float = maxf(extension if i == 0 else -extension, 0.0)
-		_arms[i].position.x = HEAD_REST.x + length
+		_arms[i].position.x = _rest_x + length
 		# Rentrées, les tiges dépasseraient dans l'habitacle.
 		(_arms[i].get_node("Rods") as Node3D).visible = length > 0.02
 
@@ -107,10 +140,10 @@ func _physics_process(delta: float) -> void:
 	_sparks_timer -= delta
 	if _sparks_timer <= 0.0:
 		_sparks.emitting = false
-	charge = minf(charge + delta / _car.specs.ram_recharge_time, 1.0)
+	charge = minf(charge + delta / recharge_time, 1.0)
 	var wanted: int = _car.controller.ram if _car.controller and not _car.is_held else 0
 	if wanted != 0 and wanted != _last_wanted and charge >= 1.0:
-		_launch(wanted)
+		launch(wanted)
 	_last_wanted = wanted
 	if _is_out:
 		_push_out(delta)
@@ -118,7 +151,8 @@ func _physics_process(delta: float) -> void:
 		pose(move_toward(extension, 0.0, BACK_SPEED * delta))
 
 
-func _launch(side: int) -> void:
+## Sort le bélier de ce côté : 1 à gauche, -1 à droite.
+func launch(side: int) -> void:
 	charge = 0.0
 	_is_out = true
 	_has_struck = false
@@ -140,7 +174,7 @@ func _push_out(delta: float) -> void:
 	query.collision_mask = HIT_MASK
 	query.exclude = [_car.get_rid()]
 	var outward: Vector3 = start.basis.x * _side
-	var reach: float = HEAD_REST.x - PROBE_START + wanted
+	var reach: float = _rest_x - PROBE_START + wanted
 	query.motion = outward * reach
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var free_part: PackedFloat32Array = space.cast_motion(query)
@@ -151,7 +185,7 @@ func _push_out(delta: float) -> void:
 		query.motion = Vector3.ZERO
 		if not _has_struck:
 			_hit_something(space, query, outward)
-		wanted = clampf(free_reach - HEAD_REST.x + PROBE_START, 0.0, wanted)
+		wanted = clampf(free_reach - _rest_x + PROBE_START, 0.0, wanted)
 		_hold_timer -= delta
 	pose(_side * wanted)
 	if _hold_timer <= 0.0:
@@ -175,7 +209,7 @@ func _hit_something(
 		return
 	_show_hit(place)
 	var flat: Vector3 = Vector3(outward.x, 0.0, outward.z).normalized()
-	_car.thrust((Vector3.UP * LIFT - flat) * _car.specs.ram_impulse / _car.mass * WALL_SHARE)
+	_car.thrust((Vector3.UP * LIFT - flat) * impulse / _car.mass * WALL_SHARE)
 
 
 func _show_hit(place: Vector3) -> void:
@@ -191,7 +225,7 @@ func _strike(target: Car, outward: Vector3, place: Vector3) -> void:
 		return
 	target.shoved.emit(_car)
 	target.contact_point = target.to_local(place)
-	var push: float = minf(_car.specs.ram_impulse / target.mass, MAX_PUSH)
+	var push: float = minf(impulse / target.mass, MAX_PUSH)
 	var flat: Vector3 = Vector3(outward.x, 0.0, outward.z).normalized()
 	target.linear_velocity += (flat + Vector3.UP * LIFT) * push
 	# Touchée à l'arrière ou à l'avant, elle part aussi en tête-à-queue.

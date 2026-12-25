@@ -22,7 +22,7 @@ static func help_text(car: Car) -> String:
 	var lines: PackedStringArray = []
 	if specs.bullet_damage > 0.0:
 		lines.append(_help_line(&"fire", "tirer"))
-	if specs.ram_impulse > 0.0:
+	if car.ram.has_ram():
 		lines.append("%s / %s : bélier" % [
 				" ou ".join(Settings.key_names(&"ram_left")),
 				" ou ".join(Settings.key_names(&"ram_right"))])
@@ -30,7 +30,7 @@ static func help_text(car: Car) -> String:
 		lines.append(_help_line(&"boost", "turbo"))
 	if specs.jump_speed > 0.0:
 		lines.append(_help_line(&"jump", "sauter"))
-	if car.gadget.has_weapon():
+	if _shows_gadget(car):
 		lines.append(_help_line(&"gadget", car.gadget.title()))
 	return "     ".join(lines)
 
@@ -39,13 +39,18 @@ static func _help_line(action: StringName, effect: String) -> String:
 	return "%s : %s" % [" ou ".join(Settings.key_names(action)), effect]
 
 
+## Le bélier de l'atelier a déjà sa jauge et ses touches.
+static func _shows_gadget(car: Car) -> bool:
+	return car.gadget.has_weapon() and car.gadget.kind != CarGadget.Kind.RAM
+
+
 func follow(car: Car) -> void:
 	_car = car
 	(%BoostRow as Control).visible = car.boost.has_boost()
 	(%JumpRow as Control).visible = car.boost.has_jump()
 	(%GunRow as Control).visible = car.specs.bullet_damage > 0.0
 	(%RamRow as Control).visible = car.ram.has_ram()
-	(%GadgetRow as Control).visible = car.gadget.has_weapon()
+	(%GadgetRow as Control).visible = _shows_gadget(car)
 	visible = car.boost.has_boost() or car.boost.has_jump() \
 			or car.specs.bullet_damage > 0.0 or car.ram.has_ram() \
 			or car.gadget.has_weapon()

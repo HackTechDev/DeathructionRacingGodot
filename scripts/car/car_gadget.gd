@@ -1,14 +1,14 @@
 class_name CarGadget
 extends Node3D
-## Arme choisie à l'atelier : bidon d'huile, mines, harpon ou arme propre au modèle. Enfant d'une voiture.
+## Arme choisie à l'atelier : bidon d'huile, mines, harpon, bélier ou arme propre au modèle. Enfant d'une voiture.
 ## Les pilotes automatiques s'en servent seuls, dès qu'une occasion se présente.
 
 ## Enregistrés par leur rang : ajouter à la fin.
-enum Kind { NONE, OIL, MINE, HARPOON, HOUSE }
+enum Kind { NONE, OIL, MINE, HARPOON, HOUSE, RAM }
 
-const NAMES: PackedStringArray = ["Aucune", "Bidon d'huile", "Mines", "Harpon", "Maison"]
+const NAMES: PackedStringArray = ["Aucune", "Bidon d'huile", "Mines", "Harpon", "Maison", "Bélier"]
 ## Temps de recharge de chaque arme (s).
-const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 7.0, 1.0]
+const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 7.0, 1.0, 1.0]
 ## Distance derrière la voiture où tombent l'huile et les mines (m).
 const DROP_DISTANCE: float = 4.5
 ## Harpon : angle (radians), portée (m), durée et force de traction (m/s²).
@@ -47,6 +47,8 @@ func _ready() -> void:
 func install(new_kind: Kind) -> void:
 	kind = new_kind
 	_house = HouseWeapon.new(self, _car) if kind == Kind.HOUSE else null
+	if kind == Kind.RAM:
+		_car.ram.mount()
 	set_physics_process(has_weapon())
 
 
@@ -87,6 +89,8 @@ func _is_wanted(delta: float) -> bool:
 	_look_timer = LOOK_INTERVAL
 	if _house:
 		return _house.is_tempting()
+	if kind == Kind.RAM:
+		return _car.ram.side_in_reach() != 0
 	if kind == Kind.HARPOON:
 		return find_target(1.0, HOOK_ANGLE * 0.6, HOOK_CHANCE) != null
 	return find_target(-1.0, DROP_ANGLE, DROP_CHANCE) != null
@@ -126,6 +130,12 @@ func _use() -> void:
 			is_used = _house.use()
 		Kind.HARPOON:
 			is_used = hook(HOOK_PULL, HOOK_TIME)
+		Kind.RAM:
+			# Sa propre jauge tient la recharge. Il sort du côté où il y a quelqu'un.
+			var side: int = _car.ram.side_in_reach()
+			if side != 0:
+				_car.ram.launch(side)
+			is_used = false
 		Kind.OIL:
 			is_used = lay(OilSpill.new())
 		_:

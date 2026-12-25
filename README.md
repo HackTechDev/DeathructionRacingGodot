@@ -114,6 +114,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
   - Cargo, caisses : deux obstacles qui freinent net.
   - Dune, sable : une grande nappe glissante.
   - Tumbler, chapelet de mines : trois d'un coup, en travers de la route.
+- **Bélier à l'atelier :** il se monte sur toutes les voitures, en moins puissant que celui de la Tumbler. Mêmes touches (B et N) ; celle de l'arme le sort du côté où il y a quelqu'un. Sur la Tumbler, il recharge plus vite.
 - **Boîte manuelle :** dans les options.
 - **Copilote :** en spéciale et sur les pistes de rallye, il annonce à l'écran les virages et les bosses, comme « Épingle gauche, 80 m ». Les options le proposent aussi sur tous les circuits, ou jamais.
 - **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.

@@ -66,6 +66,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **26. Boîte manuelle** (effort faible) : passage des rapports au clavier ou à la manette.
 - **45. Score de dérapage** (effort faible) : l'angle et la glisse sont déjà mesurés ; il reste à les récompenser.
 - **86. Une arme propre à chaque voiture** (effort moyen) : pare-buffle renforcé pour le Colosse, treuil pour le Bison, clous pour l'Intercepteur…
+- **87. Bélier à l'atelier** (effort faible) : le monter sur les autres voitures, en moins puissant.
 
 ## Pilotes IA
 
