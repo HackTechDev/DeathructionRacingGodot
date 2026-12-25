@@ -24,6 +24,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **75. Piste piégée** (effort faible) : les débris et l'huile restent en piste jusqu'à la fin de la course.
 - **81. Spéciale contre la montre** (effort moyen) : départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.
 - **82. Copilote** (effort faible) : il annonce les virages à l'écran, comme « épingle gauche, 80 m ». `TrackLine` connaît déjà les courbures.
+- **83. Neige et verglas** (effort faible) : un circuit d'hiver. Il suffit d'un revêtement de plus pour `Track.road_surface`.
 
 ## Arènes
 

@@ -6,7 +6,7 @@ extends Scenery
 
 signal changed
 
-enum Landscape { COUNTRYSIDE, DESERT }
+enum Landscape { COUNTRYSIDE, DESERT, WINTER }
 
 ## Écart entre le mur et le premier objet (m).
 const WALL_GAP: float = 2.0
@@ -30,6 +30,10 @@ const SIGN_COLORS: PackedColorArray = [
 ]
 const TREE_COLORS: PackedColorArray = [
 	Color(0.16, 0.36, 0.16), Color(0.22, 0.42, 0.17), Color(0.3, 0.45, 0.18), Color(0.2, 0.34, 0.2),
+]
+## Sapins chargés de neige.
+const SNOWY_COLORS: PackedColorArray = [
+	Color(0.66, 0.76, 0.76), Color(0.8, 0.86, 0.9), Color(0.3, 0.44, 0.38), Color(0.5, 0.62, 0.6),
 ]
 const CACTUS_COLORS: PackedColorArray = [Color(0.3, 0.45, 0.24), Color(0.36, 0.48, 0.28)]
 const ROCK_COLORS: PackedColorArray = [Color(0.6, 0.42, 0.28), Color(0.52, 0.36, 0.26)]
@@ -157,6 +161,9 @@ func _add_trees(species: int) -> Mesh:
 	if is_desert:
 		mesh = SceneryKit.cactus() if species == 0 else SceneryKit.rock()
 		colors = CACTUS_COLORS if species == 0 else ROCK_COLORS
+	elif landscape == Landscape.WINTER:
+		mesh = SceneryKit.conifer()
+		colors = SNOWY_COLORS
 	else:
 		mesh = SceneryKit.conifer() if species == 0 else SceneryKit.leafy_tree()
 	for i: int in floori(tree_count * 0.5):

@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur six circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-huit modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur sept circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-huit modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -125,7 +125,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Voitures :** onze modèles, en traction, propulsion ou quatre roues motrices : quatre berlines (Puce, Sprint, Rallye, Titan), deux coupés (Mistral, et Intercepteur, un V8 noir à compresseur inspiré de *Mad Max*), un pick-up (Bison), un fourgon (Cargo), un camion américain (Colosse), un buggy (Dune) et un blindé à turbine (Tumbler). Chacun a ses détails : phares ronds et galerie chargée pour la Puce, rampe de phares pour la Rallye, calandre chromée pour la Titan, V10 visible sous la lunette de la Mistral, treuil et snorkel pour le Bison, ressorts apparents pour le Dune… Les vitres laissent voir l'habitacle et le pilote, casqué aux couleurs de la voiture. Chaque modèle a son dessin de jante, et les plus grandes roues portent des pneus à crampons.
 - **Dégâts :** avant, arrière et flancs s'abîment séparément, avec un effet sur la puissance, la direction et l'appui. La tôle se froisse au point d'impact. Les portières s'entrouvrent puis s'arrachent, les vitres cassent, et les frottements laissent des rayures et des étincelles. Une roue trop touchée s'arrache, et une voiture presque détruite prend feu.
 - **Décor destructible :** pneus, chevrons, cônes, barrières et caisses volent en éclats, puis se remettent en place après 25 secondes.
-- **Circuits :** six tracés, dont un de montagne avec côtes et virages relevés, un rallye en terre, glissant, qui grimpe en lacets puis plonge entre les épingles, et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
+- **Circuits :** sept tracés, dont un de montagne avec côtes et virages relevés, un rallye en terre, glissant, qui grimpe en lacets puis plonge entre les épingles, un circuit d'hiver, enneigé et semé de plaques de verglas, et un en huit, qui se croise à niveau, modifiables dans l'éditeur, avec tribunes, garages, panneaux, végétation et bâtiments générés autour.
 - **IA :** même physique que le joueur, cinq pilotes et trois niveaux de difficulté. Talonnez-les : sous pression, ils freinent trop tard, élargissent ou hésitent, selon leur sang-froid.
 - **Course :** checkpoints à franchir dans l'ordre, chronos au millième, classement en direct, mini-carte et résultats.
 

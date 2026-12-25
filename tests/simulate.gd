@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, rallye.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, rallye, hiver.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -51,7 +51,7 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	config.player_car = load("res://resources/cars/colosse.tres") if variant == "camion" \
 			else Catalog.cars()[0]
 	config.track_scene = load("res://scenes/tracks/%s.tscn"
-			% (variant if variant in ["huit", "rallye"] else "anneau"))
+			% (variant if variant in ["huit", "rallye", "hiver"] else "anneau"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:
 		config.opponents = Catalog.drivers()
 	config.player_grid_slot = config.opponents.size()
@@ -104,7 +104,7 @@ func _finish_race(race: Race, variant: String) -> void:
 	_check(_has_moved(race), "personne n'avance")
 	if variant == "piege":
 		await _provoke_spills(race)
-	_check_variant(race, variant)
+	await _check_variant(race, variant)
 	if race.phase == Race.Phase.PLAYING:
 		match variant:
 			"arrestation":
@@ -152,6 +152,14 @@ func _check_variant(race: Race, variant: String) -> void:
 		"rallye":
 			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
 				return wheel.surface and wheel.surface.display_name == "terre"), "pas de terre")
+		"hiver":
+			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
+				return wheel.surface and wheel.surface.display_name == "neige"), "pas de neige")
+			var spot: Vector3 = race.track.ice_patches[0]
+			race.player_car.place_at(race.track.ground_transform(spot.x, spot.y))
+			await create_timer(0.3).timeout
+			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
+				return wheel.surface and wheel.surface.display_name == "glace"), "pas de verglas")
 		"huit":
 			_check(race.track.crossings.size() == 1, "croisement absent")
 		"pluie":

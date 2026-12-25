@@ -19,6 +19,9 @@ const CURB_HEIGHT: float = 0.055
 const CROSSING_LIFT: float = 0.012
 const CROSSING_GROUP: StringName = &"track_crossings"
 ## Délai de reconstruction dans l'éditeur, pour rester fluide pendant un déplacement (s).
+const ICE_GROUP: StringName = &"track_ice"
+## Largeur d'une plaque de verglas (m) : elle laisse toujours de quoi passer à côté.
+const ICE_WIDTH: float = 5.0
 const EDITOR_REBUILD_DELAY: float = 0.2
 
 ## Nom affiché dans le menu.
@@ -44,6 +47,10 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 
 ## Couleur du terrain autour de la piste.
 @export var ground_color: Color = Color(0.4, 0.557, 0.314): set = _set_ground_color
+## Revêtement hors de la route : herbe si vide.
+@export var ground_surface: SurfaceType
+## Plaques de verglas : distance depuis la ligne, écart vers la gauche et longueur (m).
+@export var ice_patches: PackedVector3Array = []: set = _set_ice_patches
 
 @export_group("Édition")
 @export_tool_button("Arrondir toute la courbe", "Curve3D") var smooth_action: Callable = _smooth_curve
@@ -122,6 +129,7 @@ func rebuild() -> void:
 	pit_lane.build(line, pit_start, pit_length, half + curb_width, wall_distance())
 	_build_crossings()
 	_build_slopes()
+	_build_ice()
 	_fit_grass()
 	_place_gantry(wall_distance() + 1.0)
 	_scenery.build(line, wall_distance() + 0.4, pit_lane)
@@ -180,6 +188,8 @@ func signature() -> int:
 	# Ajouté seulement s'il change : les records sur bitume restent valables.
 	if road_surface:
 		values.append(road_surface.grip)
+	if not ice_patches.is_empty():
+		values.append(ice_patches)
 	return hash(values)
 
 
@@ -308,6 +318,22 @@ func _build_crossings() -> void:
 		add_child(part)
 
 
+## Verglas posé sur la route. Pas enregistré dans la scène.
+func _build_ice() -> void:
+	for child: Node in get_children():
+		if child.is_in_group(ICE_GROUP):
+			child.free()
+	for spot: Vector3 in ice_patches:
+		var patch: GroundPatch = GroundPatch.new()
+		patch.is_round = false
+		patch.size = Vector2(ICE_WIDTH, spot.z)
+		patch.surface = preload("res://resources/surfaces/ice.tres")
+		patch.material = preload("res://resources/materials/ice.tres")
+		patch.transform = global_transform.affine_inverse() * ground_transform(spot.x, spot.y)
+		patch.add_to_group(ICE_GROUP)
+		add_child(patch)
+
+
 ## Affecte à un corps ses maillages (Mesh0, Mesh1…) et les collisions identiques.
 func _set_meshes(body: StaticBody3D, meshes: Array[ArrayMesh]) -> void:
 	for i: int in meshes.size():
@@ -344,6 +370,9 @@ func _add_slope(mesh: ArrayMesh) -> void:
 
 
 func _fit_grass() -> void:
+	if ground_surface:
+		_grass.surface = ground_surface
+		_slopes.surface = ground_surface
 	var bounds: AABB = AABB(line.positions[0], Vector3.ZERO)
 	for point: Vector3 in line.positions:
 		bounds = bounds.expand(point)
@@ -488,6 +517,11 @@ func _set_road_surface(value: SurfaceType) -> void:
 
 func _set_road_color(value: Color) -> void:
 	road_color = value
+	_queue_rebuild()
+
+
+func _set_ice_patches(value: PackedVector3Array) -> void:
+	ice_patches = value
 	_queue_rebuild()
 
 
