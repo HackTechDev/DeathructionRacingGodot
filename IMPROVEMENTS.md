@@ -4,7 +4,12 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Jeu à plusieurs
 
-- [ ] **12. Écran partagé** (effort moyen) : les commandes sont déjà séparées de la voiture (`CarController`).
+- [ ] **12. Deux joueurs en écran partagé** (effort élevé) : les commandes sont déjà séparées de la voiture (`CarController`), mais tout le reste suppose un seul joueur.
+  - **À faire :** deux caméras, deux affichages, le choix de la voiture de chacun, et un écran où chaque joueur appuie sur une touche pour choisir son clavier ou sa manette.
+  - **Commandes sans rien ajouter :** deux manettes, une manette et un clavier, ou des touches différentes pour chacun, même sur deux claviers. Godot réunit en effet tous les claviers en un seul.
+  - **Deux claviers avec les mêmes touches, sous Linux :** le jeu lance `xinput test-xi2 --root` et lit sa sortie, qui donne le numéro du clavier de chaque touche. Aucun droit particulier, mais il faut `xinput` et une session X11. Sous Wayland, il faudrait lire `/dev/input/event*`, donc ajouter le compte au groupe `input`, ce qui laisse tous ses programmes lire les touches. À essayer avec deux claviers branchés.
+  - **Ailleurs :** une extension native sous Windows (Raw Input) ; impossible dans la version web.
+  - **Risque :** la scène est dessinée deux fois. Mesurer tôt le nombre d'images par seconde sur une carte graphique intégrée, et prévoir de baisser les effets (n° 80).
 - [ ] **13. Jeu en ligne** (effort très élevé) : synchroniser la physique entre joueurs.
 
 ## Confort et diffusion
