@@ -122,6 +122,7 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 - **Écrasement :** envoyer une voiture contre un mur rapporte 30 points en Deathruction et 1 en Démolition totale, avec un ralenti pour le vôtre.
 - **Duel de Tumbler :** si vous prenez la Tumbler en Deathruction, Proie, Vagues, Démolition totale ou Équipes, un adversaire en prend une aussi, et se sert de son bélier.
 - **Boîte manuelle :** dans les options.
+- **Sensibilité de la direction :** dans les options, de 20 % (douce) à 150 % (vive), au clavier comme à la manette. Elle change la vitesse du volant, pas l'angle des roues.
 - **Copilote :** en spéciale et sur les pistes de rallye, il annonce à l'écran les virages et les bosses, comme « Épingle gauche, 80 m ». Les options le proposent aussi sur tous les circuits, ou jamais.
 - **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.
 - **Circuit aléatoire :** à la fin de la liste des circuits, juste avant les vôtres. Un même numéro donne toujours le même tracé : partagez-le pour courir sur le même. Chaque numéro a ses records et son fantôme.

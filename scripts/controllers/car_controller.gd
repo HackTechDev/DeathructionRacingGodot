@@ -11,6 +11,8 @@ var brake: float = 0.0
 var handbrake: float = 0.0
 ## -1 = droite, 1 = gauche (même signe que VehicleBody3D.steering).
 var steering: float = 0.0
+## Vivacité du volant, par rapport à celle du modèle.
+var steering_speed: float = 1.0
 ## Équipement des voitures qui en ont.
 var boost: bool = false
 var jump: bool = false

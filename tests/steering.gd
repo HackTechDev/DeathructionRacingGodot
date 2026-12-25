@@ -35,6 +35,7 @@ func _run() -> void:
 		await _turn(specs)
 	await _overlap_keys()
 	await _slide_back()
+	await _compare_sensitivities()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT direction, %d échecs" % _failures.size())
@@ -113,6 +114,28 @@ func _slide_back() -> void:
 		_press(KEY_DOWN, false)
 		await _wait(4)
 		_remove(car)
+
+
+## Une direction moins sensible braque plus lentement, mais jusqu'au même angle.
+func _compare_sensitivities() -> void:
+	var early: Array[float] = []
+	var full: Array[float] = []
+	for percent: int in [30, 100, 150]:
+		Settings.steering_percent = percent
+		var car: Car = await _place(SPEED)
+		_press(KEY_LEFT, true)
+		await _wait(5)
+		early.append(car.steering)
+		await _wait(60)
+		full.append(car.controller.steering)
+		_press(KEY_LEFT, false)
+		await _wait(4)
+		_remove(car)
+	Settings.steering_percent = 100
+	if not (early[0] < early[1] * 0.6 and early[1] < early[2]):
+		_failures.append("sensibilité sans effet : %s" % [early])
+	if full.min() < 1.0:
+		_failures.append("une sensibilité limite le braquage : %s" % [full])
 
 
 ## Voiture conduite au clavier, déjà lancée (m/s).

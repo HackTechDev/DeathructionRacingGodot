@@ -7,14 +7,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 - [ ] **12. Écran partagé** (effort moyen) : les commandes sont déjà séparées de la voiture (`CarController`).
 - [ ] **13. Jeu en ligne** (effort très élevé) : synchroniser la physique entre joueurs.
 
-
-
-
-## Sensations
-
-- [ ] **94. Sensibilité de la direction** (effort faible) : un curseur dans les options, car la vivacité est une affaire de goût.
-
-
 ## Confort et diffusion
 
 - [ ] **14. Manette** : conduite et menus n'ont pas encore été testés avec du matériel réel.
@@ -29,5 +21,4 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 1. Manette (n° 14), rapide à vérifier avec du matériel, puis vibrations (n° 66).
 2. Version téléchargeable (n° 34), avant de faire essayer le jeu à d'autres.
 3. Accessibilité (n° 65), pour que ces autres puissent tous jouer.
-4. Sensibilité de la direction (n° 94) : peu d'effort.
-5. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.
+4. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.

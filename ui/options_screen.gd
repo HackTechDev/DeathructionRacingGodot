@@ -61,6 +61,7 @@ func _fill_rows() -> void:
 		Ambience.has_speaker = index == 1)
 	_add_row("Boîte de vitesses", GEARBOX_NAMES, int(Settings.has_manual_gearbox),
 			func(index: int) -> void: Settings.has_manual_gearbox = index == 1)
+	_add_steering()
 	_add_row("Copilote", COPILOT_NAMES, Settings.copilot, func(index: int) -> void:
 		Settings.copilot = index as Settings.CopilotUse)
 	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
@@ -71,6 +72,17 @@ func _fill_rows() -> void:
 		Settings.has_vsync = index == 1)
 	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
 		WreckCamera.is_wanted = index == 1)
+
+
+func _add_steering() -> void:
+	var first: int = Settings.STEERING_RANGE.x
+	var levels: PackedStringArray = []
+	for percent: int in range(first, Settings.STEERING_RANGE.y + 1, Settings.STEERING_STEP):
+		levels.append("%d %%" % percent)
+	@warning_ignore("integer_division")
+	var index: int = (Settings.steering_percent - first) / Settings.STEERING_STEP
+	_add_row("Sensibilité de la direction", levels, index, func(value: int) -> void:
+		Settings.steering_percent = first + value * Settings.STEERING_STEP)
 
 
 func _add_volume(title: String, key: String, levels: PackedStringArray) -> void:

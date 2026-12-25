@@ -72,6 +72,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **86. Une arme propre à chaque voiture** (effort moyen) : pare-buffle renforcé pour le Colosse, treuil pour le Bison, clous pour l'Intercepteur…
 - **87. Bélier à l'atelier** (effort faible) : le monter sur les autres voitures, en moins puissant.
 - **88. Bélier pour toutes les Tumbler de l'IA** (effort faible) : aujourd'hui, seule celle du mode Boss s'en sert.
+- **94. Sensibilité de la direction** (effort faible) : un curseur dans les options, car la vivacité est une affaire de goût.
 
 ## Pilotes IA
 

@@ -51,16 +51,18 @@ func update(car: Car, delta: float) -> void:
 	shift = int(Input.is_action_just_pressed("shift_up")) \
 			- int(Input.is_action_just_pressed("shift_down"))
 	gadget = Input.is_action_pressed("gadget")
+	steering_speed = Settings.steering_percent / 100.0
 	if _using_gamepad:
 		throttle = throttle_target
 		brake = brake_target
-		steering = steer_target
+		# Le stick garde toute sa course : seul son début est plus doux ou plus vif.
+		steering = signf(steer_target) * pow(absf(steer_target), 1.0 / sqrt(steering_speed))
 	else:
 		throttle = _smooth_pedal(throttle, throttle_target, delta)
 		brake = _smooth_pedal(brake, brake_target, delta)
 		var returning: bool = is_zero_approx(steer_target) or steer_target * steering < 0.0
 		var rate: float = steer_return_rate if returning else steer_rate
-		steering = move_toward(steering, steer_target, rate * delta)
+		steering = move_toward(steering, steer_target, rate * steering_speed * delta)
 
 	if Input.is_action_just_pressed("toggle_abs"):
 		car.abs_enabled = not car.abs_enabled

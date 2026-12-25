@@ -7,6 +7,9 @@ enum Quality { LOW, MEDIUM, HIGH }
 ## Courses où le copilote annonce les virages.
 enum CopilotUse { NEVER, RALLY, ALWAYS }
 
+## Sensibilité de la direction : la plus faible, la plus forte et le pas (%).
+const STEERING_RANGE: Vector2i = Vector2i(20, 150)
+const STEERING_STEP: int = 10
 const PATH: String = "user://settings.cfg"
 const MAX_VOLUME: int = 10
 const BUSES: Dictionary[String, StringName] = {
@@ -40,6 +43,8 @@ static var volumes: Dictionary[String, int] = {
 }
 ## Un navigateur dessine bien plus lentement : il part de la qualité basse.
 static var quality: Quality = Quality.LOW if OS.has_feature("web") else Quality.MEDIUM
+## Vivacité du volant (%), 100 = celle de la voiture.
+static var steering_percent: int = 100
 static var has_manual_gearbox: bool = false
 static var copilot: CopilotUse = CopilotUse.RALLY
 static var is_fullscreen: bool = false
@@ -126,6 +131,7 @@ static func save() -> void:
 		_file.set_value("audio", key, volumes[key])
 	_file.set_value("driving", "manual_gearbox", has_manual_gearbox)
 	_file.set_value("driving", "copilot", copilot)
+	_file.set_value("driving", "steering", steering_percent)
 	_file.set_value("video", "quality", quality)
 	_file.set_value("video", "fullscreen", is_fullscreen)
 	_file.set_value("video", "vsync", has_vsync)
@@ -178,6 +184,8 @@ static func _read() -> void:
 	quality = clampi(_int("video", "quality", quality), 0, Quality.size() - 1) as Quality
 	has_manual_gearbox = _bool("driving", "manual_gearbox", has_manual_gearbox)
 	copilot = clampi(_int("driving", "copilot", copilot), 0, CopilotUse.size() - 1) as CopilotUse
+	steering_percent = clampi(snappedi(_int("driving", "steering", steering_percent),
+			STEERING_STEP), STEERING_RANGE.x, STEERING_RANGE.y)
 	is_fullscreen = _bool("video", "fullscreen", is_fullscreen)
 	has_vsync = _bool("video", "vsync", has_vsync)
 	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)

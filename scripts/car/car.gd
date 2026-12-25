@@ -300,9 +300,10 @@ func _update_steering(steer_input: float, delta: float) -> void:
 		if slip_angle * steer_input > 0.0:
 			limit = minf(limit + absf(slip_angle), deg_to_rad(specs.max_steer_angle))
 	var pull: float = damage.steering_pull() if absf(forward_speed) > 2.0 else 0.0
+	var rate: float = specs.steer_rate * (controller.steering_speed if controller else 1.0)
 	steering = move_toward(
 			steering, steer_input * limit * damage.steering_factor() + pull,
-			deg_to_rad(specs.steer_rate) * delta)
+			deg_to_rad(rate) * delta)
 
 
 func _update_wheels(handbrake: float, delta: float) -> void:
