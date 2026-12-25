@@ -37,6 +37,16 @@ const SNOWY_COLORS: PackedColorArray = [
 ]
 const CACTUS_COLORS: PackedColorArray = [Color(0.3, 0.45, 0.24), Color(0.36, 0.48, 0.28)]
 const ROCK_COLORS: PackedColorArray = [Color(0.6, 0.42, 0.28), Color(0.52, 0.36, 0.26)]
+## Herbe verte, broussailles sèches, puis herbe givrée.
+const UNDERGROWTH_COLORS: Array[PackedColorArray] = [
+	[Color(0.3, 0.5, 0.2), Color(0.4, 0.55, 0.22), Color(0.24, 0.42, 0.18)],
+	[Color(0.62, 0.5, 0.26), Color(0.5, 0.42, 0.22), Color(0.45, 0.46, 0.26)],
+	[Color(0.75, 0.82, 0.86), Color(0.62, 0.68, 0.66)],
+]
+const UNDERGROWTH_WIDTH: float = 14.0
+## Part de la portée des détails : une herbe ne se voit pas de loin.
+const UNDERGROWTH_REACH: float = 0.8
+const TUFTS_PER_TREE: int = 3
 const BUILDING_COLORS: PackedColorArray = [
 	Color(0.62, 0.6, 0.57), Color(0.5, 0.52, 0.56), Color(0.66, 0.5, 0.4), Color(0.72, 0.7, 0.62),
 ]
@@ -65,19 +75,21 @@ func build(line: TrackLine, wall: float, pit_lane: PitLane) -> void:
 	_taken.clear()
 	_random.seed = layout_seed
 	_add_garages(pit_lane)
-	var stand: ArrayMesh = SceneryKit.grandstand()
-	var spectator: ArrayMesh = SceneryKit.spectator()
+	var stand: Mesh = _pair(SceneryWorks.grandstand(), SceneryKit.grandstand())
+	var spectator: Mesh = _pair(
+			SceneryWorks.spectator(), SceneryKit.spectator(), CROWD_REACH)
 	_add_stands(stand, spectator, STAND_RANGE.x, STAND_RANGE.y)
 	_add_far_stands(stand, spectator)
 	_add_billboards()
 	_add_buildings()
-	_commit([spectator, _add_trees(0), _add_trees(1)])
+	_commit([spectator, _add_trees(0), _add_trees(1), _add_undergrowth()])
 
 
 func _add_garages(pit_lane: PitLane) -> void:
 	if not pit_lane.is_open():
 		return
-	var garage: ArrayMesh = SceneryKit.garage(PitLane.BOX_LENGTH - 0.6)
+	var width: float = PitLane.BOX_LENGTH - 0.6
+	var garage: Mesh = _pair(SceneryWorks.garage(width), SceneryKit.garage(width))
 	for box: int in pit_lane.box_count():
 		var place: Transform3D = _beside(pit_lane.box_offset(box), -1.0, _wall + 3.0)
 		if _is_clear(place * Vector3(0.0, 0.0, -4.0), 7.0):
@@ -110,7 +122,7 @@ func _add_far_stands(stand: Mesh, spectator: Mesh) -> void:
 
 ## Panneaux à l'extérieur des virages, face aux voitures qui arrivent.
 func _add_billboards() -> void:
-	var billboard: ArrayMesh = SceneryKit.billboard()
+	var billboard: Mesh = _pair(SceneryWorks.billboard(), SceneryKit.billboard())
 	var last: float = -BILLBOARD_SPACING
 	var count: int = 0
 	for i: int in _line.count:
@@ -139,7 +151,7 @@ func _add_billboards() -> void:
 ## Immeubles au loin, ou mesas dans le désert.
 func _add_buildings() -> void:
 	var is_desert: bool = landscape == Landscape.DESERT
-	var mesh: ArrayMesh = SceneryKit.mesa() if is_desert else SceneryKit.building()
+	var mesh: ArrayMesh = SceneryNature.mesa() if is_desert else SceneryKit.building()
 	for i: int in building_count * 4:
 		var size: Vector3 = Vector3(_random.randf_range(14.0, 34.0),
 				_random.randf_range(9.0, 38.0), _random.randf_range(12.0, 26.0))
@@ -158,16 +170,18 @@ func _add_buildings() -> void:
 ## Une des deux espèces du paysage. Renvoie son maillage.
 func _add_trees(species: int) -> Mesh:
 	var is_desert: bool = landscape == Landscape.DESERT
-	var mesh: ArrayMesh
+	var mesh: Mesh
 	var colors: PackedColorArray = TREE_COLORS
 	if is_desert:
-		mesh = SceneryKit.cactus() if species == 0 else SceneryKit.rock()
+		mesh = _pair(SceneryNature.cactus(), SceneryKit.cactus()) if species == 0 \
+				else _pair(SceneryNature.rock(), SceneryKit.rock())
 		colors = CACTUS_COLORS if species == 0 else ROCK_COLORS
 	elif landscape == Landscape.WINTER:
-		mesh = SceneryKit.conifer()
+		mesh = _pair(SceneryNature.conifer(), SceneryKit.conifer())
 		colors = SNOWY_COLORS
 	else:
-		mesh = SceneryKit.conifer() if species == 0 else SceneryKit.leafy_tree()
+		mesh = _pair(SceneryNature.conifer(), SceneryKit.conifer()) if species == 0 \
+				else _pair(SceneryNature.leafy_tree(), SceneryKit.leafy_tree())
 	for i: int in floori(tree_count * 0.5):
 		var spread: float = _random.randf()
 		var place: Transform3D = _beside(_random.randf() * _line.length, _random_side(),
@@ -178,6 +192,23 @@ func _add_trees(species: int) -> Mesh:
 		place.basis = Basis(Vector3.UP, _random.randf() * TAU).scaled(Vector3.ONE * size)
 		_place(mesh, place, _pick(colors))
 	return mesh
+
+
+## Herbes et buissons près du mur, là où la piste les montre de près. Absents au loin et en
+## qualité basse.
+func _add_undergrowth() -> Mesh:
+	var tuft: Mesh = _pair(SceneryNature.tuft(), null, UNDERGROWTH_REACH)
+	var bush: Mesh = _pair(SceneryNature.bush(), null, UNDERGROWTH_REACH)
+	var colors: PackedColorArray = UNDERGROWTH_COLORS[landscape]
+	for i: int in tree_count * TUFTS_PER_TREE:
+		var place: Transform3D = _beside(_random.randf() * _line.length, _random_side(),
+				_wall + 0.6 + _random.randf() * UNDERGROWTH_WIDTH)
+		if not _is_clear(place.origin, 0.4, false):
+			continue
+		var size: float = _random.randf_range(0.7, 1.5)
+		place.basis = Basis(Vector3.UP, _random.randf() * TAU).scaled(Vector3.ONE * size)
+		_place(bush if i % 6 == 0 else tuft, place, _pick(colors))
+	return tuft
 
 
 func _random_side() -> float:

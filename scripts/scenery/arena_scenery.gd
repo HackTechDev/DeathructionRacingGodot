@@ -15,12 +15,13 @@ func build(radius: float, roof_colors: PackedColorArray) -> void:
 	_random.seed = 1
 	var inner: float = radius + GAP
 	var count: int = floori(TAU * inner / SceneryKit.STAND_WIDTH)
-	var stand: ArrayMesh = SceneryKit.grandstand()
-	var spectator: ArrayMesh = SceneryKit.spectator()
+	var stand: Mesh = _pair(SceneryWorks.grandstand(), SceneryKit.grandstand())
+	var spectator: Mesh = _pair(
+			SceneryWorks.spectator(), SceneryKit.spectator(), CROWD_REACH)
 	for i: int in count:
 		var roof: Color = roof_colors[i % roof_colors.size()] if roof_colors else Color.GRAY
 		_place_stand(stand, spectator, _around(TAU * i / count, inner), roof)
-	var floodlight: ArrayMesh = SceneryKit.floodlight()
+	var floodlight: Mesh = _pair(SceneryWorks.floodlight(), SceneryKit.floodlight())
 	for i: int in FLOODLIGHT_COUNT:
 		_place(floodlight, _around(TAU * (i + 0.5) / FLOODLIGHT_COUNT,
 				inner + SceneryKit.STAND_DEPTH + 3.0))

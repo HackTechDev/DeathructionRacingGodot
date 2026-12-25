@@ -5,6 +5,10 @@ extends Node3D
 ## Les nœuds créés n'ont pas de propriétaire : ils ne sont pas enregistrés dans la scène.
 
 const GROUP: StringName = &"scenery"
+## Côté des zones : un lot par zone, pour ne dessiner que celles qui sont à l'écran (m).
+const CELL: float = 64.0
+## Les spectateurs, petits et nombreux, se simplifient plus tôt.
+const CROWD_REACH: float = 0.7
 
 ## Place des tribunes, dans le repère du circuit ou de l'arène.
 var stand_places: PackedVector3Array = []
@@ -12,6 +16,9 @@ var stand_places: PackedVector3Array = []
 var _random: RandomNumberGenerator = RandomNumberGenerator.new()
 var _places: Dictionary[Mesh, Array] = {}
 var _colors: Dictionary[Mesh, PackedColorArray] = {}
+## Modèle simple qui remplace au loin un modèle détaillé, et part de la portée des détails.
+var _simple: Dictionary[Mesh, Mesh] = {}
+var _reaches: Dictionary[Mesh, float] = {}
 
 
 func _init() -> void:
@@ -22,9 +29,18 @@ func clear() -> void:
 	stand_places.clear()
 	_places.clear()
 	_colors.clear()
+	_simple.clear()
+	_reaches.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+
+
+## Renvoie le modèle détaillé, à donner à `_place`.
+func _pair(detailed: Mesh, simple: Mesh, reach: float = 1.0) -> Mesh:
+	_simple[detailed] = simple
+	_reaches[detailed] = reach
+	return detailed
 
 
 func _place(mesh: Mesh, place: Transform3D, color: Color = Color.WHITE) -> void:
@@ -45,14 +61,35 @@ func _place_stand(stand: Mesh, spectator: Mesh, place: Transform3D, roof: Color)
 		_place(spectator, place * Transform3D(Basis.IDENTITY, seat), color)
 
 
-## Crée les lots. `thinned` : objets dont le nombre dépend de la qualité graphique.
+## Crée les lots, zone par zone. `thinned` : objets dont le nombre dépend de la qualité graphique.
 func _commit(thinned: Array[Mesh]) -> void:
 	for mesh: Mesh in _places:
 		if mesh in thinned:
 			_shuffle(mesh)
-		add_child(SceneryBatch.new(mesh, _places[mesh], _colors[mesh], mesh in thinned))
+		_add_batches(mesh, mesh in thinned)
 	_places.clear()
 	_colors.clear()
+
+
+func _add_batches(mesh: Mesh, is_thinned: bool) -> void:
+	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
+	for i: int in _places[mesh].size():
+		var spot: Vector3 = (_places[mesh][i] as Transform3D).origin / CELL
+		cells.get_or_add(Vector2i(floori(spot.x), floori(spot.z)), PackedInt32Array()).append(i)
+	for cell: Vector2i in cells:
+		var places: Array[Transform3D] = []
+		var colors: PackedColorArray = []
+		for i: int in cells[cell]:
+			places.append(_places[mesh][i])
+			colors.append(_colors[mesh][i])
+		if not _simple.has(mesh):
+			add_child(SceneryBatch.new(mesh, places, colors, is_thinned))
+			continue
+		add_child(SceneryBatch.new(mesh, places, colors, is_thinned,
+				SceneryBatch.View.NEAR, _reaches[mesh]))
+		if _simple[mesh]:
+			add_child(SceneryBatch.new(_simple[mesh], places, colors, is_thinned,
+					SceneryBatch.View.FAR, _reaches[mesh]))
 
 
 ## Mélange un lot, pour que les exemplaires masqués soient répartis partout.

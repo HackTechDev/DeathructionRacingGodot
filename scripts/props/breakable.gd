@@ -24,6 +24,8 @@ const LOW_QUALITY_RANGE: float = 70.0
 ## Temps avant la remise en place. 0 = jamais.
 @export_range(0.0, 120.0, 1.0, "suffix:s") var reset_delay: float = 25.0
 @export_range(0.5, 3.0, 0.1) var sound_pitch: float = 1.4
+## Détails ajoutés aux morceaux au lancement ; la scène garde des formes simples à régler.
+@export var look: PropLook.Kind = PropLook.Kind.PLAIN
 
 var is_broken: bool = false
 
@@ -31,6 +33,7 @@ var is_broken: bool = false
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	PropLook.dress(pieces(), look)
 	add_to_group(GROUP)
 	add_to_group(Settings.QUALITY_GROUP)
 	apply_quality()

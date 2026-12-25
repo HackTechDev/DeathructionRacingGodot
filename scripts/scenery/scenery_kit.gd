@@ -1,7 +1,7 @@
 @tool
 class_name SceneryKit
 extends RefCounted
-## Objets du décor, assemblés à partir de formes simples. L'origine est au sol.
+## Modèles simples du décor, pour le loin et la qualité basse, assemblés à partir de formes simples. L'origine est au sol.
 
 const STAND_WIDTH: float = 12.0
 const STAND_DEPTH: float = 6.4
@@ -50,20 +50,15 @@ static func rock() -> ArrayMesh:
 	return mesh
 
 
-## Colline à sommet plat, dans une boîte unité posée au sol.
-static func mesa() -> ArrayMesh:
-	var mesh: ArrayMesh = ArrayMesh.new()
-	_add(mesh, [_cone(0.62, 0.46, 0.55, 9), _cone(0.42, 0.36, 0.45, 9)],
-			[Vector3(0.0, 0.275, 0.0), Vector3(0.0, 0.775, 0.0)], _tinted())
-	return mesh
-
-
 ## Immeuble, dans une boîte unité posée au sol.
 static func building() -> ArrayMesh:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = preload("res://resources/scenery/building.gdshader")
 	var mesh: ArrayMesh = ArrayMesh.new()
 	_add(mesh, [_box(1.0, 1.0, 1.0)], [Vector3(0.0, 0.5, 0.0)], material)
+	var roof: ArrayMesh = SceneryWorks.rooftop()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, roof.surface_get_arrays(0))
+	mesh.surface_set_material(1, roof.surface_get_material(0))
 	return mesh
 
 
