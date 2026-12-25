@@ -5,8 +5,8 @@ extends CarController
 ## Variation par seconde des commandes au clavier.
 @export var pedal_press_rate: float = 4.0
 @export var pedal_release_rate: float = 8.0
-@export var steer_rate: float = 7.0
-@export var steer_return_rate: float = 9.0
+@export var steer_rate: float = 14.0
+@export var steer_return_rate: float = 16.0
 
 var _using_gamepad: bool = false
 
@@ -34,6 +34,7 @@ func update(car: Car, delta: float) -> void:
 	boost = Input.is_action_pressed("boost")
 	jump = Input.is_action_pressed("jump")
 	fire = Input.is_action_pressed("fire")
+	ram = int(Input.is_action_pressed("ram_left")) - int(Input.is_action_pressed("ram_right"))
 	is_manual = Settings.has_manual_gearbox
 	shift = int(Input.is_action_just_pressed("shift_up")) \
 			- int(Input.is_action_just_pressed("shift_down"))

@@ -1,6 +1,6 @@
 class_name BossController
 extends BrawlerController
-## Pilote d'une Tumbler : se sert de la mitrailleuse, du turbo et du saut.
+## Pilote d'une Tumbler : se sert de la mitrailleuse, du bélier, du turbo et du saut.
 
 ## Tir : angle (radians) et distance (m) de la cible.
 const FIRE_ANGLE: float = 0.14
@@ -30,6 +30,7 @@ func update(car: Car, delta: float) -> void:
 	boost = is_attacking and angle < BOOST_ANGLE \
 			and distance > BOOST_RANGE.x and distance < BOOST_RANGE.y \
 			and _time_to_crash > BRAKING_TIME
+	ram = car.ram.side_in_reach()
 	jump = _crowd(car) >= CROWD_SIZE
 
 

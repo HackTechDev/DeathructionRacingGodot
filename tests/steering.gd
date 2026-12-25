@@ -3,7 +3,7 @@ extends SceneTree
 
 const SPEED: float = 27.8
 ## Délai pour tourner de 10 degrés (s).
-const MAX_DELAY: float = 0.48
+const MAX_DELAY: float = 0.4
 ## Part de la rotation la plus vive que la voiture doit garder en virage.
 const MIN_HELD_SHARE: float = 0.7
 

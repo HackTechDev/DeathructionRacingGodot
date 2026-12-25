@@ -17,6 +17,8 @@ var _rotations: Array[Quaternion] = []
 var _steerings: PackedFloat32Array = []
 ## Distance roulée, pour faire tourner les roues (m).
 var _rolled: PackedFloat32Array = []
+## Sortie du bélier (m), pour les seules voitures qui en ont un.
+var _rams: PackedFloat32Array = []
 ## Changements d'aspect : numéro d'échantillon, puis ce qui a changé.
 var _change_times: PackedInt32Array = []
 var _changes: Array[Dictionary] = []
@@ -32,6 +34,7 @@ var _applied: int = 0
 var _shots_shown: int = 0
 var _live_look: Dictionary = {}
 var _live_pose: Transform3D
+var _live_ram: float = 0.0
 
 
 func _init(filmed_car: Car, start: int) -> void:
@@ -49,6 +52,8 @@ func record(step: float) -> void:
 	_rotations.append(car.global_basis.get_rotation_quaternion())
 	_steerings.append(car.steering)
 	_rolled.append((_rolled[-1] if not _rolled.is_empty() else 0.0) + car.forward_speed * step)
+	if car.ram.has_ram():
+		_rams.append(car.ram.extension)
 	if _is_dirty:
 		_is_dirty = false
 		_record_look()
@@ -62,6 +67,7 @@ func position_at(index: float) -> Vector3:
 func begin() -> void:
 	_live_look = _read_look()
 	_live_pose = car.global_transform
+	_live_ram = car.ram.extension
 	car.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
@@ -69,6 +75,8 @@ func begin() -> void:
 func finish() -> void:
 	_apply_look(_live_look)
 	car.global_transform = _live_pose
+	if car.ram.has_ram():
+		car.ram.pose(_live_ram)
 	car.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	car.reset_physics_interpolation()
 
@@ -114,6 +122,8 @@ func _move(index: float) -> void:
 	for wheel: CarWheel in car.wheels:
 		wheel.pose(lerpf(_rolled[first], _rolled[next], weight),
 				lerpf(_steerings[first], _steerings[next], weight))
+	if not _rams.is_empty():
+		car.ram.pose(lerpf(_rams[first], _rams[next], weight))
 
 
 func _pose_at(index: float) -> Transform3D:

@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_ram.gd" id="1"]
+[ext_resource type="Material" path="res://resources/materials/armor.tres" id="armor"]
+[ext_resource type="Material" path="res://resources/materials/dark.tres" id="dark"]
+[ext_resource type="Material" path="res://resources/materials/rim.tres" id="metal"]
+[ext_resource type="Material" path="res://resources/materials/amber.tres" id="amber"]
+
+[sub_resource type="BoxMesh" id="housing"]
+material = ExtResource("dark")
+size = Vector3(0.22, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="head"]
+material = ExtResource("armor")
+size = Vector3(0.1, 0.24, 0.9)
+
+[sub_resource type="CylinderMesh" id="rod"]
+material = ExtResource("metal")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.25
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="tooth"]
+material = ExtResource("metal")
+top_radius = 0.0
+bottom_radius = 0.07
+height = 0.1
+radial_segments = 4
+rings = 0
+
+[sub_resource type="BoxMesh" id="stripe"]
+material = ExtResource("amber")
+size = Vector3(0.006, 0.2, 0.05)
+
+[node name="CarRam" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Left" type="Node3D" parent="."]
+
+[node name="Housing" type="MeshInstance3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.62, 0)
+mesh = SubResource("housing")
+
+[node name="Arm" type="Node3D" parent="Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.62, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Left/Arm"]
+mesh = SubResource("head")
+
+[node name="Rods" type="Node3D" parent="Left/Arm"]
+
+[node name="Front" type="MeshInstance3D" parent="Left/Arm/Rods"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.65, 0, 0.27)
+mesh = SubResource("rod")
+
+[node name="Rear" type="MeshInstance3D" parent="Left/Arm/Rods"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.65, 0, -0.27)
+mesh = SubResource("rod")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Left/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, -0.3)
+mesh = SubResource("tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Left/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, 0)
+mesh = SubResource("tooth")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Left/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, 0.3)
+mesh = SubResource("tooth")
+
+[node name="Stripe1" type="MeshInstance3D" parent="Left/Arm"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.052, 0, -0.15)
+mesh = SubResource("stripe")
+
+[node name="Stripe2" type="MeshInstance3D" parent="Left/Arm"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.052, 0, 0.15)
+mesh = SubResource("stripe")
+
+[node name="Right" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Housing" type="MeshInstance3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.62, 0)
+mesh = SubResource("housing")
+
+[node name="Arm" type="Node3D" parent="Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 0.62, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Right/Arm"]
+mesh = SubResource("head")
+
+[node name="Rods" type="Node3D" parent="Right/Arm"]
+
+[node name="Front" type="MeshInstance3D" parent="Right/Arm/Rods"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.65, 0, 0.27)
+mesh = SubResource("rod")
+
+[node name="Rear" type="MeshInstance3D" parent="Right/Arm/Rods"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.65, 0, -0.27)
+mesh = SubResource("rod")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Right/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, -0.3)
+mesh = SubResource("tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Right/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, 0)
+mesh = SubResource("tooth")
+
+[node name="Tooth3" type="MeshInstance3D" parent="Right/Arm"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.1, 0, 0.3)
+mesh = SubResource("tooth")
+
+[node name="Stripe1" type="MeshInstance3D" parent="Right/Arm"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.052, 0, -0.15)
+mesh = SubResource("stripe")
+
+[node name="Stripe2" type="MeshInstance3D" parent="Right/Arm"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, -0.5736, 0, 0.5736, 0.8192, 0.052, 0, 0.15)
+mesh = SubResource("stripe")

@@ -29,9 +29,14 @@ const GROUP: StringName = &"cars"
 const GRAVITY: float = 9.8
 ## Vitesse sous laquelle l'aide au virage ne sert à rien (m/s).
 const TURN_ASSIST_MIN_SPEED: float = 3.0
-## Rotation visée, par rapport à celle que tiennent les pneus. Bien au-delà, la voiture part
-## en glisse à basse vitesse.
-const TURN_ASSIST_MARGIN: float = 1.3
+## Rotation visée, par rapport à celle que tiennent les pneus, à basse puis à haute vitesse
+## (m/s). Au-delà, la voiture part en glisse.
+const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.3, 1.6)
+const TURN_ASSIST_MARGIN_SPEEDS: Vector2 = Vector2(14.0, 28.0)
+## Une fois le virage pris, la marge se réduit entre ces angles de glisse (rad) : sinon la
+## glisse grandirait jusqu'à couper l'aide.
+const TURN_ASSIST_SETTLED_MARGIN: float = 1.2
+const TURN_ASSIST_SETTLING: Vector2 = Vector2(0.05, 0.18)
 ## Angles de glisse entre lesquels l'aide au virage s'efface (rad).
 const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
@@ -89,6 +94,7 @@ var _previous_velocity: Vector3 = Vector3.ZERO
 @onready var fire: CarFire = $CarFire
 @onready var boost: CarBoost = $CarBoost
 @onready var gun: CarGun = $CarGun
+@onready var ram: CarRam = $CarRam
 @onready var perks: CarPerks = $CarPerks
 @onready var gadget: CarGadget = $CarGadget
 @onready var batch: CarBatch = $CarBatch
@@ -364,7 +370,11 @@ func _apply_turn_assist(handbrake: float) -> void:
 			grip += wheel.grip * 0.25
 	var slip_angle: float = absf(atan2(linear_velocity.dot(global_basis.x), forward_speed))
 	var hold: float = 1.0 - smoothstep(TURN_ASSIST_SLIP.x, TURN_ASSIST_SLIP.y, slip_angle)
-	var most: float = TURN_ASSIST_MARGIN * grip * GRAVITY / forward_speed
+	var margin: float = lerpf(TURN_ASSIST_MARGINS.x, TURN_ASSIST_MARGINS.y, smoothstep(
+			TURN_ASSIST_MARGIN_SPEEDS.x, TURN_ASSIST_MARGIN_SPEEDS.y, forward_speed))
+	margin = lerpf(margin, TURN_ASSIST_SETTLED_MARGIN, smoothstep(
+			TURN_ASSIST_SETTLING.x, TURN_ASSIST_SETTLING.y, slip_angle))
+	var most: float = margin * grip * GRAVITY / forward_speed
 	var wanted: float = clampf(
 			forward_speed * tan(steering) / specs.wheelbase, -most, most)
 	var gap: float = wanted - angular_velocity.dot(global_basis.y)

@@ -74,10 +74,10 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE }
 ## Vitesse à laquelle l'angle a perdu la moitié de sa plage.
 @export_range(5.0, 60.0, 0.5, "suffix:m/s") var steer_falloff_speed: float = 13.0
 ## Vitesse de rotation des roues directrices.
-@export_range(20.0, 400.0, 5.0, "suffix:°/s") var steer_rate: float = 240.0
+@export_range(20.0, 400.0, 5.0, "suffix:°/s") var steer_rate: float = 400.0
 ## Vivacité avec laquelle la voiture prend, puis garde, la rotation demandée au volant.
 ## 0 = sans aide : elle hésite et oscille en entrée de virage.
-@export_range(0.0, 20.0, 0.5, "suffix:1/s") var turn_assist: float = 8.0
+@export_range(0.0, 20.0, 0.5, "suffix:1/s") var turn_assist: float = 14.0
 
 @export_group("Suspension")
 @export_range(0.1, 0.6, 0.01, "suffix:m") var suspension_rest_length: float = 0.25
@@ -141,6 +141,9 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE }
 @export_range(0.5, 60.0, 0.5, "suffix:s") var jump_recharge_time: float = 6.0
 ## Dégâts d'une balle de la mitrailleuse. 0 = pas d'arme.
 @export_range(0.0, 0.2, 0.001) var bullet_damage: float = 0.0
+## Poussée du bélier latéral sur la voiture d'à côté. 0 = pas de bélier.
+@export_range(0.0, 40000.0, 500.0, "suffix:N·s") var ram_impulse: float = 0.0
+@export_range(0.5, 60.0, 0.5, "suffix:s") var ram_recharge_time: float = 5.0
 
 @export_group("Aides")
 @export var abs_enabled: bool = true

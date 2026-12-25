@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/car/car_crumple.gd" id="crumple"]
 [ext_resource type="PackedScene" path="res://scenes/car_boost.tscn" id="boost"]
 [ext_resource type="PackedScene" path="res://scenes/car_gun.tscn" id="gun"]
+[ext_resource type="PackedScene" path="res://scenes/car_ram.tscn" id="ram"]
 [ext_resource type="Script" path="res://scripts/car/car_decals.gd" id="decals"]
 [ext_resource type="Script" path="res://scripts/car/car_batch.gd" id="batch"]
 
@@ -224,6 +225,8 @@ script = ExtResource("loss")
 [node name="CarBoost" parent="." instance=ExtResource("boost")]
 
 [node name="CarGun" parent="." instance=ExtResource("gun")]
+
+[node name="CarRam" parent="." instance=ExtResource("ram")]
 
 [node name="CarBatch" type="Node3D" parent="."]
 script = ExtResource("batch")

@@ -4,6 +4,8 @@ extends CanvasLayer
 
 ## Rappel des touches : pendant le décompte et les premiers mètres (s).
 const HELP_DURATION: float = 7.0
+## Plus petit qu'un message : cinq touches doivent tenir entre les panneaux.
+const HELP_FONT_SIZE: int = 22
 const COUNTDOWN_DURATION: float = 1.0
 
 ## Durée d'un message ordinaire (s).
@@ -12,6 +14,7 @@ var _message_timer: float = 0.0
 var _countdown_timer: float = 0.0
 
 @onready var _message: Label = %Message
+@onready var _message_font_size: int = _message.get_theme_font_size(&"font_size")
 @onready var _countdown: Label = %Countdown
 
 
@@ -32,10 +35,12 @@ func show_gear_help(car: Car) -> void:
 	var text: String = GearIndicator.help_text(car)
 	if text:
 		show_message(text, HELP_DURATION)
+		_message.add_theme_font_size_override(&"font_size", HELP_FONT_SIZE)
 
 
 func show_message(text: String, duration: float = _message_duration) -> void:
 	_message.text = text
+	_message.add_theme_font_size_override(&"font_size", _message_font_size)
 	_message.show()
 	_message_timer = duration
 

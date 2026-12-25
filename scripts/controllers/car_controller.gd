@@ -15,6 +15,8 @@ var steering: float = 0.0
 var boost: bool = false
 var jump: bool = false
 var fire: bool = false
+## Bélier demandé : 1 = à gauche, -1 = à droite, 0 = aucun.
+var ram: int = 0
 ## Boîte manuelle, et changement demandé à ce tick : 1 monte, -1 descend.
 var is_manual: bool = false
 var shift: int = 0
