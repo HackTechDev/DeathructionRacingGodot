@@ -78,7 +78,7 @@ const RANDOM_TRACK_NAME: String = "Aléatoire"
 static var _track_number: int = 0
 ## Choix conservés d'une course à l'autre, par nom de ligne.
 static var _remembered: Dictionary[StringName, int] = {
-	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 6,
+	&"ModeRow": 0, &"TrackRow": 2, &"CarRow": 7,
 	&"LapsRow": 2, &"PickupRow": 1, &"OpponentsRow": 2, &"DifficultyRow": 1, &"DamageRow": 1,
 	&"TiresRow": 1, &"DebrisRow": 0, &"SkyRow": 1,
 }

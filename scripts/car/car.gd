@@ -90,6 +90,8 @@ var _scrape_timer: float = 0.0
 var _paint_material: StandardMaterial3D
 var _window_material: StandardMaterial3D
 var _previous_velocity: Vector3 = Vector3.ZERO
+## Temps restant avant que le moteur reparte (s).
+var _stall_timer: float = 0.0
 
 @onready var damage: CarDamage = $CarDamage
 @onready var wheel_loss: CarWheelLoss = $CarWheelLoss
@@ -140,7 +142,8 @@ func _physics_process(delta: float) -> void:
 	drivetrain.is_manual = controller != null and controller.is_manual
 	if drivetrain.is_manual and controller.shift != 0:
 		drivetrain.shift(controller.shift)
-	drivetrain.power_factor = damage.engine_factor()
+	_stall_timer = maxf(_stall_timer - delta, 0.0)
+	drivetrain.power_factor = damage.engine_factor() if _stall_timer <= 0.0 else 0.0
 	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
@@ -197,6 +200,7 @@ func place_at(ground: Transform3D) -> void:
 	_previous_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	steering = 0.0
+	_stall_timer = 0.0
 	drivetrain.reset()
 	for wheel: CarWheel in wheels:
 		wheel.reset()
@@ -208,6 +212,11 @@ func place_at(ground: Transform3D) -> void:
 func thrust(change: Vector3) -> void:
 	linear_velocity += change
 	_previous_velocity += change
+
+
+## Coupe le moteur pendant ce temps (s).
+func stall(duration: float) -> void:
+	_stall_timer = maxf(_stall_timer, duration)
 
 
 ## Usure du pneu le plus abîmé, de 0 à 1.

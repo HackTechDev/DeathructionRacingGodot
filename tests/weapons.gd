@@ -55,11 +55,13 @@ func _try(specs: CarSpecs) -> void:
 	var is_used: bool = false
 	var top_speed: float = 0.0
 	var slowest: float = SPEED
+	var has_stalled: bool = false
 	var surfaces: Dictionary[String, bool] = {}
 	for tick: int in 330:
 		await physics_frame
 		is_used = is_used or shooter.gadget.charge < 1.0
 		top_speed = maxf(top_speed, shooter.forward_speed)
+		has_stalled = has_stalled or target.drivetrain.power_factor <= 0.0
 		slowest = minf(slowest, target.linear_velocity.z)
 		for wheel: CarWheel in target.wheels:
 			if wheel.surface:
@@ -74,6 +76,8 @@ func _try(specs: CarSpecs) -> void:
 			_check(slowest < SPEED - 3.0, "%s : cible à %.1f m/s" % [title, slowest])
 		_:
 			_check(shooter in hits, "%s : cible non touchée" % title)
+	if specs.house_weapon == HouseWeapon.Kind.JAMMER:
+		_check(has_stalled, "%s : moteur encore en marche" % title)
 	if specs.house_weapon == HouseWeapon.Kind.SPIKES:
 		_check(target.tire_wear() >= 1.0, "%s : pneus intacts" % title)
 	_check(shooter.global_basis.y.y > 0.8, "%s : le tireur se renverse" % title)

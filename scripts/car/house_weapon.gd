@@ -5,6 +5,7 @@ extends RefCounted
 ## Enregistrés par leur rang dans les voitures : ajouter à la fin.
 enum Kind {
 	NONE, BULLBAR, WINCH, SPIKES, SPRING, NITRO, GRAVEL, HORN, BLAST, CRATES, SLICK, CHAPLET,
+	JAMMER,
 }
 ## Où doit se trouver la cible d'un pilote automatique.
 enum Aim { AHEAD, BEHIND, AROUND, NOWHERE }
@@ -12,12 +13,14 @@ enum Aim { AHEAD, BEHIND, AROUND, NOWHERE }
 const NAMES: PackedStringArray = [
 	"aucune", "pare-buffle", "treuil", "clous", "ressorts", "nitro", "jet de gravier",
 	"trompe de choc", "souffle", "caisses", "sable", "chapelet de mines",
+	"brouilleur",
 ]
 ## Temps de recharge (s).
-const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 9.0, 7.0, 9.0, 7.0, 10.0, 8.0, 9.0, 10.0, 12.0]
+const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 9.0, 7.0, 9.0, 7.0, 10.0, 8.0, 9.0, 10.0, 12.0, 10.0]
 const AIMS: Array[Aim] = [
 	Aim.NOWHERE, Aim.AHEAD, Aim.AHEAD, Aim.BEHIND, Aim.AROUND, Aim.NOWHERE, Aim.BEHIND,
 	Aim.AROUND, Aim.BEHIND, Aim.BEHIND, Aim.BEHIND, Aim.BEHIND,
+	Aim.AHEAD,
 ]
 
 ## Distances de la cible d'un pilote automatique (m), et angle du cône (radians).
@@ -53,6 +56,11 @@ const BLAST_PUSH: float = 10.0
 ## Part de sa vitesse que perd une voiture prise dans le gravier, et ses dégâts.
 const GRAVEL_LOSS: float = 0.35
 const GRAVEL_DAMAGE: float = 0.02
+## Brouilleur : portée (m), angle (radians) et durée de la panne (s).
+const JAM_RANGE: float = 30.0
+const JAM_ANGLE: float = 0.35
+const JAM_TIME: float = 2.5
+const JAM_COLOR: Color = Color(1.0, 0.1, 0.05)
 const SPREAD: float = 1.3
 const MINE_SPREAD: float = 2.6
 const SAND_COLOR: Color = Color(0.8, 0.67, 0.42)
@@ -120,6 +128,8 @@ func use() -> bool:
 			for side: float in [-MINE_SPREAD, MINE_SPREAD] as Array[float]:
 				is_laid = _gadget.lay(Mine.new(_car), side) or is_laid
 			return is_laid
+		Kind.JAMMER:
+			return _jam()
 		_:
 			return false
 	return true
@@ -185,6 +195,17 @@ func _spray() -> void:
 			other.linear_velocity += (Vector3.UP * 0.25 - _flat_front()) * BLAST_PUSH
 	Shockwave.show_wave(_car, _car.global_position - _flat_front() * JET_RANGE * 0.4,
 			JET_RANGE * 0.5, SAND_COLOR if is_gravel else Color(0.6, 0.85, 1.0))
+
+
+## Coupe le moteur de la voiture de devant. Faux s'il n'y en a pas à portée.
+func _jam() -> bool:
+	var victim: Car = _gadget.find_target(1.0, JAM_ANGLE, Vector2(0.0, JAM_RANGE))
+	if not victim:
+		return false
+	victim.shoved.emit(_car)
+	victim.stall(JAM_TIME)
+	Shockwave.show_wave(_car, victim.global_position, 4.0, JAM_COLOR)
+	return true
 
 
 func _drop_crate(side: float) -> bool:

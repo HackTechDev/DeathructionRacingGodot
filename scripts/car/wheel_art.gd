@@ -82,6 +82,13 @@ static func _build_rim(style: CarSpecs.RimStyle, bare: CylinderMesh) -> ArrayMes
 			_add_spokes(merger, 18, Vector2(0.012, 0.022), half + 0.006, 0.35)
 			has_brake = false
 			hub = 0.06
+		CarSpecs.RimStyle.BOWL:
+			# Enjoliveur lisse, percé de fentes près du bord.
+			_add_disc(merger, 0.165, half + 0.012, 28)
+			_add_spokes(merger, 12, Vector2(0.03, 0.062), half + 0.004)
+			nuts = 0
+			has_brake = false
+			hub = 0.05
 	if has_brake:
 		_add_ring(merger, BRAKE_RADII, half + 0.003)
 	_add_disc(merger, hub, half + 0.014, 14)
