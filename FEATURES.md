@@ -23,6 +23,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **74. Mode « Convoi »** (effort moyen) : escorter un Cargo fragile jusqu'à l'arrivée, l'inverse du mode Contrat.
 - **75. Piste piégée** (effort faible) : les débris et l'huile restent en piste jusqu'à la fin de la course.
 - **81. Spéciale contre la montre** (effort moyen) : départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.
+- **82. Copilote** (effort faible) : il annonce les virages à l'écran, comme « épingle gauche, 80 m ». `TrackLine` connaît déjà les courbures.
 
 ## Arènes
 

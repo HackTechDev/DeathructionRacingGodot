@@ -65,6 +65,10 @@ func _ready() -> void:
 	_open_radio()
 	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
+	var is_rally: bool = track.road_surface != null or _mode is SpecialMode
+	if Settings.copilot == Settings.CopilotUse.ALWAYS \
+			or (Settings.copilot == Settings.CopilotUse.RALLY and is_rally):
+		_hud.call_copilot(track)
 	_connect_signals()
 	_hud.show_gear_help(player_car)
 	_show_opening_text()

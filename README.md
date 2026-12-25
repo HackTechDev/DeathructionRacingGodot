@@ -103,6 +103,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Atelier :** couleur, peinture, bandes, numéro et jantes, conservés pour chaque voiture. Dix-sept décorations sont à gagner avec les succès.
 - **Armes :** l'atelier monte sur n'importe quelle voiture un bidon d'huile, des mines ou un harpon. Les adversaires sont alors armés eux aussi.
 - **Boîte manuelle :** dans les options.
+- **Copilote :** en spéciale et sur les pistes de rallye, il annonce à l'écran les virages et les bosses, comme « Épingle gauche, 80 m ». Les options le proposent aussi sur tous les circuits, ou jamais.
 - **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.
 - **Circuit aléatoire :** à la fin de la liste des circuits, juste avant les vôtres. Un même numéro donne toujours le même tracé : partagez-le pour courir sur le même. Chaque numéro a ses records et son fantôme.
 - **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Les pneus pluie tiennent la route mouillée mais s'usent vite sur le sec : montez-les aux stands quand l'averse arrive. Une course avec stands qui commence sous la pluie part en pneus pluie.

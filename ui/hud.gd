@@ -52,6 +52,11 @@ func show_map(track: Track, trackers: Array[LapTracker]) -> void:
 	_minimap.setup(track, trackers, _tracker)
 
 
+## Fait parler le copilote, qui lit la route pour le joueur.
+func call_copilot(track: Track) -> void:
+	(%Copilot as CopilotPanel).follow(_tracker, track.line)
+
+
 func set_standings(ranked: Array[LapTracker], mode: RaceMode) -> void:
 	_position_label.text = "%d/%d" % [ranked.find(_tracker) + 1, ranked.size()]
 	_standings.show_standings(ranked, _tracker, mode)

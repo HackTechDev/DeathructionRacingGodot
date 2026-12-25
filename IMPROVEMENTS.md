@@ -9,7 +9,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Rallye
 
-- [ ] **82. Copilote** (effort faible) : il annonce les virages à l'écran, comme « épingle gauche, 80 m ». `TrackLine` connaît déjà les courbures.
 - [ ] **83. Neige et verglas** (effort faible) : un circuit d'hiver. Il suffit d'un revêtement de plus pour `Track.road_surface`.
 - [ ] **84. Pneus terre** (effort faible) : un choix de plus aux stands, bon sur la terre et mauvais sur le bitume.
 - [ ] **85. Revêtement dans l'éditeur** (effort faible) : terre, bitume ou neige pour les circuits dessinés, y compris ceux qu'on partage.
@@ -54,6 +53,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 3. Accessibilité (n° 65), pour que ces autres puissent tous jouer.
 4. Arènes au championnat (n° 68), pour varier la progression.
 5. Contrats de sponsors (n° 69) : peu d'effort, et les modes existants fournissent déjà les objectifs.
-6. Poussière (n° 93), copilote (n° 82) et sensibilité de la direction (n° 94) : peu d'effort, et le rallye y gagne tout de suite.
+6. Poussière (n° 93) et sensibilité de la direction (n° 94) : peu d'effort, et le rallye y gagne tout de suite.
 7. Bélier pour toutes les Tumbler de l'IA (n° 88), pour en être la cible ailleurs qu'en mode Boss.
 8. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.

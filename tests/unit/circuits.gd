@@ -103,6 +103,26 @@ func test_dirt_is_slower() -> void:
 	track.free()
 
 
+## Le copilote annonce les épingles avant d'y arriver, du bon côté.
+func test_copilot_reads_the_road() -> void:
+	var track: Track = (load("res://scenes/tracks/rallye.tscn") as PackedScene).instantiate()
+	var line: TrackLine = _line_of(track)
+	var copilot: Copilot = Copilot.new(line)
+	var hairpins: int = 0
+	for note: Copilot.Note in copilot.notes:
+		if note.side == 0:
+			continue
+		hairpins += int(note.kind == Copilot.Kind.HAIRPIN)
+		var span: float = fposmod(note.end - note.start, line.length)
+		check(line.curvature_at(note.start + span * 0.5) * note.side >= 0.0,
+				"%s à %d m : mauvais côté" % [note.text(), roundi(note.start)])
+		check(copilot.next_note(note.start - 20.0, 25.0) != null, "virage jamais annoncé")
+	check(hairpins >= 3, "%d épingles seulement" % hairpins)
+	equal(copilot.announcement(copilot.notes[0], copilot.notes[0].start - 80.0).contains("80 m"),
+			true, "distance annoncée")
+	track.free()
+
+
 static func _line_of(track: Track) -> TrackLine:
 	return TrackLine.new((track.get_node("Centerline") as Path3D).curve,
 			track.segment_length, track.has_relief)

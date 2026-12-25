@@ -91,6 +91,9 @@ func is_victory() -> bool:
 func ranked() -> Array[LapTracker]:
 	var result: Array[LapTracker] = _trackers.duplicate()
 	result.sort_custom(func(a: LapTracker, b: LapTracker) -> bool:
+		var is_waiting: bool = a.start_delay > 0.0
+		if is_waiting != (b.start_delay > 0.0):
+			return not is_waiting
 		return _overall_time(a) < _overall_time(b))
 	return result
 
