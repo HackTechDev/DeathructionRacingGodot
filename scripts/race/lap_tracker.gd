@@ -18,6 +18,8 @@ var current_lap: int = 0
 var lap_count: int = 0
 var total_time: float = 0.0
 var lap_time: float = 0.0
+## Attente avant de partir (s) : le chrono ne tourne pas encore.
+var start_delay: float = 0.0
 var lap_times: PackedFloat64Array = []
 var best_lap: float = INF
 ## Pénalités (s), ajoutées au temps total à l'arrivée.
@@ -52,6 +54,9 @@ func update(delta: float) -> void:
 	lateral = _track.lateral_of(car.global_position, offset)
 	_update_wrong_way(delta)
 	if is_finished or is_out:
+		return
+	if start_delay > 0.0:
+		start_delay -= delta
 		return
 	total_time += delta
 	lap_time += delta

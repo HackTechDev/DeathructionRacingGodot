@@ -9,7 +9,7 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Vagues", "Démolition totale", "Cascades", "Chat",
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
-	"École de conduite", "Poursuite", "Convoi"]
+	"École de conduite", "Poursuite", "Convoi", "Spéciale"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -28,6 +28,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Cinq leçons : freinage, ABS, slalom, trajectoire et dérapage.",
 	"Semez la police : barrages et renforts jusqu'à l'arrivée.",
 	"Escortez un fourgon fragile jusqu'à l'arrivée.",
+	"Départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
@@ -403,6 +404,8 @@ func _fill_track_row() -> void:
 ## La ligne des tours propose les bonus dans une arène.
 func _fill_laps_row() -> void:
 	_laps_row.title = "Bonus" if _is_arena() else "Tours"
+	if _mode_row.selected == RaceConfig.Mode.SPECIAL:
+		_laps_row.title = "Spéciales"
 	var choices: PackedStringArray = ["Sans", "Avec"]
 	if not _is_arena():
 		choices.clear()

@@ -81,7 +81,8 @@ func _physics_process(delta: float) -> void:
 		_mode.update(delta)
 		if _marshal:
 			_marshal.update(delta)
-		_pit_crew.update(trackers, delta)
+		if _mode.has_open_pits():
+			_pit_crew.update(trackers, delta)
 		if phase == Phase.PLAYING:
 			_radio.update(delta)
 		_hud.show_pit_time(_pit_crew.time_left(_player_tracker))
@@ -195,7 +196,7 @@ func _connect_signals() -> void:
 
 func _start() -> void:
 	super()
-	_hud.show_countdown(0)
+	_hud.show_countdown(0, _mode.start_text())
 	_mode.start()
 
 
@@ -251,6 +252,8 @@ func _end_race() -> void:
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_results.add_note(_stats.drift_text())
 	_results.add_note(career_note)
+	if _mode.restart_text():
+		_results.set_restart_text(_mode.restart_text())
 	if config.daily_date and is_finite(_player_tracker.best_lap):
 		_results.add_note("Série du défi : %d" % DailyLog.streak(config.daily_date))
 	_open_results()
@@ -265,6 +268,9 @@ func _wait_for_place() -> void:
 	if _player_tracker.penalty > 0.0:
 		_hud.show_message("Pénalité : +%d s\nClassement en attente" % roundi(
 				_player_tracker.penalty), _player_tracker.penalty)
+	elif _mode is SpecialMode:
+		_hud.show_message("Arrivée !\n%s\nLes derniers partis roulent encore" % TimeFormat.lap(
+				_player_tracker.total_time), SpecialMode.START_INTERVAL * trackers.size())
 	while not _is_place_settled():
 		await get_tree().physics_frame
 	_pause_menu.enabled = true
@@ -309,6 +315,8 @@ func _restart() -> void:
 	if _is_round_closed:
 		_open_menu()
 		return
+	if phase == Phase.FINISHED:
+		_mode.advance(config)
 	super()
 
 

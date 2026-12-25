@@ -67,6 +67,11 @@ func has_pit_stops() -> bool:
 	return true
 
 
+## Vrai si une voiture arrêtée aux stands y est servie.
+func has_open_pits() -> bool:
+	return true
+
+
 ## Vrai si des commissaires surveillent la course.
 func has_marshal() -> bool:
 	return true
@@ -89,6 +94,20 @@ func is_victory() -> bool:
 
 func ranked() -> Array[LapTracker]:
 	return Standings.ranked(_trackers)
+
+
+func start_text() -> String:
+	return "Partez !"
+
+
+## Bouton des résultats qui relance une partie. Vide = le texte ordinaire.
+func restart_text() -> String:
+	return ""
+
+
+## Une partie finie va être relancée : les règles peuvent préparer la suivante.
+func advance(_config: RaceConfig) -> void:
+	pass
 
 
 ## Vrai si le joueur risque de perdre sa place dans la course.

@@ -2,10 +2,10 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL }
 
 ## Modes sur circuit, ajoutés après les premiers modes d'arène.
-const LATE_TRACK_MODES: Array[Mode] = [Mode.TIME_TRIAL, Mode.PURSUIT, Mode.CONVOY]
+const LATE_TRACK_MODES: Array[Mode] = [Mode.TIME_TRIAL, Mode.PURSUIT, Mode.CONVOY, Mode.SPECIAL]
 ## Rythme d'une course, pour en estimer la durée (m/s).
 const USUAL_SPEED: float = 32.0
 
@@ -48,6 +48,8 @@ var daily_date: String = ""
 var title: String = ""
 ## Manche du championnat : l'état de la voiture et le résultat comptent.
 var is_career: bool = false
+## Rallye dont cette course est une spéciale, sinon vide.
+var rally: RallyEvent
 ## Solidité de la voiture du joueur au départ.
 var player_health: float = 1.0
 
@@ -89,6 +91,10 @@ func create_mode() -> RaceMode:
 			return PursuitMode.new()
 		Mode.CONVOY:
 			return ConvoyMode.new()
+		Mode.SPECIAL:
+			if not rally:
+				rally = RallyEvent.new(lap_count)
+			return SpecialMode.new(rally)
 	return RaceMode.new()
 
 

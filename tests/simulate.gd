@@ -6,7 +6,7 @@ extends SceneTree
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
 const RAIN_TIME: float = 75.0
-const RESULTS_TIMEOUT: float = 12.0
+const RESULTS_TIMEOUT: float = 40.0
 
 var _failures: PackedStringArray = []
 
@@ -117,10 +117,27 @@ func _finish_race(race: Race, variant: String) -> void:
 				paced._complete_lap(0.0)
 	await _wait_results(race._results)
 	_check(race.phase == Race.Phase.FINISHED, "course non terminée")
+	if race.config.mode == RaceConfig.Mode.SPECIAL:
+		_check_rally(race)
 	var mode: int = race.config.mode
 	if mode in [RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY]:
 		_check(race._mode.is_victory() == (variant in ["", "huit", "rallye"]),
 				"victoire mal jugée : %s" % race._mode.result_title(1))
+
+
+## La spéciale suivante change de circuit, et garde les temps et les dégâts.
+func _check_rally(race: Race) -> void:
+	var rally: RallyEvent = race.config.rally
+	var before: PackedScene = race.config.track_scene
+	_check(race.trackers.all(func(tracker: LapTracker) -> bool:
+		return tracker.start_delay <= 0.0), "une voiture n'est jamais partie")
+	race.player_car.damage.start_worn(0.6)
+	race._mode._healths.erase(race._player_tracker)
+	race._mode.advance(race.config)
+	_check(rally.stage == 2 and race.config.track_scene != before, "pas de spéciale suivante")
+	_check(is_equal_approx(rally.health_of(race.player_car.driver_name), 0.6), "dégâts oubliés")
+	_check(race.trackers.all(func(tracker: LapTracker) -> bool:
+		return rally.time_of(tracker.car.driver_name) > 0.0), "temps oubliés")
 
 
 ## Un gros choc pour chaque voiture : celles qui roulent loin du départ perdent de l'huile.

@@ -22,6 +22,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **73. Mode « Poursuite »** (effort moyen) : semer la police sur un circuit, avec barrages et renforts. Les IA savent déjà chasser.
 - **74. Mode « Convoi »** (effort moyen) : escorter un Cargo fragile jusqu'à l'arrivée, l'inverse du mode Contrat.
 - **75. Piste piégée** (effort faible) : les débris et l'huile restent en piste jusqu'à la fin de la course.
+- **81. Spéciale contre la montre** (effort moyen) : départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.
 
 ## Arènes
 
