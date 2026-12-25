@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, rallye, hiver.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, tumbler, rallye, hiver.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -27,7 +27,7 @@ func _run() -> void:
 	if variant == "sortie":
 		await _throw_out(current_scene as GameSession)
 	if config.is_arena():
-		await _finish_arena(current_scene as ArenaMatch)
+		await _finish_arena(current_scene as ArenaMatch, variant)
 	else:
 		await _finish_race(current_scene as Race, variant)
 	if variant == "sortie":
@@ -48,8 +48,11 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	config.mode = mode
 	config.sky = Catalog.skies()[0]
 	config.lap_count = 3
-	config.player_car = load("res://resources/cars/colosse.tres") if variant == "camion" \
-			else Catalog.cars()[0]
+	config.player_car = Catalog.cars()[0]
+	if variant == "camion":
+		config.player_car = load("res://resources/cars/colosse.tres")
+	elif variant == "tumbler":
+		config.player_car = load("res://resources/cars/tumbler.tres")
 	config.track_scene = load("res://scenes/tracks/%s.tscn"
 			% (variant if variant in ["huit", "rallye", "hiver"] else "anneau"))
 	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:
@@ -149,6 +152,8 @@ func _provoke_spills(race: Race) -> void:
 
 func _check_variant(race: Race, variant: String) -> void:
 	match variant:
+		"tumbler":
+			await _check_rival_tumbler(race)
 		"rallye":
 			_check(race.player_car.wheels.any(func(wheel: CarWheel) -> bool:
 				return wheel.surface and wheel.surface.display_name == "terre"), "pas de terre")
@@ -176,11 +181,31 @@ func _check_variant(race: Race, variant: String) -> void:
 			print("INFO  débris %d, flaques %d" % [Remains._debris.size(), race._traps.spill_count()])
 
 
-func _finish_arena(arena_match: ArenaMatch) -> void:
+func _finish_arena(arena_match: ArenaMatch, variant: String) -> void:
 	_check(arena_match.phase != ArenaMatch.Phase.COUNTDOWN, "partie jamais lancée")
+	if variant == "tumbler" and arena_match.phase == ArenaMatch.Phase.PLAYING:
+		await _check_rival_tumbler(arena_match)
 	if arena_match.phase == ArenaMatch.Phase.PLAYING:
 		arena_match._rules.finished.emit("Fin du test", false)
 	await _wait_results(arena_match._results)
+
+
+## Une Tumbler adverse frappe la voiture qui roule à côté d'elle.
+func _check_rival_tumbler(session: GameSession) -> void:
+	var rivals: Array[Car] = session._cars.filter(func(car: Car) -> bool:
+		return car != session.player_car and car.specs.ram_impulse > 0.0)
+	_check(rivals.size() == 1, "%d Tumbler adverses" % rivals.size())
+	if rivals.is_empty() or rivals[0].is_held:
+		return
+	var rival: Car = rivals[0]
+	var hits: Array[Car] = []
+	rival.ram.struck.connect(func(target: Car) -> void: hits.append(target))
+	rival.ram.charge = 1.0
+	var place: Transform3D = rival.global_transform
+	place.origin += place.basis.x * 2.7 - Vector3.UP * rival.specs.center_of_mass_height
+	session.player_car.place_at(place)
+	await create_timer(0.5).timeout
+	_check(session.player_car in hits, "la Tumbler adverse garde son bélier")
 
 
 func _wait_results(results: ResultsScreen) -> void:

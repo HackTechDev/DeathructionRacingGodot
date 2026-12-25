@@ -68,6 +68,7 @@ func set_rival(rival: Car) -> void:
 
 func update(car: Car, delta: float) -> void:
 	_watch_if_flipped(car, delta)
+	ram = car.ram.side_in_reach()
 	if _reverse_timer > 0.0:
 		_reverse_timer -= delta
 		_back_up()

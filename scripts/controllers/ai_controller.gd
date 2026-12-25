@@ -121,6 +121,8 @@ func update(car: Car, delta: float) -> void:
 		lateral = clampf(_prey.lateral, -_limit, _limit)
 		change_rate = ASSAULT_LANE_CHANGE_RATE
 		_traffic.speed_limit = INF
+	# Dans une course sans agression, le bélier ne sert pas.
+	ram = car.ram.side_in_reach() if _hunter else 0
 	_nerves.update(_line_speeds, delta)
 	if _nerves.line_error != 0.0 and not _prey:
 		var wide_limit: float = _limit + WIDE_MARGIN

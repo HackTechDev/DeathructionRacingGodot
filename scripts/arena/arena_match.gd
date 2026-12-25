@@ -90,7 +90,7 @@ func _start() -> void:
 func _add_opponent() -> Car:
 	var profile: AIProfile = _profiles[_opponents.size()]
 	var car: Car = _add_car(_cars.size(), profile.display_name,
-			_rules.livery_for(profile, _opponents.size()), profile.car)
+			_rules.livery_for(profile, _opponents.size()), config.opponent_car(profile))
 	car.gadget.install(config.opponent_gadget(_opponents.size()))
 	_opponents.append(car)
 	_stats.watch(car)

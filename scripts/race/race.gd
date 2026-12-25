@@ -339,7 +339,8 @@ func _add_player(slot: int) -> void:
 
 
 func _add_opponent(slot: int, profile: AIProfile) -> void:
-	var tracker: LapTracker = _add_car(slot, profile.display_name, _mode.livery_for(profile), profile.car)
+	var tracker: LapTracker = _add_car(slot, profile.display_name, _mode.livery_for(profile),
+			config.opponent_car(profile))
 	tracker.car.gadget.install(config.opponent_gadget(slot))
 	_take_control(tracker, _create_ai(tracker, profile))
 

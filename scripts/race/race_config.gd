@@ -4,6 +4,10 @@ extends Resource
 
 enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL }
 
+## Combats où un joueur en Tumbler en trouve une en face.
+const RIVAL_TUMBLER_MODES: Array[Mode] = [
+	Mode.DEATHRUCTION, Mode.PREY, Mode.WAVES, Mode.DEMOLITION, Mode.TEAMS,
+]
 ## Modes sur circuit, ajoutés après les premiers modes d'arène.
 const LATE_TRACK_MODES: Array[Mode] = [Mode.TIME_TRIAL, Mode.PURSUIT, Mode.CONVOY, Mode.SPECIAL]
 ## Rythme d'une course, pour en estimer la durée (m/s).
@@ -68,6 +72,15 @@ var player_gadget: CarGadget.Kind = CarGadget.Kind.NONE
 @export var difficulty: int = 1
 ## Une voiture IA par profil.
 @export var opponents: Array[AIProfile] = []
+
+
+## Voiture d'un adversaire. Face à un joueur en Tumbler, le dernier en prend une aussi,
+## si le mode est un combat.
+func opponent_car(profile: AIProfile) -> CarSpecs:
+	if mode in RIVAL_TUMBLER_MODES and profile == opponents.back() \
+			and player_car and player_car.ram_impulse > 0.0:
+		return player_car.model if player_car.model else player_car
+	return profile.car
 
 
 ## Vrai pour les modes sans circuit.

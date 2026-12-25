@@ -10,7 +10,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Combat
 
-- [ ] **88. Bélier pour toutes les Tumbler de l'IA** (effort faible) : aujourd'hui, seule celle du mode Boss s'en sert.
 - [ ] **89. Bonus d'écrasement** (effort faible) : des points pour une voiture projetée contre un mur, avec un ralenti dédié.
 
 ## Nouveaux modes
@@ -47,5 +46,4 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 4. Arènes au championnat (n° 68), pour varier la progression.
 5. Contrats de sponsors (n° 69) : peu d'effort, et les modes existants fournissent déjà les objectifs.
 6. Poussière (n° 93) et sensibilité de la direction (n° 94) : peu d'effort, et le rallye y gagne tout de suite.
-7. Bélier pour toutes les Tumbler de l'IA (n° 88), pour en être la cible ailleurs qu'en mode Boss.
 8. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.
