@@ -36,6 +36,12 @@ const WORST_ZONE_WEAR: float = 0.75
 const LIMP_POWER: float = 0.75
 const LIMP_SPEEDS: Vector2 = Vector2(5.0, 14.0)
 
+## Vitesse qu'une voiture abîmée ne tient plus : au bord de l'épave, puis ce qui s'y ajoute (m/s).
+const CRIPPLED_SPEED: float = 15.0
+const SPEED_MARGIN: float = 75.0
+
+## Faux en arène : sans élan, plus personne ne pourrait percuter ni sauter.
+var limits_speed: bool = true
 ## Multiplie les dégâts reçus. 0 = voiture indestructible.
 var intensity: float = 1.0
 ## Dégâts par zone, de 0 (intacte) à 1 (détruite).
@@ -97,6 +103,15 @@ func engine_factor(speed: float) -> float:
 	var left: float = (1.0 - ENGINE_LOSS * levels[_engine_zone]) * (1.0 - WEAR_POWER_LOSS * _wear())
 	return lerpf(maxf(left, LIMP_POWER), left,
 			smoothstep(LIMP_SPEEDS.x, LIMP_SPEEDS.y, absf(speed)))
+
+
+## Vitesse au-delà de laquelle la voiture abîmée est retenue (m/s). Ni l'aspiration ni une
+## descente ne la font oublier.
+func speed_limit() -> float:
+	var wear: float = _wear()
+	if wear <= 0.0 or not limits_speed:
+		return INF
+	return CRIPPLED_SPEED + SPEED_MARGIN * pow(1.0 - wear, 3.0)
 
 
 ## Usure ressentie, de 0 à 1 : celle de toute la voiture, ou de sa pire zone si elle pèse plus.

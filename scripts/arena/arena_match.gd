@@ -146,6 +146,7 @@ func _on_opponent_needed() -> void:
 
 func _add_car(slot: int, driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
 	var car: Car = _create_car(driver_name, livery, specs)
+	car.damage.limits_speed = false
 	if not _recorder:
 		_start_recorder(car)
 	_observe(car)

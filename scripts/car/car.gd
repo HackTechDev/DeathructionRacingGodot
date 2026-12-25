@@ -26,6 +26,8 @@ signal shoved(attacker: Car)
 
 ## Groupe de toutes les voitures.
 const GROUP: StringName = &"cars"
+## Retenue d'une voiture abîmée : par m/s de trop (1/s), et la plus forte (m/s²).
+const DAMAGE_HOLD: Vector2 = Vector2(0.5, 5.0)
 const GRAVITY: float = 9.8
 const WINDOW: Material = preload("res://resources/materials/window.tres")
 ## Vitesse sous laquelle l'aide au virage ne sert à rien (m/s).
@@ -471,6 +473,10 @@ func _apply_aerodynamics() -> void:
 	var drag: float = specs.drag_coefficient * (1.0 - specs.slipstream_effect * slipstream) \
 			* damage.drag_factor()
 	apply_central_force(-linear_velocity * speed * drag)
+	var excess: float = speed - damage.speed_limit()
+	if excess > 0.0:
+		apply_central_force(-linear_velocity.normalized() * mass
+				* minf(excess * DAMAGE_HOLD.x, DAMAGE_HOLD.y))
 	var downforce: Vector3 = -global_basis.y \
 			* specs.downforce_coefficient * damage.downforce_factor() \
 			* forward_speed * forward_speed

@@ -32,7 +32,7 @@ func _run() -> void:
 		print("INFO  %s : flancs %d %%, avant %d %%, arrière %d %%, presque épave %d %%" % [
 				specs.display_name, roundi(flanks * 100.0), roundi(front * 100.0),
 				roundi(rear * 100.0), roundi(last * 100.0)])
-		_check(flanks < 0.87 and flanks > 0.55, specs, "flancs abîmés")
+		_check(flanks < 0.87 and flanks > 0.45, specs, "flancs abîmés")
 		_check(last < 0.62 and last > 0.3, specs, "presque épave")
 		_check(maxf(front, rear) < 0.75, specs, "une zone toute rouge")
 		_check((rear < front) == _has_rear_engine(specs), specs, "choc du côté du moteur")
@@ -56,6 +56,8 @@ func _speed(specs: CarSpecs, levels: PackedFloat32Array) -> float:
 	car.damage.intensity = 0.0
 	car.damage.levels = levels.duplicate()
 	car.controller.throttle = 1.0
+	# Le sillage d'un adversaire ne doit pas faire oublier les dégâts.
+	car.slipstream = 1.0 if car.damage.health() < 1.0 else 0.0
 	for tick: int in roundi(DRIVE_TIME * TICKS):
 		await physics_frame
 		# Tient la ligne droite, malgré une direction faussée.
