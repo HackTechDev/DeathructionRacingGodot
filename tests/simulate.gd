@@ -185,9 +185,32 @@ func _finish_arena(arena_match: ArenaMatch, variant: String) -> void:
 	_check(arena_match.phase != ArenaMatch.Phase.COUNTDOWN, "partie jamais lancée")
 	if variant == "tumbler" and arena_match.phase == ArenaMatch.Phase.PLAYING:
 		await _check_rival_tumbler(arena_match)
+	if arena_match.config.mode == RaceConfig.Mode.HILL:
+		await _check_hill(arena_match)
 	if arena_match.phase == ArenaMatch.Phase.PLAYING:
 		arena_match._rules.finished.emit("Fin du test", false)
 	await _wait_results(arena_match._results)
+
+
+## Les pilotes rejoignent la zone ; le joueur, posé dedans, la tient ou la dispute.
+func _check_hill(arena_match: ArenaMatch) -> void:
+	var rules: HillRules = arena_match._rules as HillRules
+	var held: float = 0.0
+	for car: Car in rules._times:
+		held += rules._times[car]
+	print("INFO  zone tenue %.1f s en %.1f s" % [held, rules.elapsed])
+	_check(held > 0.5, "personne ne rejoint la zone")
+	var place: Vector3 = rules._zone.position
+	rules._move_count = 1
+	_check(rules._find_place().distance_to(place) > 5.0, "la zone reste sur place")
+	rules._move_count = 0
+	var before: float = rules._times[arena_match.player_car]
+	arena_match.player_car.place_at(rules._zone.global_transform)
+	for car: Car in rules._times:
+		if car != arena_match.player_car and rules._zone.holds(car):
+			arena_match._bring_back(car)
+	await create_timer(0.3).timeout
+	_check(rules._is_disputed or rules._times[arena_match.player_car] > before, "zone non comptée")
 
 
 ## Une Tumbler adverse frappe la voiture qui roule à côté d'elle.

@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur sept circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-huit modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur sept circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Dix-neuf modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -73,6 +73,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Équipes :** bleus contre rouges, en démolition.
 - **Contrat :** deux minutes pour détruire une cible protégée par ses gardes du corps.
 - **Boss :** une Tumbler armée, contre vous et vos alliés.
+- **Roi de la colline :** deux minutes pour tenir, seul, une zone lumineuse. À deux dedans, elle ne compte pour personne. Elle se déplace toutes les 30 secondes.
 - **Bagnole-ball :** deux équipes, un ballon géant et deux buts.
 - **Contre-la-montre :** seul en piste, contre le fantôme de la prochaine médaille.
 - **Poursuite :** semez la police jusqu'à l'arrivée. Deux voitures vous chassent, les autres tiennent des barrages, et les renforts se placent plus loin devant vous. Arrêté près d'un policier pendant trois secondes, ou votre voiture détruite, c'est perdu.

@@ -9,7 +9,8 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Vagues", "Démolition totale", "Cascades", "Chat",
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
-	"École de conduite", "Poursuite", "Convoi", "Spéciale"]
+	"École de conduite", "Poursuite", "Convoi", "Spéciale",
+	"Roi de la colline"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -29,6 +30,7 @@ const MODE_TEXTS: PackedStringArray = [
 	"Semez la police : barrages et renforts jusqu'à l'arrivée.",
 	"Escortez un fourgon fragile jusqu'à l'arrivée.",
 	"Départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.",
+	"Tenez la zone, seul, le plus longtemps possible. Elle se déplace.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [

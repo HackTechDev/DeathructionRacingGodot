@@ -11,7 +11,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Nouveaux modes
 
-- [ ] **90. Roi de la colline** (effort moyen) : tenir une zone de l'arène le plus longtemps possible.
 - [ ] **91. Convoi blindé** (effort moyen) : arrêter un Colosse escorté avant son arrivée, à l'inverse du mode Convoi (n° 74).
 - [ ] **92. Course de côte** (effort moyen) : du bas au sommet, seul en piste. Demande des circuits qui ne forment pas une boucle.
 

@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL, HILL }
 
 ## Combats où un joueur en Tumbler en trouve une en face.
 const RIVAL_TUMBLER_MODES: Array[Mode] = [
@@ -161,6 +161,8 @@ func create_arena_rules() -> ArenaRules:
 			return BallRules.new()
 		Mode.SCHOOL:
 			return SchoolRules.new()
+		Mode.HILL:
+			return HillRules.new()
 	return HuntRules.new()
 
 

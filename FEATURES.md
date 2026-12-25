@@ -46,6 +46,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **57. Équipes** (effort moyen) : deux camps en Démolition totale, avec des IA qui protègent leurs partenaires.
 - **58. Boss** (effort moyen) : une Tumbler pilotée par l'IA, avec turbo et mitrailleuse, face à vous ou à toutes les autres voitures.
 - **70. Éditeur d'arènes** (effort élevé) : placer piliers, tremplins et pièges à la souris, sur le modèle de l'éditeur de circuits.
+- **90. Roi de la colline** (effort moyen) : tenir une zone de l'arène le plus longtemps possible.
 
 ## Destruction
 
