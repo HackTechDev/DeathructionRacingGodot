@@ -163,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	if drivetrain.is_manual and controller.shift != 0:
 		drivetrain.shift(controller.shift)
 	_stall_timer = maxf(_stall_timer - delta, 0.0)
-	drivetrain.power_factor = damage.engine_factor() if _stall_timer <= 0.0 else 0.0
+	drivetrain.power_factor = damage.engine_factor(forward_speed) if _stall_timer <= 0.0 else 0.0
 	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)

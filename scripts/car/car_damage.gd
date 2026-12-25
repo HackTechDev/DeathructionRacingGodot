@@ -28,8 +28,13 @@ const FIRE_DAMAGE: float = 0.02
 const ENGINE_LOSS: float = 0.4
 ## Où que soient les dégâts, la voiture ralentit : puissance perdue et traînée ajoutée (tôle
 ## froissée, roues faussées) juste avant l'épave.
-const WEAR_POWER_LOSS: float = 0.5
-const WEAR_DRAG: float = 3.0
+const WEAR_POWER_LOSS: float = 0.65
+const WEAR_DRAG: float = 5.0
+## Ce que pèse à elle seule une zone détruite : une zone rouge à l'écran doit se sentir au volant.
+const WORST_ZONE_WEAR: float = 0.75
+## Puissance gardée au pas, pour grimper jusqu'aux stands, et vitesses où ce secours s'efface (m/s).
+const LIMP_POWER: float = 0.75
+const LIMP_SPEEDS: Vector2 = Vector2(5.0, 14.0)
 
 ## Multiplie les dégâts reçus. 0 = voiture indestructible.
 var intensity: float = 1.0
@@ -88,8 +93,16 @@ func repair() -> void:
 
 
 ## Part de puissance restante : le choc compte surtout du côté du moteur.
-func engine_factor() -> float:
-	return (1.0 - ENGINE_LOSS * levels[_engine_zone]) * (1.0 - WEAR_POWER_LOSS * (1.0 - health()))
+func engine_factor(speed: float) -> float:
+	var left: float = (1.0 - ENGINE_LOSS * levels[_engine_zone]) * (1.0 - WEAR_POWER_LOSS * _wear())
+	return lerpf(maxf(left, LIMP_POWER), left,
+			smoothstep(LIMP_SPEEDS.x, LIMP_SPEEDS.y, absf(speed)))
+
+
+## Usure ressentie, de 0 à 1 : celle de toute la voiture, ou de sa pire zone si elle pèse plus.
+func _wear() -> float:
+	var worst: float = maxf(maxf(levels[0], levels[1]), maxf(levels[2], levels[3]))
+	return maxf(1.0 - health(), worst * WORST_ZONE_WEAR)
 
 
 ## Part du braquage restante.
@@ -108,7 +121,7 @@ func downforce_factor() -> float:
 
 
 func drag_factor() -> float:
-	return 1.0 + 0.25 * levels[Zone.FRONT] + WEAR_DRAG * (1.0 - health())
+	return 1.0 + 0.25 * levels[Zone.FRONT] + WEAR_DRAG * _wear()
 
 
 func _on_impacted(velocity_change: Vector3) -> void:
