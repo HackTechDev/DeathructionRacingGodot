@@ -85,22 +85,40 @@ func _check_keys() -> void:
 		_remove(car)
 
 
+## Le bélier prend appui sur un mur : la voiture est déportée, sans dégâts ni tonneau.
 func _meet_wall() -> void:
 	var box: BoxShape3D = BoxShape3D.new()
-	box.size = Vector3(1.0, 3.0, 20.0)
-	# Face du mur à 1,7 m de l'axe.
-	var wall: StaticBody3D = _add_wall(box, Vector3(2.2, 1.0, 0.0))
-	var car: Car = await _place("tumbler", 0.0)
-	car.controller.ram = 1
-	var longest: float = 0.0
-	for tick: int in 60:
-		await physics_frame
-		longest = maxf(longest, car.ram.extension)
-	var head: float = CarRam.HEAD_REST.x + longest + CarRam.HEAD_SIZE.x * 0.5
-	if longest < 0.2 or head > 1.75:
-		_failures.append("mur : tête du bélier à %.2f m" % head)
-	_remove(car)
-	wall.free()
+	box.size = Vector3(1.0, 3.0, 200.0)
+	for side: int in [1, -1]:
+		# Face du mur à 1,7 m de l'axe.
+		var wall: StaticBody3D = _add_wall(box, Vector3(2.2 * side, 1.0, 0.0))
+		for speed: float in [0.0, SPEED]:
+			var car: Car = await _place("tumbler", 0.0)
+			car.thrust(Vector3(0.0, 0.0, speed))
+			for wheel: CarWheel in car.wheels:
+				wheel.spin = speed / car.specs.wheel_radius
+			await _wait(5)
+			car.controller.ram = side
+			var push: float = 0.0
+			var head: float = 0.0
+			var lowest: float = 1.0
+			for tick: int in 150:
+				await physics_frame
+				push = maxf(push, -car.linear_velocity.x * side)
+				lowest = minf(lowest, car.global_basis.y.y)
+				var tip: float = absf(car.ram.extension) + CarRam.HEAD_REST.x \
+						+ CarRam.HEAD_SIZE.x * 0.5
+				head = maxf(head, car.to_global(Vector3(tip * side, 0.0, 0.0)).x * side)
+			print("INFO  mur %+d à %d m/s : %.1f m/s, écart %.1f m" % [
+					side, roundi(speed), push, -car.global_position.x * side])
+			if push < MIN_PUSH:
+				_failures.append("mur : la Tumbler n'est déportée qu'à %.1f m/s" % push)
+			if head > 1.8:
+				_failures.append("mur : tête du bélier à %.2f m" % head)
+			if car.damage.health() < 0.99 or lowest < 0.8:
+				_failures.append("mur : la Tumbler s'abîme ou se couche")
+			_remove(car)
+		wall.free()
 
 
 func _place(id: String, side: float) -> Car:

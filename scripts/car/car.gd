@@ -197,6 +197,12 @@ func place_at(ground: Transform3D) -> void:
 	teleported.emit()
 
 
+## Change la vitesse (m/s) sans que cela passe pour un choc, qui abîmerait la voiture.
+func thrust(change: Vector3) -> void:
+	linear_velocity += change
+	_previous_velocity += change
+
+
 ## Usure du pneu le plus abîmé, de 0 à 1.
 func tire_wear() -> float:
 	var worst: float = 0.0

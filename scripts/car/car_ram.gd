@@ -1,7 +1,7 @@
 class_name CarRam
 extends Node3D
 ## Bélier latéral : sort du flanc, à gauche ou à droite, et repousse violemment la
-## voiture d'à côté. Enfant d'une voiture ; caché si le modèle n'en a pas.
+## voiture d'à côté. Contre un mur, c'est lui qui repousse la voiture. Enfant d'une voiture ; caché si le modèle n'en a pas.
 
 signal struck(target: Car)
 
@@ -24,6 +24,8 @@ const MAX_PUSH: float = 13.0
 const LIFT: float = 0.15
 ## Part de la poussée que reçoit en retour la voiture qui frappe : ses vérins l'amortissent.
 const RECOIL: float = 0.25
+## Poussée reçue en prenant appui sur un mur, par rapport à celle donnée à une voiture.
+const WALL_SHARE: float = 1.4
 ## Rotation donnée par mètre de décalage du choc (rad/s), et sa limite.
 const SPIN_PER_METER: float = 1.2
 const MAX_SPIN: float = 2.0
@@ -148,11 +150,7 @@ func _push_out(delta: float) -> void:
 		query.transform.origin += outward * (free_part[1] * reach + 0.03)
 		query.motion = Vector3.ZERO
 		if not _has_struck:
-			for hit: Dictionary in space.intersect_shape(query, 4):
-				var target: Car = hit["collider"] as Car
-				if target:
-					_strike(target, outward, query.transform.origin)
-					break
+			_hit_something(space, query, outward)
 		wanted = clampf(free_reach - HEAD_REST.x + PROBE_START, 0.0, wanted)
 		_hold_timer -= delta
 	pose(_side * wanted)
@@ -160,12 +158,35 @@ func _push_out(delta: float) -> void:
 		_is_out = false
 
 
-func _strike(target: Car, outward: Vector3, place: Vector3) -> void:
+## Frappe la voiture touchée, sinon prend appui sur le mur.
+func _hit_something(
+		space: PhysicsDirectSpaceState3D, query: PhysicsShapeQueryParameters3D, outward: Vector3
+) -> void:
+	var place: Vector3 = query.transform.origin
+	for hit: Dictionary in space.intersect_shape(query, 4):
+		var target: Car = hit["collider"] as Car
+		if target:
+			_show_hit(place)
+			_strike(target, outward, place)
+			return
+	var rest: Dictionary = space.get_rest_info(query)
+	# Une bosse du sol n'est pas un appui.
+	if rest.is_empty() or absf((rest["normal"] as Vector3).y) > 0.7:
+		return
+	_show_hit(place)
+	var flat: Vector3 = Vector3(outward.x, 0.0, outward.z).normalized()
+	_car.thrust((Vector3.UP * LIFT - flat) * _car.specs.ram_impulse / _car.mass * WALL_SHARE)
+
+
+func _show_hit(place: Vector3) -> void:
 	_has_struck = true
 	_sparks_timer = SPARKS_TIME
 	_sparks.global_position = place
 	_sparks.emitting = true
 	_play_sound(0.75, 2.0)
+
+
+func _strike(target: Car, outward: Vector3, place: Vector3) -> void:
 	if target.is_held or target.is_retired:
 		return
 	target.shoved.emit(_car)
@@ -176,7 +197,7 @@ func _strike(target: Car, outward: Vector3, place: Vector3) -> void:
 	# Touchée à l'arrière ou à l'avant, elle part aussi en tête-à-queue.
 	var spin: float = (place - target.global_position).cross(flat).y * SPIN_PER_METER
 	target.angular_velocity += Vector3.UP * clampf(spin, -MAX_SPIN, MAX_SPIN)
-	_car.linear_velocity -= flat * push * RECOIL * target.mass / _car.mass
+	_car.thrust(-flat * push * RECOIL * target.mass / _car.mass)
 	struck.emit(target)
 
 
