@@ -42,6 +42,8 @@ func _ready() -> void:
 		_add_pickups()
 	player_car = _add_car(0, config.player_name, config.livery_of_player(), config.player_car)
 	player_car.gadget.install(config.player_gadget)
+	if config.player_health < 1.0:
+		player_car.damage.start_worn(config.player_health)
 	_take_control(player_car, _player)
 	for i: int in _rules.starting_opponents(_profiles.size()):
 		_add_opponent()
@@ -55,6 +57,8 @@ func _ready() -> void:
 	_hud.show_record(_rules.format_score(_record))
 	_connect_signals()
 	_hud.show_gear_help(player_car)
+	if config.title:
+		_hud.show_message(config.title, Hud.HELP_DURATION)
 	_countdown.start()
 
 
@@ -146,7 +150,8 @@ func _finish(title: String, counts: bool) -> void:
 	_results.show_table(title, _rules.result_headers(), _rules.result_rows())
 	var score: float = _rules.score()
 	var note: String = "%s : %s" % [_rules.score_name(), _rules.format_score(score)]
-	if counts and _rules.is_better(score, _record):
+	# Une voiture améliorée ne bat pas les records ordinaires.
+	if counts and not config.is_career and _rules.is_better(score, _record):
 		ArenaRecords.save_score(_record_section(), _record_key(), score)
 		_stats.count_record()
 		note = "Nouveau record : %s" % _rules.format_score(score)
@@ -154,6 +159,9 @@ func _finish(title: String, counts: bool) -> void:
 		note += "   (record : %s)" % _rules.format_score(_record)
 	_results.show_note(note)
 	_results.add_note(_stats.drift_text())
+	if config.is_career:
+		_results.add_note(_close_career_round(
+				_rules.ranked_cars(), player_car.damage.health()))
 	_stats.finish(_rules.is_victory())
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_open_results()

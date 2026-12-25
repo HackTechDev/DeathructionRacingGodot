@@ -18,7 +18,6 @@ var _medals: MedalTimes
 ## Vide si le mode de course s'en passe.
 var _marshal: Marshal
 var _radio: Radio
-var _is_round_closed: bool = false
 ## Vide si la piste est nettoyée.
 var _traps: TrackTraps
 var _trackers_by_car: Dictionary[Car, LapTracker] = {}
@@ -255,7 +254,10 @@ func _end_race() -> void:
 	await _wait_for_place()
 	_stats.finish(_mode.is_victory())
 	# Avant le délai : recommencer depuis la pause n'efface plus le résultat.
-	var career_note: String = _close_career_round(health) if config.is_career else ""
+	var ranked: Array[Car] = []
+	for tracker: LapTracker in _mode.ranked():
+		ranked.append(tracker.car)
+	var career_note: String = _close_career_round(ranked, health) if config.is_career else ""
 	await get_tree().create_timer(RESULTS_DELAY, false).timeout
 	_results.add_note(_stats.drift_text())
 	_results.add_note(career_note)
@@ -307,22 +309,8 @@ func _open_radio() -> void:
 			pilot.seek_revenge(_player_tracker)
 
 
-## Enregistre la manche et renvoie son bilan.
-func _close_career_round(health: float) -> String:
-	var names: PackedStringArray = []
-	for tracker: LapTracker in _mode.ranked():
-		names.append(tracker.car.driver_name)
-	_results.set_restart_text("Continuer")
-	_is_round_closed = true
-	return Career.finish_round(names, health)
-
-
 func _restart() -> void:
-	# Une manche terminée ne se rejoue pas.
-	if _is_round_closed:
-		_open_menu()
-		return
-	if phase == Phase.FINISHED:
+	if not _is_round_closed and phase == Phase.FINISHED:
 		_mode.advance(config)
 	super()
 
@@ -343,11 +331,6 @@ func _add_opponent(slot: int, profile: AIProfile) -> void:
 			config.opponent_car(profile))
 	tracker.car.gadget.install(config.opponent_gadget(slot))
 	_take_control(tracker, _create_ai(tracker, profile))
-
-
-func _open_menu() -> void:
-	MainMenu.opens_career = config.is_career
-	super()
 
 
 func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:

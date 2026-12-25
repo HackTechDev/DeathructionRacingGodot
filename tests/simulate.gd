@@ -44,6 +44,11 @@ func _run() -> void:
 func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 	if variant == "defi":
 		return DailyChallenge.config_for(DailyChallenge.today())
+	if variant == "championnat":
+		Career.reset()
+		Career.round_index = Career.calendar().find_custom(
+				func(stage: CareerRound) -> bool: return stage.mode == mode)
+		return Career.race_config()
 	var config: RaceConfig = RaceConfig.new()
 	config.mode = mode
 	config.sky = Catalog.skies()[0]
@@ -122,6 +127,8 @@ func _finish_race(race: Race, variant: String) -> void:
 				paced.current_lap = paced.lap_count
 				paced._complete_lap(0.0)
 	await _wait_results(race._results)
+	if variant == "championnat":
+		_check_career(race)
 	_check(race.phase == Race.Phase.FINISHED, "course non terminée")
 	if race.config.mode == RaceConfig.Mode.SPECIAL:
 		_check_rally(race)
@@ -217,6 +224,17 @@ func _finish_arena(arena_match: ArenaMatch, variant: String) -> void:
 	if arena_match.phase == ArenaMatch.Phase.PLAYING:
 		arena_match._rules.finished.emit("Fin du test", false)
 	await _wait_results(arena_match._results)
+	if variant == "championnat":
+		_check_career(arena_match)
+
+
+## La manche est comptée une fois, avec des points pour tout le monde.
+func _check_career(session: GameSession) -> void:
+	_check(session._is_round_closed, "manche non enregistrée")
+	_check(Career.round_index == Career.calendar().find_custom(func(stage: CareerRound) -> bool:
+		return stage.mode == session.config.mode) + 1, "manche %d" % Career.round_index)
+	_check(Career.points.size() == session.config.opponents.size() + 1,
+			"%d pilotes classés" % Career.points.size())
 
 
 ## Les pilotes rejoignent la zone ; le joueur, posé dedans, la tient ou la dispute.

@@ -99,14 +99,18 @@ func result_headers() -> PackedStringArray:
 
 
 ## Du vainqueur au premier détruit ; les survivants sont départagés par leur solidité.
-func result_rows() -> Array[PackedStringArray]:
+func ranked_cars() -> Array[Car]:
 	var ranked: Array[Car] = _cars.filter(func(car: Car) -> bool: return car not in _losers)
 	ranked.sort_custom(func(a: Car, b: Car) -> bool:
 		return a.damage.health() > b.damage.health())
 	for i: int in range(_losers.size() - 1, -1, -1):
 		ranked.append(_losers[i])
+	return ranked
+
+
+func result_rows() -> Array[PackedStringArray]:
 	var rows: Array[PackedStringArray] = []
-	for car: Car in ranked:
+	for car: Car in ranked_cars():
 		var state: String = TimeFormat.lap(_loss_times[car]) if car in _losers else "en piste"
 		rows.append(PackedStringArray(
 				[str(rows.size() + 1), car.driver_name, str(_wrecks[car]), str(_slams[car]), state]))

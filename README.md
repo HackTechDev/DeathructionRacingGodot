@@ -97,7 +97,7 @@ Le **défi du jour** tire de la date un circuit, une voiture et un ciel : les m�
 
 ## Championnat
 
-Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points et de l'argent. Au garage, vous réparez la voiture, dont les dégâts restent d'une manche à l'autre, vous améliorez moteur, pneus et blindage, et vous achetez d'autres modèles. Les adversaires progressent à chaque saison. Tout est conservé dans `user://career.cfg`.
+Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démolition totale et une de Bagnole-ball. Le calendrier change à chaque saison. Chaque place rapporte des points et de l'argent. Au garage, vous réparez la voiture, dont les dégâts restent d'une manche à l'autre, vous améliorez moteur, pneus et blindage, et vous achetez d'autres modèles. Les adversaires progressent à chaque saison. Tout est conservé dans `user://career.cfg`.
 
 ## Avant et pendant la course
 

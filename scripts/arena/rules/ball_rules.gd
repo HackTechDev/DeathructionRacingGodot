@@ -145,11 +145,22 @@ func result_headers() -> PackedStringArray:
 	return ["", "Pilote", "Équipe", "Buts"]
 
 
-func result_rows() -> Array[PackedStringArray]:
+## L'équipe gagnante d'abord ; dans une équipe ou à égalité, les buteurs.
+func ranked_cars() -> Array[Car]:
 	var ranked: Array[Car] = _scorers.keys()
-	ranked.sort_custom(func(a: Car, b: Car) -> bool: return _scorers[a] > _scorers[b])
+	var lead: int = _scores[0] - _scores[1]
+	ranked.sort_custom(func(a: Car, b: Car) -> bool:
+		if lead != 0 and (a in _blues) != (b in _blues):
+			return (a in _blues) == (lead > 0)
+		if _scorers[a] != _scorers[b]:
+			return _scorers[a] > _scorers[b]
+		return a == _player and b != _player)
+	return ranked
+
+
+func result_rows() -> Array[PackedStringArray]:
 	var rows: Array[PackedStringArray] = []
-	for car: Car in ranked:
+	for car: Car in ranked_cars():
 		rows.append(PackedStringArray(["", car.driver_name,
 				"Bleus" if car in _blues else "Rouges", str(_scorers[car])]))
 	return rows

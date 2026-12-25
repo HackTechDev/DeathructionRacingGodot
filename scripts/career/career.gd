@@ -61,8 +61,12 @@ static func reset() -> void:
 	car_id = garage.keys()[0]
 
 
+static func calendar() -> Array[CareerRound]:
+	return CareerRound.calendar(season)
+
+
 static func current_round() -> CareerRound:
-	return CareerRound.calendar()[round_index]
+	return calendar()[round_index]
 
 
 static func current_car() -> CarSpecs:
@@ -123,10 +127,14 @@ static func race_config() -> RaceConfig:
 	var config: RaceConfig = RaceConfig.new()
 	config.is_career = true
 	config.title = "Saison %d, manche %d/%d" % [
-		season, round_index + 1, CareerRound.calendar().size()]
+		season, round_index + 1, calendar().size()]
 	config.mode = stage.mode
-	config.track_scene = stage.track_scene()
-	config.lap_count = stage.laps
+	if stage.is_arena():
+		config.arena_scene = stage.scene()
+		config.has_pickups = true
+	else:
+		config.track_scene = stage.scene()
+		config.lap_count = stage.laps
 	config.sky = stage.sky_preset()
 	config.player_car = _improved(Settings.load_setup(car_id).applied_to(current_car()))
 	config.player_livery = Settings.load_livery(current_car())
@@ -150,7 +158,7 @@ static func finish_round(names: PackedStringArray, health: float) -> String:
 	round_index += 1
 	var text: String = "Championnat : +%d points, +%d €" % [
 		POINTS[mini(place, POINTS.size() - 1)], prize]
-	if round_index >= CareerRound.calendar().size():
+	if round_index >= calendar().size():
 		text += "\n" + _finish_season()
 	save()
 	return text
@@ -217,7 +225,7 @@ static func _read() -> void:
 	if file.load(PATH) != OK:
 		return
 	season = maxi(_int(file, "season", "number", 1), 1)
-	round_index = clampi(_int(file, "season", "round", 0), 0, CareerRound.calendar().size() - 1)
+	round_index = clampi(_int(file, "season", "round", 0), 0, calendar().size() - 1)
 	money = maxi(_int(file, "garage", "money", START_MONEY), 0)
 	var saved: Dictionary = _dictionary(file, "season", "points")
 	for name: Variant in saved:

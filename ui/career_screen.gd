@@ -128,12 +128,15 @@ func _show_upgrade(upgrade: Career.Upgrade, is_owned: bool) -> void:
 
 func _show_round() -> void:
 	var stage: CareerRound = Career.current_round()
-	var track: Track = stage.track_scene().instantiate()
+	var rounds: Array[CareerRound] = Career.calendar()
 	_round_text.text = "Saison %d, manche %d/%d\n%s, %s, %s" % [
-		Career.season, Career.round_index + 1, CareerRound.calendar().size(),
-		track.display_name, MainMenu.MODE_NAMES[stage.mode].to_lower(),
+		Career.season, Career.round_index + 1, rounds.size(),
+		stage.place_name(), MainMenu.MODE_NAMES[stage.mode].to_lower(),
 		stage.sky_preset().display_name.to_lower()]
-	track.free()
+	if Career.round_index + 1 < rounds.size():
+		var next: CareerRound = rounds[Career.round_index + 1]
+		_round_text.text += "\nEnsuite : %s, %s" % [
+			next.place_name(), MainMenu.MODE_NAMES[next.mode].to_lower()]
 
 
 func _show_standings() -> void:

@@ -26,6 +26,8 @@ var _recorder: ReplayRecorder
 var _wall_slam: WallSlam = WallSlam.new()
 ## Vide si le temps ne change pas.
 var _forecast: Forecast
+## Vrai une fois la manche du championnat enregistrée.
+var _is_round_closed: bool = false
 var _outside_times: Dictionary[Car, float] = {}
 
 @onready var _player: PlayerController = $PlayerController
@@ -174,11 +176,26 @@ func _show_replay() -> void:
 	_results.open(true)
 
 
+## Enregistre la manche du championnat et renvoie son bilan. `ranked` : du premier au dernier.
+func _close_career_round(ranked: Array[Car], health: float) -> String:
+	var names: PackedStringArray = []
+	for car: Car in ranked:
+		names.append(car.driver_name)
+	_results.set_restart_text("Continuer")
+	_is_round_closed = true
+	return Career.finish_round(names, health)
+
+
 func _restart() -> void:
+	# Une manche terminée ne se rejoue pas.
+	if _is_round_closed:
+		_open_menu()
+		return
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _open_menu() -> void:
+	MainMenu.opens_career = config.is_career
 	get_tree().paused = false
 	get_tree().change_scene_to_file(config.return_scene if config.return_scene else MENU_SCENE)

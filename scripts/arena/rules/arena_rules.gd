@@ -145,6 +145,11 @@ func ball() -> Node3D:
 	return null
 
 
+## Toutes les voitures, de la première à la dernière. Demandé aux modes du championnat.
+func ranked_cars() -> Array[Car]:
+	return []
+
+
 func result_headers() -> PackedStringArray:
 	return ["", "Voiture", "", ""]
 

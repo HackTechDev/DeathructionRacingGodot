@@ -106,6 +106,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **61. Garage et argent** (effort élevé) : les courses rapportent de quoi réparer, améliorer et acheter des voitures. Donnerait un but au championnat (n° 28).
 - **76. Série du défi du jour** (effort faible) : jours consécutifs, historique et résultat à copier pour ses amis.
 - **77. Récompenses à débloquer** (effort faible) : jantes, bandes et couleurs gagnées avec les succès.
+- **68. Arènes au championnat** (effort moyen) : des manches de Démolition totale ou de Bagnole-ball, avec un calendrier qui change à chaque saison.
 
 ## Développement
 
