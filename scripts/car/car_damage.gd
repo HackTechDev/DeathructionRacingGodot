@@ -118,9 +118,9 @@ func _on_scraped(distance: float, direction: Vector3) -> void:
 	_apply(distance * _car.specs.scrape_fragility * intensity, direction)
 
 
-## Reçoit des dégâts sans choc, déjà calculés.
-func receive(amount: float, direction: Vector3) -> void:
-	_apply(amount, direction)
+## Reçoit des dégâts sans choc, déjà calculés. `strain` : voir `_apply`.
+func receive(amount: float, direction: Vector3, strain: float = 0.0) -> void:
+	_apply(amount, direction, strain)
 
 
 ## `strain` : effet sur l'aspect, s'il dépasse celui des dégâts.

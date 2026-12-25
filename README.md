@@ -68,7 +68,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 
 - **Démolition totale :** chacun pour soi. Les IA s'attaquent aussi entre elles, et la dernière voiture qui roule gagne. La tôle fatigue avec le temps : les chocs font de plus en plus mal.
 
-- **Cascades :** 90 secondes pour marquer des points sur des tremplins et un looping. Avant de revenir au menu, vos six meilleures cascades se revoient au ralenti, une par une ou à la suite.
+- **Cascades :** 90 secondes pour marquer des points sur des tremplins et un looping. Chaque atterrissage abîme la voiture, surtout après une longue chute ou sur le toit : visez une réception à plat. Avant de revenir au menu, vos six meilleures cascades se revoient au ralenti, une par une ou à la suite.
 - **Chat :** la voiture touchée devient le chat. Le perdant est celui qui l'a été le plus longtemps.
 - **Équipes :** bleus contre rouges, en démolition.
 - **Contrat :** deux minutes pour détruire une cible protégée par ses gardes du corps.

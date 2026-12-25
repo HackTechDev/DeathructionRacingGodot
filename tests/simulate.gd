@@ -262,6 +262,21 @@ func _check_stunts(arena_match: ArenaMatch) -> void:
 	await create_timer(0.5).timeout
 	_check(rules.score() == points and arena_match.phase == ArenaMatch.Phase.PLAYING,
 			"partie non reprise")
+	await _check_landings(arena_match.player_car)
+
+
+## Une chute abîme la voiture : à plat elle froisse, sur le toit elle fait plus mal.
+func _check_landings(car: Car) -> void:
+	var losses: PackedFloat32Array = []
+	for roll: float in [0.0, PI] as Array[float]:
+		car.damage.repair()
+		car.place_at(Transform3D(Basis(Vector3.BACK, roll), Vector3(20.0, 6.0, 20.0)))
+		await create_timer(2.5).timeout
+		losses.append(1.0 - car.damage.health())
+		_check(not car.crumple._crumpled.is_empty(), "atterrissage sans tôle froissée")
+	print("INFO  chutes de 6 m : dégâts %.2f à plat, %.2f sur le toit" % [losses[0], losses[1]])
+	_check(losses[0] > 0.01 and losses[0] < 0.2, "chute à plat : dégâts %.2f" % losses[0])
+	_check(losses[1] > losses[0], "chute sur le toit sans plus de casse")
 
 
 ## La manche est comptée une fois, avec des points pour tout le monde.
