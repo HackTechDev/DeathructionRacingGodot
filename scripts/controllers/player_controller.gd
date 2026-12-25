@@ -2,6 +2,10 @@ class_name PlayerController
 extends CarController
 ## Commandes du joueur : manette directe, clavier lissé.
 
+## En marche avant, une voiture qui glisse en arrière plus vite que ceci est partie en
+## tête-à-queue (m/s).
+const SLIDE_BACK_SPEED: float = 1.5
+
 ## Variation par seconde des commandes au clavier.
 @export var pedal_press_rate: float = 4.0
 @export var pedal_release_rate: float = 8.0
@@ -9,6 +13,10 @@ extends CarController
 @export var steer_return_rate: float = 16.0
 
 var _using_gamepad: bool = false
+## Flèches tenues au tick précédent, et côté de la dernière enfoncée.
+var _was_left: bool = false
+var _was_right: bool = false
+var _last_side: float = 0.0
 
 
 func _input(event: InputEvent) -> void:
@@ -29,7 +37,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func update(car: Car, delta: float) -> void:
 	var throttle_target: float = Input.get_action_strength("throttle")
 	var brake_target: float = Input.get_action_strength("brake")
-	var steer_target: float = Input.get_axis("steer_right", "steer_left")
+	var steer_target: float = Input.get_axis("steer_right", "steer_left") if _using_gamepad \
+			else _steer_keys()
+	# Le nez part du côté demandé, même quand la voiture glisse en arrière.
+	if car.forward_speed < -SLIDE_BACK_SPEED and car.drivetrain.gear != Drivetrain.REVERSE:
+		steer_target = -steer_target
 	handbrake = Input.get_action_strength("handbrake")
 	boost = Input.is_action_pressed("boost")
 	jump = Input.is_action_pressed("jump")
@@ -54,6 +66,22 @@ func update(car: Car, delta: float) -> void:
 		car.abs_enabled = not car.abs_enabled
 	if Input.is_action_just_pressed("toggle_traction_control"):
 		car.traction_control_enabled = not car.traction_control_enabled
+
+
+## Les deux flèches ensemble : la dernière enfoncée l'emporte. On appuie souvent sur l'une
+## avant d'avoir lâché l'autre, et les annuler enverrait la voiture tout droit.
+func _steer_keys() -> float:
+	var is_left: bool = Input.is_action_pressed("steer_left")
+	var is_right: bool = Input.is_action_pressed("steer_right")
+	if is_left and not _was_left:
+		_last_side = 1.0
+	if is_right and not _was_right:
+		_last_side = -1.0
+	_was_left = is_left
+	_was_right = is_right
+	if is_left and is_right:
+		return _last_side
+	return float(is_left) - float(is_right)
 
 
 func _smooth_pedal(current: float, target: float, delta: float) -> float:

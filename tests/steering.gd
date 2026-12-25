@@ -1,5 +1,6 @@
 extends SceneTree
 ## Touche de direction tenue à fond : la voiture doit tourner vite, et ne pas hésiter ensuite.
+## Elle tourne toujours du côté de la dernière flèche enfoncée, même en glissant en arrière.
 
 const SPEED: float = 27.8
 ## Délai pour tourner de 10 degrés (s).
@@ -32,6 +33,8 @@ func _run() -> void:
 	root.add_child(ground)
 	for specs: CarSpecs in Catalog.cars():
 		await _turn(specs)
+	await _overlap_keys()
+	await _slide_back()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT direction, %d échecs" % _failures.size())
@@ -71,6 +74,73 @@ func _turn(specs: CarSpecs) -> void:
 				specs.display_name, roundi(lowest / peak * 100.0)])
 	car.free()
 	key.free()
+
+
+## Gauche enfoncée avant d'avoir lâché droite, puis l'inverse.
+func _overlap_keys() -> void:
+	var car: Car = await _place(SPEED)
+	_press(KEY_RIGHT, true)
+	await _wait(40)
+	_press(KEY_LEFT, true)
+	await _wait(40)
+	if car.steering <= 0.0 or car.angular_velocity.y <= 0.0:
+		_failures.append("droite puis gauche : la voiture ne tourne pas à gauche")
+	_press(KEY_LEFT, false)
+	await _wait(40)
+	if car.steering >= 0.0:
+		_failures.append("gauche lâchée, droite tenue : la voiture ne tourne pas à droite")
+	_press(KEY_RIGHT, false)
+	await _wait(40)
+	if absf(car.steering) > 0.01:
+		_failures.append("touches lâchées : les roues ne reviennent pas droites")
+	_remove(car)
+
+
+## En tête-à-queue, le nez suit la flèche ; en marche arrière voulue, les roues la suivent.
+func _slide_back() -> void:
+	for is_reversing: bool in [false, true]:
+		var car: Car = await _place(-12.0)
+		if is_reversing:
+			car.drivetrain.gear = Drivetrain.REVERSE
+			_press(KEY_DOWN, true)
+		_press(KEY_LEFT, true)
+		await _wait(50)
+		if is_reversing and car.steering <= 0.0:
+			_failures.append("marche arrière : les roues ne suivent pas la flèche")
+		if not is_reversing and car.angular_velocity.y <= 0.0:
+			_failures.append("tête-à-queue : gauche fait partir le nez à droite")
+		_press(KEY_LEFT, false)
+		_press(KEY_DOWN, false)
+		await _wait(4)
+		_remove(car)
+
+
+## Voiture conduite au clavier, déjà lancée (m/s).
+func _place(speed: float) -> Car:
+	var car: Car = (load("res://scenes/car.tscn") as PackedScene).instantiate()
+	car.specs = load("res://resources/cars/sprint.tres")
+	car.livery = CarLivery.new()
+	car.controller = PlayerController.new()
+	root.add_child(car)
+	car.place_at(Transform3D(Basis.IDENTITY, Vector3.UP * 0.05))
+	await _wait(60)
+	car.thrust(Vector3(0.0, 0.0, speed))
+	for wheel: CarWheel in car.wheels:
+		wheel.spin = speed / car.specs.wheel_radius
+	await _wait(4)
+	return car
+
+
+func _remove(car: Car) -> void:
+	car.controller.free()
+	car.free()
+
+
+func _press(key: Key, is_pressed: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = is_pressed
+	Input.parse_input_event(event)
 
 
 func _wait(ticks: int) -> void:

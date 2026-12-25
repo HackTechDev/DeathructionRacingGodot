@@ -55,7 +55,7 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | Couper le son | M | |
 | Afficher ou masquer le fantôme | G | |
 
-Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. Les touches du clavier se changent dans **Options**, sauf celles de la pause et de la télémétrie. La manette n'a pas encore été testée avec du matériel réel.
+Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. Si les deux flèches de direction sont enfoncées, la dernière l'emporte. Les touches du clavier se changent dans **Options**, sauf celles de la pause et de la télémétrie. La manette n'a pas encore été testée avec du matériel réel.
 
 ## Modes de jeu
 
