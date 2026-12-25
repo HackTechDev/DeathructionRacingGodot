@@ -421,15 +421,15 @@ func _apply_surface_push() -> void:
 
 ## Remplace la carrosserie de la scène par celle du modèle, avant que ses dégâts la lisent.
 func _install_body() -> void:
-	var current: CarBody = $Body
-	if not specs.body_scene or current.scene_file_path == specs.body_scene.resource_path:
-		return
-	remove_child(current)
-	current.free()
-	var body: CarBody = specs.body_scene.instantiate()
-	body.name = "Body"
-	add_child(body)
-	move_child(body, 0)
+	var body: CarBody = $Body
+	if specs.body_scene and body.scene_file_path != specs.body_scene.resource_path:
+		remove_child(body)
+		body.free()
+		body = specs.body_scene.instantiate()
+		body.name = "Body"
+		add_child(body)
+		move_child(body, 0)
+	CarTrim.dress(body, specs)
 
 
 ## Masque les pièces que ce modèle n'a pas.

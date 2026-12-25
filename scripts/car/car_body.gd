@@ -16,6 +16,12 @@ extends Node3D
 @export var number_center: Vector3 = Vector3(0.75, 0.6, 0.5)
 @export_range(0.2, 1.2, 0.01, "suffix:m") var number_size: float = 0.46
 
+@export_group("Finitions")
+## Ailes galbées autour des roues, à la place des arches anguleuses.
+@export var has_round_arches: bool = true
+## Tôles rivetées, et rang de la face qui l'est (voir CarTrim).
+@export var riveted_parts: Dictionary[String, int] = {}
+
 @export_group("Équipement")
 ## Sortie des flammes du turbo.
 @export var exhaust_position: Vector3 = Vector3(0.0, 0.5, -2.2)

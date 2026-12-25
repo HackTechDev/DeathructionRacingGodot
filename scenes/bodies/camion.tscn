@@ -592,6 +592,8 @@ radial_segments = 8
 rings = 4
 
 [node name="Body" instance=ExtResource("base")]
+has_round_arches = false
+riveted_parts = Dictionary[String, int]({"Paint/Nose": 2, "Paint/Hood": 0, "Paint/DoorFrontLeft": 4, "Paint/DoorFrontRight": 5, "Paint/Roof": 0})
 lift = 0.12
 engine_position = Vector3(0, 1, 1.35)
 number_center = Vector3(0.72, 1.2, -0.84)

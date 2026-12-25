@@ -12,17 +12,13 @@ const MAX_DEPTH: float = 0.32
 ## Irrégularité des plis, en part de l'enfoncement.
 const ROUGHNESS: float = 0.55
 
-## Coins de chaque face, dans l'ordre de TaperedBoxMesh.
-const FACE_CORNERS: PackedInt32Array = TaperedBoxMesh.FACE_CORNERS
-## Axes de la boîte (0 = x, 1 = y, 2 = z) le long des deux côtés de chaque face.
-const FACE_AXES: Array[Vector2i] = [
-	Vector2i(0, 2), Vector2i(0, 2), Vector2i(0, 1), Vector2i(0, 1), Vector2i(2, 1), Vector2i(2, 1),
-]
-
 var _rest: PackedVector3Array = []
+var _rest_normals: PackedVector3Array = []
 var _points: PackedVector3Array = []
 var _triangles: PackedInt32Array = []
 var _material: Material
+## Vrai si les arêtes ne sont pas arrondies : leurs normales ne servent à rien.
+var _is_sharp: bool = false
 
 
 static func can_crumple(mesh: Mesh) -> bool:
@@ -31,14 +27,12 @@ static func can_crumple(mesh: Mesh) -> bool:
 
 func _init(mesh: Mesh) -> void:
 	_material = mesh.surface_get_material(0)
-	var corners: PackedVector3Array = _corners_of(mesh)
-	# Les sommets communs à deux faces sont partagés : la tôle ne s'ouvre pas aux arêtes.
-	var known: Dictionary[Vector3i, int] = {}
-	var cells: Vector3i = _cells_of(corners)
-	for face: int in FACE_AXES.size():
-		var axes: Vector2i = FACE_AXES[face]
-		_add_face(corners, FACE_CORNERS.slice(face * 4, face * 4 + 4),
-				cells[axes.x], cells[axes.y], known)
+	var corners: PackedVector3Array = SoftBox.corners_of(mesh)
+	var box: SoftBox = SoftBox.new(corners, _cells_of(corners))
+	_rest = box.points
+	_rest_normals = box.normals
+	_triangles = box.triangles
+	_is_sharp = box.is_sharp()
 	_points = _rest.duplicate()
 
 
@@ -71,7 +65,7 @@ func offset_at(place: Vector3) -> Vector3:
 	return _points[nearest] - _rest[nearest]
 
 
-## Maillage à facettes planes, dans l'état actuel.
+## Maillage dans l'état actuel : facettes planes là où la tôle a plié, lisse ailleurs.
 func build() -> ArrayMesh:
 	var vertices: PackedVector3Array = []
 	var normals: PackedVector3Array = []
@@ -85,9 +79,10 @@ func build() -> ArrayMesh:
 		vertices[i] = a
 		vertices[i + 1] = b
 		vertices[i + 2] = c
-		normals[i] = normal
-		normals[i + 1] = normal
-		normals[i + 2] = normal
+		for corner: int in 3:
+			var index: int = _triangles[i + corner]
+			var is_smooth: bool = not _is_sharp and _points[index] == _rest[index]
+			normals[i + corner] = _rest_normals[index] if is_smooth else normal
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -97,54 +92,6 @@ func build() -> ArrayMesh:
 	mesh.surface_set_material(0, _material)
 	mesh.set_meta(MeshMerger.ARRAYS_META, [vertices, normals])
 	return mesh
-
-
-func _corners_of(mesh: Mesh) -> PackedVector3Array:
-	var bottom: Vector2
-	var top: Vector2
-	var offset: Vector2 = Vector2.ZERO
-	var height: float
-	if mesh is TaperedBoxMesh:
-		var tapered: TaperedBoxMesh = mesh
-		bottom = tapered.bottom_size
-		top = tapered.top_size
-		offset = tapered.top_offset
-		height = tapered.height
-	else:
-		var size: Vector3 = (mesh as BoxMesh).size
-		bottom = Vector2(size.x, size.z)
-		top = bottom
-		height = size.y
-	var corners: PackedVector3Array = TaperedBoxMesh.ring(bottom, Vector2.ZERO, -height * 0.5)
-	corners.append_array(TaperedBoxMesh.ring(top, offset, height * 0.5))
-	return corners
-
-
-func _add_face(
-		corners: PackedVector3Array, face: PackedInt32Array, columns: int, rows: int,
-		known: Dictionary[Vector3i, int]
-) -> void:
-	var a: Vector3 = corners[face[0]]
-	var b: Vector3 = corners[face[1]]
-	var c: Vector3 = corners[face[2]]
-	var d: Vector3 = corners[face[3]]
-	var grid: PackedInt32Array = []
-	for row: int in rows + 1:
-		for column: int in columns + 1:
-			var u: float = float(column) / columns
-			var v: float = float(row) / rows
-			var point: Vector3 = a.lerp(b, u).lerp(d.lerp(c, u), v)
-			var key: Vector3i = Vector3i((point * 1000.0).round())
-			if not known.has(key):
-				known[key] = _rest.size()
-				_rest.append(point)
-			grid.append(known[key])
-	for row: int in rows:
-		for column: int in columns:
-			var i: int = row * (columns + 1) + column
-			var below: int = i + columns + 1
-			_triangles.append_array([
-				grid[i], grid[i + 1], grid[below + 1], grid[i], grid[below + 1], grid[below]])
 
 
 ## Nombre de facettes le long de chaque axe. Commun à toutes les faces, pour que leurs

@@ -221,6 +221,10 @@ func _detach(part: MeshInstance3D, direction: Vector3) -> void:
 	# Avec ses enfants : les détails partent avec la pièce.
 	var mesh: MeshInstance3D = part.duplicate(0)
 	mesh.visible = true
+	# Seule la voiture entière est dessinée adoucie : sa pièce doit garder le même aspect.
+	mesh.mesh = SoftShape.of(mesh.mesh)
+	for detail: Node in mesh.find_children("*", "MeshInstance3D", true, false):
+		(detail as MeshInstance3D).mesh = SoftShape.of((detail as MeshInstance3D).mesh)
 	mesh.transform = Transform3D(Basis.from_scale(size_ratio), Vector3.ZERO)
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box: BoxShape3D = BoxShape3D.new()

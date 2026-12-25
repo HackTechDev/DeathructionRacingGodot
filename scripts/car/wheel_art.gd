@@ -3,7 +3,7 @@ extends RefCounted
 ## Construit pneus sculptés et jantes. Chaque maillage est partagé par toutes les voitures.
 ## L'axe de la roue est Y, comme pour un CylinderMesh.
 
-const SEGMENTS: int = 24
+const SEGMENTS: int = 28
 ## À partir de ce rayon, un pneu porte des crampons (m).
 const OFF_ROAD_RADIUS: float = 0.4
 ## Creux de la sculpture : pneu de route, puis à crampons (m).
@@ -13,6 +13,9 @@ const HUB_RADIUS: float = 0.045
 const SPOKE_END: float = 0.215
 ## Disque de frein, visible entre les branches (m).
 const BRAKE_RADII: Vector2 = Vector2(0.118, 0.145)
+
+## Deux pentes plus proches que cela forment une courbe.
+const SMOOTH_COSINE: float = 0.55
 
 static var _tires: Dictionary[float, ArrayMesh] = {}
 static var _rims: Dictionary[CarSpecs.RimStyle, ArrayMesh] = {}
@@ -125,11 +128,11 @@ static func _add_nuts(merger: MeshMerger, count: int, circle: float, half: float
 
 ## Anneau en relief sur les deux faces. `radii` : rayons intérieur et extérieur.
 static func _add_ring(merger: MeshMerger, radii: Vector2, half: float) -> void:
-	merger.add(_lathe([
+	merger.add(_turned([
 		Vector2(radii.x, half - 0.02), Vector2(radii.x, half), Vector2(radii.y, half),
 		Vector2(radii.y, half - 0.02),
 	]), Transform3D.IDENTITY)
-	merger.add(_lathe([
+	merger.add(_turned([
 		Vector2(radii.y, -half + 0.02), Vector2(radii.y, -half), Vector2(radii.x, -half),
 		Vector2(radii.x, -half + 0.02),
 	]), Transform3D.IDENTITY)
@@ -146,12 +149,18 @@ static func _build_tire(radius: float, width: float) -> ArrayMesh:
 	var half: float = width * 0.5
 	var merger: MeshMerger = MeshMerger.new()
 	# Flancs bombés, épaules arrondies, puis bande de roulement.
-	merger.add(_lathe([
-		Vector2(0.0, half - 0.012), Vector2(radius * 0.6, half - 0.012),
-		Vector2(radius * 0.76, half), Vector2(radius * 0.9, half - 0.004),
-		Vector2(base, half - 0.022), Vector2(base, -half + 0.022),
-		Vector2(radius * 0.9, -half + 0.004), Vector2(radius * 0.76, -half),
-		Vector2(radius * 0.6, -half + 0.012), Vector2(0.0, -half + 0.012),
+	merger.add(_turned([
+		Vector2(0.0, half - 0.014), Vector2(radius * 0.66, half - 0.014),
+		# Bourrelet qui tient la jante, puis filet en relief sur le flanc.
+		Vector2(radius * 0.69, half - 0.004), Vector2(radius * 0.73, half - 0.006),
+		Vector2(radius * 0.78, half), Vector2(radius * 0.8, half + 0.0005),
+		Vector2(radius * 0.82, half - 0.001), Vector2(radius * 0.9, half - 0.007),
+		Vector2(lerpf(radius * 0.9, base, 0.65), half - 0.016), Vector2(base, half - 0.032),
+		Vector2(base, -half + 0.032), Vector2(lerpf(radius * 0.9, base, 0.65), -half + 0.016),
+		Vector2(radius * 0.9, -half + 0.007), Vector2(radius * 0.82, -half + 0.001),
+		Vector2(radius * 0.8, -half - 0.0005), Vector2(radius * 0.78, -half),
+		Vector2(radius * 0.73, -half + 0.006), Vector2(radius * 0.69, -half + 0.004),
+		Vector2(radius * 0.66, -half + 0.014), Vector2(0.0, -half + 0.014),
 	]), Transform3D.IDENTITY)
 	var count: int = 18 if is_off_road else 30
 	var row_width: float = (width - 0.03) / 3.0
@@ -172,30 +181,22 @@ static func _build_tire(radius: float, width: float) -> ArrayMesh:
 	return merger.build()
 
 
-## Surface de révolution autour de Y. `profile` : rayon et hauteur, du haut vers le bas.
-static func _lathe(profile: PackedVector2Array) -> ArrayMesh:
+## Profil tourné autour de Y, du haut vers le bas. Il est lissé là où il tourne peu.
+static func _turned(profile: PackedVector2Array) -> ArrayMesh:
+	var slopes: PackedVector2Array = []
+	for i: int in profile.size() - 1:
+		slopes.append(Vector2(profile[i].y - profile[i + 1].y,
+				profile[i + 1].x - profile[i].x).normalized())
 	var vertices: PackedVector3Array = []
 	var normals: PackedVector3Array = []
-	for i: int in profile.size() - 1:
-		var from: Vector2 = profile[i]
-		var to: Vector2 = profile[i + 1]
-		var slope: Vector2 = Vector2(from.y - to.y, to.x - from.x).normalized()
-		for step: int in SEGMENTS:
-			var corners: PackedVector3Array = []
-			var sides: PackedVector3Array = []
-			for angle: float in [
-					TAU * step / SEGMENTS, TAU * (step + 1) / SEGMENTS] as Array[float]:
-				var out: Vector3 = _out(angle)
-				corners.append(out * from.x + Vector3.UP * from.y)
-				corners.append(out * to.x + Vector3.UP * to.y)
-				sides.append(out * slope.x + Vector3.UP * slope.y)
-			for index: int in [0, 1, 2, 2, 1, 3] as Array[int]:
-				vertices.append(corners[index])
-				normals.append(sides[index >> 1])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	for i: int in slopes.size():
+		var first: Vector2 = slopes[i]
+		var last: Vector2 = slopes[i]
+		if i > 0 and slopes[i].dot(slopes[i - 1]) > SMOOTH_COSINE:
+			first = (slopes[i] + slopes[i - 1]).normalized()
+		if i < slopes.size() - 1 and slopes[i].dot(slopes[i + 1]) > SMOOTH_COSINE:
+			last = (slopes[i] + slopes[i + 1]).normalized()
+		var band: Array = Lathe.turn([profile[i], profile[i + 1]], [first, last], SEGMENTS)
+		vertices.append_array(band[0])
+		normals.append_array(band[1])
+	return SoftShape.mesh_of(vertices, normals, null)

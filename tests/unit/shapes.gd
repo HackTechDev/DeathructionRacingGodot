@@ -1,0 +1,64 @@
+extends "res://tests/test_case.gd"
+## Formes adoucies des carrosseries.
+
+
+func test_soft_box_keeps_its_size() -> void:
+	for size: Vector3 in [Vector3(1.3, 0.4, 4.0), Vector3(0.5, 0.05, 0.3)] as Array[Vector3]:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = size
+		var soft: Mesh = SoftShape.of(box)
+		check(soft != box, "boîte restée vive")
+		check(soft.get_aabb().size.is_equal_approx(size), "taille changée : %s" % soft.get_aabb())
+
+
+## Un sommet partagé et des faces tournées vers l'extérieur : la forme n'a ni trou ni envers.
+func test_soft_box_is_closed() -> void:
+	var mesh: TaperedBoxMesh = TaperedBoxMesh.new()
+	mesh.bottom_size = Vector2(1.8, 0.4)
+	mesh.top_size = Vector2(1.6, 0.3)
+	mesh.top_offset = Vector2(0.0, -0.05)
+	mesh.height = 0.34
+	for cells: Vector3i in [Vector3i.ONE, Vector3i(6, 2, 3)] as Array[Vector3i]:
+		var box: SoftBox = SoftBox.new(SoftBox.corners_of(mesh), cells)
+		var edges: Dictionary[Vector2i, int] = {}
+		for i: int in range(0, box.triangles.size(), 3):
+			for side: int in 3:
+				var from: int = box.triangles[i + side]
+				var to: int = box.triangles[i + (side + 1) % 3]
+				edges[Vector2i(from, to)] = edges.get(Vector2i(from, to), 0) + 1
+		var is_closed: bool = true
+		for edge: Vector2i in edges:
+			is_closed = is_closed and edges[edge] == 1 and edges.has(Vector2i(edge.y, edge.x))
+		check(is_closed, "arête ouverte ou retournée, %s" % cells)
+
+
+func test_degenerate_box_stays_sharp() -> void:
+	var wedge: TaperedBoxMesh = TaperedBoxMesh.new()
+	wedge.top_size = Vector2(1.0, 0.0)
+	equal(SoftShape.of(wedge), wedge, "coin sans épaisseur")
+
+
+## Une bosse déforme la tôle, et le reste garde sa place.
+func test_dent_starts_from_the_soft_shape() -> void:
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(1.4, 0.2, 1.4)
+	var sheet: CrumpledMesh = CrumpledMesh.new(box)
+	check(sheet.build().get_aabb().size.is_equal_approx(box.size), "tôle intacte déformée")
+	check(sheet.dent(Vector3(0.7, 0.0, 0.7), Vector3(-0.2, 0.0, 0.0), 0.5), "choc sans effet")
+	check(sheet.offset_at(Vector3(0.7, 0.0, 0.7)).x < 0.0, "tôle non enfoncée")
+	equal(sheet.offset_at(Vector3(-0.7, 0.0, -0.7)), Vector3.ZERO, "tôle déplacée au loin")
+
+
+func test_every_car_is_dressed() -> void:
+	for specs: CarSpecs in Catalog.cars():
+		var body: CarBody = specs.body_scene.instantiate() if specs.body_scene \
+				else (load("res://scenes/bodies/berline.tscn") as PackedScene).instantiate()
+		CarTrim.dress(body, specs)
+		var count: int = body.find_children("Trim*", "MeshInstance3D", true, false).size()
+		check(count >= 5, "%s : %d finitions" % [specs.display_name, count])
+		for path: String in body.riveted_parts:
+			check(body.has_node(path), "%s : %s absente" % [specs.display_name, path])
+		CarTrim.dress(body, specs)
+		equal(body.find_children("Trim*", "MeshInstance3D", true, false).size(), count,
+				"%s : finitions en double" % specs.display_name)
+		body.free()

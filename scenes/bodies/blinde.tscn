@@ -441,6 +441,8 @@ radial_segments = 6
 rings = 0
 
 [node name="Body" instance=ExtResource("base")]
+has_round_arches = false
+riveted_parts = Dictionary[String, int]({"Paint/Hood": 0, "Paint/Trunk": 0, "Paint/Nose": 0, "Paint/Tail": 3, "Paint/DoorFrontLeft": 4, "Paint/DoorFrontRight": 5, "Paint/FenderFrontLeft": 0, "Paint/FenderFrontRight": 0, "Paint/FenderRearLeft": 0, "Paint/FenderRearRight": 0})
 reach = Vector2(2.5, 2.28)
 cockpit_eye = Vector3(0, 1.1, -0.1)
 engine_position = Vector3(0, 1.0, -1.4)

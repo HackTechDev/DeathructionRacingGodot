@@ -146,7 +146,7 @@ func _add(
 	var key: Array = [material, piece.layers, piece.cast_shadow]
 	if not groups.has(key):
 		groups[key] = MeshMerger.new()
-	groups[key].add(piece.mesh, place)
+	groups[key].add(SoftShape.of(piece.mesh), place)
 
 
 func _show(

@@ -271,7 +271,10 @@ func _check_rival_tumbler(session: GameSession) -> void:
 	rival.ram.struck.connect(func(target: Car) -> void: hits.append(target))
 	rival.ram.charge = 1.0
 	var place: Transform3D = rival.global_transform
-	place.origin += place.basis.x * 2.7 - Vector3.UP * rival.specs.center_of_mass_height
+	place.origin -= Vector3.UP * rival.specs.center_of_mass_height
+	# À l'arrêt aussi : lancée, elle serait déjà loin quand le bélier part.
+	rival.place_at(place)
+	place.origin += place.basis.x * 2.7
 	session.player_car.place_at(place)
 	await create_timer(0.5).timeout
 	_check(session.player_car in hits, "la Tumbler adverse garde son bélier")

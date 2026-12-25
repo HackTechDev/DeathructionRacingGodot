@@ -23,6 +23,11 @@ func add(mesh: Mesh, pose: Transform3D) -> void:
 	_normals.append_array(tilt * (arrays[1] as PackedVector3Array))
 
 
+## Sommets et normales réunis.
+func flat() -> Array:
+	return [_vertices, _normals]
+
+
 func build() -> ArrayMesh:
 	var mesh: ArrayMesh = ArrayMesh.new()
 	if _vertices.is_empty():
