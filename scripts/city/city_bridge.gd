@@ -33,6 +33,30 @@ static func build(line: TrackLine, edge: float) -> ArrayMesh:
 	return model.build(CityBuildings.material())
 
 
+## Piles et rubans de lumière des digues. Rien si aucune rue ne passe sur l'eau.
+static func build_piers(streets: CityStreets) -> ArrayMesh:
+	var model: SceneryModel = SceneryModel.new()
+	var edge: float = CityPaving.WALL_DISTANCE + CityPaving.WALL_THICKNESS
+	var is_empty: bool = true
+	for road: int in streets.roads.size():
+		for i: int in int(streets.lengths[road] / CityStreets.STEP):
+			var along: float = i * CityStreets.STEP
+			if not CityPaving.is_causeway(streets, road, along + CityStreets.STEP * 0.5):
+				continue
+			is_empty = false
+			var place: Vector3 = streets.point_at(road, along)
+			var next: Vector3 = streets.point_at(road, along + CityStreets.STEP)
+			var left: Vector3 = Vector3.UP.cross(streets.way_at(road, along))
+			for side: float in [1.0, -1.0] as Array[float]:
+				var out: Vector3 = left * side * (edge + 0.1) + Vector3.DOWN * 0.5
+				model.beam(place + out, next + out, 0.2, CityBuildings.VIOLET if road % 2 == 0 else CityBuildings.AMBER,
+						SceneryModel.Finish.NEON)
+				if i % 7 == 0:
+					var foot: Vector3 = place + left * side * (edge - 1.6)
+					model.tube(0.7, 0.7, place.y + 2.0, 10, Vector3(foot.x, place.y * 0.5 - 2.0, foot.z), CONCRETE)
+	return null if is_empty else model.build(CityBuildings.material())
+
+
 ## Point le plus haut de la route.
 static func summit(line: TrackLine) -> float:
 	var best: int = 0

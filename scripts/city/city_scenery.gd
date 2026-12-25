@@ -22,9 +22,14 @@ const HEDGE_COLORS: PackedColorArray = [Color(0.25, 0.45, 0.22), Color(0.85, 0.3
 const NAMES: PackedStringArray = [
 	"FLAMINGO", "MIRAGE", "NEPTUNE", "TROPIC", "CORAIL", "LAGUNE", "SOLEIL", "PALMIER", "MARLIN",
 	"AZUR", "RIVAGE", "PELICAN"]
-## Une rue transversale tous les tant de mètres, et la largeur laissée libre (m).
-const BLOCK: float = 118.0
-const STREET_GAP: float = 17.0
+## Du milieu d'une rue au premier objet du trottoir, puis au mobilier et aux passants (m).
+const VERGE: float = CityStreets.HALF_WIDTH + 2.0
+const WALKWAY: float = CityStreets.HALF_WIDTH + 3.6
+## Zones des petits objets, bien plus petites que leur portée : la distance se mesure au centre
+## de la zone (m).
+const SMALL_CELL: float = 96.0
+## Volume solide d'un tronc de palmier (m).
+const TRUNK: Vector3 = Vector3(0.5, 7.0, 0.5)
 const PALM_SPACING: float = 17.0
 ## Rangées de bâtiments, en distance au mur (m).
 const ISLAND_ROWS: PackedFloat32Array = [15.0, 44.0, 72.0, 104.0, 136.0]
@@ -32,6 +37,19 @@ const TOWN_ROWS: PackedFloat32Array = [21.0, 62.0, 104.0, 150.0, 205.0, 265.0]
 const LABEL_RANGE: float = 170.0
 const GLIMMER_RANGE: float = 150.0
 
+@export_group("Ville")
+## Part des places de stationnement occupées.
+@export_range(0.0, 1.0, 0.05) var parked_share: float = 0.5: set = _set_parked_share
+## Nombre de passants, par rapport à l'ordinaire.
+@export_range(0.0, 3.0, 0.1) var crowd: float = 1.0: set = _set_crowd
+## Bancs, cabines, terrasses, kiosques, par rapport à l'ordinaire.
+@export_range(0.0, 2.0, 0.1) var furniture: float = 1.0: set = _set_furniture
+
+## Rues autour du circuit, données par celui-ci.
+var streets: CityStreets
+## Volumes contre lesquels bute une voiture : ceux que la caméra évite aussi, puis les petits.
+var solids: SolidBlocks = SolidBlocks.new()
+var small_solids: SolidBlocks = SolidBlocks.new()
 ## Lumières à refléter : sur le bitume, puis sur l'eau de la baie.
 var _road_lights: Array[Transform3D] = []
 var _road_colors: PackedColorArray = []
@@ -51,21 +69,32 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_bay_colors.clear()
 	_hotel_count = 0
 	_random.seed = layout_seed
-	_add_streets()
+	solids = SolidBlocks.new()
+	small_solids = SolidBlocks.new()
+	if not streets or streets.line != line:
+		streets = CityStreets.new(line, [])
+	_add_landmarks()
 	_add_hotels()
 	_add_towers()
 	_add_marina()
 	_add_beach()
 	_add_roadside()
+	_add_verges()
+	_add_crossroads()
 	_add_islets()
 	_commit([])
 	var bridge: MeshInstance3D = MeshInstance3D.new()
 	bridge.mesh = CityBridge.build(line, wall)
 	bridge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(bridge)
+	var piers: ArrayMesh = CityBridge.build_piers(streets)
+	if piers:
+		var part: MeshInstance3D = bridge.duplicate()
+		part.mesh = piers
+		add_child(part)
 	for i: int in int(line.length / Weather.LAMP_SPACING):
 		var place: Vector3 = line.position_at(i * Weather.LAMP_SPACING)
-		if CityPlan.is_land(place):
+		if CityPlan.is_land(place) and streets.distance_to(place) > VERGE + 9.0:
 			_reflect(i * Weather.LAMP_SPACING, line.point_beside(i * Weather.LAMP_SPACING,
 					(1.0 if i % 2 == 0 else -1.0) * (wall - 2.4)), 7.2, 1.3, LampPost.COLOR * 0.8)
 	_add_glimmers()
@@ -88,35 +117,119 @@ func _is_buildable(center: Vector3, radius: float) -> bool:
 	for turn: int in 8:
 		if not CityPlan.is_land(center + Vector3.BACK.rotated(Vector3.UP, turn * PI * 0.25) * radius * 1.1):
 			return false
-	return _is_clear(center, radius)
+	return streets.distance_to(center) > radius + CityStreets.HALF_WIDTH and _is_clear(center, radius)
 
 
-func _is_street(offset: float) -> bool:
-	return absf(wrapf(offset, -BLOCK * 0.5, BLOCK * 0.5)) < STREET_GAP * 0.5
+## Vrai si une rue débouche de ce côté du circuit.
+func _is_street(offset: float, side: float) -> bool:
+	return streets.distance_to(_spot(offset, side, 1.0).origin) < CityStreets.HALF_WIDTH + 3.0
 
 
-func _add_streets() -> void:
-	for i: int in int(_line.length / BLOCK):
-		var offset: float = i * BLOCK
-		var district: CityPlan.District = _district(offset)
-		if district == CityPlan.District.BAY or not _is_straight(offset):
+## Bâtiments posés à la main : ils passent avant tous les autres.
+func _add_landmarks() -> void:
+	for node: Node in get_parent().find_children("*", "Marker3D", true, false) if get_parent() else []:
+		var landmark: CityLandmark = node as CityLandmark
+		if not landmark:
 			continue
-		var sides: Array[float] = [1.0]
-		if district == CityPlan.District.DOWNTOWN:
-			sides.append(-1.0)
-		elif district == CityPlan.District.MARINA:
-			sides = [-1.0]
-		for side: float in sides:
-			var place: Transform3D = _spot(offset, side, 0.0)
-			if not CityPlan.is_land(place * Vector3(0.0, 0.0, -CityProps.STREET_LENGTH - 6.0)):
-				continue
-			_place(CityProps.street(), place)
-			for step: int in 9:
-				var spot: Vector3 = place * Vector3(0.0, 0.0, -10.0 - step * 15.0)
-				_taken.append(Vector3(spot.x, spot.z, 6.0))
-				if step % 2 == 1:
-					_place(CityProps.parked_car(), place * Transform3D(Basis.IDENTITY,
-							Vector3(3.2, 0.05, -12.0 - step * 13.0)), _pick(CAR_COLORS))
+		var place: Transform3D = Transform3D(landmark.basis, landmark.position)
+		var box: AABB = landmark.mesh(false).get_aabb()
+		_place(_pair(landmark.mesh(true), landmark.mesh(false), 0.9), place, landmark.color)
+		_solid(place, box.size)
+		_taken.append(Vector3(place.origin.x, place.origin.z, maxf(box.size.x, box.size.z) * 0.55))
+
+
+## Rend un volume solide, compte tenu de l'échelle de l'exemplaire.
+func _solid(place: Transform3D, size: Vector3) -> void:
+	solids.add(place, size)
+
+
+func _park(place: Transform3D) -> void:
+	var kind: CityCars.Kind = _random.randi_range(0, CityCars.Kind.size() - 1) as CityCars.Kind
+	if kind == CityCars.Kind.TAXI and _random.randf() < 0.5:
+		kind = CityCars.Kind.SEDAN
+	_place_variant(CityCars.parked(kind), CityProps.parked_car() if kind != CityCars.Kind.SCOOTER else null,
+			SMALL_CELL, place, _pick(CAR_COLORS))
+	small_solids.add(place, CityCars.SIZES[kind])
+
+
+## Un passant au hasard, qui marche le long de +Z.
+func _add_walker(place: Transform3D) -> void:
+	var kind: CityPeople.Walker = _random.randi_range(0, CityPeople.Walker.size() - 1) as CityPeople.Walker
+	_place_variant(CityPeople.walker(kind), CityProps.walker(), SMALL_CELL, place, _pick(CLOTHES))
+
+
+## Vrai si ce bout de trottoir est à l'écart des autres rues, du circuit et de l'eau.
+func _is_verge(place: Vector3) -> bool:
+	return CityPlan.is_land(place) and streets.distance_to(place) > VERGE - 0.4 \
+			and streets.distance_to_line(place) > _wall + 2.0
+
+
+## Trottoirs des rues : palmiers, lampadaires, voitures garées, mobilier et passants.
+func _add_verges() -> void:
+	var palm: Mesh = _pair(CoastPlants.palm(true), CoastPlants.palm(false), 0.7)
+	var lamp: Mesh = SceneryWorks.lamp_post(LampPost.HEIGHT, LampPost.REACH, LampPost.COLOR)
+	for road: int in streets.roads.size():
+		for i: int in int(streets.lengths[road] / PALM_SPACING):
+			var along: float = (i + 0.5) * PALM_SPACING
+			var middle: Vector3 = streets.point_at(road, along)
+			var way: Vector3 = streets.way_at(road, along)
+			for side: float in [1.0, -1.0] as Array[float]:
+				var out: Vector3 = Vector3.UP.cross(way) * side
+				var foot: Vector3 = middle + out * VERGE
+				foot.y = CityPlan.GROUND
+				if not _is_verge(foot):
+					continue
+				if (i + int(side)) % 3 == 0:
+					_place(lamp, Transform3D(_facing(-out), foot))
+					_reflect_on(middle.y, foot - out * 3.0, 7.2, 1.3, LampPost.COLOR * 0.8)
+				else:
+					_place(palm, Transform3D(_any_turn(_random.randf_range(0.85, 1.15)), foot), _pick(PALM_COLORS))
+					small_solids.add(Transform3D(Basis.IDENTITY, foot), TRUNK)
+				var spot: Vector3 = foot + way * PALM_SPACING * 0.5
+				if not _is_verge(spot):
+					continue
+				if _random.randf() < parked_share:
+					_park(Transform3D(_facing(way * -side), spot))
+				spot += out * (WALKWAY - VERGE)
+				if _random.randf() < 0.35 * furniture:
+					_add_furniture(Transform3D(_facing(-out), spot + out * 0.8))
+				if _random.randf() < 0.6 * crowd:
+					_add_walker(Transform3D(_facing(way), spot + way * 4.0))
+
+
+func _add_furniture(place: Transform3D) -> void:
+	if not _is_open(place.origin, 1.0):
+		return
+	var pick: int = _random.randi_range(0, 11)
+	if pick < 8:
+		var kinds: Array[CityFurniture.Kind] = [
+			CityFurniture.Kind.HYDRANT, CityFurniture.Kind.BIN, CityFurniture.Kind.PHONE, CityFurniture.Kind.PAPERS,
+			CityFurniture.Kind.BUS_STOP, CityFurniture.Kind.PLANTER, CityFurniture.Kind.PLANTER, CityFurniture.Kind.BIKES]
+		_place_variant(CityFurniture.item(kinds[pick]), null, SMALL_CELL, place, _pick(FABRICS))
+		return
+	var idlers: Array[CityPeople.Idle] = [
+		CityPeople.Idle.DINERS, CityPeople.Idle.SAX, CityPeople.Idle.VENDOR, CityPeople.Idle.TALKERS]
+	_place_variant(CityPeople.idler(idlers[pick - 8]), null, SMALL_CELL, place, _pick(FABRICS))
+
+
+## Feux à potence et plaques de rue, aux croisements.
+func _add_crossroads() -> void:
+	var light: Mesh = _variant(CityFurniture.traffic_light(), null, SMALL_CELL)
+	var plate: Mesh = _variant(CityFurniture.item(CityFurniture.Kind.SIGN), null, SMALL_CELL)
+	for road: int in streets.roads.size():
+		for along: float in streets.crossings[road]:
+			for side: float in [1.0, -1.0] as Array[float]:
+				# Après le croisement, à droite de qui arrive.
+				var spot: float = along + side * (CityStreets.HALF_WIDTH + 1.4)
+				if spot < 0.0 or spot > streets.lengths[road]:
+					continue
+				var way: Vector3 = streets.way_at(road, spot) * side
+				var right: Vector3 = way.cross(Vector3.UP)
+				var foot: Vector3 = streets.point_at(road, spot) + right * (CityStreets.HALF_WIDTH + 1.2)
+				foot.y = CityPlan.GROUND
+				_place(light, Transform3D(_facing(-way), foot))
+				small_solids.add(Transform3D(Basis.IDENTITY, foot), Vector3(0.3, 5.0, 0.3))
+				_place(plate, Transform3D(_facing(-way), foot + right * 1.0 + way * 0.8))
 
 
 ## Front de mer : hôtels à néons, puis immeubles jusqu'à la baie.
@@ -127,13 +240,15 @@ func _add_hotels() -> void:
 		var size: Vector3 = CityBuildings.HOTEL_SIZES[style]
 		var middle: float = offset + size.x * 0.5
 		offset += size.x + _random.randf_range(3.0, 7.0)
-		if _district(middle) != CityPlan.District.BEACH or _is_street(middle - size.x * 0.4) \
-				or _is_street(middle + size.x * 0.4):
+		if _district(middle) != CityPlan.District.BEACH or _is_street(middle - size.x * 0.4, 1.0) \
+				or _is_street(middle + size.x * 0.4, 1.0):
 			continue
 		var place: Transform3D = _spot(middle, 1.0, ISLAND_ROWS[0])
 		if not _is_buildable(place.origin, size.x * 0.48):
 			continue
 		_place(_hotel(style), place, _pick(PASTELS))
+		_solid(place, size)
+		_add_terrace(place, size)
 		_add_name(place, style)
 		_reflect(middle, place * Vector3(0.0, 0.0, size.z * 0.5 + 2.0), 6.0, 5.5, CityBuildings.HOTEL_NEONS[style])
 		_hotel_count += 1
@@ -150,6 +265,19 @@ func _add_hotels() -> void:
 			if _is_buildable(place.origin, 13.0):
 				place.basis = place.basis.scaled_local(Vector3(1.0, _random.randf_range(0.6, 1.5), 1.0))
 				_place(condo, place, _pick(PASTELS))
+				_solid(place, Vector3(24.0, 34.0, 15.0))
+
+
+## Terrasse de café devant l'hôtel : clients attablés et bacs fleuris.
+func _add_terrace(hotel: Transform3D, size: Vector3) -> void:
+	for i: int in int(size.x / 3.6):
+		if _random.randf() > 0.55 * furniture:
+			continue
+		var spot: Transform3D = hotel * Transform3D(Basis.IDENTITY,
+				Vector3((i + 0.5) * 3.6 - size.x * 0.5, 0.0, size.z * 0.5 + 4.2))
+		var mesh: Mesh = CityPeople.idler(CityPeople.Idle.DINERS) if _random.randf() < 0.7 \
+				else CityFurniture.item(CityFurniture.Kind.PLANTER)
+		_place_variant(mesh, null, SMALL_CELL, spot, _pick(FABRICS))
 
 
 func _hotel(style: int) -> Mesh:
@@ -185,7 +313,7 @@ func _add_towers() -> void:
 				var is_marina: bool = _district(offset) == CityPlan.District.MARINA
 				if _district(offset) != CityPlan.District.DOWNTOWN and not (is_marina and side < 0.0 and row > 1):
 					continue
-				if row == 0 and _is_street(offset):
+				if row == 0 and _is_street(offset, side):
 					continue
 				var style: int = _random.randi_range(0, CityBuildings.TOWER_SIZES.size() - 1)
 				if not _is_buildable(place.origin, 22.0 if style == 4 else 17.5):
@@ -196,6 +324,7 @@ func _add_towers() -> void:
 					rise = _random.randf_range(0.8, 1.1)
 				place.basis = place.basis.scaled_local(Vector3(1.0, rise, 1.0))
 				_place(_tower(style, row == 0), place, _pick(GLASSES))
+				_solid(place, CityBuildings.TOWER_SIZES[style])
 				var neon: Color = CityBuildings.TOWER_NEONS[style]
 				if row == 0:
 					_reflect(offset, place * Vector3(0.0, 0.0, CityBuildings.TOWER_SIZES[style].z * 0.5 + 2.0),
@@ -227,8 +356,9 @@ func _add_marina() -> void:
 		if _district(offset) != CityPlan.District.MARINA:
 			continue
 		var home: Transform3D = _spot(offset, -1.0, 17.0)
-		if not _is_street(offset) and _is_buildable(home.origin, 11.0):
+		if not _is_street(offset, -1.0) and _is_buildable(home.origin, 11.0):
 			_place(CityBuildings.villa(), home)
+			_solid(home.translated_local(Vector3(0.0, 0.0, -4.0)), Vector3(17.0, 7.0, 10.0))
 			_reflect(offset, home * Vector3(0.0, 0.0, 6.0), 3.0, 5.0, Color(0.3, 0.9, 1.0) * 0.5)
 	var z: float = CityPlan.MARINA_START - 10.0
 	while z < 690.0:
@@ -255,11 +385,31 @@ func _add_beach() -> void:
 			if _random.randf() < 0.55:
 				_place(parasol, Transform3D(seaward.rotated(Vector3.UP, _random.randf_range(-0.3, 0.3)),
 						CityPlan.sand(z, width * (0.4 + 0.16 * row))), FABRICS[(index / 6 + row) % FABRICS.size()])
+		if _random.randf() < 0.3 * crowd:
+			_add_beachgoer(z, width)
+		if index % 40 == 20:
+			_place(_pair(CityFurniture.item(CityFurniture.Kind.FOOD_TRUCK), null, 1.0), Transform3D(
+					_facing(Vector3.LEFT), CityPlan.sand(z, 9.0)), _pick(PASTELS))
+			small_solids.add(Transform3D(_facing(Vector3.LEFT), CityPlan.sand(z, 9.0)), Vector3(6.6, 2.6, 2.2))
 		if index % 26 == 0:
 			_place(CityProps.lifeguard_hut(), Transform3D(seaward, CityPlan.sand(z, width * 0.3)), _pick(PASTELS))
 		if index % 3 == 0:
 			_place(CoastPlants.palm(false), Transform3D(_any_turn(_random.randf_range(0.9, 1.3)),
 					CityPlan.sand(z, _random.randf_range(3.0, 12.0))), _pick(PALM_COLORS))
+
+
+## Bronzeurs près des parasols, baigneurs et surfeurs au bord de l'eau.
+func _add_beachgoer(z: float, width: float) -> void:
+	if _random.randf() < 0.55:
+		var idle: CityPeople.Idle = CityPeople.Idle.SUNBATHER if _random.randf() < 0.6 else CityPeople.Idle.READER
+		_place_variant(CityPeople.idler(idle), null, SMALL_CELL, Transform3D(
+				_facing(Vector3.RIGHT).rotated(Vector3.UP, _random.randf_range(-0.4, 0.4)),
+				CityPlan.sand(z + 2.0, width * _random.randf_range(0.35, 0.72))), _pick(FABRICS))
+		return
+	var kind: CityPeople.Beach = _random.randi_range(0, CityPeople.Beach.size() - 1) as CityPeople.Beach
+	_place_variant(CityPeople.beachgoer(kind), CityProps.walker(), SMALL_CELL, Transform3D(
+			Basis(Vector3.UP, 0.0 if _random.randf() < 0.5 else PI),
+			CityPlan.sand(z, width * _random.randf_range(0.76, 0.92))), _pick(FABRICS))
 
 
 ## Palmiers en rang, voitures garées et passants.
@@ -271,21 +421,24 @@ func _add_roadside() -> void:
 		if _district(offset) == CityPlan.District.BAY:
 			continue
 		for side: float in [1.0, -1.0] as Array[float]:
-			if _is_street(offset):
+			if _is_street(offset, side):
 				continue
 			var foot: Vector3 = _spot(offset, side, 2.6).origin
 			if CityPlan.is_land(foot):
 				_place(palm, Transform3D(_any_turn(_random.randf_range(0.9, 1.25)), foot), _pick(PALM_COLORS))
 				_place(hedge, Transform3D(_any_turn(0.8), foot), _pick(HEDGE_COLORS))
+				small_solids.add(Transform3D(Basis.IDENTITY, foot), TRUNK)
 			var curb: Transform3D = _spot(offset + 8.0, side, 1.9)
-			if _random.randf() < 0.5 and CityPlan.is_land(curb.origin) and not _is_street(offset + 8.0):
-				_place(CityProps.parked_car(), Transform3D(_facing(_line.direction_at(offset + 8.0) * side),
-						curb.origin), _pick(CAR_COLORS))
+			if _random.randf() < parked_share and CityPlan.is_land(curb.origin) and not _is_street(offset + 8.0, side):
+				_park(Transform3D(_facing(_line.direction_at(offset + 8.0) * side), curb.origin))
 			var walk: Transform3D = _spot(offset + _random.randf_range(0.0, PALM_SPACING), side,
 					_random.randf_range(3.5, 4.6))
-			if CityPlan.is_land(walk.origin):
-				_place(CityProps.walker(), Transform3D(_facing(_line.direction_at(offset)), walk.origin),
-						_pick(CLOTHES))
+			if CityPlan.is_land(walk.origin) and _random.randf() < crowd:
+				_add_walker(Transform3D(_facing(_line.direction_at(offset)), walk.origin))
+			var stall: Transform3D = _spot(offset + 4.0, side, 6.0)
+			if _random.randf() < 0.25 * furniture and CityPlan.is_land(stall.origin) \
+					and not _is_street(offset + 4.0, side):
+				_add_furniture(stall)
 
 
 ## Îlots plantés de palmiers au milieu de la baie.
@@ -305,7 +458,12 @@ func _add_islets() -> void:
 func _reflect(
 		offset: float, place: Vector3, height: float, width: float, color: Color
 ) -> void:
-	var ground: float = _line.position_at(offset).y + Track.ROAD_HEIGHT + 0.02
+	_reflect_on(_line.position_at(offset).y + Track.ROAD_HEIGHT, place, height, width, color)
+
+
+## La même, au-dessus d'une chaussée à cette hauteur (m).
+func _reflect_on(level: float, place: Vector3, height: float, width: float, color: Color) -> void:
+	var ground: float = level + 0.02
 	_road_lights.append(Transform3D(Basis.from_scale(Vector3(width, height, 1.0)),
 			Vector3(place.x, ground + height, place.z)))
 	_road_colors.append(color)
@@ -348,3 +506,18 @@ func _add_glimmer_batches(
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		batch.visibility_range_end = view_range
 		add_child(batch)
+
+
+func _set_parked_share(value: float) -> void:
+	parked_share = value
+	changed.emit()
+
+
+func _set_crowd(value: float) -> void:
+	crowd = value
+	changed.emit()
+
+
+func _set_furniture(value: float) -> void:
+	furniture = value
+	changed.emit()

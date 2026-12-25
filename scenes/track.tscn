@@ -69,7 +69,8 @@ void fragment() {
 		float dash = step(fract(UV.y / 9.0), 0.4);
 		color = mix(color, vec3(0.82), dash * (1.0 - smoothstep(0.07, 0.07 + blur, side)));
 	}
-	if (abs(along) < 1.0) {
+	// Longueur nulle : une rue, sans ligne de départ.
+	if (track_length > 0.0 && abs(along) < 1.0) {
 		vec2 cell = floor(vec2(UV.x, along + 1.0));
 		color = mix(vec3(0.03), vec3(0.95), mod(cell.x + cell.y, 2.0));
 	}

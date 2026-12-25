@@ -114,6 +114,15 @@ func add(arrays: Array, place: Transform3D, color: Color, finish: Finish) -> voi
 		_append(place * points[i], place.basis * normals[i], color, finish)
 
 
+## Ajoute un modèle entier, déplacé ou réduit.
+func add_model(other: SceneryModel, place: Transform3D) -> void:
+	for i: int in other._vertices.size():
+		_vertices.append(place * other._vertices[i])
+		_normals.append((place.basis * other._normals[i]).normalized())
+	_paints.append_array(other._paints)
+	_finishes.append_array(other._finishes)
+
+
 ## `material` remplace la peinture ordinaire du décor.
 func build(material: Material = null) -> ArrayMesh:
 	if not _material:

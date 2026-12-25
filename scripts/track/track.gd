@@ -81,6 +81,9 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export_range(4.0, 20.0, 0.5, "suffix:m") var grid_spacing: float = 8.0
 @export_range(0.0, 6.0, 0.1, "suffix:m") var grid_side_offset: float = 2.8
 
+## Vrai si l'on roule où l'on veut, sans murs ni sens de marche. Se choisit avant l'entrée en
+## scène, par `open_for_ride()`.
+var is_open_world: bool = false
 var line: TrackLine
 ## Croisements à niveau. Toujours vide avec du relief.
 var crossings: Array[TrackCrossing] = []
@@ -233,6 +236,26 @@ func traffic_spacing() -> float:
 ## Musique d'une balade ici.
 func ride_tune() -> MusicBank.Tune:
 	return MusicBank.Tune.RIDE
+
+
+## Règles d'une balade ici. À appeler avant d'ajouter le circuit à la scène.
+func open_for_ride() -> RaceMode:
+	return RideMode.new()
+
+
+## Monde ouvert : place sur la route la plus proche, dans le sens où regarde `pose`.
+func road_near(pose: Transform3D) -> Transform3D:
+	return ground_transform(offset_of(pose.origin))
+
+
+## Monde ouvert : vrai si une voiture ne peut plus revenir seule.
+func is_lost(_world_position: Vector3) -> bool:
+	return false
+
+
+## Rues à dessiner sur le plan, en plus du circuit.
+func side_streets() -> Array[PackedVector3Array]:
+	return []
 
 
 ## Vrai pour une course de côte, du bas au sommet.

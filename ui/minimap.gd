@@ -25,6 +25,9 @@ func setup(track: Track, trackers: Array[LapTracker], followed: LapTracker) -> v
 	is_closed = not track.is_climb()
 	show_line(track.line.positions if is_closed else track.line.positions.slice(
 			0, roundi(track.line.course / track.line.spacing) + 1))
+	if track.is_open_world:
+		has_start_line = false
+		show_streets(track.side_streets())
 
 
 func _process(_delta: float) -> void:

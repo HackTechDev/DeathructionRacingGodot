@@ -33,6 +33,11 @@ func line_up(profiles: Array[AIProfile]) -> Array[AIProfile]:
 	return profiles
 
 
+## Conducteur propre au mode, ou null pour le pilote de course habituel.
+func create_driver(_profile: AIProfile) -> CarController:
+	return null
+
+
 ## Place du joueur sur la grille, à partir de celle qui était prévue.
 func player_slot(wanted: int) -> int:
 	return wanted

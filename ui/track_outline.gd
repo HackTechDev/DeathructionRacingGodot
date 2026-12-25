@@ -6,6 +6,8 @@ const PADDING: float = 14.0
 const ROAD_COLOR: Color = Color(0.9, 0.92, 0.95, 0.9)
 const ROAD_BORDER_COLOR: Color = Color(0.0, 0.0, 0.0, 0.6)
 const ROAD_THICKNESS: float = 5.0
+const STREET_COLOR: Color = Color(0.9, 0.92, 0.95, 0.45)
+const STREET_THICKNESS: float = 2.0
 const START_COLOR: Color = Color(1.0, 0.8, 0.25)
 
 var has_start_line: bool = true
@@ -15,6 +17,8 @@ var is_closed: bool = true
 ## Tracé en mètres, dans le plan de la carte.
 var _outline: PackedVector2Array = []
 var _bounds: Rect2
+## Rues autour du tracé : segments, dans le plan de la carte.
+var _streets: PackedVector2Array = []
 
 
 ## Points successifs de la ligne centrale, le premier étant le départ.
@@ -30,12 +34,28 @@ func show_line(points: PackedVector3Array) -> void:
 	queue_redraw()
 
 
+## `streets` : points de chaque rue.
+func show_streets(streets: Array[PackedVector3Array]) -> void:
+	_streets.clear()
+	for street: PackedVector3Array in streets:
+		for i: int in street.size() - 1:
+			_streets.append(_to_plane(street[i]))
+			_streets.append(_to_plane(street[i + 1]))
+			_bounds = _bounds.expand(_streets[-2]).expand(_streets[-1])
+	queue_redraw()
+
+
 func _draw() -> void:
 	if _outline.is_empty():
 		return
 	var points: PackedVector2Array = []
 	for point: Vector2 in _outline:
 		points.append(_to_map(point))
+	var streets: PackedVector2Array = []
+	for point: Vector2 in _streets:
+		streets.append(_to_map(point))
+	if not streets.is_empty():
+		draw_multiline(streets, STREET_COLOR, STREET_THICKNESS)
 	draw_polyline(points, ROAD_BORDER_COLOR, ROAD_THICKNESS + 3.0, true)
 	draw_polyline(points, ROAD_COLOR, ROAD_THICKNESS, true)
 	if not has_start_line:

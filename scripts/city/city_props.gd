@@ -1,7 +1,7 @@
 @tool
 class_name CityProps
 extends RefCounted
-## Petits objets de la ville : rues transversales, voitures garées, yachts, postes de secours,
+## Petits objets de la ville : voitures garées et passants vus de loin, yachts, postes de secours,
 ## passants. L'origine est au sol.
 
 const TINTED: SceneryModel.Finish = SceneryModel.Finish.TINTED
@@ -11,35 +11,11 @@ const NEON: SceneryModel.Finish = SceneryModel.Finish.NEON
 const WHITE: Color = Color(0.95, 0.94, 0.92)
 const DARK: Color = Color(0.08, 0.08, 0.1)
 const WOOD: Color = Color(0.55, 0.4, 0.28)
-const STREET_WIDTH: float = 9.0
-const STREET_LENGTH: float = 150.0
 
 static var _walker: ArrayMesh
 
 
-## Rue transversale, qui part de l'origine vers -Z.
-static func street() -> ArrayMesh:
-	return CityBuildings.once(&"street", func(model: SceneryModel) -> void:
-		model.box(Vector3(STREET_WIDTH, 0.1, STREET_LENGTH), Vector3(0.0, 0.01, -STREET_LENGTH * 0.5),
-				Color(0.17, 0.17, 0.2), GLASS)
-		for i: int in int(STREET_LENGTH / 7.0):
-			model.box(Vector3(0.16, 0.02, 3.0), Vector3(0.0, 0.07, -8.0 - i * 7.0), WHITE)
-		for i: int in 8:
-			model.box(Vector3(0.55, 0.02, 3.0), Vector3((i - 3.5) * 1.1, 0.07, -2.2), WHITE)
-		for i: int in 4:
-			for side: float in [1.0, -1.0] as Array[float]:
-				var foot: Vector3 = Vector3(side * (STREET_WIDTH * 0.5 + 0.8), 0.0, -12.0 - i * 34.0)
-				model.beam(foot, foot + Vector3.UP * 6.5, 0.14, DARK)
-				model.beam(foot + Vector3.UP * 6.5, foot + Vector3(-side * 1.8, 6.7, 0.0), 0.1, DARK)
-				model.box(Vector3(0.8, 0.14, 0.4), foot + Vector3(-side * 1.9, 6.6, 0.0),
-						Color(1.0, 0.8, 0.5), NIGHT_LAMP)
-		# Feu tricolore au coin.
-		model.beam(Vector3(5.4, 0.0, -0.6), Vector3(5.4, 3.6, -0.6), 0.14, DARK)
-		model.box(Vector3(0.36, 1.0, 0.3), Vector3(5.4, 4.0, -0.6), DARK)
-		model.ball(0.12, 0.24, 6, Vector3(5.4, 3.7, -0.42), Color(0.1, 1.0, 0.4), NEON))
-
-
-## Voiture garée, capot vers +Z.
+## Voiture garée vue de loin, capot vers +Z.
 static func parked_car() -> ArrayMesh:
 	return CityBuildings.once(&"parked_car", func(model: SceneryModel) -> void:
 		model.box(Vector3(1.8, 0.55, 4.6), Vector3(0.0, 0.62, 0.0), Color.WHITE, TINTED)
@@ -101,7 +77,7 @@ static func lifeguard_hut() -> ArrayMesh:
 		model.box(Vector3(0.04, 0.6, 0.9), Vector3(-1.6, 6.2, 0.5), Color(1.0, 0.85, 0.1)))
 
 
-## Passant ; marche tout seul dans son shader.
+## Passant vu de loin ; marche tout seul dans son shader.
 static func walker() -> ArrayMesh:
 	if _walker:
 		return _walker

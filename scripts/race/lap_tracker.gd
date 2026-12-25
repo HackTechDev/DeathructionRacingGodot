@@ -27,6 +27,8 @@ var penalty: float = 0.0
 var is_finished: bool = false
 ## Éliminée : elle ne progresse plus.
 var is_out: bool = false
+## Monde ouvert : ni tours, ni sens de marche.
+var is_free: bool = false
 var is_wrong_way: bool = false
 var next_checkpoint: int = 0
 ## Distance depuis la ligne, le long de la piste (m).
@@ -49,6 +51,9 @@ func _init(tracked_car: Car, track: Track, laps: int) -> void:
 
 
 func update(delta: float) -> void:
+	if is_free:
+		total_time += delta if not is_finished else 0.0
+		return
 	var previous: float = offset
 	offset = _track.offset_near(car.global_position, previous)
 	lateral = _track.lateral_of(car.global_position, offset)
@@ -93,6 +98,8 @@ func respawn_offset() -> float:
 
 ## Recherche complète, nécessaire après une téléportation.
 func _locate() -> void:
+	if is_free:
+		return
 	offset = _track.offset_of(car.global_position)
 	lateral = _track.lateral_of(car.global_position, offset)
 

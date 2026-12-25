@@ -35,6 +35,8 @@ func _ready() -> void:
 	Remains.reset(config.has_lasting_debris)
 	_mode = config.create_mode()
 	track = config.create_track()
+	if _mode.is_leisurely():
+		_mode = track.open_for_ride()
 	add_child(track)
 	if _mode.is_leisurely():
 		_install_dusk()
@@ -71,8 +73,8 @@ func _ready() -> void:
 	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
 	var is_rally: bool = track.road_surface != null or _mode is SpecialMode or track.is_climb()
-	if Settings.copilot == Settings.CopilotUse.ALWAYS \
-			or (Settings.copilot == Settings.CopilotUse.RALLY and is_rally):
+	if not track.is_open_world and (Settings.copilot == Settings.CopilotUse.ALWAYS \
+			or (Settings.copilot == Settings.CopilotUse.RALLY and is_rally)):
 		_hud.call_copilot(track)
 	_connect_signals()
 	_hud.show_gear_help(player_car)
@@ -98,6 +100,8 @@ func _physics_process(delta: float) -> void:
 		if phase == Phase.PLAYING:
 			_radio.update(delta)
 		_hud.show_pit_time(_pit_crew.time_left(_player_tracker))
+	if _dusk and track.is_open_world:
+		_hud.show_clock(_dusk.clock_text())
 	if _has_pit_choice():
 		_hud.show_pit_order(_pit_crew.order_of(_player_tracker))
 	Slipstream.update(_cars)
@@ -359,7 +363,10 @@ func _add_opponent(slot: int, profile: AIProfile) -> void:
 	var tracker: LapTracker = _add_car(slot, profile.display_name, _mode.livery_for(profile),
 			config.opponent_car(profile))
 	tracker.car.gadget.install(config.opponent_gadget(slot))
-	_take_control(tracker, _create_ai(tracker, profile))
+	var driver: CarController = _mode.create_driver(profile)
+	if driver:
+		tracker.car.add_child(driver)
+	_take_control(tracker, driver if driver else _create_ai(tracker, profile))
 
 
 func _create_ai(tracker: LapTracker, profile: AIProfile) -> AIController:
@@ -403,6 +410,9 @@ func _respawn(tracker: LapTracker, requester: CarController) -> void:
 ## Recule tant que la place est occupée. Les roues perdues sont remontées.
 func _put_back(tracker: LapTracker) -> void:
 	tracker.car.wheel_loss.restore()
+	if tracker.is_free:
+		_put_on_nearest_road(tracker.car)
+		return
 	var offset: float = tracker.respawn_offset()
 	for attempt: int in trackers.size():
 		if _is_free(track.ground_transform(offset).origin, tracker.car, RESPAWN_CLEARANCE):
@@ -412,11 +422,23 @@ func _put_back(tracker: LapTracker) -> void:
 	tracker.car.place_at(track.ground_transform(offset))
 
 
+## Monde ouvert : la rue la plus proche, un peu plus loin si la place est prise.
+func _put_on_nearest_road(car: Car) -> void:
+	var place: Transform3D = track.road_near(car.global_transform)
+	for attempt: int in trackers.size():
+		if _is_free(place.origin, car, RESPAWN_CLEARANCE):
+			break
+		place = track.road_near(place.translated_local(Vector3.BACK * RESPAWN_CLEARANCE))
+	car.place_at(place)
+
+
 func _reward_slam(attacker: Car, victim: Car) -> int:
 	return _mode.reward_slam(attacker, victim)
 
 
 func _is_outside(car: Car) -> bool:
+	if track.is_open_world:
+		return track.is_lost(car.global_position)
 	return not track.is_inside(car.global_position, _trackers_by_car[car].offset)
 
 

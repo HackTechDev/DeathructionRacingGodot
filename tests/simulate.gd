@@ -184,6 +184,9 @@ func _finish_climb(race: Race) -> void:
 
 ## Le jour tombe, les phares s'allument, et la circulation reste lente et à droite.
 func _check_ride(race: Race) -> void:
+	if race.track.is_open_world:
+		await _check_city(race)
+		return
 	var ride: RideMode = race._mode as RideMode
 	_check(not race.player_car.get_node(^"CarLights")._beam, "phares allumés en plein jour")
 	for tracker: LapTracker in race.trackers:
@@ -208,6 +211,43 @@ func _check_ride(race: Race) -> void:
 	await create_timer(0.8).timeout
 	_check(Daylight.current.is_night, "la nuit ne tombe pas")
 	_check(race.player_car.get_node(^"CarLights")._beam != null, "phares éteints la nuit")
+
+
+## La ville ouverte : on roule partout, sans alerte ni tour, et l'eau rend la voiture.
+func _check_city(race: Race) -> void:
+	var car: Car = race.player_car
+	var tracker: LapTracker = race._player_tracker
+	var ride: CityRideMode = race._mode as CityRideMode
+	_check(ride != null and tracker.is_free, "la ville n'est pas ouverte")
+	var starts: Dictionary[LapTracker, Vector3] = {}
+	for other: LapTracker in ride._drivers:
+		starts[other] = other.car.global_position
+	await create_timer(5.0).timeout
+	var moving: int = 0
+	for other: LapTracker in ride._drivers:
+		moving += int(other.car.global_position.distance_to(starts[other]) > 15.0)
+		_check(race.track.streets().lane_near(other.car.global_transform).origin.distance_to(
+				other.car.global_position) < 6.0, "%s roule hors des rues" % other.car.driver_name)
+	_check(moving >= ride._drivers.size() - 1, "circulation arrêtée : %d roulent" % moving)
+	# À contresens, sur le trottoir, sur le sable et dans une rue : la voiture tient au sol.
+	var back: Transform3D = race.track.ground_transform(300.0)
+	back.basis = back.basis.rotated(Vector3.UP, PI)
+	var street: CityStreets = race.track.streets()
+	for place: Transform3D in [back, Transform3D(Basis.IDENTITY, Vector3(560.0, 2.1, -100.0)),
+			Transform3D(Basis.IDENTITY, Vector3(655.0, 2.1, 0.0)),
+			CityStreets.lane(street.point_at(0, 400.0), street.way_at(0, 400.0))] as Array[Transform3D]:
+		car.place_at(place)
+		car.thrust(car.global_basis.z * 8.0)
+		await create_timer(1.0).timeout
+		_check(not tracker.is_wrong_way and tracker.current_lap == 0, "alerte ou tour en ville ouverte")
+		_check(car.global_position.y > 1.4 and car.global_basis.y.y > 0.8,
+				"pas de sol en %s : %s" % [place.origin, car.global_position])
+	# Contre un immeuble, elle s'arrête ; à l'eau, elle revient dans une rue.
+	car.place_at(Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, -500.0)))
+	await create_timer(GameSession.OUTSIDE_DELAY + 1.5).timeout
+	_check(street.lane_near(car.global_transform).origin.distance_to(car.global_position) < 6.0,
+			"voiture restée à l'eau")
+	_check(race._dusk.clock_text() > "19:40", "l'heure n'avance pas")
 
 
 func _check_variant(race: Race, variant: String) -> void:

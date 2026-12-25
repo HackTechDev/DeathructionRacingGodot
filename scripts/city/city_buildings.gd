@@ -103,8 +103,14 @@ static func condo(is_detailed: bool) -> ArrayMesh:
 		model.box(size, Vector3(0.0, size.y * 0.5, 0.0), VIOLET.darkened(0.6), ROOMS)
 		model.box(Vector3(8.0, 3.0, 6.0), Vector3(2.0, size.y + 1.5, 0.0), WHITE)
 		model.box(Vector3(size.x + 0.4, 0.5, size.z + 0.4), Vector3(0.0, size.y, 0.0), WHITE)
+		# Rez-de-chaussée : boutiques sur les quatre côtés.
+		model.box(Vector3(size.x + 0.5, 4.0, size.z + 0.5), Vector3(0.0, 2.0, 0.0), WHITE.darkened(0.25))
+		model.box(Vector3(size.x * 0.92, 2.5, size.z + 0.7), Vector3(0.0, 1.6, 0.0), WARM, NIGHT_LAMP)
+		model.box(Vector3(size.x + 0.7, 2.5, size.z * 0.86), Vector3(0.0, 1.6, 0.0), Color(0.6, 0.85, 1.0), NIGHT_LAMP)
+		_band(model, Vector2(size.x + 0.6, size.z + 0.6), 3.8, PINK)
 		if not is_detailed:
 			return
+		_dress_shops(model, size)
 		for level: int in range(1, 10):
 			for front: float in [1.0, -1.0] as Array[float]:
 				for side: float in [1.0, -1.0] as Array[float]:
@@ -112,6 +118,32 @@ static func condo(is_detailed: bool) -> ArrayMesh:
 					model.box(Vector3(9.4, 0.16, 1.3), place, WHITE)
 					model.box(Vector3(9.4, 0.75, 0.06), place + Vector3(0.0, 0.5, front * 0.62),
 							Color(0.5, 0.66, 0.7), SceneryModel.Finish.GLASS))
+
+
+## Vitrines séparées, auvents, enseignes, portes, et machines sur le toit.
+static func _dress_shops(model: SceneryModel, size: Vector3) -> void:
+	var cloths: PackedColorArray = [Color(0.95, 0.35, 0.5), Color(0.2, 0.7, 0.72), Color(1.0, 0.75, 0.3)]
+	var neons: PackedColorArray = [CYAN, AMBER, PINK, VIOLET]
+	for turn: int in 4:
+		var turned: Basis = Basis(Vector3.UP, turn * PI * 0.5)
+		var width: float = size.x if turn % 2 == 0 else size.z
+		var front: float = (size.z if turn % 2 == 0 else size.x) * 0.5 + 0.35
+		var shops: int = roundi(width / 6.0)
+		for i: int in shops:
+			var x: float = (i + 0.5) * width / shops - width * 0.5
+			var lean: Vector3 = Vector3(0.35, turn * PI * 0.5, 0.0)
+			model.box(Vector3(4.6, 0.08, 1.5), turned * Vector3(x, 3.05, front + 0.65),
+					cloths[(i + turn) % cloths.size()], PAINT, lean)
+			model.box(Vector3(0.35, 2.8, 0.2), turned * Vector3(x - width / shops * 0.5, 1.6, front + 0.06), WHITE, PAINT,
+					Vector3(0.0, turn * PI * 0.5, 0.0))
+			model.box(Vector3(1.0, 2.2, 0.08), turned * Vector3(x + 1.2, 1.1, front + 0.04), Color(0.2, 0.16, 0.2), PAINT,
+					Vector3(0.0, turn * PI * 0.5, 0.0))
+			model.box(Vector3(2.2, 0.12, 0.1), turned * Vector3(x - 0.4, 3.45, front + 0.1), neons[(i + turn) % neons.size()],
+					NEON, Vector3(0.0, turn * PI * 0.5, 0.0))
+	for i: int in 3:
+		model.box(Vector3(1.6, 1.1, 1.4), Vector3(-8.0 + i * 2.6, size.y + 0.8, 4.0), STEEL)
+	model.tube(1.3, 1.3, 2.4, 10, Vector3(8.0, size.y + 2.6, -3.5), Color(0.5, 0.38, 0.28))
+	model.tube(1.4, 0.0, 0.9, 10, Vector3(8.0, size.y + 4.2, -3.5), STEEL)
 
 
 static func tower(style: int, is_detailed: bool) -> ArrayMesh:

@@ -13,6 +13,181 @@ _data = {
 point_count = 90
 closed = true
 
+[sub_resource type="Curve3D" id="street_Collins"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -827.5, 0, 0, 0, 0, 0, 0, 478, 2.04, 734.63),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_Bayshore"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -490, 2.04, -839.95, 0, 0, 0, 0, 0, 0, -490, 2.04, 260),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_Westside"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -700, 0, 0, 0, 0, 0, 0, -830, 2.04, 620),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -700, 0, 0, 0, 0, 0, 0, -490, 2.04, -700),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -700, 0, 0, 0, 0, 0, 0, 575.26, 2.04, -700),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -580, 0, 0, 0, 0, 0, 0, -490, 2.04, -580),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -580, 0, 0, 0, 0, 0, 0, 592.07, 2.04, -580),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West3"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -460, 0, 0, 0, 0, 0, 0, -490, 2.04, -460),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East3"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -460, 0, 0, 0, 0, 0, 0, 602.72, 2.04, -460),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_VenetianWay"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -340, -60, 0, 0, 60, 0, 0, -440, 2.04, -340, -60, 0, 0, 60, 0, 0, -265, 8.04, -340, -60, 0, 0, 60, 0, 0, 255, 8.04, -340, -60, 0, 0, 60, 0, 0, 430, 2.04, -340, 0, 0, 0, 0, 0, 0, 610.96, 2.04, -340),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="street_West5"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -220, 0, 0, 0, 0, 0, 0, -490, 2.04, -220),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East5"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -220, 0, 0, 0, 0, 0, 0, 609.87, 2.04, -220),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West6"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, -100, 0, 0, 0, 0, 0, 0, -490, 2.04, -100),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East6"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, -100, 0, 0, 0, 0, 0, 0, 603.2, 2.04, -100),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West7"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 20, 0, 0, 0, 0, 0, 0, -490, 2.04, 20),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East7"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, 20, 0, 0, 0, 0, 0, 0, 600.34, 2.04, 20),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_TuttleWay"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 140, -60, 0, 0, 60, 0, 0, -440, 2.04, 140, -60, 0, 0, 60, 0, 0, -265, 8.04, 140, -60, 0, 0, 60, 0, 0, 255, 8.04, 140, -60, 0, 0, 60, 0, 0, 430, 2.04, 140, 0, 0, 0, 0, 0, 0, 600.67, 2.04, 140),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+}
+point_count = 6
+
+[sub_resource type="Curve3D" id="street_West9"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 260, 0, 0, 0, 0, 0, 0, -490, 2.04, 260),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East9"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, 260, 0, 0, 0, 0, 0, 0, 604.35, 2.04, 260),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West10"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 380, 0, 0, 0, 0, 0, 0, -560.39, 2.04, 380),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East10"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, 380, 0, 0, 0, 0, 0, 0, 608, 2.04, 380),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West11"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 500, 0, 0, 0, 0, 0, 0, -533.23, 2.04, 500),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East11"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, 500, 0, 0, 0, 0, 0, 0, 601.66, 2.04, 500),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_West12"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -830, 2.04, 620, 0, 0, 0, 0, 0, 0, -508.32, 2.04, 620),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="street_East12"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 478, 2.04, 620, 0, 0, 0, 0, 0, 0, 574.99, 2.04, 620),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
 [node name="OceanDrive" instance=ExtResource("1")]
 script = ExtResource("2")
 display_name = "Ocean Drive"
@@ -41,3 +216,80 @@ script = ExtResource("3")
 
 [node name="Props" parent="."]
 is_enabled = false
+
+[node name="Streets" type="Node3D" parent="."]
+
+[node name="Collins" type="Path3D" parent="Streets"]
+curve = SubResource("street_Collins")
+
+[node name="Bayshore" type="Path3D" parent="Streets"]
+curve = SubResource("street_Bayshore")
+
+[node name="Westside" type="Path3D" parent="Streets"]
+curve = SubResource("street_Westside")
+
+[node name="West1" type="Path3D" parent="Streets"]
+curve = SubResource("street_West1")
+
+[node name="East1" type="Path3D" parent="Streets"]
+curve = SubResource("street_East1")
+
+[node name="West2" type="Path3D" parent="Streets"]
+curve = SubResource("street_West2")
+
+[node name="East2" type="Path3D" parent="Streets"]
+curve = SubResource("street_East2")
+
+[node name="West3" type="Path3D" parent="Streets"]
+curve = SubResource("street_West3")
+
+[node name="East3" type="Path3D" parent="Streets"]
+curve = SubResource("street_East3")
+
+[node name="VenetianWay" type="Path3D" parent="Streets"]
+curve = SubResource("street_VenetianWay")
+
+[node name="West5" type="Path3D" parent="Streets"]
+curve = SubResource("street_West5")
+
+[node name="East5" type="Path3D" parent="Streets"]
+curve = SubResource("street_East5")
+
+[node name="West6" type="Path3D" parent="Streets"]
+curve = SubResource("street_West6")
+
+[node name="East6" type="Path3D" parent="Streets"]
+curve = SubResource("street_East6")
+
+[node name="West7" type="Path3D" parent="Streets"]
+curve = SubResource("street_West7")
+
+[node name="East7" type="Path3D" parent="Streets"]
+curve = SubResource("street_East7")
+
+[node name="TuttleWay" type="Path3D" parent="Streets"]
+curve = SubResource("street_TuttleWay")
+
+[node name="West9" type="Path3D" parent="Streets"]
+curve = SubResource("street_West9")
+
+[node name="East9" type="Path3D" parent="Streets"]
+curve = SubResource("street_East9")
+
+[node name="West10" type="Path3D" parent="Streets"]
+curve = SubResource("street_West10")
+
+[node name="East10" type="Path3D" parent="Streets"]
+curve = SubResource("street_East10")
+
+[node name="West11" type="Path3D" parent="Streets"]
+curve = SubResource("street_West11")
+
+[node name="East11" type="Path3D" parent="Streets"]
+curve = SubResource("street_East11")
+
+[node name="West12" type="Path3D" parent="Streets"]
+curve = SubResource("street_West12")
+
+[node name="East12" type="Path3D" parent="Streets"]
+curve = SubResource("street_East12")

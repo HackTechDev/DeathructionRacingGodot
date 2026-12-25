@@ -9,6 +9,9 @@ const GROUP: StringName = &"scenery"
 const CELL: float = 64.0
 ## Côté des zones des objets toujours lointains : moins de lots à dessiner (m).
 const FAR_CELL: float = 320.0
+## Portée des détails des petites variantes, et distance où elles disparaissent (m).
+const SMALL_REACH: float = 0.8
+const SMALL_RANGE: float = 420.0
 ## Les spectateurs, petits et nombreux, se simplifient plus tôt.
 const CROWD_REACH: float = 0.7
 
@@ -21,6 +24,11 @@ var _colors: Dictionary[Mesh, PackedColorArray] = {}
 ## Modèle simple qui remplace au loin un modèle détaillé, et part de la portée des détails.
 var _simple: Dictionary[Mesh, Mesh] = {}
 var _reaches: Dictionary[Mesh, float] = {}
+## Côté des zones propre à un modèle (m).
+var _cell_sizes: Dictionary[Mesh, float] = {}
+## Modèles simples communs à plusieurs modèles détaillés : dessinés ensemble au loin.
+var _far_places: Dictionary[Mesh, Array] = {}
+var _far_colors: Dictionary[Mesh, PackedColorArray] = {}
 ## Modèles qu'on ne voit jamais de près.
 var _backdrops: Dictionary[Mesh, bool] = {}
 
@@ -36,6 +44,9 @@ func clear() -> void:
 	_simple.clear()
 	_reaches.clear()
 	_backdrops.clear()
+	_cell_sizes.clear()
+	_far_places.clear()
+	_far_colors.clear()
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -46,6 +57,27 @@ func _pair(detailed: Mesh, simple: Mesh, reach: float = 1.0) -> Mesh:
 	_simple[detailed] = simple
 	_reaches[detailed] = reach
 	return detailed
+
+
+## Un des nombreux modèles détaillés qui se ressemblent de loin : tous y partagent `simple`.
+func _variant(detailed: Mesh, simple: Mesh, cell: float) -> Mesh:
+	_reaches[detailed] = SMALL_REACH
+	_simple[detailed] = null
+	_cell_sizes[detailed] = cell
+	if simple:
+		_cell_sizes[simple] = cell
+		if not _far_places.has(simple):
+			_far_places[simple] = [] as Array[Transform3D]
+			_far_colors[simple] = PackedColorArray()
+	return detailed
+
+
+## Pose une variante, et son modèle simple au loin.
+func _place_variant(detailed: Mesh, simple: Mesh, cell: float, place: Transform3D, color: Color) -> void:
+	_place(_variant(detailed, simple, cell), place, color)
+	if simple:
+		_far_places[simple].append(place)
+		_far_colors[simple].append(color)
 
 
 ## Renvoie le modèle, regroupé par grandes zones.
@@ -78,22 +110,35 @@ func _commit(thinned: Array[Mesh]) -> void:
 		if mesh in thinned:
 			_shuffle(mesh)
 		_add_batches(mesh, mesh in thinned)
+	for mesh: Mesh in _far_places:
+		for lot: Array in _split(_far_places[mesh], _far_colors[mesh], _cell_sizes[mesh]):
+			var batch: SceneryBatch = SceneryBatch.new(mesh, lot[0], lot[1], false, SceneryBatch.View.FAR, SMALL_REACH)
+			batch.visibility_range_end = SMALL_RANGE
+			add_child(batch)
 	_places.clear()
 	_colors.clear()
 
 
+## Range des exemplaires par zone : places et teintes de chacune.
+func _split(places: Array[Transform3D], colors: PackedColorArray, size: float) -> Array[Array]:
+	var cells: Dictionary[Vector2i, Array] = {}
+	for i: int in places.size():
+		var spot: Vector3 = places[i].origin / size
+		var cell: Vector2i = Vector2i(floori(spot.x), floori(spot.z))
+		if not cells.has(cell):
+			cells[cell] = [[] as Array[Transform3D], PackedColorArray()]
+		cells[cell][0].append(places[i])
+		cells[cell][1].append(colors[i])
+	var lots: Array[Array] = []
+	lots.assign(cells.values())
+	return lots
+
+
 func _add_batches(mesh: Mesh, is_thinned: bool) -> void:
-	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
-	var size: float = FAR_CELL if _backdrops.has(mesh) else CELL
-	for i: int in _places[mesh].size():
-		var spot: Vector3 = (_places[mesh][i] as Transform3D).origin / size
-		cells.get_or_add(Vector2i(floori(spot.x), floori(spot.z)), PackedInt32Array()).append(i)
-	for cell: Vector2i in cells:
-		var places: Array[Transform3D] = []
-		var colors: PackedColorArray = []
-		for i: int in cells[cell]:
-			places.append(_places[mesh][i])
-			colors.append(_colors[mesh][i])
+	var size: float = FAR_CELL if _backdrops.has(mesh) else _cell_sizes.get(mesh, CELL)
+	for lot: Array in _split(_places[mesh], _colors[mesh], size):
+		var places: Array[Transform3D] = lot[0]
+		var colors: PackedColorArray = lot[1]
 		if not _simple.has(mesh):
 			add_child(SceneryBatch.new(mesh, places, colors, is_thinned))
 			continue

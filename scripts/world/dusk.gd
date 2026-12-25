@@ -20,6 +20,13 @@ const TIMES: PackedFloat32Array = [0.0, 0.26, 0.46, 0.64, 0.64, 1.0]
 ## Les phares s'allument un peu avant la nuit.
 const NIGHT_START: float = 0.55
 
+## Heure affichée au départ, puis à la nuit noire (min depuis minuit).
+const CLOCK: Vector2 = Vector2(19.0 * 60.0 + 40.0, 21.0 * 60.0 + 30.0)
+## Une fois la nuit tombée, une minute passe en autant de secondes.
+const NIGHT_MINUTE: float = 6.0
+## L'aube ne vient jamais : l'heure s'arrête juste avant (min).
+const LAST_MINUTE: float = 29.0 * 60.0 + 59.0
+
 ## Durée de cette soirée (s).
 var duration: float = DURATION
 
@@ -75,12 +82,21 @@ static func sky_at(keys: Array[SkyPreset], moment: float) -> SkyPreset:
 	return sky
 
 
+## Heure de la soirée, comme « 21:07 ».
+func clock_text() -> String:
+	var minutes: float = lerpf(CLOCK.x, CLOCK.y, minf(_elapsed / duration, 1.0)) \
+			+ maxf(_elapsed - duration, 0.0) / NIGHT_MINUTE
+	var whole: int = int(minf(minutes, LAST_MINUTE))
+	@warning_ignore("integer_division")
+	return "%02d:%02d" % [whole / 60 % 24, whole % 60]
+
+
 func _physics_process(delta: float) -> void:
 	_elapsed += delta
+	if _elapsed - delta >= duration:
+		return
 	_refresh_timer -= delta
-	if _refresh_timer > 0.0:
+	if _refresh_timer > 0.0 and _elapsed < duration:
 		return
 	_refresh_timer = REFRESH_INTERVAL
-	show_at(_elapsed / duration)
-	if _elapsed >= duration:
-		set_physics_process(false)
+	show_at(minf(_elapsed / duration, 1.0))

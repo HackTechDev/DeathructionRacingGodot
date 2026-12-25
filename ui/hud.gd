@@ -28,6 +28,9 @@ var _is_relaxed: bool = false
 @onready var _pit_order: Label = %PitOrder
 @onready var _yellow_flag: Control = %YellowFlag
 
+## Heure affichée, vide pour une course.
+var _clock: String = ""
+
 
 func _init() -> void:
 	_message_duration = MESSAGE_DURATION
@@ -45,6 +48,16 @@ func relax() -> void:
 	_is_relaxed = true
 	for panel: String in ["Status", "Ranking", "Times", "RecordPanel"] as Array[String]:
 		(get_node("Root/" + panel) as Control).hide()
+
+
+## Monde ouvert : l'heure prend la place des tours et du classement.
+func show_clock(time: String) -> void:
+	(get_node("Root/Status") as Control).show()
+	(get_node("Root/Status/Grid") as GridContainer).columns = 1
+	for label: String in ["PositionTitle", "PositionLabel"] as Array[String]:
+		(get_node("Root/Status/Grid/" + label) as Control).hide()
+	(get_node("Root/Status/Grid/LapTitle") as Label).text = "Heure"
+	_clock = time
 
 
 ## Choisit la voiture affichée. `paced` : celle dont les tours comptent.
@@ -114,6 +127,9 @@ func _warn_about_tires() -> void:
 
 
 func _update_times() -> void:
+	if _clock:
+		_lap_label.text = _clock
+		return
 	_lap_label.text = "%d/%d" % [maxi(_paced.current_lap, 1), _paced.lap_count]
 	_total_label.text = TimeFormat.lap(_tracker.total_time)
 	_current_label.text = TimeFormat.lap(_tracker.lap_time)

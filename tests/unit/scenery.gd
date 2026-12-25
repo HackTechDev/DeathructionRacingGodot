@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 ## Triangles d'un modèle répété des centaines de fois, puis d'une construction.
 const MAX_REPEATED: int = 700
 const MAX_BUILT: int = 2500
+## Un trio, ou une tablée avec son parasol.
+const MAX_GROUP: int = 3000
 
 
 func test_detailed_models_stay_light() -> void:
@@ -26,7 +28,7 @@ func test_detailed_models_stay_light() -> void:
 		_check_model(CityBuildings.hotel(style, true), MAX_BUILT)
 	for style: int in CityBuildings.TOWER_SIZES.size():
 		_check_model(CityBuildings.tower(style, true), MAX_REPEATED)
-	for mesh: ArrayMesh in [CityBuildings.condo(true), CityBuildings.villa(), CityProps.street(),
+	for mesh: ArrayMesh in [CityBuildings.condo(true), CityBuildings.villa(),
 			CityProps.yacht(), CityProps.speedboat(), CityProps.lifeguard_hut()] as Array[ArrayMesh]:
 		_check_model(mesh, MAX_BUILT)
 	for mesh: ArrayMesh in [CityProps.walker(), CityProps.parked_car()] as Array[ArrayMesh]:
@@ -96,6 +98,55 @@ func test_coast_surrounds_the_road() -> void:
 	track.free()
 
 
+## Habitants, voitures garées et mobilier restent légers, pieds au sol.
+func test_city_models_stay_light() -> void:
+	for kind: int in CityPeople.Walker.values():
+		_check_model(CityPeople.walker(kind), MAX_BUILT * 0.5)
+	for kind: int in CityPeople.Beach.values():
+		_check_model(CityPeople.beachgoer(kind), MAX_BUILT * 0.5)
+	for kind: int in CityPeople.Idle.values():
+		_check_model(CityPeople.idler(kind), MAX_GROUP)
+	for kind: int in CityCars.Kind.values():
+		_check_model(CityCars.parked(kind), MAX_BUILT * 0.5)
+	for kind: int in CityFurniture.Kind.values():
+		_check_model(CityFurniture.item(kind), MAX_BUILT)
+	_check_model(CityFurniture.traffic_light(), MAX_REPEATED)
+
+
+## Le plan des rues : tout se rejoint, et chaque tronçon part bien de ses carrefours.
+func test_city_streets_connect() -> void:
+	var track: CityTrack = (load("res://scenes/tracks/ocean_drive.tscn") as PackedScene).instantiate()
+	track.line = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve, track.segment_length, true)
+	var streets: CityStreets = track.streets()
+	check(streets.roads.size() >= 20, "%d rues" % streets.roads.size())
+	var seen: Dictionary[int, bool] = {0: true}
+	var waiting: Array[int] = [0]
+	while not waiting.is_empty():
+		var node: int = waiting.pop_back()
+		for exit: int in streets.exits[node]:
+			var next: int = streets.links[exit].other(node)
+			if not seen.has(next):
+				seen[next] = true
+				waiting.append(next)
+	equal(seen.size(), streets.nodes.size(), "carrefours accessibles")
+	for link: CityStreets.Link in streets.links:
+		check(link.points[0].distance_to(streets.nodes[link.from]) < 0.1, "début de tronçon décalé")
+		check(link.points[-1].distance_to(streets.nodes[link.to]) < 0.1, "fin de tronçon décalée")
+		for i: int in link.points.size() - 1:
+			check(link.points[i].distance_to(link.points[i + 1]) < CityStreets.STEP * 3.0, "trou dans une rue")
+	# Une rue ajoutée dans l'éditeur se raccorde d'elle-même.
+	var path: Path3D = Path3D.new()
+	path.curve = Curve3D.new()
+	path.curve.add_point(Vector3(-826.0, 2.0, 80.0))
+	path.curve.add_point(Vector3(-660.0, 2.0, 60.0))
+	path.curve.add_point(Vector3(-494.0, 2.0, 80.0))
+	var before: int = streets.links.size()
+	track.get_node(^"Streets").add_child(path)
+	track._streets = null
+	check(track.streets().links.size() >= before + 5, "rue ajoutée non raccordée")
+	track.free()
+
+
 ## La ville : trottoirs sous la chaussée, deux traversées de la baie, et aucun bâtiment sur
 ## la route.
 func test_city_stays_beside_the_road() -> void:
@@ -114,12 +165,15 @@ func test_city_stays_beside_the_road() -> void:
 			check(line.point_beside(i * line.spacing, side).y > CityPlan.GROUND,
 					"chaussée sous le trottoir à %d m" % roundi(i * line.spacing))
 	equal(crossings, 2, "traversées de la baie")
+	(track as CityTrack).line = line
 	var scenery: CityScenery = CityScenery.new()
+	scenery.streets = (track as CityTrack).streets()
 	scenery.build(line, edge, null)
 	check(scenery._hotel_count > 20, "%d hôtels seulement" % scenery._hotel_count)
 	for taken: Vector3 in scenery._taken:
 		var place: Vector3 = Vector3(taken.x, 0.0, taken.y)
 		var nearest: Vector3 = line.position_at(line.closest_offset(place))
 		check(Vector2(nearest.x - taken.x, nearest.z - taken.y).length() > edge, "bâtiment sur la route")
+		check(scenery.streets.distance_to(place) > CityStreets.HALF_WIDTH + taken.z, "bâtiment dans une rue")
 	scenery.free()
 	track.free()
