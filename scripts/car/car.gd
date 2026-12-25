@@ -27,6 +27,7 @@ signal shoved(attacker: Car)
 ## Groupe de toutes les voitures.
 const GROUP: StringName = &"cars"
 const GRAVITY: float = 9.8
+const WINDOW: Material = preload("res://resources/materials/window.tres")
 ## Vitesse sous laquelle l'aide au virage ne sert à rien (m/s).
 const TURN_ASSIST_MIN_SPEED: float = 3.0
 ## Rotation visée, par rapport à celle que tiennent les pneus, à basse puis à haute vitesse
@@ -87,6 +88,7 @@ var paint_color: Color:
 var _scrape_distance: float = 0.0
 var _scrape_timer: float = 0.0
 var _paint_material: StandardMaterial3D
+var _window_material: StandardMaterial3D
 var _previous_velocity: Vector3 = Vector3.ZERO
 
 @onready var damage: CarDamage = $CarDamage
@@ -482,6 +484,7 @@ func repaint(new_livery: CarLivery) -> void:
 	body_color = livery.color
 	paint_color = body_color
 	livery.apply_finish(_paint_material)
+	_window_material.albedo_color = CarLivery.WINDOWS[livery.window]
 	_show_livery()
 
 
@@ -494,11 +497,15 @@ func _paint() -> void:
 	_paint_material = StandardMaterial3D.new()
 	_paint_material.albedo_color = body_color
 	livery.apply_finish(_paint_material)
+	_window_material = WINDOW.duplicate()
+	_window_material.albedo_color = CarLivery.WINDOWS[livery.window]
 	# Une pièce dont le maillage n'a pas de matériau prend la couleur de la voiture.
 	for node: Node in $Body.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node
 		if part.mesh and not part.mesh.surface_get_material(0):
 			part.material_override = _paint_material
+		elif part.mesh and WINDOW in [part.material_override, part.mesh.surface_get_material(0)]:
+			part.material_override = _window_material
 	for node: Node in $Body/Paint.find_children("*", "MeshInstance3D", true, false):
 		(node as MeshInstance3D).layers |= CarDecals.PAINT_LAYER
 	batch.refresh()

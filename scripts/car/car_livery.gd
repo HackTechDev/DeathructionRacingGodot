@@ -1,6 +1,6 @@
 class_name CarLivery
 extends RefCounted
-## Décoration d'une voiture : couleur, bandes, numéro et jantes.
+## Décoration d'une voiture : couleur, bandes, numéro, jantes et vitres.
 
 ## Les nouveautés s'ajoutent à la fin : les rangs sont enregistrés.
 enum Stripe { NONE, CENTER, DOUBLE, OFFSET, CHECKER, FLAMES, ARROWS, ZEBRA, BOLT, STAR }
@@ -29,6 +29,16 @@ const TINTS: Array[Color] = [
 	Color(0.72, 0.38, 0.2), Color(0.55, 0.02, 0.16), Color(0.04, 0.07, 0.28),
 	Color(0.6, 0.95, 0.78), Color(0.16, 0.16, 0.19),
 ]
+const WINDOW_NAMES: PackedStringArray = [
+	"D'origine", "Fumées claires", "Fumées", "Noires", "Bleues", "Vertes", "Ambrées", "Rouges",
+]
+## Teinte des vitres ; la transparence dit à quel point elles cachent l'habitacle.
+const WINDOWS: Array[Color] = [
+	Color(0.05, 0.08, 0.11, 0.42), Color(0.03, 0.03, 0.035, 0.72),
+	Color(0.02, 0.02, 0.025, 0.92), Color(0.01, 0.01, 0.012, 0.997),
+	Color(0.03, 0.16, 0.5, 0.62), Color(0.03, 0.3, 0.12, 0.62),
+	Color(0.55, 0.27, 0.03, 0.62), Color(0.48, 0.02, 0.03, 0.62),
+]
 const DEFAULT_RIM: int = 9
 const MAX_NUMBER: int = 99
 
@@ -39,11 +49,14 @@ var rim_tint: int = DEFAULT_RIM
 ## 0 = pas de numéro.
 var number: int = 0
 var finish: Finish = Finish.GLOSS
+## Rang dans WINDOWS.
+var window: int = 0
 
 
 func to_dictionary() -> Dictionary:
 	return {"color": color, "stripe": stripe, "stripe_tint": stripe_tint,
-			"rim_tint": rim_tint, "number": number, "finish": finish}
+			"rim_tint": rim_tint, "number": number, "finish": finish,
+			"window": window}
 
 
 func apply_finish(material: StandardMaterial3D) -> void:
@@ -63,6 +76,7 @@ static func from_dictionary(data: Dictionary) -> CarLivery:
 	livery.rim_tint = _int(data, "rim_tint", DEFAULT_RIM, TINTS.size() - 1)
 	livery.number = _int(data, "number", 0, MAX_NUMBER)
 	livery.finish = _int(data, "finish", 0, Finish.size() - 1) as Finish
+	livery.window = _int(data, "window", 0, WINDOWS.size() - 1)
 	return livery
 
 

@@ -65,6 +65,16 @@ func test_factory_color_until_painted() -> void:
 	Settings.store_livery(RecordBook.id_of(specs), specs.factory_livery())
 
 
+func test_window_tint_is_kept() -> void:
+	equal(CarLivery.WINDOWS.size(), CarLivery.WINDOW_NAMES.size(), "noms des vitres")
+	var livery: CarLivery = CarLivery.new()
+	livery.window = 3
+	equal(CarLivery.from_dictionary(livery.to_dictionary()).window, 3, "vitres oubliées")
+	equal(CarLivery.from_dictionary({"window": 99}).window, CarLivery.WINDOWS.size() - 1,
+			"teinte inconnue")
+	equal(CarLivery.from_dictionary({"window": "x"}).window, 0, "teinte illisible")
+
+
 func _body_of(specs: CarSpecs) -> CarBody:
 	var scene: PackedScene = specs.body_scene
 	if not scene:

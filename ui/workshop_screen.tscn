@@ -107,6 +107,12 @@ layout_mode = 2
 script = ExtResource("3")
 title = "Jantes"
 
+[node name="WindowRow" type="Button" parent="Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3")
+title = "Vitres"
+
 [node name="GadgetRow" type="Button" parent="Panel/Column"]
 unique_name_in_owner = true
 layout_mode = 2

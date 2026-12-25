@@ -20,6 +20,7 @@ var _finishes: PackedInt32Array = []
 @onready var _stripe_row: OptionRow = %StripeRow
 @onready var _stripe_tint_row: OptionRow = %StripeTintRow
 @onready var _rim_row: OptionRow = %RimRow
+@onready var _window_row: OptionRow = %WindowRow
 @onready var _gadget_row: OptionRow = %GadgetRow
 @onready var _number_box: SpinBox = %NumberBox
 @onready var _close_button: Button = %CloseButton
@@ -28,6 +29,7 @@ var _finishes: PackedInt32Array = []
 func _ready() -> void:
 	hide()
 	_number_box.max_value = CarLivery.MAX_NUMBER
+	_window_row.options = CarLivery.WINDOW_NAMES
 	# Le moteur de rendu du web n'affiche pas les décalcomanies.
 	var has_decals: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	_stripe_row.visible = has_decals
@@ -36,7 +38,8 @@ func _ready() -> void:
 	for slider: HSlider in _sliders:
 		slider.value_changed.connect(_on_changed.unbind(1))
 	for row: OptionRow in [
-			_finish_row, _stripe_row, _stripe_tint_row, _rim_row] as Array[OptionRow]:
+			_finish_row, _stripe_row, _stripe_tint_row, _rim_row,
+			_window_row] as Array[OptionRow]:
 		row.option_changed.connect(_on_changed.unbind(1))
 	_number_box.value_changed.connect(_on_changed.unbind(1))
 	_close_button.pressed.connect(close)
@@ -107,6 +110,7 @@ func _show(livery: CarLivery) -> void:
 	_stripe_row.selected = maxi(_stripes.find(livery.stripe), 0)
 	_stripe_tint_row.selected = maxi(_tints.find(livery.stripe_tint), 0)
 	_rim_row.selected = maxi(_tints.find(livery.rim_tint), 0)
+	_window_row.selected = livery.window
 	_number_box.set_value_no_signal(livery.number)
 	_refresh()
 
@@ -117,6 +121,7 @@ func _on_changed() -> void:
 	_livery.stripe = _stripes[_stripe_row.selected] as CarLivery.Stripe
 	_livery.stripe_tint = _tints[_stripe_tint_row.selected]
 	_livery.rim_tint = _tints[_rim_row.selected]
+	_livery.window = _window_row.selected
 	_livery.number = roundi(_number_box.value)
 	_refresh()
 
