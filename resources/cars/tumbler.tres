@@ -56,3 +56,4 @@ jump_speed = 5.4
 jump_recharge_time = 6.0
 bullet_damage = 0.022
 torque_curve = SubResource("torque")
+rim_style = 7

@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
+[ext_resource type="Material" path="res://resources/materials/amber.tres" id="mat_amber"]
+[ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
+[ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
+[ext_resource type="Material" path="res://resources/materials/plate.tres" id="mat_plate"]
+[ext_resource type="Material" path="res://resources/materials/suit.tres" id="mat_suit"]
+
+[sub_resource type="SphereMesh" id="e0"]
+radius = 0.125
+height = 0.25
+radial_segments = 12
+rings = 6
+
+[sub_resource type="PrimitiveMesh" id="e1"]
+script = ExtResource("tapered")
+material = ExtResource("mat_glass")
+bottom_size = Vector2(0.17, 0.09)
+top_size = Vector2(0.19, 0.08)
+top_offset = Vector2(0, 0)
+height = 0.075
+
+[sub_resource type="PrimitiveMesh" id="e2"]
+script = ExtResource("tapered")
+material = ExtResource("mat_dark")
+bottom_size = Vector2(0.12, 0.1)
+top_size = Vector2(0.17, 0.12)
+top_offset = Vector2(0, 0)
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="e3"]
+material = ExtResource("mat_plate")
+top_radius = 0.127
+bottom_radius = 0.127
+height = 0.03
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="e4"]
+material = ExtResource("mat_dark")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.08
+radial_segments = 10
+rings = 0
+
+[sub_resource type="PrimitiveMesh" id="e5"]
+script = ExtResource("tapered")
+material = ExtResource("mat_suit")
+bottom_size = Vector2(0.32, 0.2)
+top_size = Vector2(0.42, 0.2)
+top_offset = Vector2(0, 0)
+height = 0.4
+
+[sub_resource type="BoxMesh" id="e6"]
+material = ExtResource("mat_suit")
+size = Vector3(0.36, 0.16, 0.36)
+
+[sub_resource type="BoxMesh" id="e7"]
+material = ExtResource("mat_amber")
+size = Vector3(0.04, 0.42, 0.012)
+
+[sub_resource type="SphereMesh" id="e8"]
+material = ExtResource("mat_suit")
+radius = 0.075
+height = 0.15
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="e9"]
+material = ExtResource("mat_suit")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.2443
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="e10"]
+material = ExtResource("mat_suit")
+top_radius = 0.038
+bottom_radius = 0.038
+height = 0.2704
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="e11"]
+material = ExtResource("mat_dark")
+radius = 0.045
+height = 0.09
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="e12"]
+material = ExtResource("mat_suit")
+size = Vector3(0.13, 0.13, 0.5)
+
+[node name="Driver" type="Node3D"]
+
+[node name="Helmet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.02)
+cast_shadow = 0
+mesh = SubResource("e0")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, 0.072)
+cast_shadow = 0
+mesh = SubResource("e1")
+
+[node name="Chin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0.055)
+cast_shadow = 0
+mesh = SubResource("e2")
+
+[node name="Stripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.02)
+cast_shadow = 0
+mesh = SubResource("e3")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, -0.03)
+cast_shadow = 0
+mesh = SubResource("e4")
+
+[node name="Torso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.07)
+cast_shadow = 0
+mesh = SubResource("e5")
+
+[node name="Hips" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.62, 0.02)
+cast_shadow = 0
+mesh = SubResource("e6")
+
+[node name="BeltLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, -0.33, 0.035)
+cast_shadow = 0
+mesh = SubResource("e7")
+
+[node name="ShoulderLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21, -0.21, -0.07)
+cast_shadow = 0
+mesh = SubResource("e8")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9992, 0.0409, 0, 0.0235, -0.573, -0.8192, -0.0335, 0.8185, -0.5735, 0.235, -0.29, 0.04)
+cast_shadow = 0
+mesh = SubResource("e9")
+
+[node name="ForearmLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9135, -0.4068, 0, 0.1483, 0.3329, -0.9312, 0.3789, 0.8507, 0.3644, 0.185, -0.315, 0.255)
+cast_shadow = 0
+mesh = SubResource("e10")
+
+[node name="GloveLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, -0.26, 0.38)
+cast_shadow = 0
+mesh = SubResource("e11")
+
+[node name="LegLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.62, 0.32)
+cast_shadow = 0
+mesh = SubResource("e12")
+
+[node name="BeltRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, -0.33, 0.035)
+cast_shadow = 0
+mesh = SubResource("e7")
+
+[node name="ShoulderRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21, -0.21, -0.07)
+cast_shadow = 0
+mesh = SubResource("e8")
+
+[node name="ArmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9992, -0.0409, 0, -0.0235, -0.573, -0.8192, 0.0335, 0.8185, -0.5735, -0.235, -0.29, 0.04)
+cast_shadow = 0
+mesh = SubResource("e9")
+
+[node name="ForearmRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9135, 0.4068, 0, -0.1483, 0.3329, -0.9312, -0.3789, 0.8507, 0.3644, -0.185, -0.315, 0.255)
+cast_shadow = 0
+mesh = SubResource("e10")
+
+[node name="GloveRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, -0.26, 0.38)
+cast_shadow = 0
+mesh = SubResource("e11")
+
+[node name="LegRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.62, 0.32)
+cast_shadow = 0
+mesh = SubResource("e12")

@@ -75,6 +75,10 @@ func _install_cockpit() -> void:
 	var body: CarBody = target.get_node("Body")
 	for path: String in GLASS_PARTS + body.see_through_parts:
 		(body.get_node(path) as MeshInstance3D).layers = GLASS_LAYER
+	# Pilote et sièges : le poste de conduite de la caméra les remplace.
+	for node: Node in body.get_node(^"Interior").find_children(
+			"*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).layers = GLASS_LAYER
 	target.batch.refresh()
 	_cockpit = cockpit_scene.instantiate()
 	target.add_child(_cockpit)

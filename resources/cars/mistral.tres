@@ -40,3 +40,4 @@ rear_grip = 1.28
 drag_coefficient = 0.4
 downforce_coefficient = 1.0
 torque_curve = SubResource("torque")
+rim_style = 7

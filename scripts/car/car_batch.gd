@@ -10,6 +10,10 @@ extends Node3D
 ## Temps minimal entre deux reconstructions, pendant une suite de chocs (ms).
 const INTERVAL: int = 100
 
+## Dernière image où une voiture a été reconstruite : une seule par image, pour qu'un
+## carambolage ne saccade pas.
+static var _busy_frame: int = -1
+
 ## Maillages affichés, selon le matériau et la couche de rendu des pièces.
 var _body_meshes: Dictionary[Array, MeshInstance3D] = {}
 var _barrel_meshes: Dictionary[Array, MeshInstance3D] = {}
@@ -41,7 +45,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_ticks_msec() - _last_build >= INTERVAL:
+	var frame: int = Engine.get_process_frames()
+	if frame != _busy_frame and Time.get_ticks_msec() - _last_build >= INTERVAL:
+		_busy_frame = frame
 		flush()
 
 
@@ -109,7 +115,7 @@ func _collect(parent: Node3D, pose: Transform3D) -> void:
 		if not node or not node.visible or node == _barrels or node.is_queued_for_deletion():
 			continue
 		var place: Transform3D = pose * node.transform
-		if node is MeshInstance3D:
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh:
 			if node.has_meta(CarScratches.SCRATCH_META):
 				_add(_found_scratches, node as MeshInstance3D, place)
 				continue

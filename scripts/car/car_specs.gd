@@ -2,6 +2,9 @@ class_name CarSpecs
 extends Resource
 ## Tous les réglages physiques d'une voiture. Unités SI sauf mention contraire.
 
+## Dessins de jante. Enregistrés par leur rang : ajouter à la fin.
+enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE }
+
 ## Prix au garage du championnat. 0 = offerte au départ.
 @export_range(0, 50000, 100, "suffix:€") var price: int = 0
 
@@ -86,6 +89,7 @@ extends Resource
 @export_range(0.2, 0.6, 0.01, "suffix:m") var wheel_radius: float = 0.33
 ## Largeur visible des pneus : avant (x), arrière (y).
 @export var tire_width: Vector2 = Vector2(0.24, 0.24)
+@export var rim_style: RimStyle = RimStyle.STAR
 @export_range(0.3, 5.0, 0.1, "suffix:kg·m²") var wheel_inertia: float = 1.2
 ## Glissement où le pneu donne son maximum : 0,1 = la roue tourne 10 % trop vite.
 @export_range(0.03, 0.3, 0.01) var tire_peak_slip: float = 0.1

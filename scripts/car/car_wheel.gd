@@ -11,8 +11,6 @@ extends VehicleWheel3D
 ##   lancé (repos + 2 rayons de roue) est plus long que la longueur prise en compte.
 
 ## Compense le facteur 0,5 du moteur : 1 - 0,5².
-## Pièces de même couleur que la jante.
-const RIM_PARTS: Array[NodePath] = [^"Spoke1", ^"Spoke2", ^"Spoke3", ^"Hub"]
 const LONGITUDINAL_CORRECTION: float = 0.75
 ## Vitesse plancher du calcul de glissement, pour rester stable à l'arrêt (m/s).
 const SLIP_SPEED_FLOOR: float = 3.0
@@ -115,7 +113,8 @@ func setup(specs: CarSpecs) -> void:
 	_tire_grip = specs.front_grip if is_front else specs.rear_grip
 	grip = _tire_grip
 	wheel_friction_slip = grip
-	_merge_rim()
+	var rim: MeshInstance3D = $Rim
+	rim.mesh = WheelArt.rim(specs.rim_style, rim.mesh as CylinderMesh)
 	var tire: MeshInstance3D = $Tire
 	var original: CylinderMesh = tire.mesh
 	tire.mesh = WheelArt.tire(specs.wheel_radius, original.height, original.material)
@@ -123,20 +122,6 @@ func setup(specs: CarSpecs) -> void:
 	var stretch: Basis = Basis.from_scale(Vector3(width / original.height, 1.0, 1.0))
 	for part: Node in get_children():
 		(part as Node3D).transform.basis = stretch * (part as Node3D).basis
-
-
-## Réunit la jante, ses branches et le moyeu, pour les dessiner en une fois.
-func _merge_rim() -> void:
-	if not has_node(RIM_PARTS[0]):
-		return
-	var rim: MeshInstance3D = $Rim
-	var original: CylinderMesh = rim.mesh
-	var parts: Dictionary[Mesh, Array] = {original: [Transform3D.IDENTITY]}
-	for path: NodePath in RIM_PARTS:
-		var part: MeshInstance3D = get_node(path)
-		parts.get_or_add(part.mesh, []).append(rim.transform.affine_inverse() * part.transform)
-		part.free()
-	rim.mesh = WheelArt.rim(parts, original.top_radius, original.height, original.material)
 
 
 ## Le rayon peut changer en cours de route : la suspension s'y adapte.

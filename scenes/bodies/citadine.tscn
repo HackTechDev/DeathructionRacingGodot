@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
 [ext_resource type="Material" path="res://resources/materials/lamp.tres" id="mat_lamp"]
 [ext_resource type="Material" path="res://resources/materials/rim.tres" id="mat_rim"]
+[ext_resource type="Material" path="res://resources/materials/interior.tres" id="mat_interior"]
 
 [sub_resource type="BoxMesh" id="d0"]
 material = ExtResource("mat_rim")
@@ -23,7 +24,7 @@ top_radius = 0.115
 bottom_radius = 0.115
 height = 0.06
 radial_segments = 18
-rings = 1
+rings = 0
 
 [sub_resource type="CylinderMesh" id="d4"]
 material = ExtResource("mat_rim")
@@ -31,7 +32,7 @@ top_radius = 0.142
 bottom_radius = 0.142
 height = 0.05
 radial_segments = 18
-rings = 1
+rings = 0
 
 [sub_resource type="CylinderMesh" id="d5"]
 material = ExtResource("mat_amber")
@@ -39,7 +40,7 @@ top_radius = 0.045
 bottom_radius = 0.045
 height = 0.03
 radial_segments = 10
-rings = 1
+rings = 0
 
 [sub_resource type="CylinderMesh" id="d6"]
 material = ExtResource("mat_rim")
@@ -47,7 +48,7 @@ top_radius = 0.014
 bottom_radius = 0.014
 height = 1.0
 radial_segments = 8
-rings = 1
+rings = 0
 
 [sub_resource type="BoxMesh" id="d7"]
 material = ExtResource("mat_dark")
@@ -60,6 +61,61 @@ size = Vector3(0.018, 0.045, 0.86)
 [sub_resource type="BoxMesh" id="d9"]
 material = ExtResource("mat_rim")
 size = Vector3(0.018, 0.045, 0.79)
+
+[sub_resource type="BoxMesh" id="e0"]
+material = ExtResource("mat_interior")
+size = Vector3(0.5, 0.17, 0.62)
+
+[sub_resource type="BoxMesh" id="e1"]
+size = Vector3(0.26, 0.13, 0.5)
+
+[sub_resource type="CylinderMesh" id="e2"]
+material = ExtResource("mat_amber")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.56
+radial_segments = 12
+rings = 0
+
+[sub_resource type="BoxMesh" id="e3"]
+material = ExtResource("mat_dark")
+size = Vector3(0.515, 0.185, 0.03)
+
+[sub_resource type="CylinderMesh" id="e4"]
+material = ExtResource("mat_rim")
+top_radius = 0.014
+bottom_radius = 0.014
+height = 1.0
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="e5"]
+material = ExtResource("mat_dark")
+size = Vector3(0.4, 0.014, 0.012)
+
+[sub_resource type="BoxMesh" id="e6"]
+material = ExtResource("mat_rim")
+size = Vector3(1.72, 0.045, 0.05)
+
+[sub_resource type="BoxMesh" id="e7"]
+material = ExtResource("mat_rim")
+size = Vector3(0.012, 0.012, 0.2)
+
+[sub_resource type="BoxMesh" id="e8"]
+material = ExtResource("mat_rim")
+size = Vector3(0.2, 0.012, 0.012)
+
+[sub_resource type="BoxMesh" id="e9"]
+material = ExtResource("mat_rim")
+size = Vector3(0.05, 0.16, 0.04)
+
+[sub_resource type="BoxMesh" id="e10"]
+material = ExtResource("mat_rim")
+size = Vector3(0.95, 0.016, 0.014)
+
+[sub_resource type="BoxMesh" id="e11"]
+material = ExtResource("mat_rim")
+size = Vector3(0.74, 0.016, 0.014)
 
 [node name="Body" instance=ExtResource("base")]
 
@@ -213,3 +269,125 @@ mesh = SubResource("d8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.098, -0.075, 0)
 cast_shadow = 0
 mesh = SubResource("d9")
+
+[node name="Ring1" parent="HeadlightLeft"]
+visible = false
+
+[node name="Ring1" parent="HeadlightRight"]
+visible = false
+
+[node name="Ring2" parent="HeadlightLeft"]
+visible = false
+
+[node name="Ring2" parent="HeadlightRight"]
+visible = false
+
+[node name="Bulb1" parent="HeadlightLeft"]
+visible = false
+
+[node name="Bulb1" parent="HeadlightRight"]
+visible = false
+
+[node name="Bulb2" parent="HeadlightLeft"]
+visible = false
+
+[node name="Bulb2" parent="HeadlightRight"]
+visible = false
+
+[node name="Case" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.2, -0.08)
+cast_shadow = 0
+mesh = SubResource("e0")
+
+[node name="Bag" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 0.17, -0.12)
+cast_shadow = 0
+mesh = SubResource("e1")
+
+[node name="Roll" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.14, 0.33, -0.08)
+cast_shadow = 0
+mesh = SubResource("e2")
+
+[node name="Strap1" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.2, -0.26)
+cast_shadow = 0
+mesh = SubResource("e3")
+
+[node name="Bar1" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, -0.26)
+cast_shadow = 0
+mesh = SubResource("e4")
+
+[node name="Strap2" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.2, 0.1)
+cast_shadow = 0
+mesh = SubResource("e3")
+
+[node name="Bar2" type="MeshInstance3D" parent="Paint/Roof"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.1, 0.1)
+cast_shadow = 0
+mesh = SubResource("e4")
+
+[node name="Wiper" type="MeshInstance3D" parent="RearWindow"]
+transform = Transform3D(0.9135, -0.4067, 0, 0.4067, 0.9135, 0, 0, 0, 1, 0.1, -0.12, 0.014)
+cast_shadow = 0
+mesh = SubResource("e5")
+
+[node name="Chrome" type="MeshInstance3D" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.145, 0.2)
+cast_shadow = 0
+mesh = SubResource("e6")
+
+[node name="PlateFront" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0.232)
+
+[node name="Cross" type="MeshInstance3D" parent="HeadlightLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("e7")
+
+[node name="Bar" type="MeshInstance3D" parent="HeadlightLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("e8")
+
+[node name="GuardLeft" type="MeshInstance3D" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, -0.12, 0.235)
+cast_shadow = 0
+mesh = SubResource("e9")
+
+[node name="Trim" type="MeshInstance3D" parent="WindowFrontLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.01)
+cast_shadow = 0
+mesh = SubResource("e10")
+
+[node name="Trim" type="MeshInstance3D" parent="WindowRearLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.01)
+cast_shadow = 0
+mesh = SubResource("e11")
+
+[node name="Cross" type="MeshInstance3D" parent="HeadlightRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("e7")
+
+[node name="Bar" type="MeshInstance3D" parent="HeadlightRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+cast_shadow = 0
+mesh = SubResource("e8")
+
+[node name="GuardRight" type="MeshInstance3D" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, -0.12, 0.235)
+cast_shadow = 0
+mesh = SubResource("e9")
+
+[node name="Trim" type="MeshInstance3D" parent="WindowFrontRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.01)
+cast_shadow = 0
+mesh = SubResource("e10")
+
+[node name="Trim" type="MeshInstance3D" parent="WindowRearRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.01)
+cast_shadow = 0
+mesh = SubResource("e11")

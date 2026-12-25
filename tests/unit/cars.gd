@@ -35,6 +35,26 @@ func test_tires_match_wheel_radius() -> void:
 		check(size.y <= 0.241, "%s : largeur du pneu" % specs.display_name)
 
 
+## Le pilote doit avoir la tête sous le toit, là où la caméra d'habitacle le remplace.
+func test_driver_sits_at_cockpit_eye() -> void:
+	for specs: CarSpecs in Catalog.cars():
+		var body: CarBody = _body_of(specs)
+		var interior: Node3D = body.get_node("Interior")
+		var driver: Node3D = interior.get_node("Driver")
+		check(not interior.visible or driver.position.is_equal_approx(body.cockpit_eye),
+				"%s : place du pilote" % specs.display_name)
+		body.free()
+
+
+## Une pièce ajoutée sous un nom que porte déjà la carrosserie héritée reste orpheline.
+func test_part_names_do_not_clash() -> void:
+	for specs: CarSpecs in Catalog.cars():
+		var before: int = Node.get_orphan_node_ids().size()
+		_body_of(specs).free()
+		equal(Node.get_orphan_node_ids().size(), before,
+				"%s : pièces orphelines" % specs.display_name)
+
+
 func test_factory_color_until_painted() -> void:
 	var specs: CarSpecs = load("res://resources/cars/intercepteur.tres")
 	equal(Settings.load_livery(specs).color, specs.factory_color, "couleur d'origine")

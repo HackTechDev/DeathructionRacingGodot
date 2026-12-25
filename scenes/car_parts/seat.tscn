@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
+[ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
+[ext_resource type="Material" path="res://resources/materials/interior.tres" id="mat_interior"]
+
+[sub_resource type="PrimitiveMesh" id="e0"]
+script = ExtResource("tapered")
+material = ExtResource("mat_interior")
+bottom_size = Vector2(0.46, 0.12)
+top_size = Vector2(0.38, 0.08)
+top_offset = Vector2(0, -0.06)
+height = 0.56
+
+[sub_resource type="PrimitiveMesh" id="e1"]
+script = ExtResource("tapered")
+material = ExtResource("mat_interior")
+bottom_size = Vector2(0.24, 0.08)
+top_size = Vector2(0.18, 0.06)
+top_offset = Vector2(0, 0)
+height = 0.14
+
+[sub_resource type="BoxMesh" id="e2"]
+material = ExtResource("mat_interior")
+size = Vector3(0.46, 0.12, 0.5)
+
+[sub_resource type="BoxMesh" id="e3"]
+material = ExtResource("mat_dark")
+size = Vector3(0.2, 0.4, 0.012)
+
+[sub_resource type="PrimitiveMesh" id="e4"]
+script = ExtResource("tapered")
+material = ExtResource("mat_interior")
+bottom_size = Vector2(0.07, 0.18)
+top_size = Vector2(0.05, 0.1)
+top_offset = Vector2(0, -0.04)
+height = 0.44
+
+[node name="Seat" type="Node3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, -0.23)
+cast_shadow = 0
+mesh = SubResource("e0")
+
+[node name="Rest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.29)
+cast_shadow = 0
+mesh = SubResource("e1")
+
+[node name="Cushion" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 0.02)
+cast_shadow = 0
+mesh = SubResource("e2")
+
+[node name="Piping" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9945, -0.1045, 0, 0.1045, 0.9945, 0, -0.33, -0.165)
+cast_shadow = 0
+mesh = SubResource("e3")
+
+[node name="BolsterLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.3, -0.17)
+cast_shadow = 0
+mesh = SubResource("e4")
+
+[node name="BolsterRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.3, -0.17)
+cast_shadow = 0
+mesh = SubResource("e4")

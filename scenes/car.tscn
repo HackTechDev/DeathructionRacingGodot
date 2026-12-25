@@ -42,18 +42,6 @@ height = 0.247
 radial_segments = 24
 rings = 1
 
-[sub_resource type="BoxMesh" id="m47"]
-material = ExtResource("mat_rim")
-size = Vector3(0.254, 0.05, 0.42)
-
-[sub_resource type="CylinderMesh" id="m48"]
-material = ExtResource("mat_rim")
-top_radius = 0.055
-bottom_radius = 0.055
-height = 0.266
-radial_segments = 12
-rings = 1
-
 [sub_resource type="StandardMaterial3D" id="bare_metal"]
 albedo_color = Color(0.72, 0.72, 0.74, 1)
 metallic = 0.3
@@ -141,26 +129,6 @@ transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("m46")
 
-[node name="Spoke1" type="MeshInstance3D" parent="WheelFrontLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke2" type="MeshInstance3D" parent="WheelFrontLeft"]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke3" type="MeshInstance3D" parent="WheelFrontLeft"]
-transform = Transform3D(1, 0, 0, 0, -0.5, -0.866, 0, 0.866, -0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Hub" type="MeshInstance3D" parent="WheelFrontLeft"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m48")
-
 [node name="WheelFrontRight" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.3, 1.3)
 script = ExtResource("2")
@@ -180,26 +148,6 @@ transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("m46")
 
-[node name="Spoke1" type="MeshInstance3D" parent="WheelFrontRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke2" type="MeshInstance3D" parent="WheelFrontRight"]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke3" type="MeshInstance3D" parent="WheelFrontRight"]
-transform = Transform3D(1, 0, 0, 0, -0.5, -0.866, 0, 0.866, -0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Hub" type="MeshInstance3D" parent="WheelFrontRight"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m48")
-
 [node name="WheelRearLeft" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.3, -1.3)
 script = ExtResource("2")
@@ -218,26 +166,6 @@ transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("m46")
 
-[node name="Spoke1" type="MeshInstance3D" parent="WheelRearLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke2" type="MeshInstance3D" parent="WheelRearLeft"]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke3" type="MeshInstance3D" parent="WheelRearLeft"]
-transform = Transform3D(1, 0, 0, 0, -0.5, -0.866, 0, 0.866, -0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Hub" type="MeshInstance3D" parent="WheelRearLeft"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m48")
-
 [node name="WheelRearRight" type="VehicleWheel3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.3, -1.3)
 script = ExtResource("2")
@@ -255,26 +183,6 @@ mesh = SubResource("m45")
 transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
 cast_shadow = 0
 mesh = SubResource("m46")
-
-[node name="Spoke1" type="MeshInstance3D" parent="WheelRearRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke2" type="MeshInstance3D" parent="WheelRearRight"]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Spoke3" type="MeshInstance3D" parent="WheelRearRight"]
-transform = Transform3D(1, 0, 0, 0, -0.5, -0.866, 0, 0.866, -0.5, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m47")
-
-[node name="Hub" type="MeshInstance3D" parent="WheelRearRight"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
-mesh = SubResource("m48")
 
 [node name="TireSmoke" type="Node" parent="."]
 script = ExtResource("4")

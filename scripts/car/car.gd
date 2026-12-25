@@ -443,7 +443,7 @@ func _paint() -> void:
 	# Une pièce dont le maillage n'a pas de matériau prend la couleur de la voiture.
 	for node: Node in $Body.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node
-		if not part.mesh.surface_get_material(0):
+		if part.mesh and not part.mesh.surface_get_material(0):
 			part.material_override = _paint_material
 	for node: Node in $Body/Paint.find_children("*", "MeshInstance3D", true, false):
 		(node as MeshInstance3D).layers |= CarDecals.PAINT_LAYER
