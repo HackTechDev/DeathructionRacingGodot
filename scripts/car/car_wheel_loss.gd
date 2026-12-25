@@ -77,9 +77,11 @@ func _throw(wheel: CarWheel) -> void:
 		debris.add_child(part.duplicate(0))
 	_car.get_parent().add_child(debris)
 	debris.global_transform = wheel.global_transform.orthonormalized()
+	Remains.pull_out(debris, shape, _car.global_position)
 	var outward: Vector3 = _car.global_basis.x * signf(wheel.position.x)
 	debris.linear_velocity = _car.linear_velocity * 1.05 \
 			+ outward * randf_range(1.5, 3.5) + Vector3.UP * randf_range(2.0, 4.5)
+	Remains.bounce_off_walls(debris, _car.global_position)
 	debris.angular_velocity = _car.global_basis.x * _car.forward_speed / specs.wheel_radius
 	debris.reset_physics_interpolation()
 	Remains.leave(debris, DEBRIS_LIFETIME)

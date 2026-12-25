@@ -405,6 +405,7 @@ radial_segments = 6
 rings = 0
 
 [node name="Body" instance=ExtResource("base")]
+reach = Vector2(2.35, 2.3)
 cockpit_eye = Vector3(0.32, 1.1, 0.0)
 hood_eye = Vector3(0, 1.12, 1.2)
 lift = 0.12

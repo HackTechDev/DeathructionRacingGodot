@@ -398,6 +398,10 @@ func _scale_body() -> void:
 	cabin.shape = cabin.shape.duplicate()
 	(cabin.shape as BoxShape3D).size = body.cabin_size
 	cabin.position = body.cabin_center
+	var hull: CollisionShape3D = $BodyShape
+	hull.shape = hull.shape.duplicate()
+	(hull.shape as BoxShape3D).size.z = body.reach.x + body.reach.y
+	hull.position.z = (body.reach.x - body.reach.y) * 0.5
 	for child: Node in get_children():
 		var collision: CollisionShape3D = child as CollisionShape3D
 		if collision:

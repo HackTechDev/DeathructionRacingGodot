@@ -56,6 +56,9 @@ var _places: Dictionary[MeshInstance3D, float] = {}
 var _strains: Dictionary[MeshInstance3D, float] = {}
 ## Pièces de cette carrosserie : celles de PARTS qu'elle montre, et les siennes.
 var _parts: Array[Dictionary] = []
+## Portières à entrouvrir dès que la place le permet, et portières déjà ouvertes.
+var _loose_doors: Array[MeshInstance3D] = []
+var _open_doors: Array[MeshInstance3D] = []
 var _smoke: GPUParticles3D
 
 @onready var _car: Car = get_parent()
@@ -72,6 +75,25 @@ func _ready() -> void:
 	$"../CarFire".add_child(_smoke)
 	_damage.battered.connect(_on_battered)
 	_damage.repaired.connect(_on_repaired)
+
+
+## Contre un mur, une portière reste fermée ; déjà ouverte, elle est arrachée.
+func _physics_process(_delta: float) -> void:
+	for part: MeshInstance3D in _open_doors.duplicate():
+		if not part.visible:
+			_open_doors.erase(part)
+		elif _is_door_blocked(part):
+			_open_doors.erase(part)
+			_detach(part, Vector3(signf(_rest_poses[part].origin.x), 0.0, 0.0))
+			_car.batch.refresh()
+	for part: MeshInstance3D in _loose_doors.duplicate():
+		if not part.visible:
+			_loose_doors.erase(part)
+		elif not _is_door_blocked(part):
+			_loose_doors.erase(part)
+			_open_doors.append(part)
+			part.transform = _opened(part)
+			_car.batch.refresh()
 
 
 ## Pièces que les dégâts peuvent déplacer ou arracher.
@@ -125,7 +147,8 @@ func _on_battered(amount: float, direction: Vector3) -> void:
 			if not part.get_parent() is MeshInstance3D:
 				_dent(part, direction, received)
 			if DOORS.has(path) and _strains[part] > resistance * DOOR_OPENING_SHARE:
-				_open_door(part)
+				if part not in _open_doors and part not in _loose_doors:
+					_loose_doors.append(part)
 	var front: float = _damage.levels[CarDamage.Zone.FRONT]
 	_smoke.emitting = front > SMOKE_START or _damage.health() <= 0.0
 	_smoke.amount_ratio = clampf(front, 0.2, 1.0)
@@ -144,16 +167,29 @@ func _share_of(part: MeshInstance3D) -> float:
 	return lerpf(1.2, MIN_SHARE, clampf(gap / IMPACT_REACH, 0.0, 1.0))
 
 
-## Entrouvre une portière autour de sa charnière.
-func _open_door(part: MeshInstance3D) -> void:
+## Place d'une portière entrouverte autour de sa charnière.
+func _opened(part: MeshInstance3D) -> Transform3D:
 	var rest: Transform3D = _rest_poses[part]
 	var turn: Basis = Basis(Vector3.UP, -signf(rest.origin.x) * DOOR_ANGLE)
 	var pivot: Vector3 = Vector3(0.0, 0.0, part.get_aabb().size.z * 0.5)
-	part.transform = Transform3D(turn, rest.origin + pivot - turn * pivot)
+	return Transform3D(turn, rest.origin + pivot - turn * pivot)
+
+
+## Vrai si un mur occupe la place de la portière ouverte.
+func _is_door_blocked(part: MeshInstance3D) -> bool:
+	var mount: Node3D = part.get_parent()
+	var opened: Transform3D = _opened(part)
+	var edge: Vector3 = opened * Vector3(0.0, 0.0, -part.get_aabb().size.z * 0.5)
+	var inside: Vector3 = Vector3(0.0, edge.y, edge.z)
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			mount.to_global(inside), mount.to_global(edge), WORLD_LAYER)
+	return not _car.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _on_repaired() -> void:
 	_strains.clear()
+	_loose_doors.clear()
+	_open_doors.clear()
 	for part: MeshInstance3D in _rest_poses:
 		part.transform = _rest_poses[part]
 		part.visible = true
@@ -194,9 +230,11 @@ func _detach(part: MeshInstance3D, direction: Vector3) -> void:
 	debris.add_child(shape)
 	_car.get_parent().add_child(debris)
 	debris.global_transform = pose.orthonormalized()
+	Remains.pull_out(debris, shape, _car.global_position)
 	debris.linear_velocity = _car.linear_velocity * 0.8 \
 			+ _car.global_basis * direction * randf_range(1.0, 3.0) \
 			+ Vector3.UP * randf_range(2.0, 4.0)
+	Remains.bounce_off_walls(debris, _car.global_position)
 	debris.angular_velocity = Vector3(
 			randf_range(-6.0, 6.0), randf_range(-6.0, 6.0), randf_range(-6.0, 6.0))
 	debris.reset_physics_interpolation()

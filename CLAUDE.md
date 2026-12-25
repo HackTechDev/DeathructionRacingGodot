@@ -26,6 +26,7 @@ Après une modification, lancer `tools/test.sh --quick` puis les simulations des
 - `tests/unit/` : un fichier par sujet, méthodes `test_…` découvertes toutes seules.
 - `tests/simulate.gd` : une partie par mode, avec variantes ; les compléter dans `tools/test.sh`.
 - `tests/screens.gd` : menu et éditeurs.
+- `tests/walls.gd` : ni tôle ni débris ne traversent les murs.
 
 Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques). Hors de `tools/test.sh`, qui s'en charge, isoler ces données en définissant `XDG_DATA_HOME` et `XDG_CONFIG_HOME` vers un dossier temporaire.
 

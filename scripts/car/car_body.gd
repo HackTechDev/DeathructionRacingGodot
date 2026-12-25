@@ -33,7 +33,10 @@ extends Node3D
 ## Pièces à effacer depuis l'habitacle, en plus du vitrage.
 @export var see_through_parts: PackedStringArray = []
 
-@export_group("Collision de l'habitacle")
+@export_group("Collision")
+## Du milieu de la voiture au bout de ses pare-chocs, avant (x) et arrière (y) : ce qui
+## dépasse traverse les murs (m).
+@export var reach: Vector2 = Vector2(2.25, 2.25)
 @export var cabin_size: Vector3 = Vector3(1.3, 0.45, 1.7)
 @export var cabin_center: Vector3 = Vector3(0.0, 1.02, -0.25)
 

@@ -264,6 +264,7 @@ material = ExtResource("mat_tail")
 size = Vector3(0.1, 0.05, 0.03)
 
 [node name="Body" instance=ExtResource("base")]
+reach = Vector2(2.25, 2.3)
 cockpit_eye = Vector3(0.28, 1.0, -0.2)
 engine_position = Vector3(0, 0.85, -1.5)
 hood_eye = Vector3(0, 1.02, 1.05)

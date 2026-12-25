@@ -6,7 +6,7 @@ usage() {
 	cat <<'AIDE'
 Usage : tools/test.sh [--quick] [--help] [motif]
 
-  --quick   tests unitaires et écrans seulement
+  --quick   tests unitaires, écrans et chocs contre un mur seulement
   motif     seulement les tests dont le nom contient ce motif, comme « simulate 15 »
 
 L'exécutable Godot est cherché dans la variable GODOT, puis dans le PATH.
@@ -58,7 +58,7 @@ export -f run_test
 
 "$godot" --headless --path . --import > "$work/import" 2>&1 || { cat "$work/import"; exit 1; }
 
-tests=("unit" "screens")
+tests=("unit" "screens" "walls")
 if [[ -z "$quick" ]]; then
 	# Les modes tiennent sur la ligne de leur énumération.
 	modes="$(grep '^enum Mode ' scripts/race/race_config.gd | tr ',' '\n' | wc -l)"
