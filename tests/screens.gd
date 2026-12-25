@@ -26,6 +26,10 @@ func _open(path: String) -> void:
 func _test_circuit_editor() -> void:
 	await _open(TrackEditor.SCENE)
 	var editor: TrackEditor = current_scene as TrackEditor
+	_choose(editor._surface, CircuitDesign.Surface.SNOW)
+	_check(editor._current.surface == CircuitDesign.Surface.SNOW, "revêtement non changé")
+	editor._undo_last()
+	_check(editor._surface.selected == CircuitDesign.Surface.ASPHALT, "revêtement non annulé")
 	editor._save()
 	var received: CircuitDesign = CircuitDesign.new()
 	received.road_width = 15.0

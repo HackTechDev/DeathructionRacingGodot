@@ -33,6 +33,7 @@ var _is_filling: bool = false
 @onready var _runoff_text: Label = %RunoffText
 @onready var _height: HSlider = %HeightSlider
 @onready var _height_text: Label = %HeightText
+@onready var _surface: OptionRow = %SurfaceRow
 @onready var _desert: CheckButton = %DesertButton
 @onready var _status: Label = %StatusText
 @onready var _test_button: Button = %TestButton
@@ -56,6 +57,8 @@ func _ready() -> void:
 	_width.value_changed.connect(_on_setting_changed)
 	_runoff.value_changed.connect(_on_setting_changed)
 	_height.value_changed.connect(_on_setting_changed)
+	_surface.options = CircuitDesign.SURFACE_NAMES
+	_surface.option_changed.connect(_on_setting_changed.unbind(1).bind(0.0))
 	_desert.toggled.connect(_on_setting_changed.unbind(1).bind(0.0))
 	_list.option_changed.connect(_on_circuit_chosen)
 	(%NewButton as Button).pressed.connect(func() -> void: _edit(CircuitDesign.new()))
@@ -114,6 +117,7 @@ func _show(design: CircuitDesign) -> void:
 	_width.value = design.road_width
 	_runoff.value = design.runoff_width
 	_desert.button_pressed = design.is_desert
+	_surface.selected = design.surface
 	_is_filling = false
 	_canvas.refresh()
 	_check()
@@ -155,6 +159,7 @@ func _on_setting_changed(_value: float) -> void:
 	_current.road_width = _width.value
 	_current.runoff_width = _runoff.value
 	_current.is_desert = _desert.button_pressed
+	_current.surface = _surface.selected as CircuitDesign.Surface
 	if _canvas.selected >= 0:
 		_current.points[_canvas.selected].y = _height.value
 	_canvas.refresh()
@@ -166,6 +171,7 @@ func _on_setting_changed(_value: float) -> void:
 func _show_values() -> void:
 	_width_text.text = "Largeur : %d m" % roundi(_width.value)
 	_runoff_text.text = "Dégagement : %d m" % roundi(_runoff.value)
+	_desert.disabled = _current.surface == CircuitDesign.Surface.SNOW
 	_height_text.text = "Hauteur du point : %d m" % roundi(_height.value) \
 			if _canvas.selected >= 0 else "Hauteur : choisissez un point"
 

@@ -7,9 +7,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 - [ ] **12. Écran partagé** (effort moyen) : les commandes sont déjà séparées de la voiture (`CarController`).
 - [ ] **13. Jeu en ligne** (effort très élevé) : synchroniser la physique entre joueurs.
 
-## Rallye
-
-- [ ] **85. Revêtement dans l'éditeur** (effort faible) : terre, bitume ou neige pour les circuits dessinés, y compris ceux qu'on partage.
 
 ## Combat
 

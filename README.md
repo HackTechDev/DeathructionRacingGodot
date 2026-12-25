@@ -135,6 +135,7 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 
 - Glissez les points, cliquez sur la piste pour en ajouter un, et faites un clic droit pour en supprimer. La molette zoome.
 - Réglez la largeur, le dégagement et la hauteur de chaque point : le circuit prend du relief dès qu'un point monte.
+- Choisissez le revêtement : bitume, terre ou neige. Il part avec le circuit quand vous le partagez.
 - Le message en haut à gauche dit si le tracé est bon, ou ce qui ne va pas.
 - **Essayer** lance trois tours sur le circuit, et **Enregistrer** l'ajoute à la liste des circuits du menu. Un tracé à corriger est gardé comme brouillon.
 

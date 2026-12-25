@@ -14,6 +14,7 @@ const ZOOMS: Vector2 = Vector2(0.25, 6.0)
 const PREVIEW_STEP: float = 4.0
 const BACK_COLOR: Color = Color(0.16, 0.24, 0.16)
 const DESERT_BACK_COLOR: Color = Color(0.32, 0.25, 0.17)
+const SNOW_BACK_COLOR: Color = Color(0.36, 0.42, 0.5)
 const GRID_COLOR: Color = Color(1.0, 1.0, 1.0, 0.06)
 const RUNOFF_COLOR: Color = Color(0.3, 0.44, 0.26)
 const ROAD_COLOR: Color = Color(0.36, 0.36, 0.4)
@@ -167,7 +168,10 @@ func _zoom_at(place: Vector2, factor: float) -> void:
 func _draw() -> void:
 	if not design or _outline.is_empty():
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), DESERT_BACK_COLOR if design.is_desert else BACK_COLOR)
+	var back: Color = DESERT_BACK_COLOR if design.is_desert else BACK_COLOR
+	if design.surface == CircuitDesign.Surface.SNOW:
+		back = SNOW_BACK_COLOR
+	draw_rect(Rect2(Vector2.ZERO, size), back)
 	_draw_grid()
 	var path: PackedVector2Array = []
 	for point: Vector2 in _outline:

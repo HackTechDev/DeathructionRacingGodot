@@ -44,6 +44,7 @@ func test_circuit_file_round_trip() -> void:
 	var design: CircuitDesign = _figure_eight()
 	design.name = "Échangé"
 	design.is_desert = true
+	design.surface = CircuitDesign.Surface.DIRT
 	var read: CircuitDesign = CircuitDesign.from_bytes(design.to_bytes())
 	check(read != null and read.is_same(design) and read.name == design.name, "circuit perdu")
 
@@ -121,6 +122,25 @@ func test_copilot_reads_the_road() -> void:
 	equal(copilot.announcement(copilot.notes[0], copilot.notes[0].start - 80.0).contains("80 m"),
 			true, "distance annoncée")
 	track.free()
+
+
+func test_drawn_surfaces() -> void:
+	var signatures: Dictionary[int, bool] = {}
+	for surface: int in CircuitDesign.Surface.values():
+		var design: CircuitDesign = CircuitDesign.new()
+		design.surface = surface as CircuitDesign.Surface
+		var track: Track = design.build()
+		equal(track.is_loose(), surface != CircuitDesign.Surface.ASPHALT,
+				CircuitDesign.SURFACE_NAMES[surface])
+		signatures[track.signature()] = true
+		track.free()
+	equal(signatures.size(), CircuitDesign.Surface.size(), "records mêlés entre revêtements")
+	# Un ancien fichier, ou un rang inconnu, donne du bitume.
+	var values: Dictionary = CircuitDesign.new()._values()
+	values.erase("surface")
+	equal(CircuitDesign._from_values(values).surface, CircuitDesign.Surface.ASPHALT, "ancien fichier")
+	values["surface"] = 99
+	equal(CircuitDesign._from_values(values).surface, CircuitDesign.Surface.ASPHALT, "rang inconnu")
 
 
 static func _line_of(track: Track) -> TrackLine:

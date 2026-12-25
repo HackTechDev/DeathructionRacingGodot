@@ -2,6 +2,13 @@ class_name CircuitDesign
 extends RefCounted
 ## Circuit dessiné par le joueur : quelques points, arrondis pour former la piste.
 
+## Enregistrés par leur rang : ajouter à la fin.
+enum Surface { ASPHALT, DIRT, SNOW }
+
+const SURFACE_NAMES: PackedStringArray = ["Bitume", "Terre", "Neige"]
+const DIRT_ROAD_COLOR: Color = Color(0.46, 0.33, 0.21)
+const SNOW_ROAD_COLOR: Color = Color(0.7, 0.76, 0.85)
+const SNOW_COLOR: Color = Color(0.86, 0.9, 0.95)
 const TRACK_SCENE: String = "res://scenes/track.tscn"
 const MIN_POINTS: int = 4
 const MAX_POINTS: int = 60
@@ -30,6 +37,7 @@ var points: PackedVector3Array = [
 var road_width: float = 12.0
 var runoff_width: float = 6.0
 var is_desert: bool = false
+var surface: Surface = Surface.ASPHALT
 
 
 func id() -> String:
@@ -44,12 +52,14 @@ func copy() -> CircuitDesign:
 	result.road_width = road_width
 	result.runoff_width = runoff_width
 	result.is_desert = is_desert
+	result.surface = surface
 	return result
 
 
 func is_same(other: CircuitDesign) -> bool:
 	return points == other.points and road_width == other.road_width \
-			and runoff_width == other.runoff_width and is_desert == other.is_desert
+			and runoff_width == other.runoff_width and is_desert == other.is_desert \
+			and surface == other.surface
 
 
 func has_relief() -> bool:
@@ -84,10 +94,25 @@ func build() -> Track:
 	if is_desert:
 		track.ground_color = TrackGenerator.DESERT_COLOR
 		(track.get_node("Scenery") as TrackScenery).landscape = TrackScenery.Landscape.DESERT
+	_pave(track)
 	(track.get_node("Centerline") as Path3D).curve = curve()
 	if not _has_room_for_pits(track):
 		track.pit_length = 0.0
 	return track
+
+
+func _pave(track: Track) -> void:
+	match surface:
+		Surface.DIRT:
+			track.road_surface = load("res://resources/surfaces/dirt.tres")
+			track.road_color = DIRT_ROAD_COLOR
+		Surface.SNOW:
+			track.road_surface = load("res://resources/surfaces/snow.tres")
+			track.ground_surface = load("res://resources/surfaces/deep_snow.tres")
+			track.road_color = SNOW_ROAD_COLOR
+			track.ground_color = SNOW_COLOR
+			# La neige recouvre aussi le désert.
+			(track.get_node("Scenery") as TrackScenery).landscape = TrackScenery.Landscape.WINTER
 
 
 ## Ce qui empêche de courir, en clair. Vide si le circuit est bon.
@@ -146,7 +171,7 @@ static func from_file(path: String) -> CircuitDesign:
 
 func _values() -> Dictionary:
 	return {"name": name, "points": points, "road_width": road_width,
-			"runoff_width": runoff_width, "desert": is_desert}
+			"runoff_width": runoff_width, "desert": is_desert, "surface": int(surface)}
 
 
 ## Renvoie null si l'essentiel manque. Le reste garde sa valeur d'origine.
@@ -170,6 +195,9 @@ static func _from_values(values: Dictionary) -> CircuitDesign:
 	result.runoff_width = _number(values, "runoff_width", result.runoff_width, RUNOFFS)
 	var desert: Variant = values.get("desert")
 	result.is_desert = desert is bool and desert
+	var paving: Variant = values.get("surface")
+	if paving is int and paving >= 0 and paving < Surface.size():
+		result.surface = paving as Surface
 	return result
 
 
