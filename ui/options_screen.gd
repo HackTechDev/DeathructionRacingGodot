@@ -8,10 +8,16 @@ const QUALITY_NAMES: PackedStringArray = ["Basse", "Moyenne", "Haute"]
 const SWITCH_NAMES: PackedStringArray = ["Non", "Oui"]
 const GEARBOX_NAMES: PackedStringArray = ["Automatique", "Manuelle"]
 const COPILOT_NAMES: PackedStringArray = ["Jamais", "En rallye", "Toujours"]
+## Place laissée à la barre de défilement, et au bord de l'écran (pixels).
+const BAR_WIDTH: float = 14.0
+const SCREEN_MARGIN: float = 12.0
 const HELP_TEXT: String = "Cliquez sur une action, puis appuyez sur sa nouvelle touche."
 
 var _key_rows: Array[KeyRow] = []
 
+@onready var _panel: PanelContainer = $Center/Panel
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _sides: HBoxContainer = %Sides
 @onready var _rows: VBoxContainer = %Rows
 @onready var _keys: GridContainer = %Keys
 @onready var _message: Label = %Message
@@ -29,12 +35,24 @@ func _ready() -> void:
 		_key_rows.append(row)
 	_close_button.pressed.connect(close)
 	(%ResetButton as Button).pressed.connect(_reset_keys)
+	get_viewport().size_changed.connect(_fit)
+	_sides.minimum_size_changed.connect(_fit)
 
 
 func open() -> void:
 	_message.text = HELP_TEXT
 	show()
+	_fit()
+	_scroll.scroll_vertical = 0
 	_close_button.grab_focus()
+
+
+## La liste défile si elle dépasse : le titre et les boutons restent à l'écran.
+func _fit() -> void:
+	var content: Vector2 = _sides.get_combined_minimum_size()
+	var around: float = _panel.get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var room: float = get_viewport().get_visible_rect().size.y - around - SCREEN_MARGIN * 2.0
+	_scroll.custom_minimum_size = Vector2(content.x + BAR_WIDTH, clampf(content.y, 0.0, maxf(room, 100.0)))
 
 
 func close() -> void:

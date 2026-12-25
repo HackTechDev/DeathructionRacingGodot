@@ -14,6 +14,7 @@ func _run() -> void:
 	await _test_menu()
 	await _test_menu_memory()
 	await _test_loading()
+	await _test_options()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT écrans, %d échecs" % _failures.size())
@@ -59,6 +60,22 @@ func _test_arena_editor() -> void:
 	editor._save()
 	editor._import(ArenaDesign.new().to_bytes())
 	_check(ArenaLibrary.all().size() == 2, "arène reçue non rangée")
+
+
+## Les options tiennent dans la fenêtre : la liste défile, le titre et les boutons restent là.
+func _test_options() -> void:
+	await _open("res://scenes/main_menu.tscn")
+	var options: OptionsScreen = current_scene.get_node(^"OptionsScreen") as OptionsScreen
+	options.open()
+	await create_timer(0.3).timeout
+	var screen: Rect2 = options.get_viewport().get_visible_rect()
+	for part: Control in [options._panel, options._close_button, options.get_node(^"%ResetButton")] as Array[Control]:
+		_check(screen.encloses(part.get_global_rect()), "%s hors de l'écran : %s" % [part.name, part.get_global_rect()])
+	var last: Control = options._keys.get_child(-1) as Control
+	last.grab_focus()
+	await create_timer(0.3).timeout
+	_check(options._scroll.get_global_rect().grow(1.0).encloses(last.get_global_rect()), "dernière touche inaccessible")
+	options.close()
 
 
 func _click(canvas: ArenaCanvas, place: Vector3, button: MouseButton) -> void:
