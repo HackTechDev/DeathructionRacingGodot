@@ -9,9 +9,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 
 
-## Nouveaux modes
-
-- [ ] **92. Course de côte** (effort moyen) : du bas au sommet, seul en piste. Demande des circuits qui ne forment pas une boucle.
 
 ## Sensations
 

@@ -2,7 +2,7 @@ class_name RaceConfig
 extends Resource
 ## Réglages d'une course.
 
-enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL, HILL, AMBUSH }
+enum Mode { CLASSIC, DEATHRUCTION, ELIMINATION, ARENA, PREY, WAVES, DEMOLITION, STUNTS, TAG, TEAMS, CONTRACT, BOSS, BALL, TIME_TRIAL, SCHOOL, PURSUIT, CONVOY, SPECIAL, HILL, AMBUSH, CLIMB }
 
 ## Combats où un joueur en Tumbler en trouve une en face.
 const RIVAL_TUMBLER_MODES: Array[Mode] = [
@@ -10,7 +10,7 @@ const RIVAL_TUMBLER_MODES: Array[Mode] = [
 ]
 ## Modes sur circuit, ajoutés après les premiers modes d'arène.
 const LATE_TRACK_MODES: Array[Mode] = [Mode.TIME_TRIAL, Mode.PURSUIT, Mode.CONVOY, Mode.SPECIAL,
-	Mode.AMBUSH]
+	Mode.AMBUSH, Mode.CLIMB]
 ## Rythme d'une course, pour en estimer la durée (m/s).
 const USUAL_SPEED: float = 32.0
 
@@ -107,6 +107,8 @@ func create_mode() -> RaceMode:
 			return ConvoyMode.new()
 		Mode.AMBUSH:
 			return AmbushMode.new()
+		Mode.CLIMB:
+			return ClimbMode.new()
 		Mode.SPECIAL:
 			if not rally:
 				rally = RallyEvent.new(lap_count)

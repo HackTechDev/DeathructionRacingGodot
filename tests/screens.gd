@@ -78,6 +78,9 @@ func _test_menu() -> void:
 		_choose(menu._sky_row, (menu._sky_row as OptionRow).options.size() - 1)
 		var config: RaceConfig = menu._build_config()
 		_check(config.mode == mode and config.sky != null, "mode %d mal lu" % mode)
+		if mode == RaceConfig.Mode.CLIMB:
+			_check(config.track_scene == Catalog.climbs()[-1], "côte non reprise")
+			continue
 		_check(config.arena_design != null if config.is_arena() else config.circuit != null,
 				"mode %d : dernier terrain dessiné non repris" % mode)
 	_test_received_ghost(menu)

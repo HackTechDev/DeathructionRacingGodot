@@ -22,6 +22,7 @@ const CROSSING_GROUP: StringName = &"track_crossings"
 const ICE_GROUP: StringName = &"track_ice"
 ## Largeur d'une plaque de verglas (m) : elle laisse toujours de quoi passer à côté.
 const ICE_WIDTH: float = 5.0
+const CLIMB_GROUP: StringName = &"track_climb"
 const EDITOR_REBUILD_DELAY: float = 0.2
 
 ## Nom affiché dans le menu.
@@ -62,6 +63,9 @@ const EDITOR_REBUILD_DELAY: float = 0.2
 @export_range(0.0, 200.0, 1.0, "suffix:m") var pit_length: float = 86.0: set = _set_pit_length
 
 @export_group("Course")
+## Course de côte : distance de l'arrivée depuis le départ. La courbe reste fermée, mais la route
+## s'arrête un peu plus loin ; le retour est fictif. 0 = circuit.
+@export_range(0.0, 5000.0, 1.0, "suffix:m") var course_length: float = 0.0: set = _set_course_length
 ## Distance visée entre deux checkpoints.
 @export_range(20.0, 300.0, 5.0, "suffix:m") var checkpoint_spacing: float = 80.0
 @export_group("Grille de départ")
@@ -118,7 +122,7 @@ func rebuild() -> void:
 			curve.closed = true
 		else:
 			TrackTools.flatten(curve)
-	line = TrackLine.new(_centerline.curve, segment_length, has_relief)
+	line = TrackLine.new(_centerline.curve, segment_length, has_relief, course_length)
 	crossings.clear()
 	if not has_relief:
 		crossings = TrackCrossing.find(line)
@@ -132,10 +136,12 @@ func rebuild() -> void:
 	_build_ice()
 	_fit_grass()
 	_place_gantry(wall_distance() + 1.0)
+	_build_course_ends()
 	_scenery.build(line, wall_distance() + 0.4, pit_lane)
 	_props.build(line, half + curb_width, wall_distance(),
 			func(place: Vector3, offset: float) -> bool:
-				return is_crossed(place, offset, half + curb_width + 1.0))
+				return not line.has_road(offset) \
+						or is_crossed(place, offset, half + curb_width + 1.0))
 	if Engine.is_editor_hint():
 		_problems = TrackTools.find_problems(line, half, wall_distance(), crossings)
 		_problems.append_array(TrackTools.find_pit_problems(line, pit_start, pit_length))
@@ -168,8 +174,13 @@ func offset_near(world_position: Vector3, hint: float) -> float:
 
 ## Distances des checkpoints, régulièrement espacés. Le premier est la ligne de départ.
 func checkpoint_offsets() -> PackedFloat32Array:
-	var count: int = maxi(roundi(line.length / checkpoint_spacing), 3)
+	var count: int = maxi(roundi(line.finish() / checkpoint_spacing), 3)
 	var offsets: PackedFloat32Array = []
+	if is_climb():
+		# Le dernier est l'arrivée.
+		for i: int in count + 1:
+			offsets.append(line.course * i / count)
+		return offsets
 	for i: int in count:
 		offsets.append(line.length * i / count)
 	return offsets
@@ -190,12 +201,19 @@ func signature() -> int:
 		values.append(road_surface.grip)
 	if not ice_patches.is_empty():
 		values.append(ice_patches)
+	if course_length > 0.0:
+		values.append(course_length)
 	return hash(values)
 
 
 ## Adhérence de la route par rapport au bitume. Utilisable hors de la scène.
 func road_grip() -> float:
 	return road_surface.grip if road_surface else 1.0
+
+
+## Vrai pour une course de côte, du bas au sommet.
+func is_climb() -> bool:
+	return course_length > 0.0
 
 
 ## Vrai si la route est en terre ou en neige : on y roule en pneus terre.
@@ -245,10 +263,11 @@ func clear_offset(offset: float) -> float:
 
 func _build_road(half: float) -> void:
 	var profile: PackedVector2Array = [Vector2(half, ROAD_HEIGHT), Vector2(-half, ROAD_HEIGHT)]
-	_set_meshes(_road, [TrackStrip.build(line, profile, _plain_color)])
+	_set_meshes(_road, [TrackStrip.build(line, profile, _plain_color, 0, 0, _is_roadless)])
 	var material: ShaderMaterial = _road.get_node("Mesh0").material_override
 	material.set_shader_parameter("half_width", half)
 	material.set_shader_parameter("track_length", line.length)
+	material.set_shader_parameter("finish_offset", line.course)
 	material.set_shader_parameter("asphalt", road_color)
 	material.set_shader_parameter("has_edge_lines", road_surface == null)
 	if road_surface:
@@ -285,11 +304,17 @@ func _build_walls(inner: float) -> void:
 ## Vrai si un tronçon, à l'écart `side` du milieu, barrerait l'autre branche d'un croisement.
 ## Celui qui n'y entre qu'à moitié reste : il ferme l'angle entre les deux murs.
 func _is_open(index: int, side: float, half_width: float) -> bool:
+	if _is_roadless(index):
+		return true
 	for step: int in 2:
 		if not is_crossed(TrackStrip.point_beside(line, index + step, side),
 				(index + step) * line.spacing, half_width):
 			return false
 	return true
+
+
+func _is_roadless(index: int) -> bool:
+	return not line.has_road((index + 0.5) * line.spacing)
 
 
 ## Marquage au sol, un cheveu au-dessus des deux routes. Pas enregistré dans la scène.
@@ -339,6 +364,37 @@ func _build_ice() -> void:
 		add_child(patch)
 
 
+## Côte : un mur ferme la route à chaque bout, et un second portique marque l'arrivée.
+func _build_course_ends() -> void:
+	for child: Node in get_children():
+		if child.is_in_group(CLIMB_GROUP):
+			child.free()
+	if not is_climb():
+		return
+	for offset: float in [line.length - TrackLine.START_ROOM + 1.0,
+			line.course + TrackLine.END_ROOM - 1.0] as Array[float]:
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3(wall_distance() * 2.0 + 1.0, wall_height * 2.5, WALL_THICKNESS)
+		var part: MeshInstance3D = MeshInstance3D.new()
+		part.mesh = box
+		part.material_override = (_walls.get_node("Mesh0") as MeshInstance3D).material_override
+		var shape: CollisionShape3D = CollisionShape3D.new()
+		shape.shape = box.create_convex_shape()
+		var wall: StaticBody3D = StaticBody3D.new()
+		wall.add_child(part)
+		wall.add_child(shape)
+		wall.transform = global_transform.affine_inverse() * ground_transform(offset)
+		wall.position.y += box.size.y * 0.4
+		wall.add_to_group(CLIMB_GROUP)
+		add_child(wall)
+	var finish: Node3D = _gantry.duplicate()
+	var forward: Vector3 = line.left_at(line.course).cross(Vector3.UP)
+	finish.transform = Transform3D(
+			Basis(line.left_at(line.course), Vector3.UP, forward), line.position_at(line.course))
+	finish.add_to_group(CLIMB_GROUP)
+	add_child(finish)
+
+
 ## Affecte à un corps ses maillages (Mesh0, Mesh1…) et les collisions identiques.
 func _set_meshes(body: StaticBody3D, meshes: Array[ArrayMesh]) -> void:
 	for i: int in meshes.size():
@@ -363,6 +419,12 @@ func _build_slopes() -> void:
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		shape.shape = runoff.create_trimesh_shape()
 		_slopes.add_child(shape)
+		if side > 0.0 and is_climb():
+			# Sans route, le retour est une crête couverte d'herbe.
+			var ridge: PackedVector2Array = [
+				Vector2(wall_distance() + 1.0, 0.0), Vector2(-wall_distance() - 1.0, 0.0)]
+			_add_slope(TrackStrip.build(line, ridge, _plain_color, 0, 0,
+					func(index: int) -> bool: return not _is_roadless(index)))
 		_add_slope(TrackStrip.build_embankment(
 				line, side * (wall_distance() + WALL_THICKNESS), EMBANKMENT_SLOPE, Color.WHITE))
 
@@ -522,6 +584,11 @@ func _set_road_surface(value: SurfaceType) -> void:
 
 func _set_road_color(value: Color) -> void:
 	road_color = value
+	_queue_rebuild()
+
+
+func _set_course_length(value: float) -> void:
+	course_length = value
 	_queue_rebuild()
 
 

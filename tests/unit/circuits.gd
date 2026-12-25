@@ -19,6 +19,29 @@ func test_shipped_tracks_are_sound() -> void:
 		track.free()
 
 
+## Les côtes montent, restent au-dessus du sol, et leur retour fictif ne les gêne pas.
+func test_climbs_are_sound() -> void:
+	check(not Catalog.climbs().is_empty(), "aucune côte")
+	for scene: PackedScene in Catalog.climbs():
+		var track: Track = scene.instantiate()
+		var line: TrackLine = _line_of(track)
+		var title: String = track.display_name
+		var wall: float = track.road_width * 0.5 + track.curb_width + track.runoff_width
+		check(track.is_climb() and track.pit_length == 0.0, "%s n'est pas une côte" % title)
+		equal(TrackTools.find_problems(line, track.road_width * 0.5, wall), PackedStringArray(),
+				title)
+		check(line.position_at(line.course).y > 50.0, "%s ne monte pas" % title)
+		check(line.length - line.course > TrackLine.END_ROOM + TrackLine.START_ROOM + 200.0,
+				"%s : retour trop court" % title)
+		for i: int in line.count:
+			if line.has_road(i * line.spacing):
+				check(line.positions[i].y > -0.03, "%s sous le sol à %d m" % [title, i * line.spacing])
+		var medals: MedalTimes = MedalTimes.new(
+				line, 5.0, load("res://resources/cars/sprint.tres"), track.road_grip())
+		check(medals.times[0] > 25.0 and medals.times[2] < 120.0, "%s : %s" % [title, medals.text()])
+		track.free()
+
+
 func test_crossing_needs_acceptance() -> void:
 	var track: Track = (load("res://scenes/tracks/huit.tscn") as PackedScene).instantiate()
 	check(not TrackTools.find_problems(_line_of(track), 6.0, 13.0).is_empty(),
@@ -145,7 +168,7 @@ func test_drawn_surfaces() -> void:
 
 static func _line_of(track: Track) -> TrackLine:
 	return TrackLine.new((track.get_node("Centerline") as Path3D).curve,
-			track.segment_length, track.has_relief)
+			track.segment_length, track.has_relief, track.course_length)
 
 
 ## Les points du circuit livré.

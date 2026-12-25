@@ -55,7 +55,10 @@ func _config(mode: RaceConfig.Mode, variant: String) -> RaceConfig:
 		config.player_car = load("res://resources/cars/tumbler.tres")
 	config.track_scene = load("res://scenes/tracks/%s.tscn"
 			% (variant if variant in ["huit", "rallye", "hiver"] else "anneau"))
-	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]:
+	if mode == RaceConfig.Mode.CLIMB:
+		config.track_scene = Catalog.climbs()[0]
+	if mode not in [RaceConfig.Mode.STUNTS, RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL,
+			RaceConfig.Mode.CLIMB]:
 		config.opponents = Catalog.drivers()
 	config.player_grid_slot = config.opponents.size()
 	config.has_pickups = mode != RaceConfig.Mode.SCHOOL
@@ -152,7 +155,25 @@ func _provoke_spills(race: Race) -> void:
 	await create_timer(OilSpill.LIFETIME + 2.0).timeout
 
 
+## Posée juste avant l'arrivée, avec tous ses points de passage, la voiture finit seule.
+func _finish_climb(race: Race) -> void:
+	var tracker: LapTracker = race._player_tracker
+	race.player_car.place_at(race.track.ground_transform(race.track.line.course - 15.0))
+	tracker.resume_here()
+	race.player_car.thrust(race.player_car.global_basis.z * 20.0)
+	for wheel: CarWheel in race.player_car.wheels:
+		wheel.spin = 20.0 / race.player_car.specs.wheel_radius
+	await create_timer(1.5).timeout
+	_check(tracker.is_finished, "arrivée au sommet non vue")
+	_check(tracker.lap_times.size() == 1, "%d passages" % tracker.lap_times.size())
+	await create_timer(8.0).timeout
+	_check(race.player_car.linear_velocity.length() < 1.0, "la voiture ne s'arrête pas")
+	_check(race.track.line.has_road(tracker.offset), "la voiture a quitté la route")
+
+
 func _check_variant(race: Race, variant: String) -> void:
+	if race.config.mode == RaceConfig.Mode.CLIMB:
+		await _finish_climb(race)
 	match variant:
 		"tumbler":
 			await _check_rival_tumbler(race)

@@ -10,7 +10,7 @@ const MODE_NAMES: PackedStringArray = ["Classique", "Deathruction", "Éliminatio
 	"Équipes", "Contrat", "Boss",
 	"Bagnole-ball", "Contre-la-montre",
 	"École de conduite", "Poursuite", "Convoi", "Spéciale",
-	"Roi de la colline", "Convoi blindé"]
+	"Roi de la colline", "Convoi blindé", "Course de côte"]
 const MODE_TEXTS: PackedStringArray = [
 	"Le premier à l'arrivée gagne.",
 	"Percutez pour marquer des points. Une épave rapporte gros.",
@@ -32,14 +32,16 @@ const MODE_TEXTS: PackedStringArray = [
 	"Départs décalés, un seul passage, et des dégâts gardés d'une spéciale à l'autre.",
 	"Tenez la zone, seul, le plus longtemps possible. Elle se déplace.",
 	"Détruisez un Colosse escorté avant son arrivée.",
+	"Du bas au sommet, seul en piste, départ arrêté.",
 ]
 ## Modes jouables sans adversaire, et modes qui imposent les adversaires.
 const SOLO_MODES: Array[int] = [
 	RaceConfig.Mode.CLASSIC, RaceConfig.Mode.STUNTS, RaceConfig.Mode.BOSS,
-	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]
+	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB]
 const LOCKED_OPPONENTS: Dictionary[int, String] = {
 	RaceConfig.Mode.WAVES: "Par vagues", RaceConfig.Mode.STUNTS: "Aucun",
 	RaceConfig.Mode.TIME_TRIAL: "Aucun", RaceConfig.Mode.SCHOOL: "Aucun",
+	RaceConfig.Mode.CLIMB: "Aucun",
 }
 const LAP_CHOICES: Array[int] = [1, 2, 3, 5, 10, 20]
 const DIFFICULTY_NAMES: PackedStringArray = ["Facile", "Normale", "Difficile"]
@@ -55,7 +57,8 @@ const OWN_DAMAGE_MODES: Array[int] = [
 	RaceConfig.Mode.DEATHRUCTION, RaceConfig.Mode.PURSUIT, RaceConfig.Mode.CONVOY,
 	RaceConfig.Mode.AMBUSH]
 ## Modes où tout se joue au chrono : le temps n'y change pas.
-const STEADY_MODES: Array[int] = [RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL]
+const STEADY_MODES: Array[int] = [
+	RaceConfig.Mode.TIME_TRIAL, RaceConfig.Mode.SCHOOL, RaceConfig.Mode.CLIMB]
 
 ## Arène faite pour un mode, proposée quand on le choisit.
 const MODE_ARENAS: Dictionary[int, String] = {
@@ -86,6 +89,8 @@ static var opens_career: bool = false
 var _tracks: Array[PackedScene] = Catalog.tracks()
 ## Circuits du joueur, après la ligne « Aléatoire ».
 var _designs: Array[CircuitDesign] = CircuitLibrary.playable()
+## Routes de la course de côte. Leurs relevés suivent ceux des circuits.
+var _climbs: Array[PackedScene] = Catalog.climbs()
 var _cars: Array[CarSpecs] = Catalog.cars()
 var _drivers: Array[AIProfile] = Catalog.drivers()
 var _skies: Array[SkyPreset] = Catalog.skies()
@@ -97,6 +102,7 @@ var _track_lanes: Array[TrackLine] = []
 var _track_half_widths: PackedFloat32Array = []
 var _track_grips: PackedFloat32Array = []
 var _track_names: PackedStringArray = []
+var _climb_names: PackedStringArray = []
 var _arenas: Array[PackedScene] = Catalog.arenas()
 ## Arènes du joueur, après celles du dossier.
 var _arena_designs: Array[ArenaDesign] = ArenaLibrary.playable()
@@ -249,39 +255,39 @@ func _read_tracks() -> PackedStringArray:
 	for scene: PackedScene in _tracks:
 		var track: Track = scene.instantiate()
 		names.append(track.display_name)
-		_track_descriptions.append("")
-		_track_signatures.append(0)
-		_track_lanes.append(null)
-		_track_half_widths.append(0.0)
-		_track_grips.append(1.0)
-		_track_lines.append(PackedVector3Array())
+		_add_track_slot()
 		_describe_track(track, names.size() - 1)
 	names.append(RANDOM_TRACK_NAME)
+	_add_track_slot()
+	for design: CircuitDesign in _designs:
+		names.append(design.name)
+		_add_track_slot()
+		_describe_track(design.build(), names.size() - 1)
+	for scene: PackedScene in _climbs:
+		var track: Track = scene.instantiate()
+		_climb_names.append(track.display_name)
+		_add_track_slot()
+		_describe_track(track, names.size() + _climb_names.size() - 1)
+	return names
+
+
+func _add_track_slot() -> void:
 	_track_descriptions.append("")
 	_track_signatures.append(0)
 	_track_lanes.append(null)
 	_track_half_widths.append(0.0)
 	_track_grips.append(1.0)
 	_track_lines.append(PackedVector3Array())
-	for design: CircuitDesign in _designs:
-		names.append(design.name)
-		_track_descriptions.append("")
-		_track_signatures.append(0)
-		_track_lanes.append(null)
-		_track_half_widths.append(0.0)
-		_track_grips.append(1.0)
-		_track_lines.append(PackedVector3Array())
-		_describe_track(design.build(), names.size() - 1)
-	return names
 
 
 ## Relève ce que le menu montre d'un circuit, puis libère celui-ci.
 func _describe_track(track: Track, index: int) -> void:
 	var curve: Curve3D = (track.get_node("Centerline") as Path3D).curve
-	var length: float = curve.get_baked_length()
+	var length: float = track.course_length if track.is_climb() else curve.get_baked_length()
 	_track_descriptions[index] = ("%s\n%.1f km" % [track.description, length / 1000.0]).strip_edges()
 	_track_signatures[index] = track.signature()
-	_track_lanes[index] = TrackLine.new(curve, track.segment_length, track.has_relief)
+	_track_lanes[index] = TrackLine.new(curve, track.segment_length, track.has_relief,
+			track.course_length)
 	_track_half_widths[index] = track.road_width * 0.5
 	_track_grips[index] = track.road_grip()
 	var points: PackedVector3Array = []
@@ -306,13 +312,13 @@ func _chosen_sky() -> SkyPreset:
 
 
 func _is_random_track() -> bool:
-	return not _is_arena() and _track_row.selected == _tracks.size()
+	return not _is_arena() and not _is_climb() and _track_row.selected == _tracks.size()
 
 
 ## Circuit du joueur choisi, ou null.
 func _chosen_design() -> CircuitDesign:
 	var index: int = _track_row.selected - _tracks.size() - 1
-	return _designs[index] if index >= 0 and not _is_arena() else null
+	return _designs[index] if index >= 0 and not _is_arena() and not _is_climb() else null
 
 
 func _draw_random_track(number: int) -> void:
@@ -377,6 +383,8 @@ func _apply_mode_rules() -> void:
 	_track_row.locked_text = _track_row.options[_track_row.selected] \
 			if mode == RaceConfig.Mode.SCHOOL else ""
 	_laps_row.locked_text = "Sans" if mode == RaceConfig.Mode.SCHOOL else ""
+	if _is_climb():
+		_laps_row.locked_text = "1"
 	if mode == RaceConfig.Mode.ELIMINATION:
 		_laps_row.locked_text = str(_opponents_row.selected)
 	var has_own_damage: bool = mode in OWN_DAMAGE_MODES or _is_arena()
@@ -394,13 +402,25 @@ func _is_arena() -> bool:
 
 
 func _is_time_trial() -> bool:
-	return _mode_row.selected == RaceConfig.Mode.TIME_TRIAL
+	return _mode_row.selected == RaceConfig.Mode.TIME_TRIAL or _is_climb()
 
 
-## La même ligne propose les circuits ou les arènes, selon le mode.
+func _is_climb() -> bool:
+	return _mode_row.selected == RaceConfig.Mode.CLIMB
+
+
+## Rang du circuit choisi dans les relevés du menu.
+func _track_index() -> int:
+	return _track_row.selected + (_track_names.size() if _is_climb() else 0)
+
+
+## La même ligne propose les circuits, les côtes ou les arènes, selon le mode.
 func _fill_track_row() -> void:
 	_track_row.title = "Arène" if _is_arena() else "Circuit"
 	_track_row.options = _arena_names if _is_arena() else _track_names
+	if _is_climb():
+		_track_row.title = "Côte"
+		_track_row.options = _climb_names
 	_track_row.selected = clampi(
 			_remembered.get(_track_key(), 0), 0, _track_row.options.size() - 1)
 
@@ -427,13 +447,16 @@ func _key_of(row: OptionRow) -> StringName:
 
 
 func _track_key() -> StringName:
+	if _is_climb():
+		return &"ClimbRow"
 	return &"ArenaRow" if _is_arena() else _track_row.name
 
 
 func _show_track() -> void:
 	_outline.has_start_line = not _is_arena()
+	_outline.is_closed = not _is_climb()
 	_number_panel.visible = _is_random_track()
-	var index: int = _track_row.selected
+	var index: int = _track_index()
 	if _is_random_track() and _track_lines[index].is_empty():
 		_draw_random_track(_track_number if _track_number > 0 else _any_number())
 		return
@@ -471,7 +494,7 @@ func _show_record() -> void:
 		_record_text.text = "Record avec ces réglages :\n%s : %s" % [
 			rules.score_name(), rules.format_score(record)]
 		return
-	var index: int = _track_row.selected
+	var index: int = _track_index()
 	var track_id: String = _track_id()
 	var selected_time: float = INF
 	var best_time: float = INF
@@ -497,27 +520,29 @@ func _show_record() -> void:
 func _track_id() -> String:
 	if _chosen_design():
 		return _chosen_design().id()
+	if _is_climb():
+		return RecordBook.id_of(_climbs[_track_row.selected])
 	return RaceConfig.random_track_id(_track_number) if _is_random_track() \
 			else RecordBook.id_of(_tracks[_track_row.selected])
 
 
 ## Temps des médailles, et bouton d'export si le joueur a un tour à partager.
 func _show_medals(record_time: float) -> void:
-	var medals: MedalTimes = MedalTimes.new(_track_lanes[_track_row.selected],
-			_track_half_widths[_track_row.selected], _cars[_car_row.selected],
-			_track_grips[_track_row.selected])
+	var medals: MedalTimes = MedalTimes.new(_track_lanes[_track_index()],
+			_track_half_widths[_track_index()], _cars[_car_row.selected],
+			_track_grips[_track_index()])
 	var won: int = medals.medal_for(record_time)
 	_record_text.text = "Votre record : %s%s\n%s" % [TimeFormat.lap(record_time),
 			" (%s)" % MedalTimes.NAMES[won] if won >= 0 else "", medals.text()]
 	(%ExportButton as Button).disabled = not is_finite(record_time)
-	if GhostFile.load_rival(_track_id(), _track_signatures[_track_row.selected],
+	if GhostFile.load_rival(_track_id(), _track_signatures[_track_index()],
 			RecordBook.id_of(_cars[_car_row.selected])):
 		_record_text.text += "\nFantôme reçu : prêt"
 
 
 func _export_ghost() -> void:
 	var car_id: String = RecordBook.id_of(_cars[_car_row.selected])
-	var signature: int = _track_signatures[_track_row.selected]
+	var signature: int = _track_signatures[_track_index()]
 	var record: LapRecording = RecordBook.load_record(_track_id(), signature, car_id)
 	if record:
 		_ghost_exchange.save(GhostFile.encode(record, _track_id(), signature, car_id),
@@ -529,8 +554,10 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 	var data: Dictionary = GhostFile.decode(bytes)
 	var car: int = _cars.find_custom(func(specs: CarSpecs) -> bool:
 		return RecordBook.id_of(specs) == data.get("car"))
-	var track: int = _tracks.find_custom(func(scene: PackedScene) -> bool:
-		return RecordBook.id_of(scene) == data.get("track"))
+	var is_same_track: Callable = func(scene: PackedScene) -> bool:
+		return RecordBook.id_of(scene) == data.get("track")
+	var climb: int = _climbs.find_custom(is_same_track)
+	var track: int = climb if climb >= 0 else _tracks.find_custom(is_same_track)
 	if track < 0:
 		track = _designs.find_custom(func(design: CircuitDesign) -> bool:
 			return design.id() == data.get("track"))
@@ -540,13 +567,16 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 	if data.is_empty() or car < 0 or (track < 0 and number == 0):
 		_record_text.text = "Ce fichier n'est pas un fantôme pour cette version du jeu."
 		return
+	if _is_climb() != (climb >= 0):
+		_mode_row.selected = RaceConfig.Mode.CLIMB if climb >= 0 else RaceConfig.Mode.TIME_TRIAL
+		_on_option_changed(_mode_row.selected, _mode_row)
 	_car_row.selected = car
 	_on_option_changed(car, _car_row)
 	_track_row.selected = track if track >= 0 else _tracks.size()
 	_on_option_changed(_track_row.selected, _track_row)
 	if number > 0:
 		_draw_random_track(number)
-	if _track_signatures[_track_row.selected] != data["signature"]:
+	if _track_signatures[_track_index()] != data["signature"]:
 		_record_text.text = "Ce fantôme vient d'une autre version du circuit."
 		return
 	GhostFile.store(data)
@@ -583,6 +613,8 @@ func _build_config() -> RaceConfig:
 			config.arena_scene = _arenas[_track_row.selected]
 		else:
 			config.arena_design = _arena_designs[_track_row.selected - _arenas.size()]
+	elif _is_climb():
+		config.track_scene = _climbs[_track_row.selected]
 	elif _chosen_design():
 		config.circuit = _chosen_design()
 	elif _is_random_track():

@@ -14,6 +14,8 @@ const MARGINS: Array[float] = [1.055, 1.085, 1.12]
 const EDGE_MARGIN: float = 1.5
 const SAMPLE_INTERVAL: float = 0.1
 ## Le moteur ne passe jamais toute sa force au sol.
+## Vitesse au passage de la ligne, départ arrêté (m/s).
+const CLIMB_START_SPEED: float = 8.0
 const ENGINE_USE: float = 0.85
 
 var times: PackedFloat32Array = []
@@ -35,7 +37,7 @@ func _init(line: TrackLine, half_road: float, specs: CarSpecs, road_grip: float 
 	for medal: int in Medal.size():
 		_speeds.append(_measure_speeds(USAGES[medal]))
 		var time: float = 0.0
-		for i: int in line.count:
+		for i: int in _last_index():
 			time += line.spacing / _mean_speed(medal, i)
 		times.append(time * MARGINS[medal])
 
@@ -64,14 +66,19 @@ func recording(medal: int, track: Track) -> LapRecording:
 	var result: LapRecording = LapRecording.new()
 	var time: float = 0.0
 	var next_sample: float = 0.0
-	for i: int in _line.count + 1:
+	for i: int in _last_index() + 1:
 		var offset: float = i * _line.spacing
-		if time >= next_sample or i == _line.count:
+		if time >= next_sample or i == _last_index():
 			next_sample = time + SAMPLE_INTERVAL
 			result.add(time, offset, _pose(track, offset))
 		time += _line.spacing / _mean_speed(medal, i) * MARGINS[medal]
 	result.lap_time = times[medal]
 	return result
+
+
+## Tronçons parcourus jusqu'à l'arrivée.
+func _last_index() -> int:
+	return roundi(_line.finish() / _line.spacing)
 
 
 ## Voiture posée sur la trajectoire, nez dans le sens de la marche.
@@ -99,8 +106,10 @@ func _measure_speeds(usage: float) -> PackedFloat32Array:
 			_racing_line.curvatures, _line.spacing, _specs, profile, _line.crests, _grip)
 	var speeds: PackedFloat32Array = []
 	speeds.resize(_line.count)
-	var speed: float = 15.0
-	for i: int in _line.count * 2:
+	# En côte, on part arrêté, quelques mètres avant la ligne.
+	var is_climb: bool = _line.course > 0.0
+	var speed: float = CLIMB_START_SPEED if is_climb else 15.0
+	for i: int in _line.count * (1 if is_climb else 2):
 		var index: int = i % _line.count
 		speed = minf(speed, limits.speed_at(index * _line.spacing))
 		speeds[index] = speed

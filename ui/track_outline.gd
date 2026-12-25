@@ -9,6 +9,8 @@ const ROAD_THICKNESS: float = 5.0
 const START_COLOR: Color = Color(1.0, 0.8, 0.25)
 
 var has_start_line: bool = true
+## Faux pour une côte : le tracé ne revient pas au départ.
+var is_closed: bool = true
 
 ## Tracé en mètres, dans le plan de la carte.
 var _outline: PackedVector2Array = []
@@ -20,7 +22,8 @@ func show_line(points: PackedVector3Array) -> void:
 	_outline.clear()
 	for point: Vector3 in points:
 		_outline.append(_to_plane(point))
-	_outline.append(_outline[0])
+	if is_closed:
+		_outline.append(_outline[0])
 	_bounds = Rect2(_outline[0], Vector2.ZERO)
 	for point: Vector2 in _outline:
 		_bounds = _bounds.expand(point)

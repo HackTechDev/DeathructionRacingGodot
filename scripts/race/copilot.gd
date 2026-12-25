@@ -90,6 +90,8 @@ func _note_turns(line: TrackLine) -> void:
 		if absf(curvature) < threshold:
 			continue
 		var place: float = i * line.spacing
+		if line.course > 0.0 and fposmod(place, line.length) > line.course:
+			continue
 		if not note or note.side != int(signf(curvature)) or place - note.end > MERGE_DISTANCE:
 			_keep(note, strongest)
 			note = Note.new()
@@ -131,6 +133,8 @@ func _note_crests(line: TrackLine) -> void:
 		var crest: float = line.crests[i]
 		if crest < CREST_CURVATURE or crest < line.crests[i - 1] \
 				or crest <= line.crests[(i + 1) % line.count]:
+			continue
+		if line.course > 0.0 and i * line.spacing > line.course:
 			continue
 		var note: Note = Note.new()
 		note.kind = Kind.CREST

@@ -22,7 +22,9 @@ func setup(track: Track, trackers: Array[LapTracker], followed: LapTracker) -> v
 	_track = track
 	_trackers = trackers
 	_followed = followed
-	show_line(track.line.positions)
+	is_closed = not track.is_climb()
+	show_line(track.line.positions if is_closed else track.line.positions.slice(
+			0, roundi(track.line.course / track.line.spacing) + 1))
 
 
 func _process(_delta: float) -> void:

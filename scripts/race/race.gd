@@ -65,7 +65,7 @@ func _ready() -> void:
 	_open_radio()
 	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
-	var is_rally: bool = track.road_surface != null or _mode is SpecialMode
+	var is_rally: bool = track.road_surface != null or _mode is SpecialMode or track.is_climb()
 	if Settings.copilot == Settings.CopilotUse.ALWAYS \
 			or (Settings.copilot == Settings.CopilotUse.RALLY and is_rally):
 		_hud.call_copilot(track)
@@ -132,7 +132,7 @@ func _install_weather() -> void:
 		return
 	var laps: int = _mode.paced_tracker().lap_count
 	_forecast = Forecast.new($Environment as Daylight, config.sky, Weather.rain_on_track(track),
-			track.line.length * laps / RaceConfig.USUAL_SPEED)
+			track.line.finish() * laps / RaceConfig.USUAL_SPEED)
 	_forecast.announced.connect(_on_weather_news)
 	add_child(_forecast)
 

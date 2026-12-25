@@ -106,7 +106,7 @@ func _move_ghost(ghost: GhostCar, recording: LapRecording) -> void:
 
 
 func _on_lap_completed(_lap: int, time: float, _is_best: bool) -> void:
-	_distance = _track.line.length
+	_distance = _track.line.finish()
 	# Le passage de la ligne tombe entre deux ticks : dernier point au temps exact.
 	if time > _next_sample_time - SAMPLE_INTERVAL:
 		_add_sample(time)

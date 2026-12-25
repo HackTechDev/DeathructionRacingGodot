@@ -89,13 +89,15 @@ func _add_stands(stand: Mesh, spectator: Mesh, from: float, to: float) -> void:
 		var offset: float = from + (i + 0.5) * SceneryKit.STAND_WIDTH
 		for side: float in [1.0, -1.0] as Array[float]:
 			var place: Transform3D = _beside(offset, side, _wall + WALL_GAP)
-			if _is_straight(offset) and place.origin.y < MAX_STAND_HEIGHT and _is_clear(place * Vector3(0.0, 0.0, -4.0), 6.5):
+			if _line.has_road(offset) and _is_straight(offset) and place.origin.y < MAX_STAND_HEIGHT and _is_clear(place * Vector3(0.0, 0.0, -4.0), 6.5):
 				_place_stand(stand, spectator, place, ROOF_COLORS[i % ROOF_COLORS.size()])
 				break
 
 
 ## Une seconde tribune, dans la première ligne droite de l'autre moitié du circuit.
 func _add_far_stands(stand: Mesh, spectator: Mesh) -> void:
+	if _line.course > 0.0:
+		return
 	var length: float = SceneryKit.STAND_WIDTH * 5.0
 	var offset: float = _line.length * 0.35
 	while offset < _line.length * 0.85:
@@ -114,7 +116,7 @@ func _add_billboards() -> void:
 	for i: int in _line.count:
 		var offset: float = i * _line.spacing
 		var curvature: float = _line.curvatures[i]
-		if absf(curvature) < BILLBOARD_CURVATURE or offset - last < BILLBOARD_SPACING:
+		if not _line.has_road(offset + 8.0) or absf(curvature) < BILLBOARD_CURVATURE or offset - last < BILLBOARD_SPACING:
 			continue
 		var place: Transform3D = _beside(offset + 8.0, -signf(curvature), _wall + 4.0)
 		if not _is_clear(place.origin, 4.5):

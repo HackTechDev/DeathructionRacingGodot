@@ -1,6 +1,6 @@
 # Deathruction Racing
 
-Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur sept circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Vingt modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
+Prototype de jeu de course 3D orienté simulation, réalisé avec Godot 4.7 en GDScript typé. Vous affrontez jusqu'à cinq voitures IA sur sept circuits, sur des tracés aléatoires ou sur ceux que vous dessinez. Vingt et un modes de jeu vont de la course classique au football en voiture, avec un championnat, une école de conduite et neuf arènes.
 
 Les visuels sont des formes simples générées dans Godot, les sons et la musique sont synthétisés : le projet n'utilise aucun asset externe.
 
@@ -80,6 +80,7 @@ Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD s
 - **Convoi :** escortez un fourgon fragile jusqu'à l'arrivée. Les adversaires ne visent que lui ; détruits, ils reviennent douze secondes plus tard.
 - **Convoi blindé :** l'inverse. Un Colosse escorté file vers l'arrivée : détruisez-le avant. Seuls vos coups l'abîment vraiment. Son escorte ne vise que vous ; détruite, elle revient douze secondes plus tard, et vous après trois.
 - **Spéciale :** un rallye contre la montre. Les voitures partent toutes les cinq secondes, une par une, pour un seul passage. Le classement additionne les temps ; les dégâts restent d'une spéciale à l'autre, chacune sur un autre circuit. Choisissez le nombre de spéciales dans le menu.
+- **Course de côte :** du bas au sommet, seul en piste, départ arrêté et un seul passage. Des médailles, un record et des fantômes, comme au contre-la-montre. Deux routes : le Col du Vautour, en bitume, et la Mine abandonnée, en terre.
 - **École de conduite :** cinq leçons de freinage, d'ABS, de slalom, de trajectoire et de dérapage. Trois essais par leçon.
 
 Les modes sans circuit se jouent dans l'une des neuf arènes. Certaines ont leurs pièges : glace et huile dans la Patinoire, scies et presses dans l'Usine. Des bonus à ramasser peuvent s'y ajouter. Le meilleur résultat est conservé pour chaque arène, mode, voiture, nombre d'adversaires et difficulté. Modifier une arène remet ses records à zéro.

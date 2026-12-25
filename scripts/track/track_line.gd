@@ -15,7 +15,14 @@ const MAX_BANK: float = 0.14
 ## Déplacement maximal suivi par la recherche locale (m).
 const MAX_LOCAL_SEARCH: float = 4.0
 
+## Côte à sens unique : route gardée avant le départ et après l'arrivée, pour freiner (m).
+const START_ROOM: float = 40.0
+const END_ROOM: float = 110.0
+
 var length: float = 0.0
+## Distance de l'arrivée d'une course de côte (m). Le reste de la boucle n'est qu'un retour
+## fictif, sans route. 0 = circuit ordinaire.
+var course: float = 0.0
 ## Nombre d'échantillons, toujours pair pour alterner les couleurs sur toute la boucle.
 var count: int = 0
 var spacing: float = 0.0
@@ -32,8 +39,10 @@ var banks: PackedFloat32Array = []
 var _curve: Curve3D
 
 
-func _init(curve: Curve3D, target_spacing: float, has_relief: bool = false) -> void:
+func _init(curve: Curve3D, target_spacing: float, has_relief: bool = false,
+		course_length: float = 0.0) -> void:
 	_curve = curve
+	course = course_length
 	length = curve.get_baked_length()
 	count = maxi(roundi(length / target_spacing / 2.0) * 2, 4)
 	spacing = length / count
@@ -48,6 +57,17 @@ func _init(curve: Curve3D, target_spacing: float, has_relief: bool = false) -> v
 		for i: int in count:
 			crests[i] = _measure_crest(i * spacing)
 			banks[i] = _measure_bank(i)
+
+
+## Vrai là où il y a une route.
+func has_road(offset: float) -> bool:
+	return course <= 0.0 or fposmod(offset, length) < course + END_ROOM \
+			or fposmod(offset, length) > length - START_ROOM
+
+
+## Distance de l'arrivée, ou longueur d'un tour.
+func finish() -> float:
+	return course if course > 0.0 else length
 
 
 func position_at(offset: float) -> Vector3:

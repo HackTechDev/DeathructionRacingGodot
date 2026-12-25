@@ -3,6 +3,7 @@ extends RefCounted
 ## Contenu disponible. Un fichier ajouté dans l'un de ces dossiers apparaît dans le menu.
 
 const TRACKS_FOLDER: String = "res://scenes/tracks/"
+const CLIMBS_FOLDER: String = "res://scenes/climbs/"
 const ARENAS_FOLDER: String = "res://scenes/arenas/"
 const CARS_FOLDER: String = "res://resources/cars/"
 const SKIES_FOLDER: String = "res://resources/skies/"
@@ -11,6 +12,11 @@ const DRIVERS_FOLDER: String = "res://resources/drivers/"
 
 static func tracks() -> Array[PackedScene]:
 	return _scenes(TRACKS_FOLDER)
+
+
+## Routes de montagne, réservées à la course de côte.
+static func climbs() -> Array[PackedScene]:
+	return _scenes(CLIMBS_FOLDER)
 
 
 static func arenas() -> Array[PackedScene]:

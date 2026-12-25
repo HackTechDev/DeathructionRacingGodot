@@ -78,8 +78,11 @@ func progress() -> float:
 ## La voiture vient d'être posée ailleurs par les règles : elle repart de là.
 func resume_here() -> void:
 	current_lap = maxi(current_lap, 1)
-	next_checkpoint = (int(offset / _track.line.length * _checkpoints.size()) + 1) \
-			% _checkpoints.size()
+	next_checkpoint = 0
+	for i: int in range(1, _checkpoints.size()):
+		if _checkpoints[i] > offset:
+			next_checkpoint = i
+			break
 
 
 ## Où replacer la voiture : au plus près, sans dépasser le prochain checkpoint.
@@ -96,10 +99,13 @@ func _locate() -> void:
 
 func _pass_checkpoint(time_since: float) -> void:
 	var is_line: bool = next_checkpoint == 0
+	var is_summit: bool = _track.is_climb() and next_checkpoint == _checkpoints.size() - 1
 	next_checkpoint = (next_checkpoint + 1) % _checkpoints.size()
+	if is_summit:
+		_complete_lap(time_since)
 	if not is_line:
 		return
-	if current_lap > 0:
+	if current_lap > 0 and not _track.is_climb():
 		_complete_lap(time_since)
 	if not is_finished:
 		current_lap += 1
@@ -134,5 +140,5 @@ func _last_checkpoint() -> int:
 
 ## Distance au-delà du dernier checkpoint validé, limitée au suivant.
 func _beyond_last(last: int) -> float:
-	var gap: float = _track.line.length / _checkpoints.size()
+	var gap: float = _checkpoints[1] - _checkpoints[0]
 	return clampf(_track.signed_distance(_checkpoints[last], offset), 0.0, gap - 0.5)
