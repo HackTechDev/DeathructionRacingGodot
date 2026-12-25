@@ -5,8 +5,8 @@ extends CarController
 ## Variation par seconde des commandes au clavier.
 @export var pedal_press_rate: float = 4.0
 @export var pedal_release_rate: float = 8.0
-@export var steer_rate: float = 3.0
-@export var steer_return_rate: float = 5.0
+@export var steer_rate: float = 7.0
+@export var steer_return_rate: float = 9.0
 
 var _using_gamepad: bool = false
 

@@ -26,6 +26,14 @@ signal shoved(attacker: Car)
 
 ## Groupe de toutes les voitures.
 const GROUP: StringName = &"cars"
+const GRAVITY: float = 9.8
+## Vitesse sous laquelle l'aide au virage ne sert à rien (m/s).
+const TURN_ASSIST_MIN_SPEED: float = 3.0
+## Rotation visée, par rapport à celle que tiennent les pneus. Bien au-delà, la voiture part
+## en glisse à basse vitesse.
+const TURN_ASSIST_MARGIN: float = 1.3
+## Angles de glisse entre lesquels l'aide au virage s'efface (rad).
+const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
 const MAX_BULLET_INTENSITY: float = 1.5
 ## Au-delà de ce changement en un tick, ce n'est plus la conduite (m/s).
@@ -125,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	drivetrain.update(throttle, brake_input, forward_speed, _driven_spin(), delta)
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
+	_apply_turn_assist(controller.handbrake if controller else 0.0)
 	_apply_aerodynamics()
 	_apply_surface_push()
 
@@ -342,6 +351,27 @@ func _aid_limit() -> float:
 	var lateral_force: float = mass * absf(forward_speed * angular_velocity.dot(global_basis.y))
 	var lateral_usage: float = minf(lateral_force / available, 0.95)
 	return specs.aids_grip_usage * sqrt(1.0 - lateral_usage * lateral_usage)
+
+
+## Amène la rotation à celle que demandent les roues avant, dans la limite des pneus.
+## S'efface au frein à main et en glisse, pour laisser déraper.
+func _apply_turn_assist(handbrake: float) -> void:
+	if forward_speed < TURN_ASSIST_MIN_SPEED or handbrake > 0.1:
+		return
+	var grip: float = 0.0
+	for wheel: CarWheel in wheels:
+		if wheel.is_in_contact():
+			grip += wheel.grip * 0.25
+	var slip_angle: float = absf(atan2(linear_velocity.dot(global_basis.x), forward_speed))
+	var hold: float = 1.0 - smoothstep(TURN_ASSIST_SLIP.x, TURN_ASSIST_SLIP.y, slip_angle)
+	var most: float = TURN_ASSIST_MARGIN * grip * GRAVITY / forward_speed
+	var wanted: float = clampf(
+			forward_speed * tan(steering) / specs.wheelbase, -most, most)
+	var gap: float = wanted - angular_velocity.dot(global_basis.y)
+	# Pas plus que ce que les pneus d'un essieu pourraient fournir.
+	var strongest: float = grip * mass * GRAVITY * specs.wheelbase * 0.25
+	apply_torque(global_basis.y * hold * clampf(
+			gap * specs.inertia.y * specs.turn_assist, -strongest, strongest))
 
 
 func _apply_aerodynamics() -> void:
