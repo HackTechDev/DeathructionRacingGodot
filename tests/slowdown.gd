@@ -32,8 +32,8 @@ func _run() -> void:
 		print("INFO  %s : flancs %d %%, avant %d %%, arrière %d %%, presque épave %d %%" % [
 				specs.display_name, roundi(flanks * 100.0), roundi(front * 100.0),
 				roundi(rear * 100.0), roundi(last * 100.0)])
-		_check(flanks < 0.99 and flanks > 0.85, specs, "flancs abîmés")
-		_check(last < 0.88 and last > 0.6, specs, "presque épave")
+		_check(flanks < 0.9 and flanks > 0.65, specs, "flancs abîmés")
+		_check(last < 0.65 and last > 0.4, specs, "presque épave")
 		_check((rear < front) == _has_rear_engine(specs), specs, "choc du côté du moteur")
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)

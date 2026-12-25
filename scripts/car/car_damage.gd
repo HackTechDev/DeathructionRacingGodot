@@ -28,9 +28,8 @@ const FIRE_DAMAGE: float = 0.02
 const ENGINE_LOSS: float = 0.4
 ## Où que soient les dégâts, la voiture ralentit : puissance perdue et traînée ajoutée (tôle
 ## froissée, roues faussées) juste avant l'épave.
-const WEAR_POWER_LOSS: float = 0.25
-const WEAR_DRAG: float = 0.8
-const WEAR_CURVE: float = 1.5
+const WEAR_POWER_LOSS: float = 0.5
+const WEAR_DRAG: float = 3.0
 
 ## Multiplie les dégâts reçus. 0 = voiture indestructible.
 var intensity: float = 1.0
@@ -90,12 +89,7 @@ func repair() -> void:
 
 ## Part de puissance restante : le choc compte surtout du côté du moteur.
 func engine_factor() -> float:
-	return (1.0 - ENGINE_LOSS * levels[_engine_zone]) * (1.0 - WEAR_POWER_LOSS * _general_wear())
-
-
-## Fatigue de toute la voiture, de 0 à 1 : légère au début, lourde près de l'épave.
-func _general_wear() -> float:
-	return pow(1.0 - health(), WEAR_CURVE)
+	return (1.0 - ENGINE_LOSS * levels[_engine_zone]) * (1.0 - WEAR_POWER_LOSS * (1.0 - health()))
 
 
 ## Part du braquage restante.
@@ -114,7 +108,7 @@ func downforce_factor() -> float:
 
 
 func drag_factor() -> float:
-	return 1.0 + 0.25 * levels[Zone.FRONT] + WEAR_DRAG * _general_wear()
+	return 1.0 + 0.25 * levels[Zone.FRONT] + WEAR_DRAG * (1.0 - health())
 
 
 func _on_impacted(velocity_change: Vector3) -> void:
