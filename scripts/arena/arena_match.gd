@@ -92,6 +92,8 @@ func _connect_signals() -> void:
 	_rules.finished.connect(_finish)
 	_rules.respawn_needed.connect(_bring_back)
 	_rules.opponent_needed.connect(_on_opponent_needed)
+	_rules.player_stuck.connect(_pause_menu.open_rollover)
+	_pause_menu.upright_requested.connect(func() -> void: _set_upright(player_car))
 
 
 func _start() -> void:

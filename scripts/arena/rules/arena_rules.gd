@@ -15,6 +15,9 @@ signal finished(title: String, counts: bool)
 signal opponent_needed
 @warning_ignore("unused_signal")
 signal respawn_needed(car: Car)
+## Le joueur est retourné et ne peut plus repartir.
+@warning_ignore("unused_signal")
+signal player_stuck
 
 ## Après un contact, les chocs suivants restent dus à ce contact pendant ce temps (s).
 const BLAME_DURATION: float = 1.0

@@ -263,6 +263,29 @@ func _check_stunts(arena_match: ArenaMatch) -> void:
 	_check(rules.score() == points and arena_match.phase == ArenaMatch.Phase.PLAYING,
 			"partie non reprise")
 	await _check_landings(arena_match.player_car)
+	await _check_rollover(arena_match)
+
+
+## Restée sur le toit, puis sur le flanc, la voiture ouvre un menu qui la redresse.
+func _check_rollover(arena_match: ArenaMatch) -> void:
+	var menu: PauseMenu = arena_match._pause_menu
+	var car: Car = arena_match.player_car
+	for roll: float in [PI, PI * 0.5] as Array[float]:
+		car.damage.repair()
+		car.place_at(Transform3D(Basis(Vector3.BACK, roll), Vector3(20.0, 1.0, 20.0)))
+		await create_timer(1.0).timeout
+		_check(not menu.visible, "menu de retournement trop tôt")
+		await create_timer(4.0).timeout
+		_check(menu.visible and paused and menu._title.text == PauseMenu.ROLLOVER_TITLE,
+				"voiture retournée sans menu")
+		menu._upright_button.pressed.emit()
+		await create_timer(1.0).timeout
+		_check(not paused and not menu.visible and car.global_basis.y.y > 0.9,
+				"voiture non redressée")
+	menu.reopen()
+	_check(menu._title.text == PauseMenu.TITLE and not menu._upright_button.visible,
+			"pause ordinaire mal nommée")
+	menu._set_paused(false)
 
 
 ## Une chute abîme la voiture : à plat elle froisse, sur le toit elle fait plus mal.

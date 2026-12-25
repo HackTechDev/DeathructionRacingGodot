@@ -15,12 +15,15 @@ var _best: float = 0.0
 var _jumps: Array[PackedStringArray] = []
 var _meter: JumpMeter
 var _shock: LandingShock
+var _rollover: RolloverWatch
 
 
 func setup(player: Car, opponents: Array[Car]) -> void:
 	super(player, opponents)
 	_meter = JumpMeter.new(player)
 	_shock = LandingShock.new(player)
+	_rollover = RolloverWatch.new(player)
+	_rollover.stuck.connect(player_stuck.emit)
 	_meter.landed.connect(_on_landed)
 
 
@@ -28,6 +31,7 @@ func update(delta: float) -> void:
 	super(delta)
 	_meter.update(delta)
 	_shock.update(delta)
+	_rollover.update(delta)
 	_combo_timer -= delta
 	if _combo_timer <= 0.0 and not _meter.is_airborne:
 		_combo = 1

@@ -40,6 +40,12 @@ theme_override_font_sizes/font_size = 40
 text = "Pause"
 horizontal_alignment = 1
 
+[node name="UprightButton" type="Button" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+text = "Redresser la voiture"
+
 [node name="ResumeButton" type="Button" parent="Center/Panel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 0)
