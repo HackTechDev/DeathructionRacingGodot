@@ -56,6 +56,11 @@ func update(delta: float) -> void:
 	_set_intensities()
 
 
+## Une voiture en a écrasé une autre contre un mur. Renvoie les points gagnés.
+func reward_slam(_attacker: Car, _victim: Car) -> int:
+	return 0
+
+
 ## Nom court du mode, pour ranger les records.
 func id() -> String:
 	return ""

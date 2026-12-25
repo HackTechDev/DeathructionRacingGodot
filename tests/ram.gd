@@ -38,6 +38,7 @@ func _run() -> void:
 				_failures.append("%s équipée : poussée de %.1f m/s" % [striker, push])
 	await _check_keys()
 	await _meet_wall()
+	await _slam()
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT bélier, %d échecs" % _failures.size())
@@ -131,6 +132,37 @@ func _meet_wall() -> void:
 				_failures.append("mur : la Tumbler s'abîme ou se couche")
 			_remove(car)
 		wall.free()
+
+
+## Une voiture envoyée contre un mur compte une fois ; un mur touché seul, jamais.
+func _slam() -> void:
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(1.0, 3.0, 200.0)
+	var wall: StaticBody3D = _add_wall(box, Vector3(7.0, 1.0, 0.0))
+	for is_pushed: bool in [true, false]:
+		var striker: Car = await _place("tumbler", 0.0)
+		var target: Car = await _place("sprint", 2.7)
+		var watcher: WallSlam = WallSlam.new()
+		root.add_child(watcher)
+		root.move_child(watcher, 0)
+		var slams: Array[Car] = []
+		watcher.slammed.connect(func(attacker: Car, victim: Car) -> void:
+			slams.append_array([attacker, victim]))
+		for car: Car in [striker, target] as Array[Car]:
+			watcher.watch(car)
+		await _wait(5)
+		if is_pushed:
+			striker.controller.ram = 1
+		else:
+			target.thrust(Vector3(10.0, 0.0, 0.0))
+		await _wait(200)
+		if slams != ([striker, target] as Array[Car] if is_pushed else [] as Array[Car]):
+			_failures.append("écrasement %s : %d" % [
+					"manqué ou répété" if is_pushed else "inventé", slams.size() / 2.0])
+		watcher.free()
+		_remove(striker)
+		_remove(target)
+	wall.free()
 
 
 func _place(id: String, side: float) -> Car:

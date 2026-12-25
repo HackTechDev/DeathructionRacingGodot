@@ -8,6 +8,8 @@ extends RaceMode
 const DAMAGE_INTENSITY: float = 3.0
 const POINTS_PER_DAMAGE: float = 100.0
 const WRECK_BONUS: float = 50.0
+## Voiture envoyée contre un mur, en plus des dégâts.
+const SLAM_BONUS: int = 30
 ## Prime d'arrivée, dans l'ordre de passage.
 const FINISH_BONUSES: Array[float] = [100.0, 70.0, 50.0, 35.0, 20.0, 10.0]
 const REPAIR_DELAY: float = 3.0
@@ -71,6 +73,14 @@ func has_pit_stops() -> bool:
 
 func has_marshal() -> bool:
 	return false
+
+
+func reward_slam(attacker: Car, victim: Car) -> int:
+	var author: LapTracker = _by_car.get(attacker)
+	if _is_frozen() or not author or author.is_finished or _repair_timers.has(_by_car[victim]):
+		return 0
+	points[author] += SLAM_BONUS
+	return SLAM_BONUS
 
 
 func ranked() -> Array[LapTracker]:

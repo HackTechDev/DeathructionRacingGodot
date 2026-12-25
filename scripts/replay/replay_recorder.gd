@@ -11,6 +11,7 @@ const MERGE_TIME: float = 4.0
 const BIG_IMPACT: float = 6.0
 const WRECK_SCORE: float = 100.0
 const FINISH_SCORE: float = 70.0
+const SLAM_SCORE: float = 85.0
 const IMPACT_SCORE: float = 4.0
 ## Les moments du joueur l'intéressent davantage.
 const PLAYER_BONUS: float = 1.4
@@ -65,6 +66,12 @@ func sample_count() -> int:
 ## Arrivée du joueur.
 func mark_finish() -> void:
 	_add(_player, "Votre arrivée", FINISH_SCORE)
+
+
+## Voiture envoyée contre un mur. Compte pour le joueur s'il a poussé.
+func mark_slam(attacker: Car, victim: Car) -> void:
+	_add(victim, "Écrasé contre le mur : %s" % victim.driver_name,
+			SLAM_SCORE * (PLAYER_BONUS if attacker == _player else 1.0))
 
 
 ## Les meilleurs moments, dans l'ordre de la partie.

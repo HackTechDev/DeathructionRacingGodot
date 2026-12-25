@@ -400,6 +400,10 @@ func _put_back(tracker: LapTracker) -> void:
 	tracker.car.place_at(track.ground_transform(offset))
 
 
+func _reward_slam(attacker: Car, victim: Car) -> int:
+	return _mode.reward_slam(attacker, victim)
+
+
 func _is_outside(car: Car) -> bool:
 	return not track.is_inside(car.global_position, _trackers_by_car[car].offset)
 

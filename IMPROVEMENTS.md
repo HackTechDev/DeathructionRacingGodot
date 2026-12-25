@@ -8,9 +8,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 - [ ] **13. Jeu en ligne** (effort très élevé) : synchroniser la physique entre joueurs.
 
 
-## Combat
-
-- [ ] **89. Bonus d'écrasement** (effort faible) : des points pour une voiture projetée contre un mur, avec un ralenti dédié.
 
 ## Nouveaux modes
 
@@ -46,4 +43,4 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 4. Arènes au championnat (n° 68), pour varier la progression.
 5. Contrats de sponsors (n° 69) : peu d'effort, et les modes existants fournissent déjà les objectifs.
 6. Poussière (n° 93) et sensibilité de la direction (n° 94) : peu d'effort, et le rallye y gagne tout de suite.
-8. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.
+7. Écran partagé (n° 12) : les modes Chat, Équipes et Bagnole-ball n'attendent que lui.

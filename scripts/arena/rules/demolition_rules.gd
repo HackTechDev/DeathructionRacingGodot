@@ -11,12 +11,14 @@ const FATIGUE_TIME: float = 60.0
 const CREDIT_DURATION: float = 5.0
 const POINTS_PER_WRECK: int = 2
 const POINTS_PER_PLACE: int = 1
+const POINTS_PER_SLAM: int = 1
 
 var _cars: Array[Car] = []
 ## Dernier à avoir touché chaque voiture, et temps écoulé depuis.
 var _attackers: Dictionary[Car, Car] = {}
 var _since_hit: Dictionary[Car, float] = {}
 var _wrecks: Dictionary[Car, int] = {}
+var _slams: Dictionary[Car, int] = {}
 ## Dans l'ordre de destruction, avec le moment.
 var _losers: Array[Car] = []
 var _loss_times: Dictionary[Car, float] = {}
@@ -47,6 +49,13 @@ func id() -> String:
 	return "demolition"
 
 
+func reward_slam(attacker: Car, victim: Car) -> int:
+	if attacker in _losers or victim in _losers:
+		return 0
+	_slams[attacker] += 1
+	return POINTS_PER_SLAM
+
+
 func create_pilot() -> ArenaPilot:
 	return BrawlerController.new()
 
@@ -67,9 +76,10 @@ func wrecks_text() -> String:
 	return "%d/%d" % [_cars.size() - _losers.size(), _cars.size()]
 
 
-## Points des épaves causées et des voitures devancées.
+## Points des épaves causées, des voitures devancées et des écrasements contre un mur.
 func score() -> float:
-	return _wrecks[_player] * POINTS_PER_WRECK + _outlasted(_player) * POINTS_PER_PLACE
+	return _wrecks[_player] * POINTS_PER_WRECK + _outlasted(_player) * POINTS_PER_PLACE \
+			+ _slams[_player] * POINTS_PER_SLAM
 
 
 func score_name() -> String:
@@ -85,7 +95,7 @@ func is_better(value: float, record: float) -> bool:
 
 
 func result_headers() -> PackedStringArray:
-	return ["", "Pilote", "Épaves", "Détruit à"]
+	return ["", "Pilote", "Épaves", "Murs", "Détruit à"]
 
 
 ## Du vainqueur au premier détruit ; les survivants sont départagés par leur solidité.
@@ -99,13 +109,14 @@ func result_rows() -> Array[PackedStringArray]:
 	for car: Car in ranked:
 		var state: String = TimeFormat.lap(_loss_times[car]) if car in _losers else "en piste"
 		rows.append(PackedStringArray(
-				[str(rows.size() + 1), car.driver_name, str(_wrecks[car]), state]))
+				[str(rows.size() + 1), car.driver_name, str(_wrecks[car]), str(_slams[car]), state]))
 	return rows
 
 
 func _register(car: Car) -> void:
 	_cars.append(car)
 	_wrecks[car] = 0
+	_slams[car] = 0
 	_since_hit[car] = INF
 	car.shot.connect(_on_shot.bind(car))
 	car.shoved.connect(func(attacker: Car) -> void: _on_shot(attacker, 0.0, car))

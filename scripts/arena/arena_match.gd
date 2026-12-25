@@ -190,6 +190,10 @@ func _set_upright(car: Car) -> void:
 	car.place_at(Transform3D(Basis(Vector3.UP, atan2(forward.x, forward.z)), ground))
 
 
+func _reward_slam(attacker: Car, victim: Car) -> int:
+	return _rules.reward_slam(attacker, victim)
+
+
 func _is_outside(car: Car) -> bool:
 	return arena.wall_margin(arena.to_local(car.global_position)) < 0.0
 

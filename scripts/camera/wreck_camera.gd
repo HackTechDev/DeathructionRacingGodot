@@ -5,6 +5,9 @@ extends Camera3D
 const SLOW_MOTION: float = 0.3
 ## Durée réelle de l'effet (s).
 const DURATION: float = 1.3
+## La même pour une voiture écrasée contre un mur, plus brève et plus lente.
+const SLAM_DURATION: float = 0.9
+const SLAM_SLOW_MOTION: float = 0.2
 ## Répit réel entre deux effets (s).
 const COOLDOWN: float = 6.0
 const MAX_PLAYER_DISTANCE: float = 30.0
@@ -18,6 +21,8 @@ var _player: Car
 var _subject: Car
 var _return_camera: Camera3D
 var _last_time: float = -COOLDOWN
+## Seul le dernier effet lancé rend la vue.
+var _shot: int = 0
 
 
 func _ready() -> void:
@@ -42,7 +47,16 @@ func _process(_delta: float) -> void:
 		look_at(_subject.get_global_transform_interpolated().origin)
 
 
+## Voiture que le joueur vient d'envoyer contre un mur.
+func show_slam(car: Car) -> void:
+	_show(car, SLAM_SLOW_MOTION, SLAM_DURATION)
+
+
 func _on_wrecked(car: Car) -> void:
+	_show(car, SLOW_MOTION, DURATION)
+
+
+func _show(car: Car, slow_motion: float, duration: float) -> void:
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if not is_wanted or now - _last_time < COOLDOWN \
 			or car.global_position.distance_to(_player.global_position) > MAX_PLAYER_DISTANCE:
@@ -56,9 +70,12 @@ func _on_wrecked(car: Car) -> void:
 			car.global_position + Vector3.UP + travel, car.global_basis.x, DISTANCE, HEIGHT)
 	look_at(car.global_position)
 	make_current()
-	Engine.time_scale = SLOW_MOTION
-	await get_tree().create_timer(DURATION, false, false, true).timeout
-	stop()
+	Engine.time_scale = slow_motion
+	_shot += 1
+	var shot: int = _shot
+	await get_tree().create_timer(duration, false, false, true).timeout
+	if shot == _shot:
+		stop()
 
 
 ## Rend la vue au joueur, tout de suite.

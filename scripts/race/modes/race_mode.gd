@@ -72,6 +72,11 @@ func has_fitted_tires() -> bool:
 	return has_pit_stops()
 
 
+## Une voiture en a écrasé une autre contre un mur. Renvoie les points gagnés.
+func reward_slam(_attacker: Car, _victim: Car) -> int:
+	return 0
+
+
 ## Vrai si une voiture arrêtée aux stands y est servie.
 func has_open_pits() -> bool:
 	return true

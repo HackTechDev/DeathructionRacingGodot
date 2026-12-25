@@ -54,6 +54,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **36. Tôle vraiment froissée** (effort élevé) : déformer les maillages au point d'impact, au lieu de déplacer des pièces entières.
 - **38. Décor destructible** (effort moyen) : piles de pneus, barrières et panneaux qui volent en éclats.
 - **59. Armes pour toutes les voitures** (effort moyen) : flaque d'huile, mines ou harpon, à monter à l'atelier. Le groupe « Équipement » d'une voiture s'y prête.
+- **89. Bonus d'écrasement** (effort faible) : des points pour une voiture projetée contre un mur, avec un ralenti dédié.
 
 ## Voitures et conduite
 

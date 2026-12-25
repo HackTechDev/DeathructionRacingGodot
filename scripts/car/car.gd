@@ -74,6 +74,8 @@ var wheels: Array[CarWheel] = []
 
 ## Dernier point touché, dans le repère de la voiture.
 var contact_point: Vector3 = Vector3.ZERO
+## Vrai si la carrosserie touche un mur ou un obstacle fixe.
+var touches_wall: bool = false
 
 ## Peinture, noircie quand la voiture est hors d'usage.
 var paint_color: Color:
@@ -146,6 +148,7 @@ func _physics_process(delta: float) -> void:
 
 ## Relève les contacts de la carrosserie, juste avant _physics_process().
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	touches_wall = false
 	var slide: float = 0.0
 	var point: Vector3 = Vector3.ZERO
 	var count: int = 0
@@ -158,6 +161,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 				- state.get_contact_collider_velocity_at_position(i)
 		slide = maxf(slide, velocity.slide(normal).length())
 		point += to_local(state.get_contact_local_position(i))
+		touches_wall = touches_wall or state.get_contact_collider_object(i) is StaticBody3D
 		count += 1
 	if count > 0:
 		contact_point = point / count

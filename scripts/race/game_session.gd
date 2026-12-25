@@ -23,6 +23,7 @@ var phase: Phase = Phase.COUNTDOWN
 ## Voitures encore en jeu.
 var _cars: Array[Car] = []
 var _recorder: ReplayRecorder
+var _wall_slam: WallSlam = WallSlam.new()
 ## Vide si le temps ne change pas.
 var _forecast: Forecast
 var _outside_times: Dictionary[Car, float] = {}
@@ -43,6 +44,10 @@ var _outside_times: Dictionary[Car, float] = {}
 @abstract func _game_hud() -> GameHud
 
 
+## Points d'un écrasement contre un mur, selon les règles du mode.
+@abstract func _reward_slam(attacker: Car, victim: Car) -> int
+
+
 ## Vrai si la voiture est passée de l'autre côté des murs.
 @abstract func _is_outside(car: Car) -> bool
 
@@ -56,6 +61,8 @@ func _prepare() -> void:
 	if next_config:
 		config = next_config
 	($Environment as Daylight).apply(config.sky)
+	add_child(_wall_slam)
+	_wall_slam.slammed.connect(_on_slammed)
 
 
 func _create_car(driver_name: String, livery: CarLivery, specs: CarSpecs) -> Car:
@@ -80,6 +87,7 @@ func _observe(car: Car) -> void:
 	_wreck_camera.watch(car)
 	_recorder.watch(car)
 	_ambience.watch(car)
+	_wall_slam.watch(car)
 
 
 func _follow_player() -> void:
@@ -111,6 +119,16 @@ func _start() -> void:
 		car.is_held = false
 	if _forecast:
 		_forecast.start()
+
+
+func _on_slammed(attacker: Car, victim: Car) -> void:
+	if phase != Phase.PLAYING:
+		return
+	_recorder.mark_slam(attacker, victim)
+	var points: int = _reward_slam(attacker, victim)
+	if attacker == player_car and points > 0:
+		_wreck_camera.show_slam(victim)
+		_game_hud().show_message("Écrasé contre le mur !\n%s  +%d" % [victim.driver_name, points])
 
 
 func _on_achievement(achievement: Achievement) -> void:
