@@ -144,6 +144,8 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE }
 ## Poussée du bélier latéral sur la voiture d'à côté. 0 = pas de bélier.
 @export_range(0.0, 40000.0, 500.0, "suffix:N·s") var ram_impulse: float = 0.0
 @export_range(0.5, 60.0, 0.5, "suffix:s") var ram_recharge_time: float = 5.0
+## Arme que l'atelier ne propose que pour ce modèle.
+@export var house_weapon: HouseWeapon.Kind = HouseWeapon.Kind.NONE
 
 @export_group("Aides")
 @export var abs_enabled: bool = true

@@ -15,3 +15,4 @@ price = 3000
 description = "Propulsion équilibrée, à l'aise partout."
 torque_curve = SubResource("torque")
 rim_style = 4
+house_weapon = 5

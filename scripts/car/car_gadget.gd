@@ -1,13 +1,14 @@
 class_name CarGadget
 extends Node3D
-## Arme choisie à l'atelier : bidon d'huile, mines ou harpon. Enfant d'une voiture.
+## Arme choisie à l'atelier : bidon d'huile, mines, harpon ou arme propre au modèle. Enfant d'une voiture.
 ## Les pilotes automatiques s'en servent seuls, dès qu'une occasion se présente.
 
-enum Kind { NONE, OIL, MINE, HARPOON }
+## Enregistrés par leur rang : ajouter à la fin.
+enum Kind { NONE, OIL, MINE, HARPOON, HOUSE }
 
-const NAMES: PackedStringArray = ["Aucune", "Bidon d'huile", "Mines", "Harpon"]
+const NAMES: PackedStringArray = ["Aucune", "Bidon d'huile", "Mines", "Harpon", "Maison"]
 ## Temps de recharge de chaque arme (s).
-const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 7.0]
+const RELOAD_TIMES: Array[float] = [1.0, 9.0, 8.0, 7.0, 1.0]
 ## Distance derrière la voiture où tombent l'huile et les mines (m).
 const DROP_DISTANCE: float = 4.5
 ## Harpon : angle (radians), portée (m), durée et force de traction (m/s²).
@@ -32,6 +33,8 @@ var allies: Array[Car] = []
 var _look_timer: float = 0.0
 var _hooked: Car
 var _hook_timer: float = 0.0
+var _hook_pull: float = HOOK_PULL
+var _house: HouseWeapon
 var _rope: MeshInstance3D
 
 @onready var _car: Car = get_parent()
@@ -43,18 +46,32 @@ func _ready() -> void:
 
 func install(new_kind: Kind) -> void:
 	kind = new_kind
-	set_physics_process(kind != Kind.NONE)
+	_house = HouseWeapon.new(self, _car) if kind == Kind.HOUSE else null
+	set_physics_process(has_weapon())
 
 
 func has_weapon() -> bool:
-	return kind != Kind.NONE
+	return kind != Kind.NONE and (not _house or _house.kind != HouseWeapon.Kind.NONE)
+
+
+## Nom de l'arme montée, sans majuscule.
+func title() -> String:
+	return HouseWeapon.NAMES[_house.kind] if _house else NAMES[kind].to_lower()
+
+
+func reload_time() -> float:
+	return HouseWeapon.RELOAD_TIMES[_house.kind] if _house else RELOAD_TIMES[kind]
 
 
 func _physics_process(delta: float) -> void:
 	if _car.is_held:
 		_release()
+		if _house:
+			_house.stop()
 		return
-	charge = minf(charge + delta / RELOAD_TIMES[kind], 1.0)
+	charge = minf(charge + delta / reload_time(), 1.0)
+	if _house:
+		_house.update(delta)
 	if _hooked:
 		_pull(delta)
 	if charge >= 1.0 and _is_wanted(delta):
@@ -68,58 +85,83 @@ func _is_wanted(delta: float) -> bool:
 	if _look_timer > 0.0:
 		return false
 	_look_timer = LOOK_INTERVAL
+	if _house:
+		return _house.is_tempting()
 	if kind == Kind.HARPOON:
-		return _find_target(1.0, HOOK_ANGLE * 0.6, HOOK_CHANCE) != null
-	return _find_target(-1.0, DROP_ANGLE, DROP_CHANCE) != null
+		return find_target(1.0, HOOK_ANGLE * 0.6, HOOK_CHANCE) != null
+	return find_target(-1.0, DROP_ANGLE, DROP_CHANCE) != null
 
 
 ## Voiture la plus proche, devant (1) ou derrière (-1), dans un cône et à ces distances.
-func _find_target(side: float, angle: float, distances: Vector2) -> Car:
+func find_target(side: float, angle: float, distances: Vector2) -> Car:
 	var best: Car = null
-	var best_distance: float = distances.y
+	var best_distance: float = INF
+	for other: Car in targets(side, angle, distances):
+		var distance: float = other.global_position.distance_to(_car.global_position)
+		if distance < best_distance:
+			best = other
+			best_distance = distance
+	return best
+
+
+## Toutes les voitures adverses dans ce cône.
+func targets(side: float, angle: float, distances: Vector2) -> Array[Car]:
+	var result: Array[Car] = []
 	for node: Node in get_tree().get_nodes_in_group(Car.GROUP):
 		var other: Car = node as Car
 		if other == _car or other in allies or other.is_held or other.is_retired:
 			continue
 		var gap: Vector3 = other.global_position - _car.global_position
 		var distance: float = gap.length()
-		if distance > distances.x and distance < best_distance \
-				and (_car.global_basis.z * side).angle_to(gap) < angle:
-			best = other
-			best_distance = distance
-	return best
+		if distance > distances.x and distance < distances.y \
+				and (_car.global_basis.z * side).angle_to(gap) <= angle:
+			result.append(other)
+	return result
 
 
 func _use() -> void:
-	if kind == Kind.HARPOON:
-		var target: Car = _find_target(1.0, HOOK_ANGLE, Vector2(0.0, HOOK_RANGE))
-		if not target:
-			return
-		_hook(target)
-	elif not _drop():
-		return
-	charge = 0.0
+	var is_used: bool
+	match kind:
+		Kind.HOUSE:
+			is_used = _house.use()
+		Kind.HARPOON:
+			is_used = hook(HOOK_PULL, HOOK_TIME)
+		Kind.OIL:
+			is_used = lay(OilSpill.new())
+		_:
+			is_used = lay(Mine.new(_car))
+	if is_used:
+		charge = 0.0
 
 
-## Pose l'huile ou la mine au sol, derrière la voiture. Faux s'il n'y a pas de sol.
-func _drop() -> bool:
-	var above: Vector3 = _car.global_position - _car.global_basis.z * DROP_DISTANCE + Vector3.UP
+## Pose un objet au sol, derrière la voiture, décalé vers la gauche (m).
+## Faux s'il n'y a pas de sol : l'objet est alors perdu.
+func lay(item: Node3D, side: float = 0.0) -> bool:
+	var above: Vector3 = _car.global_position - _car.global_basis.z * DROP_DISTANCE \
+			+ _car.global_basis.x * side + Vector3.UP
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 			above, above + Vector3.DOWN * 5.0, 1)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
+		item.free()
 		return false
-	var item: Node3D = OilSpill.new() if kind == Kind.OIL else Mine.new(_car)
 	_car.get_parent().add_child(item)
 	var normal: Vector3 = hit["normal"]
+	# À plat sur le sol, et en travers de la route.
+	var across: Vector3 = (_car.global_basis.x - normal * _car.global_basis.x.dot(normal)).normalized()
 	item.global_transform = Transform3D(
-			Basis(Quaternion(Vector3.UP, normal)), hit["position"])
+			Basis(across, normal, across.cross(normal)), hit["position"])
 	return true
 
 
-func _hook(target: Car) -> void:
+## Accroche la voiture de devant. Faux s'il n'y en a pas à portée.
+func hook(pull: float, duration: float) -> bool:
+	var target: Car = find_target(1.0, HOOK_ANGLE, Vector2(0.0, HOOK_RANGE))
+	if not target:
+		return false
 	_hooked = target
-	_hook_timer = HOOK_TIME
+	_hook_pull = pull
+	_hook_timer = duration
 	if not _rope:
 		_rope = MeshInstance3D.new()
 		_rope.top_level = true
@@ -134,6 +176,7 @@ func _hook(target: Car) -> void:
 		add_child(_rope)
 	_rope.show()
 	target.shoved.emit(_car)
+	return true
 
 
 ## Rapproche les deux voitures, la plus lourde bougeant le moins.
@@ -144,7 +187,7 @@ func _pull(delta: float) -> void:
 			or gap.length() > HOOK_RANGE * 1.3:
 		_release()
 		return
-	var force: Vector3 = gap.normalized() * HOOK_PULL * minf(_car.mass, _hooked.mass)
+	var force: Vector3 = gap.normalized() * _hook_pull * minf(_car.mass, _hooked.mass)
 	_car.apply_central_force(force * 0.5)
 	_hooked.apply_central_force(-force)
 

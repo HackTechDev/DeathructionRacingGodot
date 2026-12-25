@@ -29,6 +29,7 @@ Après une modification, lancer `tools/test.sh --quick` puis les simulations des
 - `tests/walls.gd` : ni tôle ni débris ne traversent les murs.
 - `tests/steering.gd` : chaque voiture tourne vite et sans hésiter.
 - `tests/ram.gd` : le bélier de la Tumbler repousse sa voisine, et prend appui sur les murs sans les traverser.
+- `tests/weapons.gd` : l'arme propre à chaque voiture a un effet.
 
 Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques). Hors de `tools/test.sh`, qui s'en charge, isoler ces données en définissant `XDG_DATA_HOME` et `XDG_CONFIG_HOME` vers un dossier temporaire.
 

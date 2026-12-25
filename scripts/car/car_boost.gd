@@ -98,7 +98,7 @@ func _update_boost(is_wanted: bool, delta: float) -> void:
 
 func _update_jump(is_pressed: bool, delta: float) -> void:
 	jump_charge = minf(jump_charge + delta / _car.specs.jump_recharge_time, 1.0)
-	var grounded: int = _grounded_wheels()
+	var grounded: int = grounded_wheels()
 	if is_pressed and not _was_jump_pressed and has_jump() and jump_charge >= 1.0 \
 			and grounded >= MIN_GROUNDED_WHEELS:
 		jump_charge = 0.0
@@ -119,7 +119,7 @@ func _level(delta: float) -> void:
 	_car.angular_velocity *= exp(-SPIN_DAMPING * delta)
 
 
-func _grounded_wheels() -> int:
+func grounded_wheels() -> int:
 	var count: int = 0
 	for wheel: CarWheel in _car.wheels:
 		if wheel.is_in_contact():

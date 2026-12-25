@@ -59,3 +59,4 @@ ram_impulse = 15000.0
 ram_recharge_time = 5.0
 torque_curve = SubResource("torque")
 rim_style = 7
+house_weapon = 11

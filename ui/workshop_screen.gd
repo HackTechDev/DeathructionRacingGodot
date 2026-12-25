@@ -27,7 +27,6 @@ var _finishes: PackedInt32Array = []
 
 func _ready() -> void:
 	hide()
-	_gadget_row.options = CarGadget.NAMES
 	_number_box.max_value = CarLivery.MAX_NUMBER
 	# Le moteur de rendu du web n'affiche pas les décalcomanies.
 	var has_decals: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
@@ -48,6 +47,7 @@ func open(specs: CarSpecs) -> void:
 	_specs = specs
 	_car_id = RecordBook.id_of(specs)
 	_title.text = "Atelier : %s" % specs.display_name
+	_gadget_row.options = _gadget_names()
 	_gadget_row.selected = Settings.load_gadget(_car_id)
 	_list_rewards()
 	_show(Settings.load_livery(specs))
@@ -68,6 +68,13 @@ func _list_rewards() -> void:
 		left += int(not item.is_done())
 	(%RewardText as Label).text = "Encore %d décorations à gagner avec les succès." % left \
 			if left > 0 else "Toutes les décorations sont débloquées."
+
+
+## L'arme de la maison porte le nom de celle du modèle.
+func _gadget_names() -> PackedStringArray:
+	var result: PackedStringArray = CarGadget.NAMES.duplicate()
+	result[CarGadget.Kind.HOUSE] = "Maison : %s" % HouseWeapon.NAMES[_specs.house_weapon]
+	return result
 
 
 func _names(all: PackedStringArray, kept: PackedInt32Array) -> PackedStringArray:

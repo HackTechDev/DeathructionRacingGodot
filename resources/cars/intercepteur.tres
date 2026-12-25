@@ -45,3 +45,4 @@ boost_duration = 2.5
 boost_recharge_time = 12.0
 torque_curve = SubResource("torque")
 rim_style = 3
+house_weapon = 3

@@ -10,7 +10,6 @@ Pistes pour la suite du prototype, sans engagement. L'effort est une estimation 
 
 ## Combat
 
-- [ ] **86. Une arme propre à chaque voiture** (effort moyen) : pare-buffle renforcé pour le Colosse, treuil pour le Bison, clous pour l'Intercepteur…
 - [ ] **87. Bélier à l'atelier** (effort faible) : le monter sur les autres voitures, en moins puissant.
 - [ ] **88. Bélier pour toutes les Tumbler de l'IA** (effort faible) : aujourd'hui, seule celle du mode Boss s'en sert.
 - [ ] **89. Bonus d'écrasement** (effort faible) : des points pour une voiture projetée contre un mur, avec un ralenti dédié.

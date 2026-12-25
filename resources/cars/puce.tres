@@ -40,3 +40,4 @@ drag_coefficient = 0.36
 downforce_coefficient = 0.5
 torque_curve = SubResource("torque")
 rim_style = 1
+house_weapon = 4

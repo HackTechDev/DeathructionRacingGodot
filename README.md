@@ -102,6 +102,18 @@ Six manches par saison, face aux cinq pilotes. Chaque place rapporte des points 
 - **Équipement de la Tumbler :** quatre jauges, à côté des dégâts, montrent la réserve de turbo, la recharge du saut, l'échauffement de la mitrailleuse et la recharge du bélier. En surchauffe, elle s'arrête le temps de refroidir. Le tir se corrige un peu vers une voiture proche de l'axe. Très solide, elle perd peu de solidité dans un choc, mais ses plaques de blindage s'arrachent. La mitrailleuse finit par partir aussi. Le bélier sort du flanc gauche ou droit, au choix, et repousse violemment la voiture d'à côté ; une légère part plus loin qu'un camion. Contre un mur, il déporte brutalement la Tumbler de l'autre côté, sans l'abîmer. Les deux côtés partagent la même recharge. Les touches sont rappelées au départ.
 - **Atelier :** couleur, peinture, bandes, numéro et jantes, conservés pour chaque voiture. Dix-sept décorations sont à gagner avec les succès.
 - **Armes :** l'atelier monte sur n'importe quelle voiture un bidon d'huile, des mines ou un harpon. Les adversaires sont alors armés eux aussi.
+- **Arme maison :** chaque modèle a aussi la sienne, à choisir à l'atelier. Elle s'utilise avec la même touche.
+  - Colosse, pare-buffle : un élan, puis la voiture de devant est projetée.
+  - Bison, treuil : un harpon plus long et bien plus fort.
+  - Intercepteur, clous : ils crèvent les pneus.
+  - Puce, ressorts : un saut, et une onde de choc à l'atterrissage.
+  - Sprint, nitro : une forte accélération.
+  - Rallye, jet de gravier : il ralentit les poursuivants.
+  - Titan, trompe de choc : elle repousse tout le monde autour.
+  - Mistral, souffle : il renvoie en arrière les poursuivants.
+  - Cargo, caisses : deux obstacles qui freinent net.
+  - Dune, sable : une grande nappe glissante.
+  - Tumbler, chapelet de mines : trois d'un coup, en travers de la route.
 - **Boîte manuelle :** dans les options.
 - **Copilote :** en spéciale et sur les pistes de rallye, il annonce à l'écran les virages et les bosses, comme « Épingle gauche, 80 m ». Les options le proposent aussi sur tous les circuits, ou jamais.
 - **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.

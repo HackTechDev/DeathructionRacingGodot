@@ -31,7 +31,7 @@ static func help_text(car: Car) -> String:
 	if specs.jump_speed > 0.0:
 		lines.append(_help_line(&"jump", "sauter"))
 	if car.gadget.has_weapon():
-		lines.append(_help_line(&"gadget", CarGadget.NAMES[car.gadget.kind].to_lower()))
+		lines.append(_help_line(&"gadget", car.gadget.title()))
 	return "     ".join(lines)
 
 

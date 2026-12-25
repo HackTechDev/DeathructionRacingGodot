@@ -57,9 +57,9 @@ func _physics_process(delta: float) -> void:
 	_light.visible = fposmod(_age, BLINK) < BLINK * 0.5
 	if _age > LIFETIME:
 		queue_free()
-	elif _age > ARMING_TIME:
+	else:
 		for body: Node3D in get_overlapping_bodies():
-			if body is Car:
+			if body is Car and (body != _author or _age > ARMING_TIME):
 				_explode(body as Car)
 				return
 

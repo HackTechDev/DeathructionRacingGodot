@@ -14,19 +14,24 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 ## Repousse toutes les voitures proches de `center`, sauf `author`, à qui le choc est dû.
 static func burst(
 		author: Car, center: Vector3, radius: float = 17.0, strength: float = 13.0,
-		color: Color = Color(0.95, 0.4, 0.9)
+		color: Color = Color(0.95, 0.4, 0.9), spared: Array[Car] = []
 ) -> void:
 	for node: Node in author.get_tree().get_nodes_in_group(Car.GROUP):
 		var car: Car = node as Car
 		var gap: Vector3 = car.global_position - center
 		gap.y = 0.0
-		if car == author or car.is_retired or car.is_held or gap.length() > radius:
+		if car == author or car in spared or car.is_retired or car.is_held or gap.length() > radius:
 			continue
 		var share: float = 1.0 - gap.length() / radius
 		var away: Vector3 = gap.normalized() if gap.length() > 0.1 else Vector3.FORWARD
 		car.shoved.emit(author)
 		car.linear_velocity += (away + Vector3.UP * 0.35) * strength * share
 		car.angular_velocity += Vector3.UP * randf_range(-2.0, 2.0) * share
+	show_wave(author, center, radius, color)
+
+
+## L'onde seule, sans effet sur les voitures.
+static func show_wave(author: Car, center: Vector3, radius: float, color: Color) -> void:
 	var wave: Shockwave = Shockwave.new()
 	wave._radius = radius
 	wave._color = color
