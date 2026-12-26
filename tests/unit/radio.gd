@@ -95,11 +95,11 @@ func test_mp4_sound_is_extracted_and_kept() -> void:
 func test_folder_is_prepared_once() -> void:
 	var place: String = PLACE.path_join("neuf")
 	DirAccess.remove_absolute(place.path_join(RadioLibrary.FILE))
-	equal(RadioLibrary.prepare(place), OK, "création")
+	equal(PlayerFolder.prepare(place, RadioLibrary.FILE, RadioLibrary.TEMPLATE), OK, "création")
 	var library: RadioLibrary = RadioLibrary.read(place)
 	check(library.problems.is_empty() and library.stations.is_empty(), "modèle refusé : %s" % library.problems)
 	_write("neuf/radios.json", "à moi".to_utf8_buffer())
-	RadioLibrary.prepare(place)
+	PlayerFolder.prepare(place, RadioLibrary.FILE, RadioLibrary.TEMPLATE)
 	equal(FileAccess.get_file_as_string(place.path_join(RadioLibrary.FILE)), "à moi", "fichier du joueur")
 
 

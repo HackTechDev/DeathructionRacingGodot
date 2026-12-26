@@ -2,10 +2,8 @@ class_name RadioLibrary
 extends RefCounted
 ## Radios du joueur : un fichier JSON et des MP3 ou MP4, dans un dossier hors du jeu.
 
-const FOLDER: String = "Deathruction Racing"
 const FILE: String = "radios.json"
 ## Limites : le fichier vient de l'extérieur, et peut contenir n'importe quoi.
-const MAX_LENGTH: int = 1_000_000
 const MAX_STATIONS: int = 50
 const MAX_FILES: int = 1000
 const MAX_TITLE: int = 40
@@ -26,28 +24,8 @@ var stations: Array[RadioStation] = []
 var problems: PackedStringArray = []
 
 
-## Un navigateur n'a pas accès aux dossiers du joueur.
-static func is_available() -> bool:
-	return not OS.has_feature("web")
-
-
-## Dans le dossier Musique, sinon dans les données du jeu.
 static func folder() -> String:
-	var music: String = OS.get_system_dir(OS.SYSTEM_DIR_MUSIC)
-	return music.path_join(FOLDER) if music else ProjectSettings.globalize_path("user://radios")
-
-
-## Crée le dossier et un fichier à compléter, sans toucher à ce qui existe.
-static func prepare(place: String) -> Error:
-	var error: Error = DirAccess.make_dir_recursive_absolute(place)
-	var path: String = place.path_join(FILE)
-	if error != OK or FileAccess.file_exists(path):
-		return error
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-	if not file:
-		return FileAccess.get_open_error()
-	file.store_string(TEMPLATE)
-	return OK
+	return PlayerFolder.locate(OS.SYSTEM_DIR_MUSIC, "radios")
 
 
 static func read(place: String) -> RadioLibrary:
@@ -59,16 +37,9 @@ static func read(place: String) -> RadioLibrary:
 
 
 func _read_file(path: String, place: String) -> void:
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-	if not file or file.get_length() > MAX_LENGTH:
-		problems.append("%s ne peut pas être lu" % FILE)
+	var content: Variant = PlayerFolder.read_json(path, problems)
+	if not problems.is_empty():
 		return
-	var json: JSON = JSON.new()
-	# Le Bloc-notes de Windows ajoute parfois une marque invisible au début.
-	if json.parse(file.get_as_text().trim_prefix("\uFEFF")) != OK:
-		problems.append("%s : erreur vers la ligne %d" % [FILE, json.get_error_line() + 1])
-		return
-	var content: Variant = json.data
 	var entries: Variant = (content as Dictionary).get("radios") if content is Dictionary else content
 	if entries is not Array:
 		problems.append("%s : il manque la liste « radios »" % FILE)
@@ -101,7 +72,7 @@ func _add_station(entry: Variant, place: String, number: int) -> void:
 	var missing: PackedStringArray = []
 	if paths is Array:
 		for path: Variant in (paths as Array).slice(0, MAX_FILES):
-			var full: String = _find(str(path), place)
+			var full: String = PlayerFolder.find(str(path), place, ["mp3"] + Array(RadioConverter.EXTENSIONS))
 			if full:
 				station.files.append(full)
 			else:
@@ -113,13 +84,3 @@ func _add_station(entry: Variant, place: String, number: int) -> void:
 		stations.append(station)
 	elif missing.is_empty():
 		problems.append("%s : aucun fichier" % title)
-
-
-## Chemin complet d'un morceau du dossier, ou rien. Un fichier reçu d'un ami ne mène pas ailleurs.
-func _find(path: String, place: String) -> String:
-	var inside: String = path.replace("\\", "/").simplify_path()
-	if inside.is_absolute_path() or inside.begins_with("..") \
-			or not (inside.get_extension().to_lower() == "mp3" or RadioConverter.handles(inside)):
-		return ""
-	var full: String = place.path_join(inside)
-	return full if FileAccess.file_exists(full) else ""

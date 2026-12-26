@@ -91,25 +91,25 @@ func _fill_rows() -> void:
 		Settings.has_vsync = index == 1)
 	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
 		WreckCamera.is_wanted = index == 1)
-	_add_radio_button()
+	_add_row("Affiches d'Ocean Drive", PosterLibrary.choice_names(), PosterLibrary.choice, func(index: int) -> void:
+		PosterLibrary.choice = index as PosterLibrary.Choice)
+	_add_folder_button("Mes affiches", "Vos images", PosterLibrary.folder, PosterLibrary.FILE, PosterLibrary.TEMPLATE)
+	_add_folder_button("Mes radios", "Vos MP3 ou MP4", RadioLibrary.folder, RadioLibrary.FILE, RadioLibrary.TEMPLATE)
 
 
-func _add_radio_button() -> void:
-	if not RadioLibrary.is_available():
+func _add_folder_button(title: String, contents: String, folder: Callable, file: String, template: String) -> void:
+	if not PlayerFolder.is_available():
 		return
 	var button: Button = Button.new()
-	button.text = "Mes radios : ouvrir le dossier"
-	button.pressed.connect(_open_radio_folder)
+	button.text = "%s : ouvrir le dossier" % title
+	button.pressed.connect(func() -> void:
+		var place: String = folder.call()
+		if PlayerFolder.prepare(place, file, template) != OK:
+			_message.text = "Impossible de créer le dossier %s" % place
+			return
+		_message.text = "%s et %s vont dans %s" % [contents, file, place]
+		OS.shell_open(place))
 	_rows.add_child(button)
-
-
-func _open_radio_folder() -> void:
-	var folder: String = RadioLibrary.folder()
-	if RadioLibrary.prepare(folder) != OK:
-		_message.text = "Impossible de créer le dossier %s" % folder
-		return
-	_message.text = "Vos MP3 ou MP4 et %s vont dans %s" % [RadioLibrary.FILE, folder]
-	OS.shell_open(folder)
 
 
 ## Dans un navigateur, c'est la page qui décide.

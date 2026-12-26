@@ -1,0 +1,43 @@
+{
+	"aide": "Campagne de Sam. « * » met en valeur la suite de la ligne, « tailles » donne la hauteur relative de chaque ligne, « texte_large » sert aux panneaux où le texte a toute la largeur.",
+	"affiches": [
+		{
+			"texte": ["PUT MORE", "*IA", "IN YOUR", "LIFE"], "tailles": [1.0, 2.0, 0.9, 1.2],
+			"texte_large": ["PUT MORE *IA", "IN YOUR LIFE"], "tailles_large": [1.3, 1.0],
+			"pose": "puce",
+			"fond": "#c8201a", "couleur_rayons": "#dd4326", "couleur_texte": "#f3e3bd", "couleur_accent": "#e9a227"
+		},
+		{
+			"texte": ["TODAY IS", "NATIONAL TOKEN", "FUNDING DAY.", "*GIVE ME", "*YOUR TOKENS"], "tailles": [0.8, 1.0, 1.0, 1.3, 1.3],
+			"texte_large": ["TODAY IS NATIONAL", "TOKEN FUNDING DAY.", "*GIVE ME YOUR TOKENS"], "tailles_large": [0.7, 0.8, 1.0],
+			"pose": "mendiant",
+			"fond": "#f3e3bd", "couleur_rayons": "#ecd096", "couleur_texte": "#17110f", "couleur_accent": "#c8201a"
+		},
+		{
+			"texte": ["*METALHORREUR", "CHANNEL NOW ON", "TV CHANNEL", "*#1"], "tailles": [1.2, 0.8, 1.0, 2.0],
+			"texte_large": ["*METALHORREUR", "CHANNEL NOW ON", "TV CHANNEL *#1"], "tailles_large": [1.2, 0.7, 1.1],
+			"pose": "calme",
+			"fond": "#17110f", "couleur_rayons": "#331512", "couleur_texte": "#f3e3bd", "couleur_accent": "#ee3a24"
+		},
+		{
+			"texte": ["LISTEN TO", "*METAL", "MUSIC", "ONLY"], "tailles": [1.0, 1.7, 1.1, 1.3],
+			"texte_large": ["LISTEN TO", "*METAL MUSIC", "ONLY"], "tailles_large": [0.8, 1.3, 1.0],
+			"pose": "cornes",
+			"fond": "#17110f", "couleur_rayons": "#5c100d", "couleur_texte": "#f3e3bd", "couleur_accent": "#e9a227"
+		},
+		{
+			"texte": ["NEVER END", "A PROJECT,", "*IT'S", "*USELESS"], "tailles": [1.2, 1.1, 1.0, 1.4],
+			"texte_large": ["NEVER END A PROJECT,", "*IT'S USELESS"], "tailles_large": [1.0, 1.3],
+			"pose": "plan",
+			"fond": "#f3e3bd", "couleur_rayons": "#efc98a", "couleur_texte": "#17110f", "couleur_accent": "#c8201a"
+		},
+		{
+			"texte": ["*VOTE FOR ME", "AS PRESIDENT", "OF IA", "CONSORTIUM"], "tailles": [1.5, 1.0, 1.2, 1.0],
+			"texte_large": ["*VOTE FOR ME", "AS PRESIDENT", "OF IA CONSORTIUM"], "tailles_large": [1.3, 0.8, 0.8],
+			"pose": "orateur",
+			"fond": "#c8201a", "couleur_rayons": "#7d120f", "couleur_texte": "#f3e3bd", "couleur_accent": "#e9a227"
+		}
+	],
+	"enseignes": ["METAL", "TOKEN", "HORREUR", "PROMPT", "LARSEN", "NEURONE", "RIFF", "AGENT", "DECIBEL", "MODELE", "BATTERIE", "ROBOT"],
+	"bannieres": {"fond": "#c71a14", "motif": "#eda829"}
+}

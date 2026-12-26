@@ -132,7 +132,9 @@ Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans
 - Le fichier est relu au début de chaque balade. S'il contient une erreur, le jeu vous le dit peu après le départ.
 - La version web n'a pas accès à vos dossiers et garde ses cinq stations.
 
-Dans tous les modes, la ville est en pleine campagne d'affichage : panneaux le long du circuit, affiches géantes sur les tours et bannières rouges vantent l'IA, les tokens, la chaîne MetalHorreur et le metal.
+### Affiches
+
+Dans tous les modes, des affiches bordent le circuit et couvrent des tours, avec des bannières sur les lampadaires et des enseignes assorties. **Options**, ligne **Affiches d'Ocean Drive**, choisit la collection : **Aucune**, **Miami** (front de mer et années 80), **Sam** (l'IA, les tokens, la chaîne MetalHorreur et le metal) ou **Les miennes**. Cette dernière se lit dans `posters.json`, dans le dossier `Deathruction Racing` de vos Images : slogans dessinés par le jeu ou images PNG et JPG. Le didacticiel [Créer ses affiches](docs/creer-ses-affiches.md) explique tout.
 
 ## Fantôme et records
 
@@ -245,7 +247,7 @@ Ouvrez `scenes/tracks/ocean_drive.tscn`. La ville se reconstruit à chaque chang
 - **Bâtiments :** ajoutez un nœud `CityLandmark` sous la racine, choisissez son genre (hôtel, tour, villa, camion à glaces, panneau…) et sa couleur, puis placez-le. Le décor automatique lui laisse la place.
 - **Pont basculant :** le repère `Drawbridge` se déplace ; le pont s'installe sur la digue la plus proche. Supprimez-le pour s'en passer.
 - **Animation :** sur le nœud `Scenery`, le groupe **Ville** règle les voitures garées, les passants et le mobilier. `layout_seed` redistribue le tout.
-- **Affiches :** dans le même groupe, `propaganda` les affiche ou les retire toutes. Slogans et dessins sont dans `scripts/city/poster_art.gd`, le personnage dans `poster_hero.gd`.
+- **Affiches :** dans le même groupe, `propaganda` les affiche ou les retire toutes. Les collections livrées sont dans `resources/city/posters/`, les dessins dans `poster_art.gd`, `poster_hero.gd` (le personnage) et `poster_scenes.gd`.
 
 Le premier point de la courbe est la ligne de départ. Prévoyez environ 50 m de ligne droite avant lui pour la grille, et 110 m après pour les stands. Ces derniers se déplacent ou se suppriment avec `pit_start` et `pit_length` sur la racine.
 

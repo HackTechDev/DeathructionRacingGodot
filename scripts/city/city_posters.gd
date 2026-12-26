@@ -18,10 +18,8 @@ const FACADE_SCALE: float = 4.0
 const FACADE_BOTTOM: float = 8.5
 
 const STEEL: Color = Color(0.2, 0.2, 0.22)
-const RED: Color = Color(0.78, 0.1, 0.08)
-const GOLD: Color = Color(0.93, 0.66, 0.16)
 
-static var _sheets: Dictionary[Vector2i, QuadMesh] = {}
+static var _sheets: Dictionary[String, QuadMesh] = {}
 
 
 ## Mât, cadre et rampes d'éclairage.
@@ -40,14 +38,26 @@ static func panel(format: PosterArt.Format) -> ArrayMesh:
 
 
 ## L'affiche seule. Son milieu est à l'origine.
-static func sheet(subject: PosterArt.Subject, format: PosterArt.Format) -> QuadMesh:
-	var key: Vector2i = Vector2i(subject, format)
+static func sheet(design: PosterDesign, format: PosterArt.Format) -> QuadMesh:
+	var key: String = PosterArt.sheet_key(design, format)
 	if not _sheets.has(key):
 		var quad: QuadMesh = QuadMesh.new()
 		quad.size = PosterArt.SIZES[format]
-		quad.material = PosterArt.material(subject, format)
+		quad.material = PosterArt.material(design, format)
 		_sheets[key] = quad
 	return _sheets[key]
+
+
+## À appeler quand la collection change : les autres affiches sont oubliées.
+static func keep_only(designs: Array[PosterDesign]) -> void:
+	var keys: PackedStringArray = []
+	for design: PosterDesign in designs:
+		for format: PosterArt.Format in PosterArt.Format.values() as Array[PosterArt.Format]:
+			keys.append(PosterArt.sheet_key(design, format))
+	for key: String in _sheets.keys():
+		if not key in keys:
+			_sheets.erase(key)
+	PosterArt.keep_only(keys)
 
 
 ## Place de l'affiche sur son panneau, devant ou derrière.
@@ -63,11 +73,11 @@ static func facade_frame() -> ArrayMesh:
 		model.box(Vector3(size.x + 0.7, size.y + 0.7, 0.5), Vector3(0.0, 0.0, 0.25), STEEL))
 
 
-## Bannière rouge à étoile, accrochée au mât d'un lampadaire, côté trottoir.
-static func banner() -> ArrayMesh:
-	return CityBuildings.once(&"poster_banner", func(model: SceneryModel) -> void:
+## Bannière à étoile, accrochée au mât d'un lampadaire, côté trottoir.
+static func banner(cloth: Color, emblem: Color) -> ArrayMesh:
+	return CityBuildings.once(StringName("poster_banner" + cloth.to_html() + emblem.to_html()), func(model: SceneryModel) -> void:
 		var middle: Vector3 = Vector3(0.0, 4.3, -0.62)
-		model.box(Vector3(0.05, 2.2, 0.85), middle, RED)
+		model.box(Vector3(0.05, 2.2, 0.85), middle, cloth)
 		for side: float in [1.0, -1.0] as Array[float]:
 			model.box(Vector3(0.06, 0.06, 1.1), middle + Vector3(0.0, side * 1.13, 0.1), STEEL)
 			var center: Vector3 = middle + Vector3(side * 0.035, 0.3, 0.0)
@@ -76,6 +86,6 @@ static func banner() -> ArrayMesh:
 				var from: Vector2 = points[i]
 				var to: Vector2 = points[(i + 1) % points.size()]
 				model.face(center, center + Vector3(0.0, -from.y, from.x), center + Vector3(0.0, -to.y, to.x),
-						Vector3.RIGHT * side, GOLD)
-			model.box(Vector3(0.02, 0.1, 0.6), middle + Vector3(side * 0.03, -0.35, 0.0), GOLD)
-			model.box(Vector3(0.02, 0.1, 0.6), middle + Vector3(side * 0.03, -0.55, 0.0), GOLD))
+						Vector3.RIGHT * side, emblem)
+			model.box(Vector3(0.02, 0.1, 0.6), middle + Vector3(side * 0.03, -0.35, 0.0), emblem)
+			model.box(Vector3(0.02, 0.1, 0.6), middle + Vector3(side * 0.03, -0.55, 0.0), emblem))

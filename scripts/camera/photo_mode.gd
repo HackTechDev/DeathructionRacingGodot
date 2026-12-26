@@ -16,7 +16,7 @@ const FOV_STEP: float = 1.08
 const MIN_HEIGHT: float = 0.25
 ## Distance maximale au point de départ (m).
 const MAX_DISTANCE: float = 150.0
-const FOLDER: String = "Deathruction Racing"
+const FOLDER: String = PlayerFolder.NAME
 const HELP: String = "Souris : regarder    Molette : zoom    Accélérer, freiner, tourner : se déplacer\n" \
 		+ "Sauter / changer de vue : monter, descendre    Turbo : plus vite\n" \
 		+ "Rapport supérieur ou inférieur : filtre    Entrée ou clic : photo    Échap : revenir"

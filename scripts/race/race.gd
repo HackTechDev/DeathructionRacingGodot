@@ -3,6 +3,8 @@ extends GameSession
 ## Installe le circuit et les voitures, puis déroule la course du décompte à l'arrivée.
 
 ## Distance libre exigée autour d'une voiture replacée (m).
+## Attente avant de parler des affiches, puis durée du message (s).
+const POSTER_MESSAGE_TIMES: Vector2 = Vector2(11.0, 6.0)
 const RESPAWN_CLEARANCE: float = 7.0
 ## Fantôme reçu d'un ami.
 const RIVAL_COLOR: Color = Color(0.8, 0.4, 1.0)
@@ -72,6 +74,7 @@ func _ready() -> void:
 		if car != player_car:
 			_stats.watch(car)
 	_open_radio()
+	_report_posters()
 	_hud.follow(_player_tracker, _mode.paced_tracker())
 	_hud.show_map(track, trackers)
 	_mode.use_hud(_hud)
@@ -326,6 +329,20 @@ func _is_place_settled() -> bool:
 				and tracker.total_time + tracker.penalty < _player_tracker.total_time:
 			return false
 	return true
+
+
+## Une faute dans le fichier d'affiches du joueur doit se voir, une fois passés les messages du départ.
+func _report_posters() -> void:
+	var city: CityTrack = track as CityTrack
+	var problems: PackedStringArray = city.get_scenery().poster_problems() if city else PackedStringArray()
+	if problems.is_empty():
+		return
+	var more: String = "\n(et %d autres soucis)" % (problems.size() - 1) if problems.size() > 1 else ""
+	var timer: Timer = Timer.new()
+	timer.one_shot = true
+	add_child(timer)
+	timer.timeout.connect(_hud.show_message.bind("Vos affiches\n%s%s" % [problems[0], more], POSTER_MESSAGE_TIMES.y))
+	timer.start(POSTER_MESSAGE_TIMES.x)
 
 
 ## Les pilotes que le joueur a malmenés lui en veulent encore.

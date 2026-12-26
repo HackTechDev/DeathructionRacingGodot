@@ -1,0 +1,43 @@
+{
+	"aide": "La ville d'origine : front de mer, néons et années 80.",
+	"affiches": [
+		{
+			"texte": ["BIENVENUE À", "*OCEAN", "*DRIVE"], "tailles": [0.8, 1.4, 1.4],
+			"texte_large": ["BIENVENUE À", "*OCEAN DRIVE"], "tailles_large": [0.8, 1.4],
+			"decor": "soleil",
+			"fond": "#2b1b5a", "couleur_rayons": "#3b2574", "couleur_texte": "#fff1d6", "couleur_accent": "#ff5fa2"
+		},
+		{
+			"texte": ["ROULEZ", "*MOINS VITE", "OU PAS"], "tailles": [1.0, 1.4, 1.0],
+			"texte_large": ["ROULEZ", "*MOINS VITE", "OU PAS"], "tailles_large": [0.8, 1.2, 0.8],
+			"decor": "voiture",
+			"fond": "#0f8f8c", "couleur_rayons": "#17a5a0", "couleur_texte": "#fff1d6", "couleur_accent": "#ffc845"
+		},
+		{
+			"texte": ["20", "*FLAMANTS", "À TROUVER"], "tailles": [1.8, 1.2, 1.0],
+			"texte_large": ["20 *FLAMANTS", "À TROUVER"], "tailles_large": [1.3, 1.0],
+			"decor": "flamant",
+			"fond": "#fff1d6", "couleur_rayons": "#ffdfc4", "couleur_texte": "#1b1b4b", "couleur_accent": "#e8408a"
+		},
+		{
+			"texte": ["LE PONT", "SE LÈVE", "*PATIENCE !"], "tailles": [1.0, 1.0, 1.3],
+			"texte_large": ["LE PONT SE LÈVE", "*PATIENCE !"], "tailles_large": [0.9, 1.2],
+			"decor": "voilier",
+			"fond": "#1b1b4b", "couleur_rayons": "#26266a", "couleur_texte": "#fff1d6", "couleur_accent": "#3fd6cf"
+		},
+		{
+			"texte": ["HÔTEL", "*MIRAGE", "VUE SUR MER"], "tailles": [0.9, 1.6, 0.9],
+			"texte_large": ["HÔTEL *MIRAGE", "VUE SUR MER"], "tailles_large": [1.3, 0.9],
+			"decor": "cocktail",
+			"fond": "#e8408a", "couleur_rayons": "#f0589c", "couleur_texte": "#fff1d6", "couleur_accent": "#ffe07a"
+		},
+		{
+			"texte": ["*NÉON FM", "88.4", "TOUTE", "LA NUIT"], "tailles": [1.3, 1.5, 0.8, 0.8],
+			"texte_large": ["*NÉON FM 88.4", "TOUTE LA NUIT"], "tailles_large": [1.3, 0.9],
+			"decor": "radio",
+			"fond": "#2b1b5a", "couleur_rayons": "#44278a", "couleur_texte": "#fff1d6", "couleur_accent": "#3fd6cf"
+		}
+	],
+	"enseignes": ["FLAMINGO", "MIRAGE", "NEPTUNE", "TROPIC", "CORAIL", "LAGUNE", "SOLEIL", "PALMIER", "MARLIN", "AZUR", "RIVAGE", "PELICAN"],
+	"bannieres": {"fond": "#0f8f8c", "motif": "#ffc845"}
+}

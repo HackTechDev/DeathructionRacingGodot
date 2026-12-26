@@ -38,7 +38,7 @@ func relax(tune: MusicBank.Tune) -> void:
 ## Autoradio branché sur la musique de la balade.
 func open_radio() -> CarRadio:
 	var library: RadioLibrary = RadioLibrary.read(RadioLibrary.folder()) \
-			if RadioLibrary.is_available() else RadioLibrary.new()
+			if PlayerFolder.is_available() else RadioLibrary.new()
 	var radio: CarRadio = CarRadio.new($Music as MusicPlayer, library)
 	add_child(radio)
 	return radio
