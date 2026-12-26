@@ -26,6 +26,7 @@ func _ready() -> void:
 	_replay_button.pressed.connect(replay_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
+	(%QuitButton as Button).visible = QuitDialog.can_quit()
 
 
 func set_restart_text(text: String) -> void:

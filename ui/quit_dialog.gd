@@ -19,10 +19,14 @@ var _was_paused: bool = false
 var _previous_focus: Control
 
 
+## Un jeu ne peut pas fermer l'onglet du navigateur : ses boutons Quitter se cachent.
+static func can_quit() -> bool:
+	return not OS.has_feature("web")
+
+
 ## À appeler au lancement : la croix de la fenêtre passe alors par ici.
 static func install(tree: SceneTree) -> void:
-	# Un jeu ne peut pas fermer l'onglet du navigateur.
-	if is_instance_valid(_current) or OS.has_feature("web"):
+	if is_instance_valid(_current) or not can_quit():
 		return
 	_current = QuitDialog.new()
 	tree.auto_accept_quit = false

@@ -35,6 +35,7 @@ func _ready() -> void:
 	(%RestartButton as Button).pressed.connect(restart_requested.emit)
 	(%MenuButton as Button).pressed.connect(menu_requested.emit)
 	(%QuitButton as Button).pressed.connect(quit_requested.emit)
+	(%QuitButton as Button).visible = QuitDialog.can_quit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
