@@ -109,6 +109,8 @@ En balade, la ville d'Ocean Drive propose de quoi s'occuper. L'argent gagné se 
 
 ### Ajouter vos radios
 
+Le didacticiel [Créer sa propre radio](docs/creer-une-radio.md) explique tout pas à pas. En résumé :
+
 Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans un dossier hors du jeu : `Deathruction Racing`, dans votre dossier Musique. **Options**, **Mes radios : ouvrir le dossier** le crée et l'ouvre, avec un fichier `radios.json` à compléter :
 
 ```json
