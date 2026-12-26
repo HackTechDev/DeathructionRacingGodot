@@ -22,6 +22,10 @@ const HEDGE_COLORS: PackedColorArray = [Color(0.25, 0.45, 0.22), Color(0.85, 0.3
 const NAMES: PackedStringArray = [
 	"FLAMINGO", "MIRAGE", "NEPTUNE", "TROPIC", "CORAIL", "LAGUNE", "SOLEIL", "PALMIER", "MARLIN",
 	"AZUR", "RIVAGE", "PELICAN"]
+## Enseignes de la ville en campagne.
+const PROPAGANDA_NAMES: PackedStringArray = [
+	"METAL", "TOKEN", "HORREUR", "PROMPT", "LARSEN", "NEURONE", "RIFF", "AGENT", "DECIBEL",
+	"MODELE", "BATTERIE", "ROBOT"]
 ## Du milieu d'une rue au premier objet du trottoir, puis au mobilier et aux passants (m).
 const VERGE: float = CityStreets.HALF_WIDTH + 2.0
 const WALKWAY: float = CityStreets.HALF_WIDTH + 3.6
@@ -54,6 +58,8 @@ const GLIMMER_RANGE: float = 150.0
 @export_range(0.0, 3.0, 0.1) var crowd: float = 1.0: set = _set_crowd
 ## Bancs, cabines, terrasses, kiosques, par rapport à l'ordinaire.
 @export_range(0.0, 2.0, 0.1) var furniture: float = 1.0: set = _set_furniture
+## Affiches, bannières et enseignes à la gloire de l'IA et du metal.
+@export var propaganda: bool = true: set = _set_propaganda
 
 ## Rues autour du circuit, données par celui-ci.
 var streets: CityStreets
@@ -80,6 +86,10 @@ var _road_colors: PackedColorArray = []
 var _bay_lights: Array[Transform3D] = []
 var _bay_colors: PackedColorArray = []
 var _hotel_count: int = 0
+## Bâtiments posés, et leur emprise : un panneau ne doit pas entrer dans leur auvent.
+var _facades: Array[Transform3D] = []
+var _facade_sizes: PackedVector3Array = []
+var _giant_count: int = 0
 
 
 func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
@@ -92,6 +102,9 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_bay_lights.clear()
 	_bay_colors.clear()
 	_hotel_count = 0
+	_facades.clear()
+	_facade_sizes.clear()
+	_giant_count = 0
 	towers.clear()
 	breakables = CityBreakables.new()
 	parking = CityParking.new()
@@ -117,6 +130,8 @@ func build(line: TrackLine, wall: float, _pit_lane: PitLane) -> void:
 	_add_roadside()
 	_add_verges()
 	_add_crossroads()
+	if propaganda:
+		_add_posters()
 	_park_cars()
 	_add_islets()
 	add_child(breakables)
@@ -188,6 +203,8 @@ func _add_landmarks() -> void:
 ## Rend un volume solide, compte tenu de l'échelle de l'exemplaire.
 func _solid(place: Transform3D, size: Vector3) -> void:
 	solids.add(place, size)
+	_facades.append(place)
+	_facade_sizes.append(size)
 
 
 ## Les lampadaires du circuit, posés à part, tiennent aussi sur ce trottoir.
@@ -381,7 +398,8 @@ func _hotel(style: int) -> Mesh:
 ## Lettres au néon, l'une sous l'autre, sur le fronton.
 func _add_name(hotel: Transform3D, style: int) -> void:
 	var size: Vector3 = CityBuildings.HOTEL_SIZES[style]
-	var text: String = NAMES[_hotel_count % NAMES.size()]
+	var names: PackedStringArray = PROPAGANDA_NAMES if propaganda else NAMES
+	var text: String = names[_hotel_count % names.size()]
 	var label: Label3D = Label3D.new()
 	label.text = "\n".join(text.split(""))
 	label.font_size = 96
@@ -424,6 +442,9 @@ func _add_towers() -> void:
 				if row == 0:
 					_reflect(offset, place * Vector3(0.0, 0.0, CityBuildings.TOWER_SIZES[style].z * 0.5 + 2.0),
 							5.0, 6.0, neon)
+					# Le mur de la tour ronde ne porte pas d'affiche.
+					if propaganda and style != 2:
+						_add_giant(place, CityBuildings.TOWER_SIZES[style].z * 0.5)
 				_mirror_in_bay(place.origin, CityBuildings.TOWER_SIZES[style].y * rise, neon)
 
 
@@ -541,6 +562,84 @@ func _add_roadside() -> void:
 				_add_furniture(stall)
 
 
+## Panneaux d'affichage le long du circuit, d'un côté puis de l'autre, et bannières des rues.
+## Aucun tirage au sort : le reste de la ville ne bouge pas.
+func _add_posters() -> void:
+	var count: int = 0
+	# À mi-chemin entre deux palmiers.
+	var offset: float = PALM_SPACING * 0.5
+	while offset < _line.length:
+		var side: float = 1.0 if count % 2 == 0 else -1.0
+		if _add_panel(offset, side, count) or _add_panel(offset, -side, count):
+			count += 1
+			offset += PALM_SPACING * CityPosters.SPACING
+		else:
+			offset += PALM_SPACING
+	for i: int in range(0, lamps.size(), 2):
+		_place(_variant(CityPosters.banner(), null, SMALL_CELL), lamps[i])
+
+
+## Panneau tourné vers les voitures qui arrivent, une autre affiche au dos. Faux s'il n'y a pas
+## la place.
+func _add_panel(offset: float, side: float, index: int) -> bool:
+	if _is_street(offset, side):
+		return false
+	var formats: Array[PosterArt.Format] = [PosterArt.Format.STANDARD, PosterArt.Format.TALL]
+	if index % 5 == 2:
+		formats.push_front(PosterArt.Format.WIDE)
+	elif index % 5 == 4:
+		formats.reverse()
+	for format: PosterArt.Format in formats:
+		var width: float = PosterArt.SIZES[format].x
+		var place: Transform3D = _spot(offset, side, CityPosters.WALL_GAP + width * 0.5)
+		var toward: Vector3 = _line.position_at(offset - CityPosters.VIEW) - place.origin
+		toward.y = 0.0
+		place.basis = _facing(toward.normalized())
+		if not _is_panel_free(place, width):
+			continue
+		_place(CityPosters.panel(format), place)
+		for is_back: bool in [false, true] as Array[bool]:
+			var subject: PosterArt.Subject = (index + (3 if is_back else 0)) % PosterArt.Subject.size() as PosterArt.Subject
+			_place(CityPosters.sheet(subject, format), place * CityPosters.sheet_place(format, is_back))
+		small_solids.add(place, CityPosters.MAST)
+		parking.block(place.origin, CityPosters.MAST.x)
+		_reflect(offset, place.origin, 5.0, width * 0.4, CityPosters.RED * 0.6)
+		return true
+	return false
+
+
+## Vrai si le mât a sa place au sol, et le cadre la sienne devant les façades.
+func _is_panel_free(place: Transform3D, width: float) -> bool:
+	if not parking.is_free(Transform3D(Basis.IDENTITY, place.origin), Vector3.ZERO, 0.8):
+		return false
+	for part: float in [-0.5, 0.0, 0.5] as Array[float]:
+		var spot: Vector3 = place * Vector3(width * part, 0.0, 0.0)
+		if not CityPlan.is_land(spot) or streets.distance_to_line(spot) < _wall + 0.3 \
+				or streets.distance_to(spot) < CityStreets.HALF_WIDTH + 1.0:
+			return false
+		for i: int in _facades.size():
+			var inside: Vector3 = (_facades[i].affine_inverse() * spot).abs() - _facade_sizes[i] * 0.5
+			# Les auvents avancent d'environ trois mètres.
+			if inside.x < 0.5 and inside.z < 3.8:
+				return false
+	return true
+
+
+## Affiche géante, sur la façade d'une tour sur deux. `front` : du milieu de la tour au mur (m).
+func _add_giant(tower: Transform3D, front: float) -> void:
+	_giant_count += 1
+	if _giant_count % 2 == 0:
+		return
+	var tall: float = PosterArt.SIZES[PosterArt.Format.TALL].y * CityPosters.FACADE_SCALE
+	var place: Transform3D = Transform3D(tower.basis.orthonormalized(), tower.origin).translated_local(
+			Vector3(0.0, CityPosters.FACADE_BOTTOM + tall * 0.5, front + 0.1))
+	_place(CityPosters.facade_frame(), place)
+	@warning_ignore("integer_division")
+	var subject: PosterArt.Subject = _giant_count / 2 % PosterArt.Subject.size() as PosterArt.Subject
+	_place(CityPosters.sheet(subject, PosterArt.Format.TALL), place * Transform3D(
+			Basis.from_scale(Vector3.ONE * CityPosters.FACADE_SCALE), Vector3(0.0, 0.0, 0.55)))
+
+
 ## Îlots plantés de palmiers au milieu de la baie.
 func _add_islets() -> void:
 	for middle: Vector3 in [Vector3(60.0, 0.0, -430.0), Vector3(-150.0, 0.0, 60.0), Vector3(170.0, 0.0, 330.0)] \
@@ -620,4 +719,9 @@ func _set_crowd(value: float) -> void:
 
 func _set_furniture(value: float) -> void:
 	furniture = value
+	changed.emit()
+
+
+func _set_propaganda(value: bool) -> void:
+	propaganda = value
 	changed.emit()
