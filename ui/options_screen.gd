@@ -91,6 +91,25 @@ func _fill_rows() -> void:
 		Settings.has_vsync = index == 1)
 	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
 		WreckCamera.is_wanted = index == 1)
+	_add_radio_button()
+
+
+func _add_radio_button() -> void:
+	if not RadioLibrary.is_available():
+		return
+	var button: Button = Button.new()
+	button.text = "Mes radios : ouvrir le dossier"
+	button.pressed.connect(_open_radio_folder)
+	_rows.add_child(button)
+
+
+func _open_radio_folder() -> void:
+	var folder: String = RadioLibrary.folder()
+	if RadioLibrary.prepare(folder) != OK:
+		_message.text = "Impossible de créer le dossier %s" % folder
+		return
+	_message.text = "Vos MP3 ou MP4 et %s vont dans %s" % [RadioLibrary.FILE, folder]
+	OS.shell_open(folder)
 
 
 ## Dans un navigateur, c'est la page qui décide.

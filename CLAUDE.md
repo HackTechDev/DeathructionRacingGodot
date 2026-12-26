@@ -58,7 +58,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - Les roues se règlent dans `Car._enter_tree()`, pas dans `_ready()`.
 - Un script qui modifie une pièce de carrosserie doit appeler `car.batch.refresh()`.
 - Modifier un circuit ou une arène change sa signature et rend ses records caducs.
-- Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets. Tout fichier reçu passe par `SharedData` ou `GhostFile`, jamais par `ConfigFile`.
+- Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets. Tout fichier reçu passe par `SharedData` ou `GhostFile`, jamais par `ConfigFile`. `RadioLibrary` lit les radios du joueur, dans son dossier Musique : du JSON, et des MP3 ou MP4 de ce seul dossier. Godot ne lit pas les MP4 : `RadioConverter` en tire un MP3 avec ffmpeg, s'il est installé.
 - Bandes, teintes et finitions sont enregistrées par leur rang : ajouter à la fin des tableaux.
 - Le web a ses limites (voir le README) : vérifier `OS.has_feature("web")` pour ce qui touche au système.
 

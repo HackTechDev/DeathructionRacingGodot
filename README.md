@@ -105,7 +105,29 @@ En balade, la ville d'Ocean Drive propose de quoi s'occuper. L'argent gagné se 
 - **Rues vivantes :** la circulation s'arrête aux feux et les piétons traversent. Taxi, bus et modèles des années 80 y roulent. Bornes d'incendie, poubelles et parasols s'envolent sous vos roues.
 - **Pont basculant :** la digue du sud se lève de temps en temps pour un yacht. Au début, elle fait un tremplin.
 - **Ciel :** la nuit laisse place à l'aube puis au jour, avant un nouveau couchant. Un orage éclate parfois ; la route devient alors glissante.
-- **Radio :** cinq stations, ou le silence. Elle marche dans toutes les balades.
+- **Radio :** cinq stations, ou le silence. Elle marche dans toutes les balades, et vous pouvez y ajouter les vôtres.
+
+### Ajouter vos radios
+
+Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans un dossier hors du jeu : `Deathruction Racing`, dans votre dossier Musique. **Options**, **Mes radios : ouvrir le dossier** le crée et l'ouvre, avec un fichier `radios.json` à compléter :
+
+```json
+{
+	"radios": [
+		{
+			"nom": "Radio Garage",
+			"frequence": 95.5,
+			"fichiers": ["garage/morceau1.mp3", "garage/morceau2.mp4"]
+		}
+	]
+}
+```
+
+- Les chemins partent de ce dossier : copiez-y vos MP3 ou MP4 (`.mp4`, `.m4a`), dans des sous-dossiers si vous voulez. Les autres formats et les fichiers rangés ailleurs sont ignorés.
+- D'un MP4, seul le son est joué. Il faut pour cela que [ffmpeg](https://ffmpeg.org) soit installé et accessible dans le PATH. Au premier passage, la préparation demande quelques secondes ; le son est ensuite gardé dans les données du jeu, dans la limite de 1 Go.
+- Les morceaux passent dans l'ordre, puis reprennent au début. Une station quittée reprend là où elle en était, le temps de la balade.
+- Le fichier est relu au début de chaque balade. S'il contient une erreur, le jeu vous le dit peu après le départ.
+- La version web n'a pas accès à vos dossiers et garde ses cinq stations.
 
 ## Fantôme et records
 
