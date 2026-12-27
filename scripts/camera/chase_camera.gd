@@ -13,13 +13,23 @@ const GLASS_PARTS: PackedStringArray = [
 	"Cabin", "Windshield", "RearWindow", "WindowFrontLeft", "WindowFrontRight",
 	"WindowRearLeft", "WindowRearRight",
 ]
+## Recul par m/s² d'accélération (part de la distance), et ses bornes : la caméra s'éloigne
+## quand la voiture accélère, se rapproche quand elle freine.
+const SURGE_PER_ACCELERATION: float = 0.012
+const SURGE_LIMITS: Vector2 = Vector2(-0.1, 0.15)
+const SURGE_RESPONSE: float = 4.0
+## Vitesses où le tremblement commence, puis atteint son maximum (m/s).
+const SHAKE_SPEEDS: Vector2 = Vector2(30.0, 55.0)
+const SHAKE_AMPLITUDE: float = 0.04
+## Vitesses où les traits de vitesse apparaissent, puis atteignent leur maximum (m/s).
+const SPEED_LINE_SPEEDS: Vector2 = Vector2(25.0, 50.0)
 
 ## Vue choisie, conservée d'une partie à l'autre.
 static var view: View = View.CHASE
 
 @export var target: Car
-@export_range(2.0, 15.0, 0.1, "suffix:m") var distance: float = 5.8
-@export_range(0.5, 8.0, 0.1, "suffix:m") var height: float = 2.3
+@export_range(2.0, 15.0, 0.1, "suffix:m") var distance: float = 4.8
+@export_range(0.5, 8.0, 0.1, "suffix:m") var height: float = 1.6
 @export_range(0.0, 20.0, 0.5, "suffix:m") var look_ahead: float = 6.0
 @export_range(0.0, 3.0, 0.1, "suffix:m") var look_height: float = 0.8
 @export var cockpit_scene: PackedScene
@@ -28,9 +38,9 @@ static var view: View = View.CHASE
 @export var height_response: float = 6.0
 @export var zoom_response: float = 3.0
 @export_group("Champ de vision")
-@export_range(30.0, 110.0, 1.0, "suffix:°") var base_fov: float = 65.0
-@export_range(30.0, 110.0, 1.0, "suffix:°") var max_fov: float = 80.0
-@export_range(10.0, 100.0, 1.0, "suffix:m/s") var max_fov_speed: float = 60.0
+@export_range(30.0, 110.0, 1.0, "suffix:°") var base_fov: float = 70.0
+@export_range(30.0, 110.0, 1.0, "suffix:°") var max_fov: float = 95.0
+@export_range(10.0, 100.0, 1.0, "suffix:m/s") var max_fov_speed: float = 40.0
 @export_group("Obstacles")
 @export_flags_3d_physics var obstacle_mask: int = 1
 @export_range(0.1, 1.0, 0.05, "suffix:m") var probe_radius: float = 0.35
@@ -45,10 +55,15 @@ var _cockpit: Cockpit
 var _is_looking_back: bool = false
 var _ratio: float = 1.0
 var _probe: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+## Recul dû à l'accélération, lissé (part de la distance).
+var _surge: float = 0.0
+var _last_speed: float = 0.0
+var _speed_lines: SpeedLines = SpeedLines.new()
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(_speed_lines)
 	var sphere: SphereShape3D = SphereShape3D.new()
 	sphere.radius = probe_radius
 	_probe.shape = sphere
@@ -104,12 +119,19 @@ func snap() -> void:
 	_base_height = target.global_position.y
 	_ratio = 1.0
 	_free_ratio = 1.0
+	_surge = 0.0
+	_last_speed = target.forward_speed
 	fov = base_fov
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not target:
 		return
+	var acceleration: float = (target.forward_speed - _last_speed) / delta
+	_last_speed = target.forward_speed
+	var wanted_surge: float = clampf(
+			acceleration * SURGE_PER_ACCELERATION, SURGE_LIMITS.x, SURGE_LIMITS.y)
+	_surge = lerpf(_surge, wanted_surge, _smoothing(SURGE_RESPONSE, delta))
 	var pivot: Vector3 = _pivot(target.global_position)
 	_probe.transform = Transform3D(Basis.IDENTITY, pivot)
 	_probe.motion = _offset()
@@ -127,13 +149,16 @@ func _process(delta: float) -> void:
 	_ratio = minf(_free_ratio, lerpf(_ratio, _free_ratio, _smoothing(zoom_response, delta)))
 
 	_update_fov(delta)
+	var speed: float = target.linear_velocity.length()
+	_speed_lines.intensity = smoothstep(SPEED_LINE_SPEEDS.x, SPEED_LINE_SPEEDS.y, speed)
 	if view != View.CHASE:
 		_follow_from_body(xform)
 		return
 	var pivot: Vector3 = _pivot(xform.origin)
 	var look_target: Vector3 = pivot + _direction() * look_ahead
 	look_target.y = _base_height + look_height
-	look_at_from_position(pivot + _offset() * _ratio, look_target)
+	look_at_from_position(
+			pivot + _offset() * _ratio * (1.0 + _surge) + _shake(speed), look_target)
 
 
 ## Vue fixée à la carrosserie : capot, habitacle ou lunette arrière.
@@ -158,6 +183,19 @@ func _update_look_back() -> void:
 func _update_fov(delta: float) -> void:
 	var speed_ratio: float = clampf(target.linear_velocity.length() / max_fov_speed, 0.0, 1.0)
 	fov = lerpf(fov, lerpf(base_fov, max_fov, speed_ratio), _smoothing(zoom_response, delta))
+
+
+## Léger tremblement à haute vitesse : des sinus de fréquences sans rapport, pour qu'il ne
+## paraisse pas régulier.
+func _shake(speed: float) -> Vector3:
+	var amount: float = SHAKE_AMPLITUDE * smoothstep(SHAKE_SPEEDS.x, SHAKE_SPEEDS.y, speed)
+	if amount <= 0.0:
+		return Vector3.ZERO
+	var time: float = Time.get_ticks_msec() * 0.001
+	return Vector3(
+			sin(time * 31.0) + sin(time * 47.3) * 0.5,
+			sin(time * 37.7) + sin(time * 53.1) * 0.5,
+			0.0) * amount
 
 
 func _pivot(car_position: Vector3) -> Vector3:

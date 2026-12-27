@@ -5,7 +5,7 @@ extends Node3D
 ## Glisse où le crissement commence, puis atteint son maximum (m/s).
 const FAINT_SLIDE: float = 1.5
 const FULL_SLIDE: float = 9.0
-const FULL_WIND_SPEED: float = 60.0
+const FULL_WIND_SPEED: float = 40.0
 ## Choc le plus fort pris en compte (m/s).
 const FULL_IMPACT: float = 14.0
 const IMPACT_INTERVAL: float = 0.12
