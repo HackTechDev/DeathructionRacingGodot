@@ -92,6 +92,11 @@ func test_mp4_sound_is_extracted_and_kept() -> void:
 	equal(DirAccess.get_files_at(RadioConverter.CACHE).size(), 0, "réserve non vidée")
 
 
+func test_folder_is_in_the_game() -> void:
+	equal(RadioLibrary.folder(), ProjectSettings.globalize_path("res://").path_join("radios"), "dossier")
+	check(FileAccess.file_exists("res://radios/.gdignore"), "Godot importerait les morceaux")
+
+
 func test_folder_is_prepared_once() -> void:
 	var place: String = PLACE.path_join("neuf")
 	DirAccess.remove_absolute(place.path_join(RadioLibrary.FILE))

@@ -2,3 +2,6 @@
 /export/
 *.tmp
 claude_task.md
+# Morceaux personnels, souvent protégés : jamais dans le dépôt.
+/radios/*
+!/radios/.gdignore

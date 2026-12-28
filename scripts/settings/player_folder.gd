@@ -1,7 +1,6 @@
 class_name PlayerFolder
 extends RefCounted
-## Dossiers du joueur, hors du jeu, où il range ses radios et ses affiches. Leur contenu vient de
-## l'extérieur : il est limité, et ne fait lire que des fichiers de ces dossiers.
+## Dossiers où le joueur range ses radios et ses affiches. Leur contenu vient de l'extérieur : il est limité, et ne fait lire que des fichiers de ces dossiers.
 
 const NAME: String = "Deathruction Racing"
 const MAX_LENGTH: int = 1_000_000
@@ -16,6 +15,13 @@ static func is_available() -> bool:
 static func locate(system: OS.SystemDir, fallback: String) -> String:
 	var parent: String = OS.get_system_dir(system)
 	return parent.path_join(NAME) if parent else ProjectSettings.globalize_path("user://" + fallback)
+
+
+## À côté de l'exécutable, ou à la racine du projet quand Godot le lance.
+static func beside_game(folder: String) -> String:
+	if OS.has_feature("editor"):
+		return ProjectSettings.globalize_path("res://" + folder)
+	return OS.get_executable_path().get_base_dir().path_join(folder)
 
 
 ## Crée le dossier et un fichier à compléter, sans toucher à ce qui existe.

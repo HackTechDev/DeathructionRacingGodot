@@ -111,7 +111,7 @@ En balade, la ville d'Ocean Drive propose de quoi s'occuper. L'argent gagné se 
 
 Le didacticiel [Créer sa propre radio](docs/creer-une-radio.md) explique tout pas à pas. En résumé :
 
-Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans un dossier hors du jeu : `Deathruction Racing`, dans votre dossier Musique. **Options**, **Mes radios : ouvrir le dossier** le crée et l'ouvre, avec un fichier `radios.json` à compléter :
+Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans le dossier `radios` du jeu : à côté de l'exécutable, ou à la racine du projet si vous avez le code source. **Options**, **Mes radios : ouvrir le dossier** le crée et l'ouvre, avec un fichier `radios.json` à compléter :
 
 ```json
 {
@@ -127,7 +127,7 @@ Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans
 
 - Les chemins partent de ce dossier : copiez-y vos MP3 ou MP4 (`.mp4`, `.m4a`), dans des sous-dossiers si vous voulez. Les autres formats et les fichiers rangés ailleurs sont ignorés.
 - D'un MP4, seul le son est joué. Il faut pour cela que [ffmpeg](https://ffmpeg.org) soit installé et accessible dans le PATH. Au premier passage, la préparation demande quelques secondes ; le son est ensuite gardé dans les données du jeu, dans la limite de 1 Go.
-- `tools/build_radios.py <dossier>` écrit `radios.json` tout seul, après avoir converti les MP4 en MP3 : une radio pour le dossier, une par sous-dossier. Relancé après un ajout, il garde les noms et fréquences que vous avez choisis.
+- `tools/build_radios.py` écrit `radios.json` tout seul, après avoir converti les MP4 en MP3 : une radio pour le dossier, une par sous-dossier. Relancé après un ajout, il garde les noms et fréquences que vous avez choisis.
 - Les morceaux passent dans l'ordre, puis reprennent au début. Une station quittée reprend là où elle en était, le temps de la balade.
 - Le fichier est relu au début de chaque balade. S'il contient une erreur, le jeu vous le dit peu après le départ.
 - La version web n'a pas accès à vos dossiers et garde ses cinq stations.

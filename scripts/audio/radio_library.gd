@@ -1,7 +1,8 @@
 class_name RadioLibrary
 extends RefCounted
-## Radios du joueur : un fichier JSON et des MP3 ou MP4, dans un dossier hors du jeu.
+## Radios du joueur : un fichier JSON et des MP3 ou MP4, dans le dossier `radios` du jeu.
 
+const FOLDER_NAME: String = "radios"
 const FILE: String = "radios.json"
 ## Limites : le fichier vient de l'extérieur, et peut contenir n'importe quoi.
 const MAX_STATIONS: int = 50
@@ -25,7 +26,7 @@ var problems: PackedStringArray = []
 
 
 static func folder() -> String:
-	return PlayerFolder.locate(OS.SYSTEM_DIR_MUSIC, "radios")
+	return PlayerFolder.beside_game(FOLDER_NAME)
 
 
 static func read(place: String) -> RadioLibrary:

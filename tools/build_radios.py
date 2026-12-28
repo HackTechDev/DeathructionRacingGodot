@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prépare un dossier de radios pour l'autoradio du jeu.
 
-Usage : tools/build_radios.py [dossier]      (par défaut ../DeathructionRacing_radio)
+Usage : tools/build_radios.py [dossier]      (par défaut radios/, dans le projet)
 
 Convertit les MP4 et M4A en MP3, à côté des originaux, qui restent intacts. Écrit ensuite
 radios.json : une radio pour les morceaux du dossier, et une par sous-dossier. À relancer
@@ -104,7 +104,7 @@ def main() -> int:
         print(__doc__)
         return 0 if arguments[0] in ("-h", "--help") else 2
     project = Path(__file__).resolve().parent.parent
-    folder = Path(arguments[0]).resolve() if arguments else project.parent / "DeathructionRacing_radio"
+    folder = Path(arguments[0]).resolve() if arguments else project / "radios"
     if not folder.is_dir():
         sys.exit(f"Dossier introuvable : {folder}")
     content = load(folder / FILE)

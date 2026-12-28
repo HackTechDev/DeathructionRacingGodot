@@ -9,15 +9,18 @@ Il faut la version Linux ou Windows du jeu : la version web n'a pas accès à vo
 1. Lancez le jeu et ouvrez **Options**.
 2. Descendez en bas de la liste de gauche et cliquez sur **Mes radios : ouvrir le dossier**.
 
-Le jeu crée le dossier `Deathruction Racing` dans votre dossier Musique, puis l'ouvre. Il contient déjà un fichier, `radios.json`, à compléter.
+Le jeu crée le dossier `radios`, à côté de son exécutable, puis l'ouvre. Il contient déjà un fichier, `radios.json`, à compléter. Si vous lancez le jeu depuis son code source, ce dossier est à la racine du projet.
+
+Vous installez une nouvelle version du jeu ? Copiez-y votre dossier `radios`.
 
 ## 2. Copier vos morceaux
 
 Créez un sous-dossier pour votre radio, par exemple `garage`, et copiez-y vos fichiers :
 
 ```text
-Musique/
-└── Deathruction Racing/
+DeathructionRacing/
+├── DeathructionRacing.exe
+└── radios/
     ├── radios.json
     └── garage/
         ├── morceau1.mp3
@@ -49,7 +52,7 @@ Ouvrez `radios.json` avec un éditeur de texte (Bloc-notes, gedit…), remplacez
 |---|---|
 | `nom` | Le nom affiché en jeu, 40 caractères au plus. |
 | `frequence` | Un nombre, comme `95.5`. Il est affiché et décide de la place de la station. |
-| `fichiers` | Les morceaux, dans l'ordre de passage. Le chemin part du dossier `Deathruction Racing`. |
+| `fichiers` | Les morceaux, dans l'ordre de passage. Le chemin part du dossier `radios`. |
 
 Trois règles évitent presque toutes les erreurs :
 
@@ -94,20 +97,15 @@ Le fichier est relu au début de chaque balade : inutile de relancer le jeu.
 Si vous avez le code source du jeu, Python 3 et ffmpeg, un script convertit les MP4 en MP3 et écrit `radios.json` à votre place. Depuis le dossier du projet, sous Linux :
 
 ```sh
-tools/build_radios.py "$HOME/Musique/Deathruction Racing"
+tools/build_radios.py
 ```
 
+- Le script travaille dans le dossier `radios` du projet, ou dans celui que vous indiquez après son nom.
 - Les morceaux posés directement dans le dossier forment « Radio Perso ».
 - Chaque sous-dossier forme une radio à son nom : `rock_80` devient « Rock 80 ».
 - Vos fichiers d'origine restent en place.
 
 Relancez-le après chaque ajout. Il garde les noms, les fréquences et l'ordre que vous avez changés dans `radios.json`.
-
-Sans dossier indiqué, le script travaille dans `DeathructionRacing_radio`, à côté du projet. Pour que le jeu lise un dossier rangé ailleurs, placez un lien dans Musique, si `Deathruction Racing` n'y existe pas déjà :
-
-```sh
-ln -s /chemin/vers/mon_dossier "$HOME/Musique/Deathruction Racing"
-```
 
 ## Si la radio n'apparaît pas
 
