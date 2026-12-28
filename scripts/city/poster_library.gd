@@ -12,6 +12,7 @@ const SUPPLIED: Dictionary[Choice, String] = {
 	Choice.MIAMI: "res://resources/city/posters/miami.json",
 	Choice.SAM: "res://resources/city/posters/sam.json",
 }
+const DEFAULT: Choice = Choice.MIAMI
 const FILE: String = "posters.json"
 ## Chaque affiche coûte du chargement et de la mémoire.
 const MAX_DESIGNS: int = 12
@@ -32,7 +33,7 @@ const TEMPLATE: String = """{
 }
 """
 
-static var choice: Choice = Choice.SAM
+static var choice: Choice = DEFAULT
 
 var designs: Array[PosterDesign] = []
 var signs: PackedStringArray = []
@@ -48,7 +49,7 @@ static func choice_names() -> PackedStringArray:
 
 
 static func restore(saved: int) -> void:
-	choice = (saved if saved >= 0 and saved < choice_names().size() else int(Choice.SAM)) as Choice
+	choice = (saved if saved >= 0 and saved < choice_names().size() else int(DEFAULT)) as Choice
 
 
 static func folder() -> String:

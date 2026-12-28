@@ -9,7 +9,7 @@ Dans **Options**, la ligne **Affiches d'Ocean Drive** propose :
 | Choix | Ce qu'on voit |
 |---|---|
 | Aucune | Pas d'affiche, et les enseignes d'origine sur les hôtels. |
-| Miami | Front de mer, néons et années 80. |
+| Miami | Front de mer, néons et années 80. C'est le choix de départ. |
 | Sam | La campagne pour l'IA, les tokens et le metal. |
 | Les miennes | Votre fichier `posters.json`. |
 

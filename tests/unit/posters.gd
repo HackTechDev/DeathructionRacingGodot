@@ -96,7 +96,7 @@ func test_choice_is_restored() -> void:
 	PosterLibrary.restore(PosterLibrary.Choice.MIAMI)
 	equal(PosterLibrary.choice, PosterLibrary.Choice.MIAMI, "choix gardé")
 	PosterLibrary.restore(99)
-	equal(PosterLibrary.choice, PosterLibrary.Choice.SAM, "choix inconnu")
+	equal(PosterLibrary.choice, PosterLibrary.Choice.MIAMI, "choix inconnu")
 	PosterLibrary.choice = before
 
 

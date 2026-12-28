@@ -134,7 +134,7 @@ Vos radios se mêlent à celles du jeu, rangées par fréquence. Tout tient dans
 
 ### Affiches
 
-Dans tous les modes, des affiches bordent le circuit et couvrent des tours, avec des bannières sur les lampadaires et des enseignes assorties. **Options**, ligne **Affiches d'Ocean Drive**, choisit la collection : **Aucune**, **Miami** (front de mer et années 80), **Sam** (l'IA, les tokens, la chaîne MetalHorreur et le metal) ou **Les miennes**. Cette dernière se lit dans `posters.json`, dans le dossier `Deathruction Racing` de vos Images : slogans dessinés par le jeu ou images PNG et JPG. Le didacticiel [Créer ses affiches](docs/creer-ses-affiches.md) explique tout.
+Dans tous les modes, des affiches bordent le circuit et couvrent des tours, avec des bannières sur les lampadaires et des enseignes assorties. **Options**, ligne **Affiches d'Ocean Drive**, choisit la collection : **Aucune**, **Miami** (front de mer et années 80, celle de départ), **Sam** (l'IA, les tokens, la chaîne MetalHorreur et le metal) ou **Les miennes**. Cette dernière se lit dans `posters.json`, dans le dossier `Deathruction Racing` de vos Images : slogans dessinés par le jeu ou images PNG et JPG. Le didacticiel [Créer ses affiches](docs/creer-ses-affiches.md) explique tout.
 
 ## Fantôme et records
 
