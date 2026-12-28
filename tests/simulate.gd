@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joue une partie sans affichage, la termine de force et vérifie ses résultats.
 ## Usage : --script res://tests/simulate.gd -- <mode> [variante]
-## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, tumbler, rallye, hiver.
+## Variantes : pluie, piege, huit, dessin, defi, arrestation, detruit, sortie, camion, tumbler, rallye, hiver, simulation.
 
 const PLAY_TIME: float = 24.0
 ## Un changement de temps demande une partie plus longue (s).
@@ -18,6 +18,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	var variant: String = arguments[1] if arguments.size() > 1 else ""
+	if variant == "simulation":
+		DrivingStyle.choice = DrivingStyle.Kind.SIMULATION
 	var config: RaceConfig = _config(arguments[0].to_int() as RaceConfig.Mode, variant)
 	ArenaMatch.next_config = config
 	Race.next_config = config

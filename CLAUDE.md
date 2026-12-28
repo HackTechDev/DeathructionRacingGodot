@@ -27,7 +27,7 @@ Après une modification, lancer `tools/test.sh --quick` puis les simulations des
 - `tests/simulate.gd` : une partie par mode, avec variantes ; les compléter dans `tools/test.sh`.
 - `tests/screens.gd` : menu et éditeurs.
 - `tests/walls.gd` : ni tôle ni débris ne traversent les murs.
-- `tests/steering.gd` : chaque voiture tourne vite et sans hésiter.
+- `tests/steering.gd` : chaque voiture tourne vite et sans hésiter, dans les deux styles de conduite.
 - `tests/ram.gd` : le bélier de la Tumbler repousse sa voisine, et prend appui sur les murs sans les traverser.
 - `tests/weapons.gd` : l'arme propre à chaque voiture a un effet.
 - `tests/unstick.gd` : braquer à l'opposé d'un mur qu'on frotte en décolle la voiture.
@@ -43,6 +43,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - `scripts/arena/arena_match.gd` déroule les modes en arène, avec les règles d'un `ArenaRules` (`scripts/arena/rules/`).
 - Ces deux scripts héritent de `GameSession` (`scripts/race/game_session.gd`) : écrans, ralenti, sorties de piste. Leurs affichages héritent de `GameHud`. Le code commun va dans ces bases.
 - `Car` est la même pour le joueur et l'IA ; seul son `CarController` change (`scripts/controllers/`).
+- `DrivingStyle` porte tout ce qui distingue la conduite arcade de la simulation, caméra comprise : ni `CarSpecs` ni `Car` ne testent le style.
 - `LapTracker` suit tours, temps et pénalités ; `Standings` en tire le classement.
 - `Catalog` alimente le menu à partir des dossiers de `resources/` et de `scenes/`.
 

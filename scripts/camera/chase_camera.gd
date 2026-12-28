@@ -28,8 +28,6 @@ const SPEED_LINE_SPEEDS: Vector2 = Vector2(25.0, 50.0)
 static var view: View = View.CHASE
 
 @export var target: Car
-@export_range(2.0, 15.0, 0.1, "suffix:m") var distance: float = 4.8
-@export_range(0.5, 8.0, 0.1, "suffix:m") var height: float = 1.6
 @export_range(0.0, 20.0, 0.5, "suffix:m") var look_ahead: float = 6.0
 @export_range(0.0, 3.0, 0.1, "suffix:m") var look_height: float = 0.8
 @export var cockpit_scene: PackedScene
@@ -37,10 +35,6 @@ static var view: View = View.CHASE
 @export var heading_response: float = 6.0
 @export var height_response: float = 6.0
 @export var zoom_response: float = 3.0
-@export_group("Champ de vision")
-@export_range(30.0, 110.0, 1.0, "suffix:°") var base_fov: float = 70.0
-@export_range(30.0, 110.0, 1.0, "suffix:°") var max_fov: float = 95.0
-@export_range(10.0, 100.0, 1.0, "suffix:m/s") var max_fov_speed: float = 40.0
 @export_group("Obstacles")
 @export_flags_3d_physics var obstacle_mask: int = 1
 @export_range(0.1, 1.0, 0.05, "suffix:m") var probe_radius: float = 0.35
@@ -121,7 +115,7 @@ func snap() -> void:
 	_free_ratio = 1.0
 	_surge = 0.0
 	_last_speed = target.forward_speed
-	fov = base_fov
+	fov = DrivingStyle.current.fov_range.x
 
 
 func _physics_process(delta: float) -> void:
@@ -131,6 +125,8 @@ func _physics_process(delta: float) -> void:
 	_last_speed = target.forward_speed
 	var wanted_surge: float = clampf(
 			acceleration * SURGE_PER_ACCELERATION, SURGE_LIMITS.x, SURGE_LIMITS.y)
+	if not DrivingStyle.current.has_speed_effects:
+		wanted_surge = 0.0
 	_surge = lerpf(_surge, wanted_surge, _smoothing(SURGE_RESPONSE, delta))
 	var pivot: Vector3 = _pivot(target.global_position)
 	_probe.transform = Transform3D(Basis.IDENTITY, pivot)
@@ -150,7 +146,11 @@ func _process(delta: float) -> void:
 
 	_update_fov(delta)
 	var speed: float = target.linear_velocity.length()
-	_speed_lines.intensity = smoothstep(SPEED_LINE_SPEEDS.x, SPEED_LINE_SPEEDS.y, speed)
+	# Une autre caméra peut avoir pris la vue, comme au ralenti d'une épave.
+	var has_lines: bool = view == View.CHASE and is_current() \
+			and DrivingStyle.current.has_speed_effects
+	_speed_lines.intensity = smoothstep(SPEED_LINE_SPEEDS.x, SPEED_LINE_SPEEDS.y, speed) \
+			if has_lines else 0.0
 	if view != View.CHASE:
 		_follow_from_body(xform)
 		return
@@ -181,15 +181,17 @@ func _update_look_back() -> void:
 
 
 func _update_fov(delta: float) -> void:
-	var speed_ratio: float = clampf(target.linear_velocity.length() / max_fov_speed, 0.0, 1.0)
-	fov = lerpf(fov, lerpf(base_fov, max_fov, speed_ratio), _smoothing(zoom_response, delta))
+	var style: DrivingStyle = DrivingStyle.current
+	var speed_ratio: float = clampf(
+			target.linear_velocity.length() / style.max_fov_speed, 0.0, 1.0)
+	fov = lerpf(fov, lerpf(style.fov_range.x, style.fov_range.y, speed_ratio), _smoothing(zoom_response, delta))
 
 
 ## Léger tremblement à haute vitesse : des sinus de fréquences sans rapport, pour qu'il ne
 ## paraisse pas régulier.
 func _shake(speed: float) -> Vector3:
 	var amount: float = SHAKE_AMPLITUDE * smoothstep(SHAKE_SPEEDS.x, SHAKE_SPEEDS.y, speed)
-	if amount <= 0.0:
+	if amount <= 0.0 or not DrivingStyle.current.has_speed_effects:
 		return Vector3.ZERO
 	var time: float = Time.get_ticks_msec() * 0.001
 	return Vector3(
@@ -203,7 +205,9 @@ func _pivot(car_position: Vector3) -> Vector3:
 
 
 func _offset() -> Vector3:
-	return (-_direction() * distance + Vector3.UP * (height - 1.0)) * _scale
+	var style: DrivingStyle = DrivingStyle.current
+	return (-_direction() * style.camera_distance
+			+ Vector3.UP * (style.camera_height - 1.0)) * _scale
 
 
 func _direction() -> Vector3:

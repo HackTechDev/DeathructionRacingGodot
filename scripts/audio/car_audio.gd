@@ -5,7 +5,6 @@ extends Node3D
 ## Glisse où le crissement commence, puis atteint son maximum (m/s).
 const FAINT_SLIDE: float = 1.5
 const FULL_SLIDE: float = 9.0
-const FULL_WIND_SPEED: float = 40.0
 ## Choc le plus fort pris en compte (m/s).
 const FULL_IMPACT: float = 14.0
 const IMPACT_INTERVAL: float = 0.12
@@ -46,7 +45,7 @@ func _process(delta: float) -> void:
 	_since_impact += delta
 	_update_engine(delta)
 	_update_tires(delta)
-	var wind: float = clampf(absf(_car.forward_speed) / FULL_WIND_SPEED, 0.0, 1.0)
+	var wind: float = clampf(absf(_car.forward_speed) / DrivingStyle.current.full_wind_speed, 0.0, 1.0)
 	_set_level(_wind_player, wind * wind, wind_volume)
 	_wind_player.pitch_scale = 0.7 + wind * 0.8
 

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Touche de direction tenue à fond : la voiture doit tourner vite, et ne pas hésiter ensuite.
 ## Elle tourne toujours du côté de la dernière flèche enfoncée, même en glissant en arrière.
+## Usage : --script res://tests/steering.gd [-- simulation]
 
 const SPEED: float = 27.8
 ## Délai pour tourner de 10 degrés (s).
@@ -26,6 +27,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Engine.physics_ticks_per_second = 120
+	if "simulation" in OS.get_cmdline_user_args():
+		DrivingStyle.choice = DrivingStyle.Kind.SIMULATION
 	var ground: StaticBody3D = StaticBody3D.new()
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.shape = WorldBoundaryShape3D.new()

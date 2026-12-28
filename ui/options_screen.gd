@@ -77,6 +77,8 @@ func _fill_rows() -> void:
 	_add_volume("Musique", "music", levels)
 	_add_row("Speaker", SWITCH_NAMES, int(Ambience.has_speaker), func(index: int) -> void:
 		Ambience.has_speaker = index == 1)
+	_add_row("Conduite", DrivingStyle.NAMES, DrivingStyle.choice, func(index: int) -> void:
+		DrivingStyle.choice = index as DrivingStyle.Kind)
 	_add_row("Boîte de vitesses", GEARBOX_NAMES, int(Settings.has_manual_gearbox),
 			func(index: int) -> void: Settings.has_manual_gearbox = index == 1)
 	_add_steering()

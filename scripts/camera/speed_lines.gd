@@ -48,3 +48,13 @@ func _init() -> void:
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.visible = false
 	add_child(_rect)
+
+
+## En pause, la caméra ne règle plus les traits : ils resteraient devant l'action replay.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_rect.hide()
+
+
+func is_showing() -> bool:
+	return _rect.visible

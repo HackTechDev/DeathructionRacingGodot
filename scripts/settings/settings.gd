@@ -134,6 +134,7 @@ static func store_gadget(car_id: String, gadget: CarGadget.Kind) -> void:
 static func save() -> void:
 	for key: String in volumes:
 		_file.set_value("audio", key, volumes[key])
+	_file.set_value("driving", "style", DrivingStyle.choice)
 	_file.set_value("driving", "manual_gearbox", has_manual_gearbox)
 	_file.set_value("driving", "copilot", copilot)
 	_file.set_value("driving", "steering", steering_percent)
@@ -189,6 +190,7 @@ static func _read() -> void:
 	for key: String in volumes:
 		volumes[key] = clampi(_int("audio", key, volumes[key]), 0, MAX_VOLUME)
 	quality = clampi(_int("video", "quality", quality), 0, Quality.size() - 1) as Quality
+	DrivingStyle.restore(_int("driving", "style", DrivingStyle.choice))
 	has_manual_gearbox = _bool("driving", "manual_gearbox", has_manual_gearbox)
 	copilot = clampi(_int("driving", "copilot", copilot), 0, CopilotUse.size() - 1) as CopilotUse
 	steering_percent = clampi(snappedi(_int("driving", "steering", steering_percent),

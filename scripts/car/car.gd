@@ -32,18 +32,13 @@ const GRAVITY: float = 9.8
 const WINDOW: Material = preload("res://resources/materials/window.tres")
 ## Vitesse sous laquelle l'aide au virage ne sert à rien (m/s).
 const TURN_ASSIST_MIN_SPEED: float = 3.0
-## Rotation visée, par rapport à celle que tiennent les pneus, à basse puis à haute vitesse
-## (m/s). Au-delà, la voiture part en glisse.
-const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.15, 1.45)
+## Vitesses entre lesquelles la rotation visée passe de sa marge basse à la haute (m/s).
 const TURN_ASSIST_MARGIN_SPEEDS: Vector2 = Vector2(14.0, 28.0)
 ## Une fois le virage pris, la marge se réduit entre ces angles de glisse (rad) : sinon la
 ## glisse grandirait jusqu'à couper l'aide.
-const TURN_ASSIST_SETTLED_MARGIN: float = 1.15
 const TURN_ASSIST_SETTLING: Vector2 = Vector2(0.05, 0.18)
 ## Angles de glisse entre lesquels l'aide au virage s'efface (rad).
 const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)
-## Décélération ajoutée aux pneus, pédale de frein à fond, roues au sol (m/s²).
-const BRAKE_ASSIST: float = 2.5
 ## Vitesse sous laquelle l'aide au freinage s'efface, pour ne pas trembler à l'arrêt (m/s).
 const BRAKE_ASSIST_FADE_SPEED: float = 2.0
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
@@ -379,7 +374,7 @@ func _update_steering(steer_input: float, delta: float) -> void:
 		if slip_angle * steer_input > 0.0:
 			limit = minf(limit + absf(slip_angle), deg_to_rad(specs.max_steer_angle))
 	var pull: float = damage.steering_pull() if absf(forward_speed) > 2.0 else 0.0
-	var rate: float = specs.steer_rate * (controller.steering_speed if controller else 1.0)
+	var rate: float = DrivingStyle.current.steer_rate * (controller.steering_speed if controller else 1.0)
 	steering = move_toward(
 			steering, steer_input * limit * damage.steering_factor() + pull,
 			deg_to_rad(rate) * delta)
@@ -442,10 +437,10 @@ func _aid_limit() -> float:
 	for wheel: CarWheel in wheels:
 		available += wheel.grip * wheel.load_force
 	if available < 1.0:
-		return specs.aids_grip_usage
+		return DrivingStyle.current.aids_grip_usage
 	var lateral_force: float = mass * absf(forward_speed * angular_velocity.dot(global_basis.y))
 	var lateral_usage: float = minf(lateral_force / available, 0.95)
-	return specs.aids_grip_usage * sqrt(1.0 - lateral_usage * lateral_usage)
+	return DrivingStyle.current.aids_grip_usage * sqrt(1.0 - lateral_usage * lateral_usage)
 
 
 ## Amène la rotation à celle que demandent les roues avant, dans la limite des pneus.
@@ -459,9 +454,10 @@ func _apply_turn_assist(handbrake: float) -> void:
 			grip += wheel.grip * 0.25
 	var slip_angle: float = absf(atan2(linear_velocity.dot(global_basis.x), forward_speed))
 	var hold: float = 1.0 - smoothstep(TURN_ASSIST_SLIP.x, TURN_ASSIST_SLIP.y, slip_angle)
-	var margin: float = lerpf(TURN_ASSIST_MARGINS.x, TURN_ASSIST_MARGINS.y, smoothstep(
+	var style: DrivingStyle = DrivingStyle.current
+	var margin: float = lerpf(style.turn_margins.x, style.turn_margins.y, smoothstep(
 			TURN_ASSIST_MARGIN_SPEEDS.x, TURN_ASSIST_MARGIN_SPEEDS.y, forward_speed))
-	margin = lerpf(margin, TURN_ASSIST_SETTLED_MARGIN, smoothstep(
+	margin = lerpf(margin, style.settled_margin, smoothstep(
 			TURN_ASSIST_SETTLING.x, TURN_ASSIST_SETTLING.y, slip_angle))
 	var most: float = margin * grip * GRAVITY / forward_speed
 	var wanted: float = clampf(
@@ -470,21 +466,21 @@ func _apply_turn_assist(handbrake: float) -> void:
 	# Pas plus que ce que les pneus d'un essieu pourraient fournir.
 	var strongest: float = grip * mass * GRAVITY * specs.wheelbase * 0.25
 	apply_torque(global_basis.y * hold * clampf(
-			gap * specs.inertia.y * specs.turn_assist, -strongest, strongest))
+			gap * specs.inertia.y * style.turn_assist, -strongest, strongest))
 
 
 ## Freinage arcade : ralentit la voiture au-delà de ce que tiennent les pneus.
 func _apply_brake_assist() -> void:
+	var strength: float = DrivingStyle.current.brake_assist * drivetrain.brake_pedal
 	var speed: float = linear_velocity.length()
-	if drivetrain.brake_pedal <= 0.0 or speed < 0.1:
+	if strength <= 0.0 or speed < 0.1:
 		return
 	var grounded: float = 0.0
 	for wheel: CarWheel in wheels:
 		if wheel.is_in_contact():
 			grounded += 0.25
 	var fade: float = minf(speed / BRAKE_ASSIST_FADE_SPEED, 1.0)
-	apply_central_force(-linear_velocity / speed * mass * BRAKE_ASSIST
-			* drivetrain.brake_pedal * grounded * fade)
+	apply_central_force(-linear_velocity / speed * mass * strength * grounded * fade)
 
 
 func _apply_aerodynamics() -> void:
