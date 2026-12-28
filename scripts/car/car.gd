@@ -34,14 +34,18 @@ const WINDOW: Material = preload("res://resources/materials/window.tres")
 const TURN_ASSIST_MIN_SPEED: float = 3.0
 ## Rotation visée, par rapport à celle que tiennent les pneus, à basse puis à haute vitesse
 ## (m/s). Au-delà, la voiture part en glisse.
-const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.15, 1.3)
+const TURN_ASSIST_MARGINS: Vector2 = Vector2(1.15, 1.45)
 const TURN_ASSIST_MARGIN_SPEEDS: Vector2 = Vector2(14.0, 28.0)
 ## Une fois le virage pris, la marge se réduit entre ces angles de glisse (rad) : sinon la
 ## glisse grandirait jusqu'à couper l'aide.
-const TURN_ASSIST_SETTLED_MARGIN: float = 1.1
+const TURN_ASSIST_SETTLED_MARGIN: float = 1.15
 const TURN_ASSIST_SETTLING: Vector2 = Vector2(0.05, 0.18)
 ## Angles de glisse entre lesquels l'aide au virage s'efface (rad).
 const TURN_ASSIST_SLIP: Vector2 = Vector2(0.14, 0.35)
+## Décélération ajoutée aux pneus, pédale de frein à fond, roues au sol (m/s²).
+const BRAKE_ASSIST: float = 2.5
+## Vitesse sous laquelle l'aide au freinage s'efface, pour ne pas trembler à l'arrêt (m/s).
+const BRAKE_ASSIST_FADE_SPEED: float = 2.0
 ## Les règles d'une partie ne multiplient pas les dégâts des balles au-delà de ceci.
 const MAX_BULLET_INTENSITY: float = 1.5
 ## Braquer à l'opposé d'un mur qu'on longe en écarte le nez : sans cette aide, l'arrière bute
@@ -170,6 +174,7 @@ func _physics_process(delta: float) -> void:
 	_update_steering(controller.steering if controller else 0.0, delta)
 	_update_wheels(controller.handbrake if controller else 0.0, delta)
 	_apply_turn_assist(controller.handbrake if controller else 0.0)
+	_apply_brake_assist()
 	_apply_wall_escape(controller.steering if controller else 0.0, delta)
 	_apply_aerodynamics()
 	_apply_surface_push()
@@ -466,6 +471,20 @@ func _apply_turn_assist(handbrake: float) -> void:
 	var strongest: float = grip * mass * GRAVITY * specs.wheelbase * 0.25
 	apply_torque(global_basis.y * hold * clampf(
 			gap * specs.inertia.y * specs.turn_assist, -strongest, strongest))
+
+
+## Freinage arcade : ralentit la voiture au-delà de ce que tiennent les pneus.
+func _apply_brake_assist() -> void:
+	var speed: float = linear_velocity.length()
+	if drivetrain.brake_pedal <= 0.0 or speed < 0.1:
+		return
+	var grounded: float = 0.0
+	for wheel: CarWheel in wheels:
+		if wheel.is_in_contact():
+			grounded += 0.25
+	var fade: float = minf(speed / BRAKE_ASSIST_FADE_SPEED, 1.0)
+	apply_central_force(-linear_velocity / speed * mass * BRAKE_ASSIST
+			* drivetrain.brake_pedal * grounded * fade)
 
 
 func _apply_aerodynamics() -> void:

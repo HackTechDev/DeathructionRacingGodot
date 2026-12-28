@@ -12,6 +12,9 @@ extends VehicleWheel3D
 
 ## Compense le facteur 0,5 du moteur : 1 - 0,5².
 const LONGITUDINAL_CORRECTION: float = 0.75
+## Part de l'effort en long retirée à l'adhérence latérale : bas = freiner ou accélérer en
+## virage fait peu décrocher.
+const GRIP_SHARING: float = 0.45
 ## Vitesse plancher du calcul de glissement, pour rester stable à l'arrêt (m/s).
 const SLIP_SPEED_FLOOR: float = 3.0
 ## Glissement, en multiples du pic, où le pneu a perdu toute l'adhérence qu'il peut perdre.
@@ -308,7 +311,7 @@ func _share_grip() -> void:
 		return
 	var usage: float = minf(absf(applied_force) / available, 1.0)
 	var slide: float = _slide_share(absf(slip_ratio) / _specs.tire_peak_slip)
-	var side_share: float = sqrt(1.0 - LONGITUDINAL_CORRECTION * usage * usage)
+	var side_share: float = sqrt(1.0 - LONGITUDINAL_CORRECTION * GRIP_SHARING * usage * usage)
 	side_share = maxf(side_share, _specs.slide_side_grip)
 	wheel_friction_slip = grip * lerpf(side_share, _specs.slide_side_grip, slide)
 

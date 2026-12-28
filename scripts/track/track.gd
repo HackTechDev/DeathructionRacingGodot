@@ -533,7 +533,7 @@ func _curb_color(index: int) -> Color:
 
 
 func _wall_color(index: int) -> Color:
-	return Color(0.75, 0.77, 0.8) if index % 8 < 4 else Color(0.2, 0.32, 0.55)
+	return Color(0.75, 0.77, 0.8) if index % 4 < 2 else Color(0.2, 0.32, 0.55)
 
 
 func _clear_generated() -> void:

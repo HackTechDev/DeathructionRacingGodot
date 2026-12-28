@@ -75,3 +75,4 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 
 - Une nouveauté visible par le joueur va dans `README.md`.
 - Une idée réalisée passe de `IMPROVEMENTS.md` à `FEATURES.md` en gardant son numéro : les numéros ne changent jamais.
+- `MULTI.md` : plan du jeu en ligne, un mode à part (idée n° 13). Pas encore commencé.

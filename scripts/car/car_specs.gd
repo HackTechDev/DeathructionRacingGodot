@@ -70,14 +70,14 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE, BOWL, 
 @export_group("Direction")
 @export_range(5.0, 50.0, 0.5, "suffix:°") var max_steer_angle: float = 34.0
 ## Angle maximal conservé à très haute vitesse.
-@export_range(1.0, 15.0, 0.1, "suffix:°") var min_steer_angle: float = 4.0
+@export_range(1.0, 15.0, 0.1, "suffix:°") var min_steer_angle: float = 15.0
 ## Vitesse à laquelle l'angle a perdu la moitié de sa plage.
-@export_range(5.0, 60.0, 0.5, "suffix:m/s") var steer_falloff_speed: float = 13.0
+@export_range(5.0, 60.0, 0.5, "suffix:m/s") var steer_falloff_speed: float = 34.0
 ## Vitesse de rotation des roues directrices.
-@export_range(20.0, 400.0, 5.0, "suffix:°/s") var steer_rate: float = 400.0
+@export_range(20.0, 1000.0, 5.0, "suffix:°/s") var steer_rate: float = 700.0
 ## Vivacité avec laquelle la voiture prend, puis garde, la rotation demandée au volant.
 ## 0 = sans aide : elle hésite et oscille en entrée de virage.
-@export_range(0.0, 20.0, 0.5, "suffix:1/s") var turn_assist: float = 14.0
+@export_range(0.0, 30.0, 0.5, "suffix:1/s") var turn_assist: float = 22.0
 
 @export_group("Suspension")
 @export_range(0.1, 0.6, 0.01, "suffix:m") var suspension_rest_length: float = 0.25
@@ -103,8 +103,8 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE, BOWL, 
 @export_range(0.1, 1.5, 0.05) var front_softness: float = 0.7
 @export_range(0.1, 1.5, 0.05) var rear_softness: float = 0.6
 ## Part d'adhérence restante, roue bloquée ou qui patine : en long, puis en travers.
-@export_range(0.3, 1.0, 0.01) var slide_grip: float = 0.8
-@export_range(0.45, 1.0, 0.01) var slide_side_grip: float = 0.6
+@export_range(0.3, 1.0, 0.01) var slide_grip: float = 0.95
+@export_range(0.45, 1.0, 0.01) var slide_side_grip: float = 0.85
 
 @export_group("Aérodynamique")
 ## Force = coefficient × vitesse².
@@ -151,7 +151,7 @@ enum RimStyle { STAR, STEEL, MULTI, FIVE, TWIN, BEADLOCK, TRUCK, TURBINE, BOWL, 
 @export var abs_enabled: bool = true
 @export var traction_control_enabled: bool = true
 ## Part de l'adhérence disponible que les aides s'autorisent à utiliser.
-@export_range(0.5, 1.0, 0.01) var aids_grip_usage: float = 0.93
+@export_range(0.5, 1.0, 0.01) var aids_grip_usage: float = 0.97
 
 ## Modèle d'origine d'une voiture réglée par le joueur, sinon vide.
 var model: CarSpecs
