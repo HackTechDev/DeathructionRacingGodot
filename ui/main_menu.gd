@@ -2,6 +2,9 @@ class_name MainMenu
 extends Node
 ## Choix de la course : circuit, voiture, adversaires et règles.
 
+## Hauteur du plan du circuit, et la même en contre-la-montre (pixels).
+const OUTLINE_HEIGHT: float = 240.0
+const TRIAL_OUTLINE_HEIGHT: float = 130.0
 const RACE_SCENE: String = "res://scenes/race.tscn"
 const ARENA_MATCH_SCENE: String = "res://scenes/arena/arena_match.tscn"
 const PREVIEW_POINTS: int = 240
@@ -211,7 +214,10 @@ func _ready() -> void:
 	(%StatsButton as Button).pressed.connect(_stats_screen.open)
 	_stats_screen.closed.connect(_start_button.grab_focus)
 	(%OptionsButton as Button).pressed.connect(_options.open)
-	_options.closed.connect(_start_button.grab_focus)
+	_options.closed.connect(func() -> void:
+		# La conduite a pu changer, et avec elle les records.
+		_show_record()
+		_start_button.grab_focus())
 	(%QuitButton as Button).pressed.connect(QuitDialog.ask)
 	(%QuitButton as Button).visible = QuitDialog.can_quit()
 	_start_button.grab_focus()
@@ -550,6 +556,9 @@ func _show_car() -> void:
 ## Record de la voiture choisie, et meilleur temps toutes voitures confondues.
 func _show_record() -> void:
 	_ghost_buttons.visible = _is_time_trial()
+	# Les boutons des fantômes passeraient sinon sous le panneau de la voiture.
+	_outline.custom_minimum_size.y = \
+			TRIAL_OUTLINE_HEIGHT if _is_time_trial() else OUTLINE_HEIGHT
 	if _is_ride():
 		_record_text.text = ""
 		return
@@ -559,7 +568,8 @@ func _show_record() -> void:
 		var record: float = ArenaRecords.load_score(
 				ArenaRecords.section_of(rules, _arena_signatures[_track_row.selected]),
 				ArenaRecords.key_of(config, config.player_car))
-		_record_text.text = "Record avec ces réglages :\n%s : %s" % [
+		_record_text.text = "Record avec ces réglages (%s) :\n%s : %s" % [
+			DrivingStyle.name_of(DrivingStyle.choice),
 			rules.score_name(), rules.format_score(record)]
 		return
 	var index: int = _track_index()
@@ -577,7 +587,8 @@ func _show_record() -> void:
 		if record.lap_time < best_time:
 			best_time = record.lap_time
 			best_car = car
-	_record_text.text = "Votre record : %s" % TimeFormat.lap(selected_time)
+	_record_text.text = "Record %s : %s" % [
+			DrivingStyle.name_of(DrivingStyle.choice), TimeFormat.lap(selected_time)]
 	if best_car:
 		_record_text.text += "\nMeilleur temps : %s (%s)" % [
 			TimeFormat.lap(best_time), best_car.display_name]
@@ -600,7 +611,8 @@ func _show_medals(record_time: float) -> void:
 			_track_half_widths[_track_index()], _cars[_car_row.selected],
 			_track_grips[_track_index()])
 	var won: int = medals.medal_for(record_time)
-	_record_text.text = "Votre record : %s%s\n%s" % [TimeFormat.lap(record_time),
+	_record_text.text = "Record %s : %s%s\n%s" % [
+			DrivingStyle.name_of(DrivingStyle.choice), TimeFormat.lap(record_time),
 			" (%s)" % MedalTimes.NAMES[won] if won >= 0 else "", medals.text()]
 	(%ExportButton as Button).disabled = not is_finite(record_time)
 	if GhostFile.load_rival(_track_id(), _track_signatures[_track_index()],
@@ -649,6 +661,10 @@ func _import_ghost(bytes: PackedByteArray) -> void:
 		return
 	GhostFile.store(data)
 	_show_record()
+	var style: DrivingStyle.Kind = GhostFile.style_of(data)
+	if style != DrivingStyle.choice:
+		_record_text.text = "Fantôme reçu en %s : changez la conduite dans les options." \
+				% DrivingStyle.name_of(style)
 
 
 ## Circuit dessiné au même tracé, quel que soit son nom ici. Le fantôme prend alors ce nom.

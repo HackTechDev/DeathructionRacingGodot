@@ -6,6 +6,9 @@ extends RefCounted
 enum Kind { ARCADE, SIMULATION }
 
 const NAMES: PackedStringArray = ["Arcade", "Simulation"]
+## Sous-dossier des records et des fantômes. Ceux d'avant ce choix ont été établis en
+## simulation : elle garde leur place.
+const RECORD_FOLDERS: PackedStringArray = ["arcade/", ""]
 
 static var choice: Kind = Kind.ARCADE:
 	set(value):
@@ -51,6 +54,10 @@ var max_fov_speed: float = 40.0
 var full_wind_speed: float = 40.0
 ## Recul à l'accélération, tremblement et traits de vitesse.
 var has_speed_effects: bool = true
+
+
+static func name_of(kind: Kind) -> String:
+	return NAMES[kind]
 
 
 static func restore(value: int) -> void:

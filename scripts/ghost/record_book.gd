@@ -1,6 +1,7 @@
 class_name RecordBook
 extends RefCounted
-## Meilleur tour de chaque voiture sur chaque circuit, conservé entre les parties.
+## Meilleur tour de chaque voiture sur chaque circuit, conservé entre les parties. Chaque
+## style de conduite a les siens.
 
 const FOLDER: String = "user://records/"
 ## À augmenter si le format du fichier change : les anciens records sont alors ignorés.
@@ -33,8 +34,9 @@ static func load_record(track_id: String, signature: int, car_id: String) -> Lap
 static func save_record(
 		track_id: String, signature: int, car_id: String, recording: LapRecording
 ) -> void:
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	var file: FileAccess = FileAccess.open(_path(track_id, car_id), FileAccess.WRITE)
+	var path: String = _path(track_id, car_id)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if not file:
 		push_warning("Record non enregistré : %s" % error_string(FileAccess.get_open_error()))
 		return
@@ -56,4 +58,5 @@ static func id_of(resource: Resource) -> String:
 
 
 static func _path(track_id: String, car_id: String) -> String:
-	return "%s%s_%s.lap" % [FOLDER, track_id, car_id]
+	return "%s%s%s_%s.lap" % [
+			FOLDER, DrivingStyle.RECORD_FOLDERS[DrivingStyle.choice], track_id, car_id]

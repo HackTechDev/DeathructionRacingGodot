@@ -19,6 +19,9 @@ var _rules: ArenaRules
 var _profiles: Array[AIProfile] = []
 var _opponents: Array[Car] = []
 var _record: float = INF
+var _style: DrivingStyle.Kind
+## Partie jouée dans deux styles de conduite : elle ne compte pour aucun.
+var _is_mixed: bool = false
 ## Vide sans bonus.
 var _pickups: PickupField
 var _are_results_open: bool = false
@@ -58,8 +61,7 @@ func _ready() -> void:
 	_hud.show_ball(_rules.ball())
 	if _pickups:
 		_hud.show_pickups(_pickups.pickups)
-	_record = ArenaRecords.load_score(_record_section(), _record_key())
-	_hud.show_record(_rules.format_score(_record))
+	_load_record()
 	_connect_signals()
 	_hud.show_gear_help(player_car)
 	if config.title:
@@ -73,6 +75,8 @@ func _physics_process(delta: float) -> void:
 		_skid_marks.track(car)
 	if phase != Phase.COUNTDOWN:
 		_recorder.update()
+	if phase == Phase.PLAYING and DrivingStyle.choice != _style:
+		_is_mixed = true
 	if phase == Phase.PLAYING:
 		if _report:
 			_report.update(delta)
@@ -100,6 +104,8 @@ func _start() -> void:
 	if _forecast:
 		_forecast.announced.connect(_hud.show_message)
 	super()
+	# La conduite a pu changer pendant le compte à rebours.
+	_load_record()
 	_hud.show_countdown(0, _rules.start_text())
 
 
@@ -170,7 +176,7 @@ func _finish(title: String, counts: bool) -> void:
 	var score: float = _rules.score()
 	var note: String = "%s : %s" % [_rules.score_name(), _rules.format_score(score)]
 	# Une voiture améliorée ne bat pas les records ordinaires.
-	if counts and not config.is_career and _rules.is_better(score, _record):
+	if counts and not _is_mixed and not config.is_career and _rules.is_better(score, _record):
 		ArenaRecords.save_score(_record_section(), _record_key(), score)
 		_stats.count_record()
 		note = "Nouveau record : %s" % _rules.format_score(score)
@@ -222,6 +228,12 @@ func _stay() -> void:
 func _open_results() -> void:
 	_are_results_open = true
 	super()
+
+
+func _load_record() -> void:
+	_style = DrivingStyle.choice
+	_record = ArenaRecords.load_score(_record_section(), _record_key())
+	_hud.show_record(_rules.format_score(_record))
 
 
 func _record_section() -> String:

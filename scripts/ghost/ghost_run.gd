@@ -5,6 +5,8 @@ extends Node
 signal record_beaten(lap_time: float)
 
 const SAMPLE_INTERVAL: float = 0.05
+## Un tour à peine commencé peut encore changer de conduite (s).
+const STYLE_GRACE: float = 0.1
 
 ## Choix du joueur, conservé d'une course à l'autre.
 static var _is_ghost_wanted: bool = true
@@ -24,6 +26,9 @@ var _current: LapRecording = LapRecording.new()
 var _distance: float = 0.0
 var _previous_offset: float = 0.0
 var _next_sample_time: float = 0.0
+var _style: DrivingStyle.Kind
+## Tour couru dans deux styles de conduite : il ne compte pour aucun.
+var _is_mixed: bool = false
 
 @onready var _ghost: GhostCar = $GhostCar
 
@@ -33,7 +38,7 @@ func setup(tracker: LapTracker, track: Track, track_id: String) -> void:
 	_track = track
 	_track_id = track_id
 	_car_id = RecordBook.id_of(tracker.car.specs)
-	record = RecordBook.load_record(track_id, track.signature(), _car_id)
+	_load_record()
 	_previous_offset = tracker.offset
 	_distance = track.signed_distance(0.0, tracker.offset)
 	_ghost.copy_car(tracker.car)
@@ -48,6 +53,9 @@ func update() -> void:
 		for ghost: GhostCar in _rivals:
 			ghost.hide()
 		return
+	if DrivingStyle.choice != _style:
+		_is_mixed = _tracker.lap_time > STYLE_GRACE
+		_load_record()
 	_distance += _track.signed_distance(_previous_offset, _tracker.offset)
 	_previous_offset = _tracker.offset
 	if _tracker.lap_time >= _next_sample_time:
@@ -56,6 +64,11 @@ func update() -> void:
 	_move_ghost(_ghost, record)
 	for ghost: GhostCar in _rivals:
 		_move_ghost(ghost, _rivals[ghost])
+
+
+func _load_record() -> void:
+	_style = DrivingStyle.choice
+	record = RecordBook.load_record(_track_id, _track.signature(), _car_id)
 
 
 func add_rival(recording: LapRecording, color: Color) -> GhostCar:
@@ -111,10 +124,11 @@ func _on_lap_completed(_lap: int, time: float, _is_best: bool) -> void:
 	if time > _next_sample_time - SAMPLE_INTERVAL:
 		_add_sample(time)
 	_current.lap_time = time
-	if not record or time < record.lap_time:
+	if not _is_mixed and (not record or time < record.lap_time):
 		record = _current
 		RecordBook.save_record(_track_id, _track.signature(), _car_id, record)
 		record_beaten.emit(time)
+	_is_mixed = false
 	_current = LapRecording.new()
 	_next_sample_time = 0.0
 	_previous_offset = _tracker.offset
