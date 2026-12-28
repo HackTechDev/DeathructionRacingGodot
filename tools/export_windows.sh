@@ -35,10 +35,12 @@ mkdir "$work/data"
 	|| fail_with_log "le contenu exporté ne démarre pas correctement."
 
 cp LICENSE "$work/$NAME/LICENSE.txt"
+add_radios "$work/$NAME"
 (cd -- "$work" && zip -qr "$archive" "$NAME")
 
 mkdir -p "$output"
 mv -f -- "$work/$NAME/$file" "$work/$archive" "$output/"
+add_radios "$output" > /dev/null
 
 echo "Terminé :"
 du -h -- "$output/$file" "$output/$archive"

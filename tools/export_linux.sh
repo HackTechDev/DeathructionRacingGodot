@@ -31,10 +31,12 @@ run_checked "$work/$NAME/$file" --headless --quit-after 60 \
 	|| fail_with_log "le jeu exporté ne démarre pas correctement."
 
 cp LICENSE "$work/$NAME/"
+add_radios "$work/$NAME"
 tar -czf "$work/$archive" -C "$work" "$NAME"
 
 mkdir -p "$output"
 mv -f -- "$work/$NAME/$file" "$work/$archive" "$output/"
+add_radios "$output" > /dev/null
 
 echo "Terminé :"
 du -h -- "$output/$file" "$output/$archive"

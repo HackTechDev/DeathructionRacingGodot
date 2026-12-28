@@ -77,3 +77,13 @@ export_preset() {
 	run_godot "--export-$mode" "$1" "$2" || fail_with_log "l'export a échoué."
 	[[ -s "$2" ]] || fail_with_log "l'export n'a rien produit."
 }
+
+# Joint les radios du projet au jeu exporté, à côté de l'exécutable : $1 est son dossier.
+# Tout ce qui est listé ici sera distribué avec le jeu.
+add_radios() {
+	[[ -s "$project/radios/radios.json" ]] || return 0
+	mkdir -p "$1/radios"
+	(cd -- "$project/radios" && find . -type f ! -path '*/.*' -print0 | xargs -0 cp --parents -t "$1/radios")
+	echo "Radios jointes au jeu :"
+	(cd -- "$1/radios" && find . -type f -printf '  %P\n' | sort)
+}

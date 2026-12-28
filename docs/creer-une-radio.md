@@ -11,7 +11,7 @@ Il faut la version Linux ou Windows du jeu : la version web n'a pas accès à vo
 
 Le jeu crée le dossier `radios`, à côté de son exécutable, puis l'ouvre. Il contient déjà un fichier, `radios.json`, à compléter. Si vous lancez le jeu depuis son code source, ce dossier est à la racine du projet.
 
-Vous installez une nouvelle version du jeu ? Copiez-y votre dossier `radios`.
+Vous installez une nouvelle version du jeu ? Copiez-y votre dossier `radios`, à la place de celui qui s'y trouve peut-être.
 
 ## 2. Copier vos morceaux
 
@@ -104,6 +104,8 @@ tools/build_radios.py
 - Les morceaux posés directement dans le dossier forment « Radio Perso ».
 - Chaque sous-dossier forme une radio à son nom : `rock_80` devient « Rock 80 ».
 - Vos fichiers d'origine restent en place.
+
+Les scripts d'export Linux et Windows joignent ce dossier au jeu : n'y laissez que des morceaux que vous avez le droit de distribuer.
 
 Relancez-le après chaque ajout. Il garde les noms, les fréquences et l'ordre que vous avez changés dans `radios.json`.
 
