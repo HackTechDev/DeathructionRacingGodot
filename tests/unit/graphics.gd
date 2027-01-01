@@ -289,6 +289,34 @@ func test_glow_keeps_to_the_lamps() -> void:
 	lights.free()
 
 
+## Les particules sont comptées, et leur volume d'affichage suit la traînée.
+func test_particles_are_limited_and_boxed() -> void:
+	var before: ParticleLook.Look = ParticleLook.look
+	var car: Car = (load("res://scenes/car.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(car)
+	var smoke: TireSmoke = car.get_node(^"TireSmoke")
+	for look: ParticleLook.Look in [ParticleLook.Look.RICH, ParticleLook.Look.PLAIN, ParticleLook.Look.NONE] as Array[ParticleLook.Look]:
+		ParticleLook.look = look
+		smoke.apply_particles()
+		equal(smoke._puffs.size(), 0 if look == ParticleLook.Look.NONE else car.wheels.size(), "bouffées")
+		if look == ParticleLook.Look.RICH:
+			equal(smoke._puffs[0].amount, ParticleLook.smoke_amount, "fumée sans limite")
+	car.linear_velocity = Vector3(0.0, 0.0, 30.0)
+	var box: AABB = smoke._trail_box(1.5)
+	check(box.has_point(Vector3(0.0, 1.0, -44.0)), "traînée hors du volume")
+	check(not box.has_point(Vector3(0.0, 1.0, 30.0)), "volume trop grand devant")
+	ParticleLook.look = ParticleLook.Look.RICH
+	var spray: SparkSpray = car.get_node(^"CarScratches/Spray")
+	spray.apply_particles()
+	spray.hit(Vector3.ZERO, Vector3.ZERO, Vector3.RIGHT, 0.5)
+	check(spray._burst_timer <= 0.0, "étincelles pour un frôlement")
+	spray.hit(Vector3.ZERO, Vector3.BACK * 20.0, Vector3.RIGHT, 4.0)
+	check(spray._burst_timer > 0.0, "choc sans étincelles")
+	check(spray._burst.visibility_aabb.has_point(Vector3(0.0, 0.0, 8.0)), "gerbe hors du volume")
+	ParticleLook.look = before
+	car.queue_free()
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

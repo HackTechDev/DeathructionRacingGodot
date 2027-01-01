@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/world/alpha_cutout.gd" id="cutout"]
 [ext_resource type="Script" path="res://scripts/world/clearcoat.gd" id="clearcoat"]
 [ext_resource type="Script" path="res://scripts/world/light_glow.gd" id="glow"]
+[ext_resource type="Script" path="res://scripts/effects/particle_look.gd" id="particles"]
+[ext_resource type="Material" path="res://resources/materials/smoke.tres" id="smoke"]
 [ext_resource type="Script" path="res://scripts/car/clearcoat_preset.gd" id="coat_script"]
 [ext_resource type="Resource" path="res://resources/clearcoats/neuf.tres" id="coat_new"]
 [ext_resource type="Resource" path="res://resources/clearcoats/use.tres" id="coat_worn"]
@@ -63,3 +65,7 @@ presets = Array[ExtResource("coat_script")]([ExtResource("coat_new"), ExtResourc
 
 [node name="LightGlow" type="Node" parent="."]
 script = ExtResource("glow")
+
+[node name="ParticleLook" type="Node" parent="."]
+script = ExtResource("particles")
+smoke = ExtResource("smoke")

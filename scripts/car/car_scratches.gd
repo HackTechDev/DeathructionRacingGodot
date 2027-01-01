@@ -43,6 +43,8 @@ var _spark_place: Vector3
 @onready var _crumple: CarCrumple = $"../CarCrumple"
 @onready var _paint: Node3D = $"../Body/Paint"
 @onready var _sparks: GPUParticles3D = $Sparks
+## Étincelles soignées : voir `ParticleLook`.
+@onready var _spray: SparkSpray = $Spray
 
 
 func _ready() -> void:
@@ -53,7 +55,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_spark_timer -= delta
-	_sparks.emitting = _spark_timer > 0.0
+	_sparks.emitting = _spark_timer > 0.0 and ParticleLook.look == ParticleLook.Look.PLAIN
 	if _sparks.emitting:
 		_sparks.global_position = _spark_place
 
@@ -62,6 +64,12 @@ func _physics_process(delta: float) -> void:
 func spark_at(place: Vector3) -> void:
 	_spark_timer = SPARK_DURATION
 	_spark_place = place
+	_spray.scrape(place, _car.linear_velocity, _away_from(place), SPARK_DURATION)
+
+
+## Du point touché vers le milieu de la voiture, à plat.
+func _away_from(place: Vector3) -> Vector3:
+	return ((_car.global_position - place) * Vector3(1.0, 0.0, 1.0)).normalized()
 
 
 func _on_scraped(distance: float, direction: Vector3) -> void:
@@ -77,6 +85,10 @@ func _on_scraped(distance: float, direction: Vector3) -> void:
 
 ## Un choc raye aussi la tôle, là où elle a touché.
 func _on_impacted(velocity_change: Vector3) -> void:
+	# Sans contact, c'est un appui brutal, pas un choc.
+	if _car.get_contact_count() > 0:
+		var place: Vector3 = _car.to_global(_car.contact_point)
+		_spray.hit(place, _car.linear_velocity, _away_from(place), velocity_change.length())
 	if _car.damage.intensity <= 0.0 or _car.contact_point == Vector3.ZERO:
 		return
 	var direction: Vector3 = Vector3(-signf(velocity_change.x), 0.0, 0.0)

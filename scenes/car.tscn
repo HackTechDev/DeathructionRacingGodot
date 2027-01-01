@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://scenes/car_gun.tscn" id="gun"]
 [ext_resource type="PackedScene" path="res://scenes/car_ram.tscn" id="ram"]
 [ext_resource type="Script" path="res://scripts/car/car_decals.gd" id="decals"]
+[ext_resource type="PackedScene" path="res://scenes/tire_smoke_rich.tscn" id="rich_smoke"]
+[ext_resource type="PackedScene" path="res://scenes/spark_spray.tscn" id="spray"]
 [ext_resource type="Script" path="res://scripts/car/car_batch.gd" id="batch"]
 
 [ext_resource type="PackedScene" path="res://scenes/car_perks.tscn" id="perks"]
@@ -190,6 +192,7 @@ mesh = SubResource("m46")
 [node name="TireSmoke" type="Node" parent="."]
 script = ExtResource("4")
 puff_scene = ExtResource("5")
+rich_scene = ExtResource("rich_smoke")
 
 [node name="CarAudio" type="Node3D" parent="."]
 script = ExtResource("6")
@@ -218,6 +221,8 @@ lifetime = 0.45
 randomness = 0.4
 process_material = SubResource("spark_process")
 draw_pass_1 = SubResource("spark_mesh")
+
+[node name="Spray" parent="CarScratches" instance=ExtResource("spray")]
 
 [node name="CarWheelLoss" type="Node" parent="."]
 script = ExtResource("loss")
