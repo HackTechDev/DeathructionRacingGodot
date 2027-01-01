@@ -1,11 +1,15 @@
 class_name GraphicsDebug
 extends CanvasLayer
 ## Images par seconde et état de chaque effet graphique, affichés ou masqués avec F4.
-## Panneau ouvert, les touches 1 à 9 puis 0 activent ou coupent les effets.
+## Les touches 1 à 9 puis 0, pavé numérique compris, activent ou coupent les effets.
 
 ## Un effet par touche, dans l'ordre du clavier.
 const KEYS: Array[Key] = [
 	KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0,
+]
+## Les mêmes chiffres, sur le pavé numérique.
+const PAD_KEYS: Array[Key] = [
+	KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4, KEY_KP_5, KEY_KP_6, KEY_KP_7, KEY_KP_8, KEY_KP_9, KEY_KP_0,
 ]
 const FORWARD_PLUS: String = "forward_plus"
 
@@ -67,11 +71,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		visible = not visible
 		return
 	var key: InputEventKey = event as InputEventKey
-	# Masqué, le panneau laisse ces touches au joueur, qui peut les choisir dans les options.
-	if visible and key.pressed and not key.echo and key.physical_keycode in KEYS:
-		toggle(key.physical_keycode)
-		_refresh()
-		get_viewport().set_input_as_handled()
+	var slot: int = maxi(KEYS.find(key.physical_keycode), PAD_KEYS.find(key.physical_keycode))
+	if slot < 0 or not key.pressed or key.echo or not (visible or _opens_with(key)):
+		return
+	# Le panneau s'ouvre au besoin : sans lui, rien ne dirait ce que la touche a changé.
+	show()
+	toggle(KEYS[slot])
+	_refresh()
+	get_viewport().set_input_as_handled()
+
+
+## Panneau fermé, un chiffre ne l'ouvre que pendant le développement, et si le joueur ne
+## l'a pas choisi pour une commande dans les options.
+func _opens_with(key: InputEventKey) -> bool:
+	return OS.is_debug_build() and not InputMap.get_actions().any(
+			func(action: StringName) -> bool: return InputMap.event_is_action(key, action))
 
 
 func _process(delta: float) -> void:
