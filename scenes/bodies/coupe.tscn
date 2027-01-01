@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="base"]
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
 [ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
@@ -86,23 +87,9 @@ top_size = Vector2(0.14, 0.42)
 top_offset = Vector2(0.025, 0)
 height = 0.4
 
-[sub_resource type="PrimitiveMesh" id="b14"]
-script = ExtResource("tapered")
-bottom_size = Vector2(1.3, 1.04)
-top_size = Vector2(1, 0.8)
-top_offset = Vector2(0, -0.08)
-height = 0.09
-
 [sub_resource type="BoxMesh" id="b15"]
 material = ExtResource("mat_dark")
 size = Vector3(0.2, 0.012, 0.34)
-
-[sub_resource type="PrimitiveMesh" id="b16"]
-script = ExtResource("tapered")
-bottom_size = Vector2(1.3, 0.72)
-top_size = Vector2(1.14, 0.6)
-top_offset = Vector2(0, 0)
-height = 0.1
 
 [sub_resource type="BoxMesh" id="b17"]
 material = ExtResource("mat_dark")
@@ -263,7 +250,55 @@ size = Vector3(0.02, 0.11, 0.18)
 material = ExtResource("mat_tail")
 size = Vector3(0.1, 0.05, 0.03)
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.2
+tail_sweep = 0.1
+nose_taper = 0.07
+waist = 0.045
+crown = 0.03
+flank = 0.035
+tumblehome = 0.05
+hood_drop = 0.17
+roof_arc = 0.025
+
+[sub_resource type="PrimitiveMesh" id="hood"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.34, 1.06)
+top_size = Vector2(1.25, 0.96)
+top_offset = Vector2(0, -0.03)
+height = 0.09
+
+[sub_resource type="PrimitiveMesh" id="trunk"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.34, 0.74)
+top_size = Vector2(1.25, 0.66)
+top_offset = Vector2(0, 0)
+height = 0.1
+
+[sub_resource type="PrimitiveMesh" id="fender_left"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.3, 1.0)
+top_size = Vector2(0.25, 0.88)
+top_offset = Vector2(-0.025, 0)
+height = 0.1
+
+[sub_resource type="PrimitiveMesh" id="fender_right"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.3, 1.0)
+top_size = Vector2(0.25, 0.88)
+top_offset = Vector2(0.025, 0)
+height = 0.1
+
+[sub_resource type="PrimitiveMesh" id="brow"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.7, 0.36)
+top_size = Vector2(1.3, 0.1)
+top_offset = Vector2(0, -0.12)
+height = 0.195
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 reach = Vector2(2.25, 2.3)
 cockpit_eye = Vector3(0.28, 1.0, -0.2)
 engine_position = Vector3(0, 0.85, -1.5)
@@ -396,7 +431,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84, 0.86, 0.72)
 
 [node name="Hood" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 1.42)
-mesh = SubResource("b14")
+mesh = SubResource("hood")
 
 [node name="Scoop" parent="Paint/Hood"]
 visible = false
@@ -417,7 +452,7 @@ mesh = SubResource("b15")
 
 [node name="Trunk" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, -1.6)
-mesh = SubResource("b16")
+mesh = SubResource("trunk")
 
 [node name="Louvre1" type="MeshInstance3D" parent="Paint/Trunk"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, 0.16)
@@ -808,3 +843,19 @@ mesh = SubResource("e22")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -0.2)
 cast_shadow = 0
 mesh = SubResource("e23")
+
+[node name="FenderFrontLeft" parent="Paint"]
+mesh = SubResource("fender_left")
+
+[node name="FenderRearLeft" parent="Paint"]
+mesh = SubResource("fender_left")
+
+[node name="FenderFrontRight" parent="Paint"]
+mesh = SubResource("fender_right")
+
+[node name="FenderRearRight" parent="Paint"]
+mesh = SubResource("fender_right")
+
+[node name="Brow" type="MeshInstance3D" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2525, -0.06)
+mesh = SubResource("brow")

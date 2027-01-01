@@ -48,7 +48,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - `LapTracker` suit tours, temps et pénalités ; `Standings` en tire le classement.
 - `GraphicsDebug.declare()` donne une touche (F4, puis 1 à 0) à chaque effet graphique, et `declare_choices()` à un effet qui a plusieurs réglages. `QualityLevels` dit quels effets sont actifs à chaque qualité : un effet n'a pas à la tester. `LightGlow` : seul ce qui dépasse son seuil a un halo, donc pas d'autre émission aussi vive que les phares, les feux et les néons. `ParticleLook` : aspect et nombre des particules de fumée et d'étincelles. `WetReflections` : bitume mouillé selon la pluie, sondes (`RoadProbes`) et SSR ; `CarBatch.CAR_LAYER` cache les voitures aux sondes. `LightHaze.tune()` : trace de chaque lumière dans la brume volumétrique ; toute nouvelle lampe y passe. `SurfaceLook` bascule entre matériaux réalistes et d'origine : un objet qui a les deux passe par `SurfaceLook.dress()`.
 - `SceneryModel.build_pair()` construit une plante en deux versions, à facettes et découpée (`AlphaCutout`, `CutoutArt`) ; `SceneryBatch` montre l'une ou l'autre.
-- `BodyShape` (propriété `shape` d'une carrosserie, pour l'instant `sport.tscn`) galbe toutes ses pièces d'un seul tenant ; `PanelBend` l'applique à chacune, dégâts compris. Les scènes gardent leurs boîtes droites.
+- `BodyShape` (propriété `shape` d'une carrosserie, pour l'instant `sport.tscn` et `coupe.tscn`) galbe toutes ses pièces d'un seul tenant ; `PanelBend` l'applique à chacune, dégâts compris. Les scènes gardent leurs boîtes droites.
 - `Catalog` alimente le menu à partir des dossiers de `resources/` et de `scenes/`.
 
 ### Ajouter un mode
