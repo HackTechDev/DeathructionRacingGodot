@@ -59,6 +59,24 @@ func test_photo_is_dropped_between_two_skies() -> void:
 	check(sky.mixed(SkyPreset.new(), 0.5).panorama == null, "photo gardée")
 
 
+## Chaque objet reçoit son matériau du moment, et retrouve exactement l'ancien.
+func test_materials_switch_both_ways() -> void:
+	var before: bool = SurfaceLook.is_realistic
+	var livery: CarLivery = CarLivery.new()
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	var mesh: ArrayMesh = SceneryKit.building()
+	var wanted: Array[float] = [CarLivery.FINISHES[0].y, CarLivery.REAL_FINISHES[0].y]
+	for is_on: bool in [true, false] as Array[bool]:
+		SurfaceLook.is_realistic = is_on
+		livery.apply_finish(paint)
+		SurfaceLook.refresh_mesh(mesh)
+		check(is_equal_approx(paint.roughness, wanted[int(is_on)]), "peinture inchangée")
+		equal(paint.clearcoat_enabled, is_on, "vernis")
+		equal(mesh.surface_get_material(0) is StandardMaterial3D, is_on, "façade")
+	SurfaceLook.is_realistic = before
+	equal(CarLivery.REAL_FINISHES.size(), CarLivery.Finish.size(), "finitions réalistes")
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

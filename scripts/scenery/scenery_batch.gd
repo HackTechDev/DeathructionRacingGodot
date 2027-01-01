@@ -47,6 +47,12 @@ func _ready() -> void:
 		return
 	add_to_group(Settings.QUALITY_GROUP)
 	apply_quality()
+	if multimesh and multimesh.mesh.has_meta(SurfaceLook.LOOKS_META):
+		add_to_group(SurfaceLook.GROUP)
+
+
+func apply_look() -> void:
+	SurfaceLook.refresh_mesh(multimesh.mesh)
 
 
 func apply_quality() -> void:

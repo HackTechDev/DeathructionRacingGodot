@@ -3,5 +3,5 @@
 [resource]
 transparency = 1
 albedo_color = Color(0.05, 0.08, 0.11, 0.42)
-metallic = 0.5
-roughness = 0.08
+metallic_specular = 0.8
+roughness = 0.03

@@ -12,6 +12,8 @@ const ROW_RISE: float = 0.55
 const FIRST_ROW_HEIGHT: float = 1.0
 const SEAT_SPACING: float = 0.75
 const SEAT_USE: float = 0.7
+## Écart entre le toit et le haut des murs d'un immeuble, en part de sa hauteur.
+const ROOF_LIFT: float = 0.001
 const CROWD_COLORS: PackedColorArray = [
 	Color(0.8, 0.2, 0.18), Color(0.2, 0.35, 0.75), Color(0.9, 0.9, 0.88),
 	Color(0.95, 0.75, 0.2), Color(0.2, 0.55, 0.3), Color(0.15, 0.15, 0.18),
@@ -55,10 +57,16 @@ static func building() -> ArrayMesh:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = preload("res://resources/scenery/building.gdshader")
 	var mesh: ArrayMesh = ArrayMesh.new()
-	_add(mesh, [_box(1.0, 1.0, 1.0)], [Vector3(0.0, 0.5, 0.0)], material)
-	var roof: ArrayMesh = SceneryWorks.rooftop()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, roof.surface_get_arrays(0))
-	mesh.surface_set_material(1, roof.surface_get_material(0))
+	# Les murs, puis le toit : les fenêtres de la façade réaliste ne le couvrent pas.
+	var walls: BoxMesh = _box(1.0, 1.0, 1.0)
+	var roof: QuadMesh = QuadMesh.new()
+	roof.orientation = PlaneMesh.FACE_Y
+	_add(mesh, [walls], [Vector3(0.0, 0.5, 0.0)], material)
+	_add(mesh, [roof], [Vector3(0.0, 1.0 + ROOF_LIFT, 0.0)], material)
+	var edges: ArrayMesh = SceneryWorks.rooftop()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, edges.surface_get_arrays(0))
+	mesh.surface_set_material(2, edges.surface_get_material(0))
+	SurfaceLook.dress_mesh(mesh, [[material, FacadeMaterial.shared()], [material, _tinted()]])
 	return mesh
 
 

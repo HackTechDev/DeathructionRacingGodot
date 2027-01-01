@@ -3,6 +3,8 @@ shader_type spatial;
 // (voir SceneryModel.Finish). Les fenêtres sont dessinées ici, au mètre, quelle que soit
 // l'échelle de l'exemplaire.
 global uniform float night;
+// 1 = verre et murs réalistes, 0 = aspect d'origine (voir SurfaceLook).
+global uniform float realistic;
 varying vec3 place;
 varying flat vec3 side;
 varying flat float seed;
@@ -34,8 +36,8 @@ void fragment() {
 	float glass = is_finish(finish, 3.0);
 	float night_lamp = is_finish(finish, 5.0);
 	ALBEDO = paint * mix(vec3(1.0), tint, is_finish(finish, 1.0));
-	ROUGHNESS = mix(0.85, 0.12, max(glass, night_lamp));
-	METALLIC = glass * 0.4;
+	ROUGHNESS = mix(0.85, mix(0.12, 0.05, realistic), max(glass, night_lamp));
+	METALLIC = glass * 0.4 * (1.0 - realistic);
 	vec3 glow = paint * is_finish(finish, 2.0);
 	// Une vitrine n'attend pas la nuit noire.
 	float dusk = smoothstep(0.02, 0.3, night);
@@ -72,8 +74,9 @@ void fragment() {
 			vec3 wall = mix(tint, paint, curtain);
 			vec3 pane = mix(vec3(0.03, 0.05, 0.08), tint * 0.35, curtain);
 			ALBEDO = mix(wall, pane, window);
-			ROUGHNESS = mix(0.85, 0.1, window);
-			METALLIC = window * mix(0.2, 0.75, curtain);
+			ROUGHNESS = mix(0.85, mix(0.1, 0.05, realistic), window);
+			// Une vitre n'est pas un métal ; celle d'un mur-rideau porte une couche qui l'est.
+			METALLIC = window * mix(mix(0.2, 0.0, realistic), mix(0.75, 0.85, realistic), curtain);
 			glow = lamp * lit * window * 0.85;
 			// Le néon de l'enseigne lèche le crépi au-dessus de l'auvent.
 			float wash = exp(-max(place.y - 4.0, 0.0) * 0.28) + 0.12;

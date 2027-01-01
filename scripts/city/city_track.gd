@@ -19,6 +19,8 @@ const CAR_LAYER: int = 2
 var span: DrawSpan
 
 var _streets: CityStreets
+## Bitume réaliste des rues, le même pour toutes.
+var _bitumen: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -214,9 +216,14 @@ func _build_slopes() -> void:
 ## Même bitume que le circuit, sans ligne de départ.
 func _show_bitumen(mesh: ArrayMesh) -> void:
 	var part: MeshInstance3D = _show(mesh, null)
-	var material: ShaderMaterial = (_road.get_node("Mesh0") as MeshInstance3D).material_override.duplicate()
+	var material: ShaderMaterial = SurfaceLook.plain_of(_road.get_node("Mesh0") as MeshInstance3D).duplicate()
 	material.set_shader_parameter("track_length", 0.0)
-	part.material_override = material
+	if Engine.is_editor_hint():
+		part.material_override = material
+		return
+	if not _bitumen:
+		_bitumen = RoadMaterial.build(self, false)
+	SurfaceLook.dress(part, material, _bitumen)
 
 
 ## Rend solides des morceaux de ville. Refaits avec le circuit.

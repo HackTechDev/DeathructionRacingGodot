@@ -224,3 +224,7 @@ night={
 "type": "float",
 "value": 0.0
 }
+realistic={
+"type": "float",
+"value": 1.0
+}

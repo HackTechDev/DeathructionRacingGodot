@@ -1,0 +1,29 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="FastNoiseLite" id="grain"]
+frequency = 0.2
+
+[sub_resource type="Gradient" id="shades"]
+offsets = PackedFloat32Array(0.25, 0.75)
+colors = PackedColorArray(0.82, 0.82, 0.82, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="grain_texture"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+color_ramp = SubResource("shades")
+noise = SubResource("grain")
+
+[resource]
+cull_mode = 2
+metallic_specular = 0.5
+roughness = 0.88
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = SubResource("grain_texture")
+uv2_scale = Vector3(0.7, 0.7, 0.7)
+uv2_triplanar = true
+uv2_world_triplanar = true
+texture_filter = 5

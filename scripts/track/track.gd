@@ -23,6 +23,7 @@ const ICE_GROUP: StringName = &"track_ice"
 ## Largeur d'une plaque de verglas (m) : elle laisse toujours de quoi passer à côté.
 const ICE_WIDTH: float = 5.0
 const CLIMB_GROUP: StringName = &"track_climb"
+const FINISH_GROUP: StringName = &"track_finish_lines"
 const EDITOR_REBUILD_DELAY: float = 0.2
 
 ## Nom affiché dans le menu.
@@ -311,7 +312,8 @@ func clear_offset(offset: float) -> float:
 func _build_road(half: float) -> void:
 	var profile: PackedVector2Array = [Vector2(half, ROAD_HEIGHT), Vector2(-half, ROAD_HEIGHT)]
 	_set_meshes(_road, [TrackStrip.build(line, profile, _plain_color, 0, 0, _is_roadless)])
-	var material: ShaderMaterial = _road.get_node("Mesh0").material_override
+	var surface: MeshInstance3D = _road.get_node("Mesh0")
+	var material: ShaderMaterial = SurfaceLook.plain_of(surface)
 	material.set_shader_parameter("half_width", half)
 	material.set_shader_parameter("track_length", line.length)
 	material.set_shader_parameter("finish_offset", line.course)
@@ -319,8 +321,25 @@ func _build_road(half: float) -> void:
 	material.set_shader_parameter("has_edge_lines", road_surface == null)
 	material.set_shader_parameter("has_center_line", has_center_line)
 	material.set_shader_parameter("is_glossy", is_glossy)
+	if not Engine.is_editor_hint():
+		SurfaceLook.dress(surface, material, RoadMaterial.build(self))
+		_add_finish_lines()
 	if road_surface:
 		_road.surface = road_surface
+
+
+## Damiers de la route réaliste : le shader d'origine dessine les siens.
+func _add_finish_lines() -> void:
+	for child: Node in _road.get_children():
+		if child.is_in_group(FINISH_GROUP):
+			child.free()
+	for offset: float in ([0.0, line.course] if is_climb() else [0.0]) as Array[float]:
+		var part: MeshInstance3D = RoadMaterial.finish_line(road_width, is_glossy)
+		part.add_to_group(FINISH_GROUP)
+		_road.add_child(part)
+		part.transform = global_transform.affine_inverse() * ground_transform(offset) \
+				* Transform3D(Basis.IDENTITY, Vector3.UP * RoadMaterial.LINE_LIFT)
+		SurfaceLook.dress(part, null, part.mesh.surface_get_material(0))
 
 
 func _build_curbs(half: float) -> void:

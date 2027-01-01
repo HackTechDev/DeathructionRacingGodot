@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/sun.gd" id="sun"]
 [ext_resource type="Script" path="res://scripts/world/daylight.gd" id="daylight"]
 [ext_resource type="Script" path="res://scripts/world/image_lighting.gd" id="image"]
+[ext_resource type="Script" path="res://scripts/world/surface_look.gd" id="look"]
 [ext_resource type="Resource" path="res://resources/skies/midi.tres" id="noon"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
@@ -33,3 +34,6 @@ script = ExtResource("sun")
 
 [node name="ImageLighting" type="Node" parent="."]
 script = ExtResource("image")
+
+[node name="SurfaceLook" type="Node" parent="."]
+script = ExtResource("look")

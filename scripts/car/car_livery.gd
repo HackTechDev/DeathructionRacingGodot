@@ -14,6 +14,11 @@ const FINISHES: Array[Vector2] = [
 	Vector2(0.3, 0.35), Vector2(0.0, 0.95), Vector2(0.45, 0.6), Vector2(0.6, 0.22),
 	Vector2(1.0, 0.08),
 ]
+## Les mêmes, réalistes : métal, rugosité, puis force et rugosité du vernis.
+const REAL_FINISHES: Array[Vector4] = [
+	Vector4(0.0, 0.4, 1.0, 0.04), Vector4(0.0, 0.8, 0.0, 0.0), Vector4(0.0, 0.5, 1.0, 0.35),
+	Vector4(0.5, 0.35, 1.0, 0.04), Vector4(1.0, 0.05, 0.0, 0.0),
+]
 ## Palette des bandes et des jantes.
 const TINT_NAMES: PackedStringArray = [
 	"Blanc", "Noir", "Rouge", "Bleu", "Vert", "Jaune", "Orange", "Rose", "Or", "Acier",
@@ -61,6 +66,16 @@ func to_dictionary() -> Dictionary:
 
 
 func apply_finish(material: StandardMaterial3D) -> void:
+	if SurfaceLook.is_realistic:
+		var look: Vector4 = REAL_FINISHES[finish]
+		material.metallic = look.x
+		material.roughness = look.y
+		material.clearcoat_enabled = look.z > 0.0
+		material.clearcoat = look.z
+		material.clearcoat_roughness = look.w
+		return
+	material.clearcoat = 1.0
+	material.clearcoat_roughness = 0.5
 	material.metallic = FINISHES[finish].x
 	material.roughness = FINISHES[finish].y
 	material.clearcoat_enabled = finish == Finish.PEARL

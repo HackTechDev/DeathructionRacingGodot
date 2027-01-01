@@ -3,6 +3,8 @@ shader_type spatial;
 // UV2.y (voir SceneryModel.Finish).
 // Obscurité, de 0 (jour) à 1 (nuit), tenue à jour par Daylight.
 global uniform float night;
+// 1 = verre réaliste, 0 = aspect d'origine (voir SurfaceLook).
+global uniform float realistic;
 // Balancement des bateaux au mouillage, 0 = immobile.
 uniform float sway = 0.0;
 // Chaque maison allume à son heure.
@@ -24,6 +26,6 @@ void fragment() {
 	float is_lit = night_lamp * smoothstep(0.0, 0.1, night - 0.1 - bedtime * 0.6);
 	ALBEDO = paint * mix(vec3(1.0), pow(COLOR.rgb, vec3(2.2)), tinted) * mix(1.0, 0.12, night_lamp);
 	EMISSION = paint * (lamp + is_lit);
-	ROUGHNESS = mix(0.9, 0.15, max(glass, night_lamp));
-	METALLIC = glass * 0.4;
+	ROUGHNESS = mix(0.9, mix(0.15, 0.05, realistic), max(glass, night_lamp));
+	METALLIC = glass * 0.4 * (1.0 - realistic);
 }

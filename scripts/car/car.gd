@@ -579,12 +579,20 @@ func repaint(new_livery: CarLivery) -> void:
 	_show_livery()
 
 
+## Peinture et vitres suivent le choix des matériaux, réalistes ou d'origine.
+func apply_look() -> void:
+	livery.apply_finish(_paint_material)
+	for property: StringName in [&"metallic", &"roughness", &"metallic_specular"] as Array[StringName]:
+		_window_material.set(property, WINDOW.get(property))
+
+
 func _show_livery() -> void:
 	_decals.position = Vector3.ZERO
 	_decals.show_livery(livery, $Body as CarBody, wheels)
 
 
 func _paint() -> void:
+	add_to_group(SurfaceLook.GROUP)
 	_paint_material = StandardMaterial3D.new()
 	_paint_material.albedo_color = body_color
 	livery.apply_finish(_paint_material)
