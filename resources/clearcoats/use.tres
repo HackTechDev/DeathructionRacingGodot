@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ClearcoatPreset" format=3]
+
+[ext_resource type="Script" path="res://scripts/car/clearcoat_preset.gd" id="1"]
+
+[sub_resource type="FastNoiseLite" id="noise"]
+frequency = 0.012
+fractal_octaves = 5
+
+[sub_resource type="Gradient" id="wear"]
+offsets = PackedFloat32Array(0.3, 0.45, 0.65)
+colors = PackedColorArray(0.05, 1, 0, 1, 0.7, 0.55, 0, 1, 1, 0.2, 0, 1)
+
+[sub_resource type="NoiseTexture2D" id="texture"]
+width = 256
+height = 256
+seamless = true
+generate_mipmaps = true
+color_ramp = SubResource("wear")
+noise = SubResource("noise")
+
+[resource]
+script = ExtResource("1")
+display_name = "usé"
+clearcoat = 0.8
+clearcoat_roughness = 0.4
+paint_roughness = 0.5
+wear = SubResource("texture")
+wear_scale = 0.8

@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://scripts/world/surface_look.gd" id="look"]
 [ext_resource type="Script" path="res://scripts/world/surface_relief.gd" id="relief"]
 [ext_resource type="Script" path="res://scripts/world/alpha_cutout.gd" id="cutout"]
+[ext_resource type="Script" path="res://scripts/world/clearcoat.gd" id="clearcoat"]
+[ext_resource type="Script" path="res://scripts/car/clearcoat_preset.gd" id="coat_script"]
+[ext_resource type="Resource" path="res://resources/clearcoats/neuf.tres" id="coat_new"]
+[ext_resource type="Resource" path="res://resources/clearcoats/use.tres" id="coat_worn"]
+[ext_resource type="Resource" path="res://resources/clearcoats/mat.tres" id="coat_matte"]
 [ext_resource type="Resource" path="res://resources/skies/midi.tres" id="noon"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
@@ -50,3 +55,7 @@ script = ExtResource("relief")
 
 [node name="AlphaCutout" type="Node" parent="."]
 script = ExtResource("cutout")
+
+[node name="Clearcoat" type="Node" parent="."]
+script = ExtResource("clearcoat")
+presets = Array[ExtResource("coat_script")]([ExtResource("coat_new"), ExtResource("coat_worn"), ExtResource("coat_matte")])

@@ -1,7 +1,8 @@
 class_name GraphicsDebug
 extends CanvasLayer
 ## Images par seconde et état de chaque effet graphique, affichés ou masqués avec F4.
-## Les touches 1 à 9 puis 0, pavé numérique compris, activent ou coupent les effets.
+## Les touches 1 à 9 puis 0, pavé numérique compris, activent ou coupent les effets,
+## ou font défiler leurs réglages.
 
 ## Un effet par touche, dans l'ordre du clavier.
 const KEYS: Array[Key] = [
@@ -17,8 +18,11 @@ const FORWARD_PLUS: String = "forward_plus"
 static var _titles: Dictionary[int, String] = {}
 ## Méthodes `func(is_on: bool)` qui activent ou coupent chaque effet.
 static var _switches: Dictionary[int, Callable] = {}
-## Gardé d'une partie à l'autre, pour comparer la même scène relancée.
-static var _states: Dictionary[int, bool] = {}
+## Réglages que la touche fait défiler, pour les effets qui en ont plusieurs.
+static var _choices: Dictionary[int, PackedStringArray] = {}
+## 0 = coupé, 1 = actif ou premier réglage, et ainsi de suite. Gardé d'une partie à l'autre,
+## pour comparer la même scène relancée.
+static var _states: Dictionary[int, int] = {}
 
 ## Temps entre deux mises à jour du texte (s) : plus vite, il serait illisible.
 @export_range(0.05, 2.0, 0.05) var refresh_delay: float = 0.25
@@ -35,10 +39,30 @@ static func declare(key: Key, title: String, switch: Callable, starts_on: bool =
 	if slot < 0:
 		push_error("Touche d'effet inconnue : %s" % OS.get_keycode_string(key))
 		return
+	_choices.erase(slot)
+	_register(slot, title, switch, int(starts_on))
+
+
+## Même chose pour un effet à plusieurs réglages, coupé après le dernier.
+## `choose` : Callable(rank: int), avec le rang dans `names` ou -1 si l'effet est coupé.
+static func declare_choices(key: Key, title: String, names: PackedStringArray, choose: Callable) -> void:
+	var slot: int = KEYS.find(key)
+	_choices[slot] = names
+	_register(slot, title, choose, 1)
+
+
+static func _register(slot: int, title: String, switch: Callable, start: int) -> void:
 	_titles[slot] = title
 	_switches[slot] = switch
-	_states[slot] = _states.get(slot, starts_on)
-	switch.call(_states[slot])
+	_states[slot] = _states.get(slot, start)
+	_apply(slot)
+
+
+static func _apply(slot: int) -> void:
+	if _choices.has(slot):
+		_switches[slot].call(_states[slot] - 1)
+	else:
+		_switches[slot].call(_states[slot] > 0)
 
 
 ## Sans effet si la touche n'a pas d'effet dans cette scène.
@@ -46,8 +70,9 @@ static func toggle(key: Key) -> void:
 	var slot: int = KEYS.find(key)
 	if not _is_present(slot):
 		return
-	_states[slot] = not _states[slot]
-	_switches[slot].call(_states[slot])
+	var count: int = _choices[slot].size() + 1 if _choices.has(slot) else 2
+	_states[slot] = (_states[slot] + 1) % count
+	_apply(slot)
 
 
 ## Faux aussi pour un effet dont le nœud a disparu avec sa scène.
@@ -133,7 +158,10 @@ func _slot_text(slot: int) -> String:
 		return "—"
 	if not _is_present(slot):
 		return "%s  absent ici" % _titles[slot]
-	return "%s  %s" % [_titles[slot], "oui" if _states[slot] else "non"]
+	var state: int = _states[slot]
+	if state > 0 and _choices.has(slot):
+		return "%s  %s" % [_titles[slot], _choices[slot][state - 1]]
+	return "%s  %s" % [_titles[slot], "oui" if state > 0 else "non"]
 
 
 ## La synchronisation verticale plafonne les images : mieux vaut alors lire les durées.

@@ -593,6 +593,7 @@ func _show_livery() -> void:
 
 func _paint() -> void:
 	add_to_group(SurfaceLook.GROUP)
+	add_to_group(Clearcoat.GROUP)
 	_paint_material = StandardMaterial3D.new()
 	_paint_material.albedo_color = body_color
 	livery.apply_finish(_paint_material)

@@ -66,13 +66,13 @@ func to_dictionary() -> Dictionary:
 
 
 func apply_finish(material: StandardMaterial3D) -> void:
+	ClearcoatPreset.remove(material)
 	if SurfaceLook.is_realistic:
 		var look: Vector4 = REAL_FINISHES[finish]
 		material.metallic = look.x
 		material.roughness = look.y
-		material.clearcoat_enabled = look.z > 0.0
-		material.clearcoat = look.z
-		material.clearcoat_roughness = look.w
+		if look.z > 0.0 and Clearcoat.current:
+			Clearcoat.current.apply(material, look.z, look.w)
 		return
 	material.clearcoat = 1.0
 	material.clearcoat_roughness = 0.5

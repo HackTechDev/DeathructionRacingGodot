@@ -28,7 +28,7 @@ func test_lost_effect_is_ignored() -> void:
 	GraphicsDebug.declare(KEY_3, "Essai", node.set_process)
 	node.free()
 	GraphicsDebug.toggle(KEY_3)
-	check(GraphicsDebug._states[2], "un effet disparu a changé d'état")
+	check(GraphicsDebug._states[2] == 1, "un effet disparu a changé d'état")
 	_forget()
 
 
@@ -197,6 +197,39 @@ func test_cutout_switch_swaps_models() -> void:
 	AlphaCutout.is_on = before
 
 
+## La touche fait défiler les réglages, puis coupe l'effet, puis recommence.
+func test_key_cycles_choices() -> void:
+	var ranks: Array[int] = []
+	GraphicsDebug.declare_choices(KEY_0, "Essai", ["a", "b"], func(rank: int) -> void: ranks.append(rank))
+	for i: int in 3:
+		GraphicsDebug.toggle(KEY_0)
+	equal(ranks, [0, 1, -1, 0] as Array[int], "réglages")
+	_forget()
+
+
+## Chaque état du vernis se pose et s'enlève sans trace, et respecte la finition du joueur.
+func test_clearcoat_presets() -> void:
+	var before: ClearcoatPreset = Clearcoat.current
+	var was_realistic: bool = SurfaceLook.is_realistic
+	SurfaceLook.is_realistic = true
+	var livery: CarLivery = CarLivery.new()
+	var paint: StandardMaterial3D = StandardMaterial3D.new()
+	for id: String in ["use", "mat", "neuf"]:
+		Clearcoat.current = load("res://resources/clearcoats/%s.tres" % id)
+		for finish: CarLivery.Finish in [CarLivery.Finish.MATTE, CarLivery.Finish.CHROME, CarLivery.Finish.GLOSS] as Array[CarLivery.Finish]:
+			livery.finish = finish
+			livery.apply_finish(paint)
+			equal(paint.clearcoat_enabled, finish == CarLivery.Finish.GLOSS, "vernis %s" % id)
+		equal(paint.clearcoat_texture != null, id == "use", "usure %s" % id)
+	check(paint.clearcoat_roughness < 0.1, "vernis neuf flou")
+	check(is_equal_approx(paint.roughness, CarLivery.REAL_FINISHES[0].y), "peinture restée mate")
+	Clearcoat.current = null
+	livery.apply_finish(paint)
+	check(not paint.clearcoat_enabled, "vernis non retiré")
+	Clearcoat.current = before
+	SurfaceLook.is_realistic = was_realistic
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 
@@ -205,4 +238,5 @@ func _forget() -> void:
 	_received.clear()
 	GraphicsDebug._titles.clear()
 	GraphicsDebug._switches.clear()
+	GraphicsDebug._choices.clear()
 	GraphicsDebug._states.clear()
