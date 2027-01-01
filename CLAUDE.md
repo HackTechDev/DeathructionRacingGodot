@@ -12,6 +12,7 @@ Jeu de course 3D en GDScript typé, Godot 4.7 (version standard, sans .NET), phy
 
 ```sh
 "$GODOT" --path .                      # jouer
+tools/play.sh                          # jouer, avec le Godot le plus récent trouvé, import compris
 "$GODOT" --headless --path . --import  # après un clonage, ou l'ajout d'un `class_name`
 "$GODOT" --headless --path . res://scenes/race.tscn --fixed-fps 60 --quit-after 1500  # charger une scène
 tools/test.sh                          # tests ; --quick ou un motif pour en lancer une partie

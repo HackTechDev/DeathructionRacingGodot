@@ -26,7 +26,7 @@ godot --path . --import   # une seule fois, après le clonage
 godot --path .
 ```
 
-Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer `project.godot` dans l'éditeur, puis appuyer sur F5.
+Remplacez `godot` par le chemin de votre exécutable. Sous Linux, `tools/play.sh` fait tout cela : il trouve Godot, prépare le jeu si besoin et le lance. Vous pouvez aussi importer `project.godot` dans l'éditeur, puis appuyer sur F5.
 
 ## Commandes
 
