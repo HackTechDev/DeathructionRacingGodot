@@ -18,7 +18,8 @@ static var _known: Dictionary[Mesh, Mesh] = {}
 ## Le maillage adouci, ou celui d'origine si rien n'est à adoucir.
 static func of(mesh: Mesh) -> Mesh:
 	if not _known.has(mesh):
-		_known[mesh] = _soften(mesh)
+		var box: TaperedBoxMesh = mesh as TaperedBoxMesh
+		_known[mesh] = box.bend.apply(_soften(mesh)) if box and box.bend else _soften(mesh)
 	return _known[mesh]
 
 

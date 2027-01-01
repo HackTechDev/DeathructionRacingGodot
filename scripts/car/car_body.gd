@@ -17,6 +17,8 @@ extends Node3D
 @export_range(0.2, 1.2, 0.01, "suffix:m") var number_size: float = 0.46
 
 @export_group("Finitions")
+## Galbe de toute la carrosserie. Null = tôles droites.
+@export var shape: BodyShape
 ## Ailes galbées autour des roues, à la place des arches anguleuses.
 @export var has_round_arches: bool = true
 ## Tôles rivetées, et rang de la face qui l'est (voir CarTrim).

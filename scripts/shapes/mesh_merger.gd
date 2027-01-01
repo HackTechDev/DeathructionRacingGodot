@@ -16,7 +16,7 @@ var _normals: PackedVector3Array = []
 
 ## `pose` : place de la pièce dans le maillage réuni.
 func add(mesh: Mesh, pose: Transform3D) -> void:
-	var arrays: Array = _flat_arrays(mesh)
+	var arrays: Array = arrays_of(mesh)
 	_vertices.append_array(pose * (arrays[0] as PackedVector3Array))
 	# Une pièce étirée penche ses normales dans l'autre sens.
 	var tilt: Transform3D = Transform3D(pose.basis.inverse().transposed(), Vector3.ZERO)
@@ -40,7 +40,8 @@ func build() -> ArrayMesh:
 	return mesh
 
 
-static func _flat_arrays(mesh: Mesh) -> Array:
+## Sommets et normales d'un maillage, trois par triangle.
+static func arrays_of(mesh: Mesh) -> Array:
 	if mesh.has_meta(ARRAYS_META):
 		return mesh.get_meta(ARRAYS_META)
 	if not _known.has(mesh):

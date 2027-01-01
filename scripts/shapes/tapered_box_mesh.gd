@@ -13,6 +13,9 @@ const FACE_CORNERS: PackedInt32Array = [
 @export var top_offset: Vector2 = Vector2.ZERO: set = _set_top_offset
 @export_range(0.001, 10.0, 0.001, "or_greater") var height: float = 1.0: set = _set_height
 
+## Galbe de la carrosserie, appliqué à l'affichage par SoftShape. Null = boîte droite.
+var bend: PanelBend
+
 
 func _create_mesh_array() -> Array:
 	var corners: PackedVector3Array = []

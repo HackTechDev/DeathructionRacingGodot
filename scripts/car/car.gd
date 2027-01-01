@@ -523,7 +523,10 @@ func _install_body() -> void:
 		body.name = "Body"
 		add_child(body)
 		move_child(body, 0)
+	var is_new: bool = not body.has_meta(CarTrim.DRESSED_META)
 	CarTrim.dress(body, specs)
+	if is_new:
+		PanelBend.shape_body(body, specs.resource_path)
 
 
 ## Masque les pièces que ce modèle n'a pas.

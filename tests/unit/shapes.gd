@@ -62,3 +62,23 @@ func test_every_car_is_dressed() -> void:
 		equal(body.find_children("Trim*", "MeshInstance3D", true, false).size(), count,
 				"%s : finitions en double" % specs.display_name)
 		body.free()
+
+
+## Le galbe garde les côtés symétriques et les flancs au-dessus des roues, et la tôle
+## froissée part de la même forme que la tôle affichée.
+func test_body_shape_bends_every_panel_alike() -> void:
+	var shape: BodyShape = BodyShape.new()
+	for point: Vector3 in [Vector3(0.8, 0.5, 2.1), Vector3(0.6, 0.9, -1.0), Vector3(0.3, 1.25, 0.0)] as Array[Vector3]:
+		var mirror: Vector3 = Vector3(-1.0, 1.0, 1.0)
+		check((shape.bend(point) * mirror).is_equal_approx(shape.bend(point * mirror)), "galbe de travers en %s" % point)
+		check(shape.bend(point).distance_to(point) < 0.25, "galbe excessif en %s" % point)
+	check(shape.bend(Vector3(0.9, 0.5, 2.1)).z < shape.bend(Vector3(0.0, 0.5, 2.1)).z, "nez sans arrondi")
+	var box: TaperedBoxMesh = TaperedBoxMesh.new()
+	box.bottom_size = Vector2(1.7, 0.4)
+	box.top_size = Vector2(1.6, 0.3)
+	box.height = 0.34
+	box.bend = PanelBend.new(shape, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.46, 1.97)))
+	var shown: AABB = SoftShape.of(box).get_aabb()
+	var sheet: AABB = CrumpledMesh.new(box).build().get_aabb()
+	check(shown.position.distance_to(sheet.position) < 0.02 and shown.end.distance_to(sheet.end) < 0.02,
+			"tôle froissée décalée : %s, %s" % [shown, sheet])

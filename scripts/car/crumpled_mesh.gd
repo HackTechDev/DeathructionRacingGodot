@@ -33,7 +33,17 @@ func _init(mesh: Mesh) -> void:
 	_rest_normals = box.normals
 	_triangles = box.triangles
 	_is_sharp = box.is_sharp()
+	_bend_rest(mesh as TaperedBoxMesh)
 	_points = _rest.duplicate()
+
+
+## La tôle intacte suit déjà le galbe de la carrosserie.
+func _bend_rest(box: TaperedBoxMesh) -> void:
+	if not box or not box.bend:
+		return
+	for i: int in _rest.size():
+		_rest_normals[i] = box.bend.normal_at(_rest[i], _rest_normals[i])
+		_rest[i] = box.bend.place(_rest[i])
 
 
 ## Enfonce la tôle autour de `center`, dans la direction `push` (repère de la pièce, m).

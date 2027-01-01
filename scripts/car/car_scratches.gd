@@ -165,7 +165,9 @@ func _place_on(part: MeshInstance3D, direction: Vector3) -> Transform3D:
 			normal * RELIEF, tilt * up * width, tilt * normal.cross(up) * length)
 	var place: Vector3 = direction.abs() * out + axis * along
 	place.y = (ratio - 0.5) * box.height
-	# Sur une tôle déjà froissée, la rayure suit le creux.
+	# Sur une tôle galbée ou déjà froissée, la rayure suit la surface.
+	if box.bend:
+		place = box.bend.place(place)
 	return Transform3D(basis, place + _crumple.offset_at(part, place))
 
 
