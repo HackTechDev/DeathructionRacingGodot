@@ -217,6 +217,7 @@ common/physics_interpolation=true
 
 lights_and_shadows/directional_shadow/size=2048
 anti_aliasing/quality/msaa_3d=1
+reflections/reflection_atlas/reflection_count=16
 
 [shader_globals]
 

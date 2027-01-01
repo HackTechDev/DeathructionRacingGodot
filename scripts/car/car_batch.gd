@@ -11,6 +11,8 @@ extends Node3D
 const GLASS: Material = preload("res://resources/materials/glass.tres")
 ## Temps minimal entre deux reconstructions, pendant une suite de chocs (ms).
 const INTERVAL: int = 100
+## Couche des voitures, à la place de la première : les sondes de reflets l'ignorent.
+const CAR_LAYER: int = 1 << 10
 
 ## Dernière image où une voiture a été reconstruite : une seule par image, pour qu'un
 ## carambolage ne saccade pas.
@@ -162,7 +164,8 @@ func _show(
 			instance.material_override = _replacements.get(key[0], key[0])
 			if shown == _body_meshes and key[0] != GLASS:
 				instance.material_overlay = _cover
-			instance.layers = key[1]
+			# Les vitres gardent leur couche : la caméra intérieure ne les voit pas.
+			instance.layers = (key[1] & ~1) | CAR_LAYER if key[1] & 1 else key[1]
 			instance.cast_shadow = key[2]
 			holder.add_child(instance)
 			shown[key] = instance

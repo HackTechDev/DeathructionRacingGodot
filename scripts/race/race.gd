@@ -40,6 +40,7 @@ func _ready() -> void:
 	if _mode.is_leisurely():
 		_mode = track.open_for_ride()
 	add_child(track)
+	($Environment as Daylight).follow_track(track)
 	if _mode.is_leisurely():
 		_install_dusk()
 	else:

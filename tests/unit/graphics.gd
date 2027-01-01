@@ -317,6 +317,39 @@ func test_particles_are_limited_and_boxed() -> void:
 	car.queue_free()
 
 
+## Le bitume devient lisse sous la pluie, et redevient celui d'origine une fois sec.
+func test_road_soaks_and_dries() -> void:
+	var material: StandardMaterial3D = RoadMaterial.BASE.duplicate()
+	RoadMaterial.soak(material, false, 1.0, true)
+	check(material.roughness_texture != null, "pas de flaques sous la pluie")
+	check(material.albedo_color.v < 0.9, "bitume mouillé trop clair")
+	RoadMaterial.soak(material, false, 0.0, true)
+	equal(material.roughness_texture, null, "flaques au sec")
+	equal(material.roughness, RoadMaterial.BASE.roughness, "rugosité au sec")
+	equal(material.normal_scale, RoadMaterial.BASE.normal_scale, "relief au sec")
+	check(RoadMaterial.soak_roughness(0.5) * RoadMaterial.WET_ROUGHNESS.y <= 1.0, "rugosité hors limites")
+
+
+## Les sondes ne se mettent à jour qu'une fois, tiennent dans l'atlas et ignorent les voitures.
+func test_road_probes_are_cheap() -> void:
+	var track: Track = (load("res://scenes/tracks/classique.tscn") as PackedScene).instantiate()
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	root.add_child(track)
+	var probes: RoadProbes = RoadProbes.new()
+	root.add_child(probes)
+	probes.lay(track)
+	var count: int = probes.get_child_count()
+	check(count > 1 and count <= int(ProjectSettings.get_setting(
+			"rendering/reflections/reflection_atlas/reflection_count")), "%d sondes" % count)
+	for probe: ReflectionProbe in probes.get_children():
+		equal(probe.update_mode, ReflectionProbe.UPDATE_ONCE, "mise à jour")
+		check(not probe.cull_mask & CarBatch.CAR_LAYER, "voitures figées dans les reflets")
+	probes.set_active(false)
+	check(not probes.visible, "sondes au sec")
+	probes.free()
+	track.queue_free()
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

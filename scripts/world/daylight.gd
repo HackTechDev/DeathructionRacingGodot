@@ -15,6 +15,7 @@ static var current: SkyPreset
 @onready var _world: WorldEnvironment = $WorldEnvironment
 @onready var _image: ImageLighting = $ImageLighting
 @onready var _glow: LightGlow = $LightGlow
+@onready var _wet: WetReflections = $WetReflections
 ## Copie pour cette partie seulement : celui de la scène est partagé.
 @onready var _environment: Environment = _world.environment.duplicate_deep()
 ## Ciel dont les couleurs suivent `preset`.
@@ -25,7 +26,13 @@ func _ready() -> void:
 	_world.environment = _environment
 	_image.setup(_environment)
 	_glow.setup(_environment)
+	_wet.setup(_environment)
 	apply(preset)
+
+
+## Pose les sondes de reflets de ce circuit.
+func follow_track(track: Track) -> void:
+	_wet.follow_track(track)
 
 
 ## Remplace le ciel.
@@ -61,6 +68,7 @@ func apply(wanted: SkyPreset) -> void:
 	_environment.fog_light_color = preset.fog_color
 	_image.show_sky(preset)
 	_glow.set_darkness(preset.darkness())
+	_wet.show_sky(preset)
 	RenderingServer.global_shader_parameter_set(&"night", preset.darkness())
 	if preset.is_night != was_night:
 		get_tree().call_group(NIGHT_GROUP, &"apply_night", preset.is_night)
