@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/coupe.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
@@ -439,7 +440,21 @@ height = 0.02
 radial_segments = 10
 rings = 0
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.16
+tail_sweep = 0.1
+nose_taper = 0.05
+tail_taper = 0.03
+waist = 0.05
+crown = 0.035
+flank = 0.035
+tumblehome = 0.05
+hood_drop = 0.08
+roof_arc = 0.025
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 reach = Vector2(2.28, 2.25)
 engine_position = Vector3(0, 0.95, 1.2)
 exhaust_position = Vector3(0, 0.36, -2.2)
@@ -1503,3 +1518,6 @@ mesh = SubResource("e27")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.06, 0.125, 0.182)
 cast_shadow = 0
 mesh = SubResource("e27")
+
+[node name="Brow" parent="Paint/Nose"]
+visible = false

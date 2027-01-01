@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
@@ -408,7 +409,22 @@ height = 0.22
 radial_segments = 8
 rings = 0
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.12
+tail_sweep = 0.06
+nose_taper = 0.06
+tail_taper = 0.02
+waist = 0.0
+crown = 0.035
+flank = 0.02
+tumblehome = 0.03
+hood_drop = 0.05
+roof_arc = 0.03
+roof_height = 1.45
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 has_round_arches = false
 riveted_parts = Dictionary[String, int]({"Paint/Hood": 0, "Paint/Nose": 2, "Paint/Tail": 3, "Paint/Roof": 0, "Paint/FenderFrontLeft": 0, "Paint/FenderFrontRight": 0, "Paint/FenderRearLeft": 0, "Paint/FenderRearRight": 0})
 cockpit_eye = Vector3(0.28, 1.2, -0.15)

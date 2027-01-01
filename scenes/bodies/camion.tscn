@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
@@ -591,7 +592,22 @@ height = 0.048
 radial_segments = 8
 rings = 4
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.1
+tail_sweep = 0.02
+nose_taper = 0.02
+tail_taper = 0.0
+waist = 0.0
+crown = 0.04
+flank = 0.0
+tumblehome = 0.03
+hood_drop = 0.0
+roof_arc = 0.03
+roof_height = 1.8
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 has_round_arches = false
 riveted_parts = Dictionary[String, int]({"Paint/Nose": 2, "Paint/Hood": 0, "Paint/DoorFrontLeft": 4, "Paint/DoorFrontRight": 5, "Paint/Roof": 0})
 lift = 0.12

@@ -11,8 +11,8 @@ const HALF_WIDTH: float = 0.9
 const ENDS: Vector2 = Vector2(1.72, 2.2)
 ## Hauteurs où la tôle du dessus devient bombée (m).
 const DECK: Vector2 = Vector2(0.7, 0.84)
-## Hauteurs de l'habitacle (m), et milieu du toit en longueur.
-const CABIN: Vector2 = Vector2(0.86, 1.24)
+## Bas de l'habitacle (m), et milieu du toit en longueur.
+const CABIN_BOTTOM: float = 0.86
 const ROOF_CENTER: float = -0.35
 ## Bas des vitres et hauteur du toit au-dessus (m) : les montants restent droits entre les deux.
 const GLASS: Vector2 = Vector2(0.84, 0.4)
@@ -42,6 +42,8 @@ const STEP: float = 0.002
 @export_group("Vu de profil")
 ## Descente du capot vers le nez (m).
 @export_range(0.0, 0.3, 0.01) var hood_drop: float = 0.15
+## Hauteur du toit (m), à relever pour un utilitaire.
+@export_range(1.0, 2.0, 0.01) var roof_height: float = 1.24
 ## Courbure du toit vers le pare-brise et la lunette (m).
 @export_range(0.0, 0.1, 0.005) var roof_arc: float = 0.03
 ## Abaissement du toit (m). Le pilote ne suit pas : baisser aussi son siège.
@@ -60,7 +62,7 @@ func bend(point: Vector3) -> Vector3:
 	var front: float = smoothstep(ENDS.x, ENDS.y, z)
 	var back: float = smoothstep(ENDS.x, ENDS.y, -z)
 	var deck: float = smoothstep(DECK.x, DECK.y, y)
-	var cabin: float = smoothstep(CABIN.x, CABIN.y, y)
+	var cabin: float = smoothstep(CABIN_BOTTOM, roof_height, y)
 	var result: Vector3 = point
 	result.z += across * across * (tail_sweep * back - nose_sweep * front)
 	var flank_height: float = clampf((y - FLANK.x) / FLANK.y, -1.0, 1.0)

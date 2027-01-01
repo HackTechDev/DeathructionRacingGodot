@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/berline.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/glass.tres" id="mat_glass"]
@@ -292,7 +293,43 @@ size = Vector3(0.018, 0.42, 0.03)
 material = ExtResource("mat_dark")
 size = Vector3(0.14, 0.08, 0.06)
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.14
+tail_sweep = 0.05
+nose_taper = 0.04
+tail_taper = 0.01
+waist = 0.015
+crown = 0.04
+flank = 0.025
+tumblehome = 0.05
+hood_drop = 0.08
+roof_arc = 0.03
+roof_height = 1.7
+
+[sub_resource type="PrimitiveMesh" id="shape_fender_left"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.3, 1.0)
+top_size = Vector2(0.25, 0.88)
+top_offset = Vector2(-0.025, 0)
+height = 0.1
+
+[sub_resource type="PrimitiveMesh" id="shape_fender_right"]
+script = ExtResource("tapered")
+bottom_size = Vector2(0.3, 1.0)
+top_size = Vector2(0.25, 0.88)
+top_offset = Vector2(0.025, 0)
+height = 0.1
+
+[sub_resource type="PrimitiveMesh" id="shape_brow"]
+script = ExtResource("tapered")
+bottom_size = Vector2(1.7, 0.36)
+top_size = Vector2(1.44, 0.08)
+top_offset = Vector2(0, -0.14)
+height = 0.25
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 reach = Vector2(2.25, 2.3)
 cockpit_eye = Vector3(0.36, 1.32, 0.3)
 hood_eye = Vector3(0, 1.1, 1.65)
@@ -927,3 +964,19 @@ mesh = SubResource("e21")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 cast_shadow = 0
 mesh = SubResource("e22")
+
+[node name="FenderFrontLeft" parent="Paint"]
+mesh = SubResource("shape_fender_left")
+
+[node name="FenderRearLeft" parent="Paint"]
+mesh = SubResource("shape_fender_left")
+
+[node name="FenderFrontRight" parent="Paint"]
+mesh = SubResource("shape_fender_right")
+
+[node name="FenderRearRight" parent="Paint"]
+mesh = SubResource("shape_fender_right")
+
+[node name="Brow" type="MeshInstance3D" parent="Paint/Nose"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2795, -0.06)
+mesh = SubResource("shape_brow")

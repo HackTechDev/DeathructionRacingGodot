@@ -103,10 +103,9 @@ func test_lowered_roof_clears_the_driver() -> void:
 		if not specs.body_scene:
 			continue
 		var body: CarBody = specs.body_scene.instantiate()
-		if body.shape:
+		if body.shape and (body.get_node("Interior") as Node3D).visible:
 			var roof: MeshInstance3D = body.get_node("Paint/Roof")
-			var box: TaperedBoxMesh = roof.mesh
-			var under: Vector3 = roof.position + Vector3.DOWN * box.height * 0.5
+			var under: Vector3 = roof.position + Vector3.UP * roof.mesh.get_aabb().position.y
 			under.x = body.cockpit_eye.x
 			under.z = body.cockpit_eye.z
 			check(body.shape.bend(under).y > body.cockpit_eye.y + HELMET_RADIUS,

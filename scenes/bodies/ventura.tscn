@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/coupe.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/amber.tres" id="mat_amber"]
@@ -172,7 +173,21 @@ size = Vector3(1.72, 0.018, 0.03)
 material = ExtResource("mat_rim")
 size = Vector3(0.13, 0.05, 0.012)
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.2
+tail_sweep = 0.12
+nose_taper = 0.06
+tail_taper = 0.04
+waist = 0.04
+crown = 0.035
+flank = 0.025
+tumblehome = 0.05
+hood_drop = 0.08
+roof_arc = 0.025
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 
 [node name="CanardLeft1" parent="Paint/Nose"]
 visible = false
@@ -659,3 +674,6 @@ mesh = SubResource("c32")
 [node name="Emblem" type="MeshInstance3D" parent="Paint/Tail"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.215, -0.17)
 mesh = SubResource("c33")
+
+[node name="Brow" parent="Paint/Nose"]
+visible = false

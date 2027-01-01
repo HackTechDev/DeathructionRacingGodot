@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/shapes/body_shape.gd" id="shape"]
 [ext_resource type="PackedScene" path="res://scenes/bodies/coupe.tscn" id="base"]
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/amber.tres" id="mat_amber"]
@@ -311,7 +312,21 @@ size = Vector3(0.05, 0.008, 0.05)
 material = ExtResource("mat_plate")
 size = Vector3(0.05, 0.008, 0.05)
 
+[sub_resource type="Resource" id="shape"]
+script = ExtResource("shape")
+nose_sweep = 0.18
+tail_sweep = 0.1
+nose_taper = 0.05
+tail_taper = 0.03
+waist = 0.035
+crown = 0.035
+flank = 0.025
+tumblehome = 0.05
+hood_drop = 0.08
+roof_arc = 0.025
+
 [node name="Body" instance=ExtResource("base")]
+shape = SubResource("shape")
 reach = Vector2(2.28, 2.25)
 engine_position = Vector3(0, 0.88, 1.2)
 exhaust_position = Vector3(0, 0.36, -2.2)
@@ -812,15 +827,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.115, 0.272)
 mesh = SubResource("c30")
 
 [node name="Mouth" type="MeshInstance3D" parent="Paint/Nose"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 0.225)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.055, 0.232)
 mesh = SubResource("c31")
 
 [node name="FogLeftPod" type="MeshInstance3D" parent="Paint/Nose"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, -0.055, 0.222)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, -0.055, 0.229)
 mesh = SubResource("c32")
 
 [node name="FogRightPod" type="MeshInstance3D" parent="Paint/Nose"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, -0.055, 0.222)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, -0.055, 0.229)
 mesh = SubResource("c32")
 
 [node name="FogLensLeft" type="MeshInstance3D" parent="Paint/Nose"]
@@ -1012,3 +1027,6 @@ mesh = SubResource("c58")
 [node name="Button4" type="MeshInstance3D" parent="Interior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.884, -0.14)
 mesh = SubResource("c59")
+
+[node name="Brow" parent="Paint/Nose"]
+visible = false
