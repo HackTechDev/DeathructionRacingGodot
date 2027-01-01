@@ -18,6 +18,8 @@ var _is_thinned: bool
 var _view: View = View.ALWAYS
 ## Part de la portée ordinaire des détails.
 var _reach: float = 1.0
+## Maillage d'origine, qui porte sa version découpée s'il en a une.
+var _mesh: Mesh
 
 
 ## `colors` : une teinte par exemplaire.
@@ -27,6 +29,7 @@ func _init(
 ) -> void:
 	if not mesh:
 		return
+	_mesh = mesh
 	_is_thinned = is_thinned
 	_view = view
 	_reach = reach
@@ -49,10 +52,17 @@ func _ready() -> void:
 	apply_quality()
 	if multimesh and multimesh.mesh.has_meta(SurfaceLook.LOOKS_META):
 		add_to_group(SurfaceLook.GROUP)
+	if _mesh and _mesh.has_meta(AlphaCutout.META):
+		add_to_group(AlphaCutout.GROUP)
+		apply_cutout()
 
 
 func apply_look() -> void:
 	SurfaceLook.refresh_mesh(multimesh.mesh)
+
+
+func apply_cutout() -> void:
+	multimesh.mesh = AlphaCutout.version_of(_mesh)
 
 
 func apply_quality() -> void:

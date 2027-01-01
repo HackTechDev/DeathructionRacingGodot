@@ -14,6 +14,8 @@ const SMALL_REACH: float = 0.8
 const SMALL_RANGE: float = 420.0
 ## Les spectateurs, petits et nombreux, se simplifient plus tôt.
 const CROWD_REACH: float = 0.7
+## Écart entre une tribune et son grillage (m).
+const FENCE_GAP: float = 1.2
 
 ## Place des tribunes, dans le repère du circuit ou de l'arène.
 var stand_places: PackedVector3Array = []
@@ -94,10 +96,11 @@ func _place(mesh: Mesh, place: Transform3D, color: Color = Color.WHITE) -> void:
 	_colors[mesh].append(color)
 
 
-## Tribune et ses spectateurs.
+## Tribune, ses spectateurs et son grillage.
 func _place_stand(stand: Mesh, spectator: Mesh, place: Transform3D, roof: Color) -> void:
 	_place(stand, place, roof)
 	stand_places.append(place.origin)
+	_place(_pair(ChainFence.module(SceneryKit.STAND_WIDTH), null), place.translated_local(Vector3.BACK * FENCE_GAP))
 	for seat: Vector3 in SceneryKit.seats(_random):
 		var color: Color = SceneryKit.CROWD_COLORS[
 				_random.randi_range(0, SceneryKit.CROWD_COLORS.size() - 1)]

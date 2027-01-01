@@ -46,6 +46,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - `DrivingStyle` porte tout ce qui distingue la conduite arcade de la simulation, caméra comprise : ni `CarSpecs` ni `Car` ne testent le style.
 - `LapTracker` suit tours, temps et pénalités ; `Standings` en tire le classement.
 - `GraphicsDebug.declare()` donne une touche (F4, puis 1 à 0) à chaque effet graphique. `SurfaceLook` bascule entre matériaux réalistes et d'origine : un objet qui a les deux passe par `SurfaceLook.dress()`.
+- `SceneryModel.build_pair()` construit une plante en deux versions, à facettes et découpée (`AlphaCutout`, `CutoutArt`) ; `SceneryBatch` montre l'une ou l'autre.
 - `Catalog` alimente le menu à partir des dossiers de `resources/` et de `scenes/`.
 
 ### Ajouter un mode

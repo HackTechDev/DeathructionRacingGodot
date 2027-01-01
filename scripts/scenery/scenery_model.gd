@@ -11,7 +11,14 @@ enum Finish { PAINT, TINTED, LAMP, GLASS, SKIN, NIGHT_LAMP, CURTAIN, ROOMS, NEON
 
 const SHADER: Shader = preload("res://resources/scenery/painted.gdshader")
 
+## Part du volume d'un houppier que garde son cœur plein, sous les panneaux de feuilles.
+const CORE: float = 0.78
+const CORE_LIGHT: float = 0.6
+
 static var _material: ShaderMaterial
+
+## Panneaux de la version découpée, null dans la version d'origine.
+var leaves: LeafCards
 
 var _vertices: PackedVector3Array = []
 var _normals: PackedVector3Array = []
@@ -84,6 +91,34 @@ func lump(
 				_shade(color, lerpf(0.7, 1.15, clampf(middle.y / height + 0.5, 0.0, 1.0))), finish)
 
 
+## Houppier : boule à facettes, ou cœur sombre sous des panneaux de feuilles.
+func crown(
+		radius: float, height: float, sides: int, place: Vector3, color: Color, bumps: float
+) -> void:
+	if not leaves:
+		lump(radius, height, sides, place, color, bumps)
+		return
+	lump(radius * CORE, height * CORE, sides, place, _shade(color, CORE_LIGHT), bumps)
+	leaves.crown(radius, height, place, color.g)
+
+
+## Construit un modèle, et range avec lui sa version découpée s'il a du feuillage.
+## `fill` : Callable(model: SceneryModel).
+static func build_pair(fill: Callable) -> ArrayMesh:
+	var plain: SceneryModel = SceneryModel.new()
+	fill.call(plain)
+	var mesh: ArrayMesh = plain.build()
+	# L'éditeur ne montre que les modèles d'origine.
+	if Engine.is_editor_hint():
+		return mesh
+	var cut: SceneryModel = SceneryModel.new()
+	cut.leaves = LeafCards.new()
+	fill.call(cut)
+	if not cut.leaves.is_empty():
+		mesh.set_meta(AlphaCutout.META, cut.build())
+	return mesh
+
+
 ## Triangle à plat, visible du côté `outward`. Ignoré s'il n'a pas de surface.
 func face(
 		a: Vector3, b: Vector3, c: Vector3, outward: Vector3, color: Color,
@@ -135,8 +170,11 @@ func build(material: Material = null) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = _paints
 	arrays[Mesh.ARRAY_TEX_UV2] = _finishes
 	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, material if material else _material)
+	if not _vertices.is_empty():
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, material if material else _material)
+	if leaves:
+		leaves.add_to(mesh)
 	return mesh
 
 

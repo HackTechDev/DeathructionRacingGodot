@@ -28,6 +28,11 @@ static func _branches(
 		model: SceneryModel, radius: float, base: float, height: float, points: int,
 		twist: float, light: float
 ) -> void:
+	if model.leaves:
+		_fir_branches(model.leaves, radius, base, height, points, twist, light)
+		# Le cœur plein reste en retrait des aiguilles.
+		radius *= 0.72
+		light *= 0.7
 	var top: Vector3 = Vector3(0.0, base + height, 0.0)
 	var under: Vector3 = Vector3(0.0, base + height * 0.3, 0.0)
 	var rim: PackedVector3Array = []
@@ -45,6 +50,23 @@ static func _branches(
 		model.face(under, rim[i], next, Vector3.DOWN, Color(0.45, 0.45, 0.45), TINTED)
 
 
+## Branches d'un étage, en deux couronnes décalées.
+static func _fir_branches(
+		leaves: LeafCards, radius: float, base: float, height: float, points: int,
+		twist: float, light: float
+) -> void:
+	for ring: int in 2:
+		for i: int in points:
+			var angle: float = twist + TAU * (i + 0.5 * ring) / points
+			var out: Vector3 = Vector3(sin(angle), 0.0, cos(angle))
+			var side: Vector3 = Vector3(out.z, 0.0, -out.x) * radius * 0.42
+			var foot: Vector3 = out * radius * 0.12 + Vector3.UP * (base + height * (0.5 + 0.25 * ring))
+			var tip: Vector3 = out * radius * (1.12 - 0.22 * ring) \
+					+ Vector3.UP * (base - 0.18 + height * 0.25 * ring)
+			leaves.quad(foot - side, foot + side, tip - side, tip + side,
+					(out + Vector3.UP * 0.9).normalized(), light * (0.95 + 0.12 * ring), CutoutArt.Cell.FIR)
+
+
 static func leafy_tree() -> ArrayMesh:
 	return _once(&"leafy", func(model: SceneryModel) -> void:
 		model.tube(0.27, 0.17, 2.5, 8, Vector3(0.0, 1.25, 0.0), PALE_BARK)
@@ -58,7 +80,7 @@ static func leafy_tree() -> ArrayMesh:
 			Vector4(0.45, 4.6, -0.1, 0.95), Vector4(-0.5, 4.4, 0.2, 0.8)]
 		for clump: Vector4 in clumps:
 			var light: float = lerpf(0.85, 1.12, (clump.y - 3.3) / 1.3)
-			model.lump(clump.w, clump.w * 1.6, 8, Vector3(clump.x, clump.y, clump.z),
+			model.crown(clump.w, clump.w * 1.6, 8, Vector3(clump.x, clump.y, clump.z),
 					Color(light, light, light), 0.22))
 
 
@@ -144,6 +166,17 @@ static func _cliff(layer: Vector3, side: int, sides: int) -> Vector3:
 ## Touffe d'herbe ou d'épines.
 static func tuft() -> ArrayMesh:
 	return _once(&"tuft", func(model: SceneryModel) -> void:
+		if model.leaves:
+			for i: int in 3:
+				var side: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, PI * i / 3.0) * 0.45
+				var up: Vector3 = Vector3.UP * 0.66
+				# Un panneau par côté : vu de dos, un seul serait noir.
+				for way: float in [1.0, -1.0] as Array[float]:
+					var out: Vector3 = side.cross(Vector3.UP).normalized() * way
+					model.leaves.quad(out * 0.01 - side, out * 0.01 + side, out * 0.01 + up - side,
+							out * 0.01 + up + side, (out * 0.2 + Vector3.UP).normalized(), 1.0,
+							CutoutArt.Cell.GRASS)
+			return
 		for i: int in 9:
 			var angle: float = i * 2.4
 			var lean: float = 0.12 + 0.05 * (i % 4)
@@ -159,14 +192,12 @@ static func bush() -> ArrayMesh:
 	return _once(&"bush", func(model: SceneryModel) -> void:
 		for clump: Vector4 in [Vector4(0.0, 0.45, 0.0, 0.7), Vector4(0.6, 0.35, 0.2, 0.5),
 				Vector4(-0.5, 0.35, 0.3, 0.52)] as Array[Vector4]:
-			model.lump(clump.w, clump.w * 1.5, 7, Vector3(clump.x, clump.y, clump.z),
+			model.crown(clump.w, clump.w * 1.5, 7, Vector3(clump.x, clump.y, clump.z),
 					Color.WHITE, 0.25))
 
 
 ## Chaque modèle n'est construit qu'une fois.
 static func _once(id: StringName, fill: Callable) -> ArrayMesh:
 	if not _known.has(id):
-		var model: SceneryModel = SceneryModel.new()
-		fill.call(model)
-		_known[id] = model.build()
+		_known[id] = SceneryModel.build_pair(fill)
 	return _known[id]

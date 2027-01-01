@@ -151,6 +151,52 @@ func _check_tangents(arrays: Array) -> void:
 	equal(wrong, 0, "triangles mal orientés sur %d" % [points.size() / 3.0])
 
 
+## Découpe nette, visible des deux côtés, et réductions qui ne dégarnissent pas les arbres.
+func test_cutout_materials() -> void:
+	for material: StandardMaterial3D in [CutoutArt.foliage(), CutoutArt.fence()] as Array[StandardMaterial3D]:
+		equal(material.transparency, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, "découpe")
+		equal(material.cull_mode, BaseMaterial3D.CULL_DISABLED, "deux faces")
+		check(material.albedo_texture.get_image().has_mipmaps(), "pas de mipmaps")
+	var limit: float = CutoutArt.FOLIAGE.alpha_scissor_threshold
+	var image: Image = CutoutArt.foliage().albedo_texture.get_image()
+	var full: float = _filled_share(image, 0, limit)
+	check(full > 0.25 and full < 0.75, "image pleine à %.2f" % full)
+	for level: int in [2, 4] as Array[int]:
+		check(absf(_filled_share(image, level, limit) - full) < 0.08, "réduction %d dégarnie" % level)
+
+
+func _filled_share(image: Image, level: int, limit: float) -> float:
+	var data: PackedByteArray = image.get_data()
+	var start: int = image.get_mipmap_offset(level)
+	var end: int = image.get_mipmap_offset(level + 1)
+	var filled: int = 0
+	for i: int in range(start + 3, end, 4):
+		filled += int(data[i] >= limit * 255.0)
+	return filled * 4.0 / (end - start)
+
+
+## La touche échange les modèles, sans alourdir le décor ni changer sa place.
+func test_cutout_switch_swaps_models() -> void:
+	var before: bool = AlphaCutout.is_on
+	for mesh: ArrayMesh in [SceneryNature.conifer(), SceneryNature.leafy_tree(), SceneryNature.tuft(),
+			SceneryNature.bush(), CoastPlants.palm(true), CoastPlants.umbrella_pine(true),
+			CoastPlants.cypress(true), CoastPlants.olive_tree(true)] as Array[ArrayMesh]:
+		check(mesh.has_meta(AlphaCutout.META), "plante sans découpe")
+		var batch: SceneryBatch = SceneryBatch.new(mesh, [Transform3D.IDENTITY] as Array[Transform3D], [Color.WHITE])
+		AlphaCutout.is_on = true
+		batch.apply_cutout()
+		var cut: Mesh = batch.multimesh.mesh
+		check(cut != mesh, "pas d'échange")
+		check(cut.get_faces().size() <= 700 * 3, "%d triangles" % [cut.get_faces().size() / 3.0])
+		check(cut.get_aabb().size.distance_to(mesh.get_aabb().size) < 2.2, "taille %s au lieu de %s" % [
+				cut.get_aabb().size, mesh.get_aabb().size])
+		AlphaCutout.is_on = false
+		batch.apply_cutout()
+		equal(batch.multimesh.mesh, mesh, "retour au modèle d'origine")
+		batch.free()
+	AlphaCutout.is_on = before
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

@@ -6,6 +6,8 @@ extends RefCounted
 const TINTED: SceneryModel.Finish = SceneryModel.Finish.TINTED
 const BARK: Color = Color(0.45, 0.34, 0.24)
 const PALE_BARK: Color = Color(0.56, 0.46, 0.35)
+## Demi-largeur d'une palme découpée (m).
+const FROND_WIDTH: float = 0.72
 
 static var _known: Dictionary[StringName, ArrayMesh] = {}
 
@@ -44,6 +46,9 @@ static func _frond(
 		var part: float = float(i) / parts
 		spine.append(from + out * length * part
 				+ Vector3.UP * (lift * 2.4 * part - (2.1 + lift) * part * part))
+	if model.leaves:
+		_cut_frond(model.leaves, spine, side, light)
+		return
 	for i: int in parts:
 		var near: float = 0.5 * sin(PI * clampf(float(i) / parts * 0.85 + 0.12, 0.0, 1.0))
 		var far: float = 0.5 * sin(PI * clampf((i + 1.0) / parts * 0.85 + 0.12, 0.0, 1.0))
@@ -56,6 +61,19 @@ static func _frond(
 				var tint: Color = color if face_side.y > 0.0 else color.darkened(0.35)
 				model.face(spine[i], a, spine[i + 1], face_side, tint, TINTED)
 				model.face(spine[i + 1], a, b, face_side, tint, TINTED)
+
+
+## Palme découpée, pliée le long de sa nervure.
+static func _cut_frond(leaves: LeafCards, spine: PackedVector3Array, side: Vector3, light: float) -> void:
+	var parts: int = spine.size() - 1
+	for i: int in parts:
+		var up: Vector3 = side.cross(spine[i + 1] - spine[i]).normalized()
+		up *= signf(up.y) if absf(up.y) > 0.01 else 1.0
+		for way: float in [1.0, -1.0] as Array[float]:
+			var edge: Vector3 = (side * way + Vector3.DOWN * 0.55) * FROND_WIDTH
+			leaves.part(spine[i], spine[i] + edge, spine[i + 1], spine[i + 1] + edge,
+					(up + side * way * 0.4).normalized(), light * (1.0 if way > 0.0 else 0.88),
+					CutoutArt.Cell.PALM, Rect2(0.5, float(i) / parts, 0.5 * way, 1.0 / parts))
 
 
 ## Pin parasol de 9 m.
@@ -73,7 +91,7 @@ static func umbrella_pine(is_detailed: bool) -> ArrayMesh:
 		for crown: Vector4 in crowns:
 			var place: Vector3 = Vector3(crown.x, crown.y, crown.z)
 			model.beam(fork, place + Vector3.DOWN * 0.4, 0.17, BARK)
-			model.lump(crown.w, crown.w * 0.95, 9, place, Color(1.0, 1.0, 1.0), 0.24))
+			model.crown(crown.w, crown.w * 0.95, 9, place, Color(1.0, 1.0, 1.0), 0.24))
 
 
 ## Cyprès de 9 m, mince comme une flamme.
@@ -81,6 +99,9 @@ static func cypress(is_detailed: bool) -> ArrayMesh:
 	return _once(&"cypress" if is_detailed else &"far_cypress", func(model: SceneryModel) -> void:
 		var sides: int = 10 if is_detailed else 6
 		model.tube(0.2, 0.16, 1.2, 6, Vector3(0.0, 0.4, 0.0), BARK)
+		if model.leaves and is_detailed:
+			model.crown(0.95, 8.6, sides, Vector3(0.0, 5.0, 0.0), Color(1.0, 1.0, 1.0), 0.14)
+			return
 		model.lump(1.0, 6.4, sides, Vector3(0.0, 3.7, 0.0), Color(0.9, 0.9, 0.9), 0.14)
 		model.tube(0.72, 0.0, 4.2, sides, Vector3(0.0, 7.2, 0.0), Color(1.05, 1.05, 1.05), TINTED))
 
@@ -98,7 +119,7 @@ static func olive_tree(is_detailed: bool) -> ArrayMesh:
 		for crown: Vector4 in crowns:
 			var place: Vector3 = Vector3(crown.x, crown.y, crown.z)
 			model.beam(Vector3(0.15, 0.9, 0.0), place, 0.2, BARK)
-			model.lump(crown.w, crown.w * 1.4, 7, place, Color.WHITE, 0.28))
+			model.crown(crown.w, crown.w * 1.4, 7, place, Color.WHITE, 0.28))
 
 
 ## Pied de lavande en fleur.
@@ -136,7 +157,5 @@ static func agave(is_detailed: bool) -> ArrayMesh:
 
 static func _once(id: StringName, fill: Callable) -> ArrayMesh:
 	if not _known.has(id):
-		var model: SceneryModel = SceneryModel.new()
-		fill.call(model)
-		_known[id] = model.build()
+		_known[id] = SceneryModel.build_pair(fill)
 	return _known[id]
