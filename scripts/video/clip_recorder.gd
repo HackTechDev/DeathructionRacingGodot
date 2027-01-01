@@ -136,17 +136,26 @@ func _grab() -> void:
 ## Demande l'image à la carte graphique sans l'attendre : elle arrive quelques images plus tard.
 func _read_screen(step: ClipEncoder.Step) -> void:
 	var texture: ViewportTexture = get_tree().root.get_texture()
-	var device: RenderingDevice = RenderingServer.get_rendering_device()
+	var device: Object = _rendering_device()
 	if device:
 		var source: RID = RenderingServer.texture_get_rd_texture(texture.get_rid())
-		if device.texture_get_format(source).format == RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM:
-			var error: Error = device.texture_get_data_async(
+		var rgba8: int = ClassDB.class_get_integer_constant(
+				&"RenderingDevice", &"DATA_FORMAT_R8G8B8A8_UNORM")
+		if device.call(&"texture_get_format", source).format == rgba8:
+			var error: Error = device.call(&"texture_get_data_async",
 					source, 0, _on_screen_read.bind(step, _encoder, texture.get_size()))
 			if error == OK:
 				_awaited += 1
 				return
 	step.image = texture.get_image()
 	_encoder.push(step)
+
+
+## Nul sans Vulkan. La version web de Godot 4.8 ignore jusqu'au nom de `RenderingDevice` :
+## l'écrire ici empêcherait tout le jeu de s'y compiler.
+func _rendering_device() -> Object:
+	var server: Object = Engine.get_singleton(&"RenderingServer")
+	return server.call(&"get_rendering_device") if server.has_method(&"get_rendering_device") else null
 
 
 func _on_screen_read(data: PackedByteArray, step: ClipEncoder.Step, encoder: ClipEncoder, size: Vector2i) -> void:

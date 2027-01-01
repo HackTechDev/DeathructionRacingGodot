@@ -71,6 +71,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets. Tout fichier reçu passe par `SharedData` ou `GhostFile`, jamais par `ConfigFile`. Les radios (`RadioLibrary`) et les affiches (`PosterLibrary`) du joueur passent par `PlayerFolder` : du JSON, et des fichiers de ce seul dossier. Les radios sont dans `radios/`, à côté de l'exécutable ou à la racine du projet : git les ignore, mais les exports Linux et Windows les joignent. Godot ne lit pas les MP4 : `RadioConverter` en tire un MP3 avec ffmpeg, s'il est installé.
 - Un fichier `.json` livré avec le jeu doit figurer dans `include_filter` des trois exports.
 - Bandes, teintes et finitions sont enregistrées par leur rang : ajouter à la fin des tableaux.
+- Web et Godot 4.8 : ne nommer `RenderingDevice` dans aucun script (absent de ce modèle d'export), et garder `depth_prepass/enable.web` à faux, sans quoi des lignes grises clignotent sur l'herbe.
 - Le web a ses limites (voir le README) : vérifier `OS.has_feature("web")` pour ce qui touche au système.
 
 ## Style
