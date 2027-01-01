@@ -24,7 +24,7 @@ func _run() -> void:
 		_check(specs.house_weapon != HouseWeapon.Kind.NONE, "%s sans arme" % specs.display_name)
 		kinds[specs.house_weapon] = true
 		await _try(specs)
-	_check(kinds.size() == HouseWeapon.Kind.size() - 1, "une arme sert deux fois, ou jamais")
+	_check(kinds.size() == HouseWeapon.Kind.size() - 1, "une arme ne sert jamais")
 	for failure: String in _failures:
 		print("ÉCHEC  ", failure)
 	print("RÉSULTAT armes, %d échecs" % _failures.size())
