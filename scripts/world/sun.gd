@@ -4,7 +4,6 @@ extends DirectionalLight3D
 ## lumières si elles peuvent porter des ombres.
 
 const TITLE: String = "Ombres"
-const LOW_TITLE: String = "Ombres (aucune en qualité basse)"
 const LAMP_GROUP: StringName = &"shadow_lamps"
 const LAMP_QUALITY_META: StringName = &"shadow_quality"
 ## Réglages des lampes : elles éclairent de près, leurs ombres sont donc plus précises (m).
@@ -23,18 +22,17 @@ static var has_shadows: bool = true
 
 func _ready() -> void:
 	add_to_group(Settings.QUALITY_GROUP)
-	apply_quality()
+	GraphicsDebug.declare(KEY_3, TITLE, switch)
 
 
 func apply_quality() -> void:
-	var is_low: bool = Settings.quality == Settings.Quality.LOW
-	GraphicsDebug.declare(KEY_3, LOW_TITLE if is_low else TITLE, switch)
+	switch(has_shadows)
 
 
 func switch(is_on: bool) -> void:
 	has_shadows = is_on
 	var is_high: bool = Settings.quality == Settings.Quality.HIGH
-	shadow_enabled = is_on and Settings.quality != Settings.Quality.LOW
+	shadow_enabled = is_on
 	directional_shadow_max_distance = high_distance if is_high else medium_distance
 	directional_shadow_blend_splits = is_high and blends_cascades_in_high
 	for lamp: Node in get_tree().get_nodes_in_group(LAMP_GROUP):

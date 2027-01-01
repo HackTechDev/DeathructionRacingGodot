@@ -6,19 +6,19 @@ var _received: Array[bool] = []
 
 func test_key_toggles_its_effect() -> void:
 	_forget()
-	GraphicsDebug.declare(KEY_0, "Essai", _receive)
-	GraphicsDebug.toggle(KEY_0)
+	GraphicsDebug.declare(KEY_1, "Essai", _receive)
 	GraphicsDebug.toggle(KEY_1)
+	GraphicsDebug.toggle(KEY_2)
 	equal(_received, [true, false] as Array[bool], "états reçus")
 	_forget()
 
 
 func test_state_survives_a_new_scene() -> void:
 	_forget()
-	GraphicsDebug.declare(KEY_2, "Essai", _receive, false)
+	GraphicsDebug.declare(KEY_2, "Essai", _receive)
 	GraphicsDebug.toggle(KEY_2)
-	GraphicsDebug.declare(KEY_2, "Essai", _receive, false)
-	equal(_received, [false, true, true] as Array[bool], "états reçus")
+	GraphicsDebug.declare(KEY_2, "Essai", _receive)
+	equal(_received, [true, false, false] as Array[bool], "états reçus")
 	_forget()
 
 
@@ -200,9 +200,9 @@ func test_cutout_switch_swaps_models() -> void:
 ## La touche fait défiler les réglages, puis coupe l'effet, puis recommence.
 func test_key_cycles_choices() -> void:
 	var ranks: Array[int] = []
-	GraphicsDebug.declare_choices(KEY_0, "Essai", ["a", "b"], func(rank: int) -> void: ranks.append(rank))
+	GraphicsDebug.declare_choices(KEY_6, "Essai", ["a", "b"], func(rank: int) -> void: ranks.append(rank))
 	for i: int in 3:
-		GraphicsDebug.toggle(KEY_0)
+		GraphicsDebug.toggle(KEY_6)
 	equal(ranks, [0, 1, -1, 0] as Array[int], "réglages")
 	_forget()
 
@@ -356,14 +356,44 @@ func test_haze_stays_thin() -> void:
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	haze._environment = Environment.new()
 	haze._sun = sun
-	haze.set_darkness(0.0)
+	var sky: SkyPreset = SkyPreset.new()
+	sky.sun_elevation = 60.0
+	haze.show_sky(sky)
+	var noon: float = sun.light_volumetric_fog_energy
+	sky.sun_elevation = 10.0
+	haze.show_sky(sky)
+	check(sun.light_volumetric_fog_energy > noon * 2.0, "soleil de midi trop présent")
 	var day: float = sun.light_volumetric_fog_energy
 	check(haze._environment.volumetric_fog_density < 0.02, "brume trop dense le jour")
-	haze.set_darkness(1.0)
+	sky.is_night = true
+	haze.show_sky(sky)
 	check(haze._environment.volumetric_fog_density < 0.02, "brume trop dense la nuit")
 	check(sun.light_volumetric_fog_energy < day * 0.2, "lune trop présente")
 	sun.free()
 	haze.free()
+
+
+## Chaque niveau de qualité décide de tous les effets, et reprend la main sur les touches.
+func test_quality_sets_every_effect() -> void:
+	var before: Settings.Quality = Settings.quality
+	for quality: int in Settings.Quality.size():
+		Settings.quality = quality as Settings.Quality
+		for slot: int in GraphicsDebug.KEYS.size():
+			check(QualityLevels.state_of(slot) in [0, 1, 2], "état %d de l'effet %d" % [QualityLevels.state_of(slot), slot])
+	_forget()
+	Settings.quality = Settings.Quality.HIGH
+	GraphicsDebug.follow_quality()
+	GraphicsDebug.declare(KEY_0, "Essai", _receive)
+	GraphicsDebug.toggle(KEY_0)
+	GraphicsDebug.follow_quality()
+	equal(_received, [true, false] as Array[bool], "touche oubliée sans changement de qualité")
+	Settings.quality = Settings.Quality.LOW
+	GraphicsDebug.follow_quality()
+	Settings.quality = Settings.Quality.HIGH
+	GraphicsDebug.follow_quality()
+	equal(_received, [true, false, false, true] as Array[bool], "états par qualité")
+	Settings.quality = before
+	_forget()
 
 
 func _receive(is_on: bool) -> void:
@@ -376,3 +406,4 @@ func _forget() -> void:
 	GraphicsDebug._switches.clear()
 	GraphicsDebug._choices.clear()
 	GraphicsDebug._states.clear()
+	GraphicsDebug._quality = -1

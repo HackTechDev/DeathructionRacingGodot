@@ -4,7 +4,6 @@ extends Node
 ## `threshold` : ces lampes sont poussées au-delà, et rien d'autre n'y arrive.
 
 const TITLE: String = "Halo des phares et néons"
-const LOW_TITLE: String = "Phares et néons (sans halo en qualité basse)"
 ## Obscurité à partir de laquelle le seuil est celui de la nuit.
 const DUSK: float = 0.2
 
@@ -30,13 +29,7 @@ var _darkness: float = 0.0
 ## `environment` n'appartient qu'à cette partie : il sera modifié.
 func setup(environment: Environment) -> void:
 	_environment = environment
-	add_to_group(Settings.QUALITY_GROUP)
-	apply_quality()
-
-
-func apply_quality() -> void:
-	var is_low: bool = Settings.quality == Settings.Quality.LOW
-	GraphicsDebug.declare(KEY_7, LOW_TITLE if is_low else TITLE, switch)
+	GraphicsDebug.declare(KEY_7, TITLE, switch)
 
 
 ## De 0 (jour) à 1 (nuit noire).
@@ -47,8 +40,7 @@ func set_darkness(darkness: float) -> void:
 
 func switch(is_wanted: bool) -> void:
 	is_on = is_wanted
-	# Le Glow coûte plusieurs millisecondes par image.
-	_environment.glow_enabled = is_on and Settings.quality != Settings.Quality.LOW
+	_environment.glow_enabled = is_on
 	set_darkness(_darkness)
 	_environment.glow_hdr_luminance_cap = luminance_cap
 	_environment.glow_intensity = intensity

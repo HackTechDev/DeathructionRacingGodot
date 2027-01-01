@@ -80,6 +80,7 @@ static func apply_video(tree: SceneTree) -> void:
 			* GameResolution.render_scale(DisplayServer.screen_get_size(), is_fullscreen)
 	RenderingServer.directional_shadow_atlas_set_size(
 			4096 if quality == Quality.HIGH else 2048, true)
+	GraphicsDebug.follow_quality()
 	tree.call_group(QUALITY_GROUP, &"apply_quality")
 	if DisplayServer.get_name() == "headless":
 		return

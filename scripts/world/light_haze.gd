@@ -6,7 +6,6 @@ extends Node
 enum Kind { SUN, HEADLIGHT, LAMP, FLOODLIGHT, NONE }
 
 const TITLE: String = "Lumière volumétrique"
-const PLAIN_TITLE: String = "Lumière volumétrique (en qualité haute)"
 const FORWARD_PLUS: String = "forward_plus"
 ## Trace de chaque genre de lumière dans la brume : `light_volumetric_fog_energy`.
 const ENERGIES: Dictionary[Kind, float] = {
@@ -20,6 +19,10 @@ const ENERGIES: Dictionary[Kind, float] = {
 }
 ## La lune éclaire partout : sa brume ferait ressortir le décor sur le ciel noir.
 const MOON_ENERGY: float = 0.1
+## Trace d'un soleil haut, qui sinon blanchirait toute l'image, et hauteurs entre lesquelles
+## le soleil cesse d'être rasant (°).
+const HIGH_SUN_ENERGY: float = 0.5
+const LOW_SUN: Vector2 = Vector2(18.0, 35.0)
 
 @export_group("Brume")
 ## Densité le jour, puis à la nuit noire. Plus forte, elle voilerait le décor.
@@ -32,8 +35,6 @@ const MOON_ENERGY: float = 0.1
 
 var _environment: Environment
 var _sun: Light3D
-var _darkness: float = 0.0
-var _is_on: bool = false
 
 
 func setup(environment: Environment, sun: Light3D) -> void:
@@ -45,25 +46,21 @@ func setup(environment: Environment, sun: Light3D) -> void:
 	_environment.volumetric_fog_ambient_inject = 0.0
 	# Sans quoi le décor pâlirait devant un ciel resté net.
 	_environment.volumetric_fog_sky_affect = 1.0
-	add_to_group(Settings.QUALITY_GROUP)
-	apply_quality()
+	GraphicsDebug.declare(KEY_0, TITLE, switch)
 
 
-func apply_quality() -> void:
-	GraphicsDebug.declare(KEY_0, TITLE if Settings.quality == Settings.Quality.HIGH else PLAIN_TITLE, switch)
-
-
-func set_darkness(darkness: float) -> void:
-	_darkness = darkness
+## À appeler quand le ciel change.
+func show_sky(sky: SkyPreset) -> void:
+	var darkness: float = sky.darkness()
 	_environment.volumetric_fog_density = lerpf(day_density, night_density, darkness)
-	_sun.light_volumetric_fog_energy = lerpf(ENERGIES[Kind.SUN], MOON_ENERGY, darkness)
+	var day_energy: float = lerpf(ENERGIES[Kind.SUN], HIGH_SUN_ENERGY,
+			smoothstep(LOW_SUN.x, LOW_SUN.y, sky.sun_elevation))
+	_sun.light_volumetric_fog_energy = lerpf(day_energy, MOON_ENERGY, darkness)
 
 
 func switch(is_wanted: bool) -> void:
-	_is_on = is_wanted
-	_environment.volumetric_fog_enabled = _is_on and Settings.quality == Settings.Quality.HIGH \
+	_environment.volumetric_fog_enabled = is_wanted \
 			and RenderingServer.get_current_rendering_method() == FORWARD_PLUS
-	set_darkness(_darkness)
 
 
 static func tune(light: Light3D, kind: Kind) -> void:

@@ -85,7 +85,8 @@ func _fill_rows() -> void:
 	_add_row("Copilote", COPILOT_NAMES, Settings.copilot, func(index: int) -> void:
 		Settings.copilot = index as Settings.CopilotUse)
 	_add_row("Qualité graphique", QUALITY_NAMES, Settings.quality, func(index: int) -> void:
-		Settings.quality = index as Settings.Quality)
+		Settings.quality = index as Settings.Quality
+		_message.text = QualityLevels.TEXTS[index])
 	_add_resolution()
 	_add_row("Plein écran", SWITCH_NAMES, int(Settings.is_fullscreen), func(index: int) -> void:
 		Settings.is_fullscreen = index == 1)

@@ -198,6 +198,7 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 - **Succès :** dix-huit défis, chacun avec sa récompense, et vos statistiques, depuis le menu. Une épave vous est attribuée si vous avez touché la voiture dans les quatre secondes.
 - **Chargement :** un message couvre l'écran pendant que le décor se construit, quelques secondes pour Ocean Drive.
 - **Options :** volumes, conduite arcade ou simulation, qualité graphique, résolution, plein écran, synchronisation verticale, caméra d'épave et touches. Elles s'ouvrent depuis le menu ou la pause. Si le jeu manque de fluidité, essayez la qualité basse, ou une résolution plus faible. En fenêtre, la résolution règle la taille de celle-ci ; en plein écran, la finesse de l'image, sans toucher aux textes. « Automatique » garde une fenêtre de 1280 × 720, ou la définition de l'écran.
+- **Qualité graphique :** trois niveaux. *Basse* réduit l'image et retire les ombres, les halos et les reflets. *Moyenne* ajoute les ombres, le halo des phares et des néons, et les reflets du décor dans les flaques. *Haute* y ajoute les reflets de l'écran sur route mouillée et les faisceaux de lumière dans la brume : elle demande une vraie carte graphique. F4 puis un chiffre change un effet à la fois, jusqu'au prochain changement de niveau.
 - **Quitter :** la croix de la fenêtre, Échap dans le menu principal et les boutons **Quitter** demandent confirmation.
 
 ## Contenu
@@ -295,6 +296,7 @@ Une voiture, un pilote ou un ciel ajouté dans son dossier apparaît aussi dans 
 GODOT=/chemin/vers/godot tools/test.sh            # tout
 GODOT=/chemin/vers/godot tools/test.sh --quick    # tests unitaires et écrans
 GODOT=/chemin/vers/godot tools/test.sh "simulate 15"   # un seul mode
+GODOT=/chemin/vers/godot tools/effects_cost.sh    # coût de chaque effet graphique sur cette machine
 ```
 
 Le script joue sans affichage une partie dans chaque mode, la termine et vérifie ses résultats. Le moindre avertissement de Godot compte comme un échec. Vos records ne sont pas touchés, et le rendu n'est pas vérifié. `JOBS` règle le nombre de parties simultanées.

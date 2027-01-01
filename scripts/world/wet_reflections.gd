@@ -5,7 +5,7 @@ extends Node
 ## Rien n'est calculé par temps sec.
 
 const TITLE: String = "Reflets de route mouillée"
-const PLAIN_TITLE: String = "Reflets de route mouillée (SSR en qualité haute)"
+const NAMES: PackedStringArray = ["sondes et SSR", "sondes"]
 ## Pluie à partir de laquelle la route reflète.
 const WET_START: float = 0.1
 ## Le rendu des navigateurs n'a ni SSR, ni assez de mémoire pour les sondes.
@@ -27,6 +27,7 @@ static var _roads: Array[Dictionary] = []
 
 var _environment: Environment
 var _wetness: float = 0.0
+var _has_ssr: bool = false
 var _probes: RoadProbes
 
 
@@ -34,16 +35,13 @@ func setup(environment: Environment) -> void:
 	_environment = environment
 	_probes = RoadProbes.new()
 	add_child(_probes)
-	add_to_group(Settings.QUALITY_GROUP)
-	apply_quality()
+	GraphicsDebug.declare_choices(KEY_9, TITLE, NAMES, choose)
 
 
-func apply_quality() -> void:
-	GraphicsDebug.declare(KEY_9, TITLE if Settings.quality == Settings.Quality.HIGH else PLAIN_TITLE, switch)
-
-
-func switch(is_wanted: bool) -> void:
-	is_on = is_wanted
+## `rank` : rang dans `NAMES`, ou -1 pour aucun reflet.
+func choose(rank: int) -> void:
+	is_on = rank >= 0
+	_has_ssr = rank == 0
 	_environment.ssr_depth_tolerance = depth_tolerance
 	_environment.ssr_max_steps = max_steps
 	# Une matière transparente n'a pas de reflets SSR.
@@ -74,8 +72,8 @@ func _refresh() -> void:
 	var is_able: bool = is_on and is_wet \
 			and RenderingServer.get_current_rendering_method() == FORWARD_PLUS
 	# Le SSR coûte une douzaine de millisecondes sur une carte intégrée, quel que soit son réglage.
-	_environment.ssr_enabled = is_able and Settings.quality == Settings.Quality.HIGH
-	_probes.set_active(is_able and Settings.quality != Settings.Quality.LOW)
+	_environment.ssr_enabled = is_able and _has_ssr
+	_probes.set_active(is_able)
 
 
 ## Ce bitume suivra la pluie. `is_glossy` : mouillé par tous les temps.

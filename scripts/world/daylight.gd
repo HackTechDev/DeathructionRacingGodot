@@ -71,7 +71,7 @@ func apply(wanted: SkyPreset) -> void:
 	_image.show_sky(preset)
 	_glow.set_darkness(preset.darkness())
 	_wet.show_sky(preset)
-	_haze.set_darkness(preset.darkness())
+	_haze.show_sky(preset)
 	RenderingServer.global_shader_parameter_set(&"night", preset.darkness())
 	if preset.is_night != was_night:
 		get_tree().call_group(NIGHT_GROUP, &"apply_night", preset.is_night)

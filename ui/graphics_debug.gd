@@ -23,6 +23,8 @@ static var _choices: Dictionary[int, PackedStringArray] = {}
 ## 0 = coupé, 1 = actif ou premier réglage, et ainsi de suite. Gardé d'une partie à l'autre,
 ## pour comparer la même scène relancée.
 static var _states: Dictionary[int, int] = {}
+## Qualité dont les états viennent, -1 au lancement.
+static var _quality: int = -1
 
 ## Temps entre deux mises à jour du texte (s) : plus vite, il serait illisible.
 @export_range(0.05, 2.0, 0.05) var refresh_delay: float = 0.25
@@ -34,13 +36,13 @@ var _wait: float = 0.0
 
 ## À appeler par un effet quand il entre en scène : il reçoit aussitôt son état.
 ## `key` : touche de l'effet, parmi `KEYS`.
-static func declare(key: Key, title: String, switch: Callable, starts_on: bool = true) -> void:
+static func declare(key: Key, title: String, switch: Callable) -> void:
 	var slot: int = KEYS.find(key)
 	if slot < 0:
 		push_error("Touche d'effet inconnue : %s" % OS.get_keycode_string(key))
 		return
 	_choices.erase(slot)
-	_register(slot, title, switch, int(starts_on))
+	_register(slot, title, switch)
 
 
 ## Même chose pour un effet à plusieurs réglages, coupé après le dernier.
@@ -48,14 +50,27 @@ static func declare(key: Key, title: String, switch: Callable, starts_on: bool =
 static func declare_choices(key: Key, title: String, names: PackedStringArray, choose: Callable) -> void:
 	var slot: int = KEYS.find(key)
 	_choices[slot] = names
-	_register(slot, title, choose, 1)
+	_register(slot, title, choose)
 
 
-static func _register(slot: int, title: String, switch: Callable, start: int) -> void:
+static func _register(slot: int, title: String, switch: Callable) -> void:
 	_titles[slot] = title
 	_switches[slot] = switch
-	_states[slot] = _states.get(slot, start)
+	_states[slot] = _states.get(slot, QualityLevels.state_of(slot))
 	_apply(slot)
+
+
+## Donne à chaque effet l'état prévu par la qualité choisie. Sans effet si elle n'a pas
+## changé : les touches gardent alors leurs réglages d'une partie à l'autre.
+static func follow_quality() -> void:
+	if _quality == Settings.quality:
+		return
+	_quality = Settings.quality
+	_states.clear()
+	for slot: int in _switches:
+		_states[slot] = QualityLevels.state_of(slot)
+		if _is_present(slot):
+			_apply(slot)
 
 
 static func _apply(slot: int) -> void:
