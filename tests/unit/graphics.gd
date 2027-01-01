@@ -407,3 +407,21 @@ func _forget() -> void:
 	GraphicsDebug._choices.clear()
 	GraphicsDebug._states.clear()
 	GraphicsDebug._quality = -1
+
+
+## L'herbe en volume reste entre la bordure et le mur, hors des stands ; ni sable ni neige
+## n'en portent.
+func test_grass_keeps_off_the_road() -> void:
+	for id: String in ["classique", "huit", "montagne", "canyon", "hiver"]:
+		var track: Track = (load("res://scenes/tracks/%s.tscn" % id) as PackedScene).instantiate()
+		(Engine.get_main_loop() as SceneTree).root.add_child(track)
+		var is_green: bool = id != "canyon" and id != "hiver"
+		equal(track.is_grassy(), is_green, "%s : herbe" % id)
+		equal(track._turf.get_child_count() > 0, is_green, "%s : touffes" % id)
+		var edge: float = track.road_width * 0.5 + track.curb_width
+		var spots: PackedVector3Array = track._turf.spots(track)
+		for i: int in range(0, spots.size(), 97):
+			var offset: float = track.line.closest_offset(spots[i])
+			var side: float = absf(track.lateral_of(spots[i], offset))
+			check(side > edge and side < track.wall_distance(), "%s : touffe à %.1f m" % [id, side])
+		track.free()

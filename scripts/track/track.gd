@@ -92,6 +92,10 @@ var crossings: Array[TrackCrossing] = []
 var _rebuild_queued: bool = false
 var _problems: PackedStringArray = []
 
+## Herbe du terrain, commune au sol plat et aux talus.
+var _lawn: StandardMaterial3D
+var _turf: Turf
+
 @onready var _centerline: Path3D = $Centerline
 @onready var pit_lane: PitLane = $PitLane
 @onready var _road: SurfaceBody = $Road
@@ -145,12 +149,14 @@ func rebuild() -> void:
 	_build_walls(wall_distance())
 	pit_lane.build(line, pit_start, pit_length, half + curb_width, wall_distance())
 	_build_crossings()
+	_lawn = null
 	_build_slopes()
 	_build_ice()
 	_fit_grass()
 	_place_gantry(wall_distance() + 1.0)
 	_build_course_ends()
 	_scenery.build(line, wall_distance() + 0.4, pit_lane)
+	_sow_turf()
 	_props.build(line, half + curb_width, wall_distance(),
 			func(place: Vector3, offset: float) -> bool:
 				return not line.has_road(offset) \
@@ -510,8 +516,24 @@ func _build_bank(side: float) -> void:
 func _add_slope(mesh: ArrayMesh) -> void:
 	var part: MeshInstance3D = MeshInstance3D.new()
 	part.mesh = mesh
-	part.material_override = (_grass.get_node("Mesh0") as MeshInstance3D).material_override
 	_slopes.add_child(part)
+	_dress_ground(part)
+
+
+## Vrai si le terrain est en herbe, et non en sable, en neige ou en ville.
+func is_grassy() -> bool:
+	return not ground_surface and _scenery.landscape == TrackScenery.Landscape.COUNTRYSIDE
+
+
+## Herbe réaliste, ou l'aplat d'origine.
+func _dress_ground(part: MeshInstance3D) -> void:
+	var plain: Material = SurfaceLook.plain_of(_grass.get_node("Mesh0") as MeshInstance3D)
+	if not is_grassy():
+		part.material_override = plain
+		return
+	if not _lawn:
+		_lawn = GrassMaterial.build(ground_color)
+	SurfaceLook.dress(part, plain, _lawn)
 
 
 func _fit_grass() -> void:
@@ -524,16 +546,25 @@ func _fit_grass() -> void:
 	var size: Vector2 = Vector2(bounds.size.x, bounds.size.z) + Vector2.ONE * GRASS_MARGIN * 2.0
 	var center: Vector3 = bounds.get_center()
 	_grass.position = Vector3(center.x, 0.0, center.z)
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = size
 	var ground: MeshInstance3D = _grass.get_node("Mesh0")
-	ground.mesh = plane
-	(ground.material_override as ShaderMaterial).set_shader_parameter("ground", ground_color)
+	ground.mesh = GrassMaterial.plane(size)
+	(SurfaceLook.plain_of(ground) as ShaderMaterial).set_shader_parameter("ground", ground_color)
+	_dress_ground(ground)
 	var box: BoxShape3D = BoxShape3D.new()
 	box.size = Vector3(size.x, 10.0, size.y)
 	var shape: CollisionShape3D = _grass.get_node("Shape0")
 	shape.shape = box
 	shape.position.y = -5.0
+
+
+## Herbe en volume au bord de la route. L'éditeur s'en passe, pour rester fluide.
+func _sow_turf() -> void:
+	if Engine.is_editor_hint():
+		return
+	if not _turf:
+		_turf = Turf.new()
+		add_child(_turf)
+	_turf.sow(self)
 
 
 ## Portique au-dessus de la ligne de départ, poteaux derrière les murs.

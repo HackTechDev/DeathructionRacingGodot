@@ -1,0 +1,30 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="FastNoiseLite" id="patches"]
+frequency = 0.012
+fractal_octaves = 4
+
+[sub_resource type="Gradient" id="shades"]
+offsets = PackedFloat32Array(0.25, 0.5, 0.75)
+colors = PackedColorArray(0.78, 0.84, 0.8, 1, 0.92, 0.93, 0.9, 1, 1, 0.97, 0.86, 1)
+
+[sub_resource type="NoiseTexture2D" id="patches_texture"]
+width = 256
+height = 256
+generate_mipmaps = true
+seamless = true
+color_ramp = SubResource("shades")
+noise = SubResource("patches")
+
+[resource]
+cull_mode = 2
+metallic_specular = 0.15
+roughness = 1.0
+normal_enabled = true
+normal_scale = 0.6
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = SubResource("patches_texture")
+uv2_scale = Vector3(0.035, 0.035, 0.035)
+texture_filter = 5

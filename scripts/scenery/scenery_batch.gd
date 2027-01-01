@@ -18,6 +18,8 @@ var _is_thinned: bool
 var _view: View = View.ALWAYS
 ## Part de la portée ordinaire des détails.
 var _reach: float = 1.0
+## Faux pour ce qui rase le sol : son ombre coûterait plus qu'elle ne se voit.
+var has_shadow: bool = true
 ## Maillage d'origine, qui porte sa version découpée s'il en a une.
 var _mesh: Mesh
 
@@ -70,7 +72,7 @@ func apply_quality() -> void:
 	multimesh.visible_instance_count = ceili(multimesh.instance_count * share)
 	_apply_range(DETAIL_RANGES[Settings.quality])
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
-			if Settings.quality != Settings.Quality.LOW \
+			if has_shadow and Settings.quality != Settings.Quality.LOW \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
