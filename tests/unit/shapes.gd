@@ -84,6 +84,17 @@ func test_body_shape_bends_every_panel_alike() -> void:
 	var sheet: AABB = CrumpledMesh.new(box).build().get_aabb()
 	check(shown.position.distance_to(sheet.position) < 0.02 and shown.end.distance_to(sheet.end) < 0.02,
 			"tôle froissée décalée : %s, %s" % [shown, sheet])
+	var edges: Dictionary[Array, int] = {}
+	var corners: PackedVector3Array = MeshMerger.arrays_of(SoftShape.of(box))[0]
+	for i: int in range(0, corners.size(), 3):
+		for side: int in 3:
+			var key: Array = [corners[i + side].snapped(Vector3.ONE * 0.00001),
+					corners[i + (side + 1) % 3].snapped(Vector3.ONE * 0.00001)]
+			edges[key] = edges.get(key, 0) + 1
+	var is_closed: bool = true
+	for edge: Array in edges:
+		is_closed = is_closed and edges.has([edge[1], edge[0]])
+	check(is_closed, "tôle galbée percée")
 
 
 ## Un toit abaissé par le galbe laisse la place du casque, et l'aileron ne bouge pas avec lui.

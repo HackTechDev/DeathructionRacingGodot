@@ -12,6 +12,9 @@ const MAX_DEPTH: float = 0.32
 ## Irrégularité des plis, en part de l'enfoncement.
 const ROUGHNESS: float = 0.55
 
+## Tôles galbées au repos, partagées entre les voitures du même modèle : points et normales.
+static var _bent_rests: Dictionary[Mesh, Array] = {}
+
 var _rest: PackedVector3Array = []
 var _rest_normals: PackedVector3Array = []
 var _points: PackedVector3Array = []
@@ -41,9 +44,13 @@ func _init(mesh: Mesh) -> void:
 func _bend_rest(box: TaperedBoxMesh) -> void:
 	if not box or not box.bend:
 		return
-	for i: int in _rest.size():
-		_rest_normals[i] = box.bend.normal_at(_rest[i], _rest_normals[i])
-		_rest[i] = box.bend.place(_rest[i])
+	if not _bent_rests.has(box):
+		for i: int in _rest.size():
+			_rest_normals[i] = box.bend.normal_at(_rest[i], _rest_normals[i])
+			_rest[i] = box.bend.place(_rest[i])
+		_bent_rests[box] = [_rest, _rest_normals]
+	_rest = _bent_rests[box][0]
+	_rest_normals = _bent_rests[box][1]
 
 
 ## Enfonce la tôle autour de `center`, dans la direction `push` (repère de la pièce, m).
