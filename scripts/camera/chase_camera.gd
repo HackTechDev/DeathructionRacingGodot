@@ -53,6 +53,7 @@ var _probe: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 var _surge: float = 0.0
 var _last_speed: float = 0.0
 var _speed_lines: SpeedLines = SpeedLines.new()
+var _motion: CameraMotion = CameraMotion.new()
 
 
 func _ready() -> void:
@@ -70,8 +71,10 @@ func _ready() -> void:
 func follow(car: Car) -> void:
 	if target and target.teleported.is_connected(snap):
 		target.teleported.disconnect(snap)
+		target.impacted.disconnect(_motion.hit)
 	target = car
 	target.teleported.connect(snap)
+	target.impacted.connect(_motion.hit)
 	_scale = (target.get_node("Body") as CarBody).chase_scale
 	_install_cockpit()
 	snap()
@@ -114,6 +117,7 @@ func snap() -> void:
 	_ratio = 1.0
 	_free_ratio = 1.0
 	_surge = 0.0
+	_motion.reset()
 	_last_speed = target.forward_speed
 	fov = DrivingStyle.current.fov_range.x
 
@@ -139,6 +143,7 @@ func _process(delta: float) -> void:
 		return
 	var xform: Transform3D = target.get_global_transform_interpolated()
 	_heading = lerp_angle(_heading, _target_heading(xform), _smoothing(heading_response, delta))
+	_motion.follow(target, delta)
 	_base_height = lerpf(_base_height, xform.origin.y, _smoothing(height_response, delta))
 	# Se rapproche aussitôt devant un obstacle, recule en douceur ensuite.
 	_update_look_back()
@@ -155,10 +160,15 @@ func _process(delta: float) -> void:
 		_follow_from_body(xform)
 		return
 	var pivot: Vector3 = _pivot(xform.origin)
-	var look_target: Vector3 = pivot + _direction() * look_ahead
+	var strength: float = CameraMotion.strength()
+	var look: float = 0.0 if _is_looking_back else _motion.look * strength
+	var look_target: Vector3 = pivot + _direction().rotated(Vector3.UP, look) * look_ahead
 	look_target.y = _base_height + look_height
 	look_at_from_position(
 			pivot + _offset() * _ratio * (1.0 + _surge) + _shake(speed), look_target)
+	if strength > 0.0:
+		translate_object_local(_motion.shift() * strength * _ratio)
+		rotate_object_local(Vector3.BACK, _motion.tilt() * strength)
 
 
 ## Vue fixée à la carrosserie : capot, habitacle ou lunette arrière.
@@ -206,12 +216,14 @@ func _pivot(car_position: Vector3) -> Vector3:
 
 func _offset() -> Vector3:
 	var style: DrivingStyle = DrivingStyle.current
-	return (-_direction() * style.camera_distance
+	var retreat: float = 1.0 + _motion.retreat() * CameraMotion.strength()
+	return (-_direction() * style.camera_distance * retreat
 			+ Vector3.UP * (style.camera_height - 1.0)) * _scale
 
 
 func _direction() -> Vector3:
-	var heading: float = _heading + (PI if _is_looking_back else 0.0)
+	var heading: float = _heading + (PI if _is_looking_back
+			else _motion.slide * CameraMotion.strength())
 	return Vector3(sin(heading), 0.0, cos(heading))
 
 

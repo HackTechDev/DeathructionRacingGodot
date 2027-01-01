@@ -145,6 +145,7 @@ static func save() -> void:
 	_file.set_value("video", "vsync", has_vsync)
 	_file.set_value("city", "posters", PosterLibrary.choice)
 	_file.set_value("video", "wreck_camera", WreckCamera.is_wanted)
+	_file.set_value("video", "camera_motion", CameraMotion.level)
 	_file.set_value("audio", "speaker", Ambience.has_speaker)
 	var error: Error = _file.save(PATH)
 	if error != OK:
@@ -200,6 +201,7 @@ static func _read() -> void:
 	GameResolution.restore(_int("video", "height", GameResolution.AUTOMATIC))
 	has_vsync = _bool("video", "vsync", has_vsync)
 	PosterLibrary.restore(_int("city", "posters", PosterLibrary.choice))
+	CameraMotion.restore(_int("video", "camera_motion", CameraMotion.level))
 	WreckCamera.is_wanted = _bool("video", "wreck_camera", WreckCamera.is_wanted)
 	Ambience.has_speaker = _bool("audio", "speaker", Ambience.has_speaker)
 

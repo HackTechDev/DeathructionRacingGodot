@@ -54,6 +54,8 @@ var max_fov_speed: float = 40.0
 var full_wind_speed: float = 40.0
 ## Recul à l'accélération, tremblement et traits de vitesse.
 var has_speed_effects: bool = true
+## Ampleur des mouvements de la caméra dynamique.
+var camera_motion: float = 1.0
 
 
 static func name_of(kind: Kind) -> String:
@@ -83,4 +85,5 @@ static func _simulation() -> DrivingStyle:
 	style.max_fov_speed = 60.0
 	style.full_wind_speed = 60.0
 	style.has_speed_effects = false
+	style.camera_motion = 0.5
 	return style

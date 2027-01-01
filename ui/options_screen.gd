@@ -92,6 +92,8 @@ func _fill_rows() -> void:
 		Settings.is_fullscreen = index == 1)
 	_add_row("Synchro verticale", SWITCH_NAMES, int(Settings.has_vsync), func(index: int) -> void:
 		Settings.has_vsync = index == 1)
+	_add_row("Caméra dynamique", CameraMotion.NAMES, CameraMotion.level, func(index: int) -> void:
+		CameraMotion.level = index as CameraMotion.Level)
 	_add_row("Caméra d'épave", SWITCH_NAMES, int(WreckCamera.is_wanted), func(index: int) -> void:
 		WreckCamera.is_wanted = index == 1)
 	_add_row("Affiches d'Ocean Drive", PosterLibrary.choice_names(), PosterLibrary.choice, func(index: int) -> void:

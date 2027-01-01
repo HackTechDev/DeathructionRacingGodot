@@ -85,6 +85,7 @@ Idées venues de [IMPROVEMENTS.md](IMPROVEMENTS.md) et déjà dans le jeu. Chacu
 - **2. Traces de pneus et fumée** (effort faible) : rendre la glisse visible. `CarWheel` connaît déjà le glissement de chaque roue.
 - **21. Caméra d'épave** (effort faible) : bref ralenti et plan large quand une voiture est détruite.
 - **31. Vues de caméra** (effort faible) : capot, habitacle et regard vers l'arrière.
+- **109. Caméra dynamique** (effort faible) : elle suit la glisse, se penche en virage, s'élève dans les sauts et tremble dans les chocs, avec un réglage dans les options.
 - **32. Ralenti de fin de course** (effort moyen) : revoir les meilleurs moments. L'enregistrement du fantôme peut servir de base.
 - **33. Décor** (effort moyen) : tribunes, arbres, panneaux et bâtiments, toujours en formes simples.
 - **46. Ciel et heure du jour** (effort faible) : matin, midi, coucher de soleil ou brume, au choix dans le menu.
