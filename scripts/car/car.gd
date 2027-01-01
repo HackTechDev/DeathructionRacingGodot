@@ -526,6 +526,7 @@ func _install_body() -> void:
 	var is_new: bool = not body.has_meta(CarTrim.DRESSED_META)
 	CarTrim.dress(body, specs)
 	if is_new:
+		CarInterior.dress(body)
 		PanelBend.shape_body(body, specs.resource_path)
 
 

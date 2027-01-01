@@ -96,3 +96,27 @@ func test_body_pieces_follow_only_on_demand() -> void:
 	car.damage.battered.emit(0.3, Vector3(0.0, 0.0, 1.0))
 	check(nose.mesh is ArrayMesh, "nez intact après un choc loin de l'origine")
 	car.queue_free()
+
+
+## Le volant sort du plancher et reste devant les compteurs ; un habitacle fermé est garni.
+func test_interiors_are_furnished() -> void:
+	for specs: CarSpecs in Catalog.cars():
+		var body: CarBody = _body_of(specs)
+		var is_furnished: bool = CarInterior.has_dash(body)
+		CarInterior.dress(body)
+		var interior: Node = body.get_node("Interior")
+		equal(interior.find_children("Lining*", "MeshInstance3D", false, false).size() > 0, is_furnished,
+				"%s : garnitures" % specs.display_name)
+		for part: MeshInstance3D in interior.find_children("Lining*", "MeshInstance3D", false, false):
+			check(part.mesh.surface_get_material(0) != null, "%s : garniture peinte" % specs.display_name)
+		if is_furnished:
+			var wheel: Vector3 = (interior.get_node("Wheel") as Node3D).position
+			check(wheel.z < (interior.get_node("Dials") as Node3D).position.z, "%s : volant dans la planche" % specs.display_name)
+			check(wheel.y > (interior.get_node("Deck") as Node3D).position.y, "%s : volant sous le plancher" % specs.display_name)
+		body.free()
+
+
+func test_needles_turn_clockwise() -> void:
+	check(Cockpit.needle_angle(0.0) > 0.0, "aiguille au repos à droite")
+	equal(Cockpit.needle_angle(0.5), 0.0, "mi-course")
+	equal(Cockpit.needle_angle(3.0), Cockpit.needle_angle(1.0), "aiguille au-delà du cadran")

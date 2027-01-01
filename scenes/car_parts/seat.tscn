@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/shapes/tapered_box_mesh.gd" id="tapered"]
 [ext_resource type="Material" path="res://resources/materials/dark.tres" id="mat_dark"]
 [ext_resource type="Material" path="res://resources/materials/interior.tres" id="mat_interior"]
+[ext_resource type="Material" path="res://resources/materials/upholstery.tres" id="mat_cloth"]
+[ext_resource type="Material" path="res://resources/materials/rim.tres" id="mat_rim"]
 
 [sub_resource type="PrimitiveMesh" id="e0"]
 script = ExtResource("tapered")
@@ -25,8 +27,8 @@ material = ExtResource("mat_interior")
 size = Vector3(0.46, 0.12, 0.5)
 
 [sub_resource type="BoxMesh" id="e3"]
-material = ExtResource("mat_dark")
-size = Vector3(0.2, 0.4, 0.012)
+material = ExtResource("mat_cloth")
+size = Vector3(0.24, 0.42, 0.014)
 
 [sub_resource type="PrimitiveMesh" id="e4"]
 script = ExtResource("tapered")
@@ -35,6 +37,18 @@ bottom_size = Vector2(0.07, 0.18)
 top_size = Vector2(0.05, 0.1)
 top_offset = Vector2(0, -0.04)
 height = 0.44
+
+[sub_resource type="BoxMesh" id="insert"]
+material = ExtResource("mat_cloth")
+size = Vector3(0.26, 0.014, 0.4)
+
+[sub_resource type="BoxMesh" id="seam"]
+material = ExtResource("mat_dark")
+size = Vector3(0.25, 0.008, 0.02)
+
+[sub_resource type="BoxMesh" id="posts"]
+material = ExtResource("mat_rim")
+size = Vector3(0.012, 0.07, 0.012)
 
 [node name="Seat" type="Node3D"]
 
@@ -67,3 +81,33 @@ mesh = SubResource("e4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.3, -0.17)
 cast_shadow = 0
 mesh = SubResource("e4")
+
+[node name="Insert" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.617, 0.04)
+cast_shadow = 0
+mesh = SubResource("insert")
+
+[node name="Seam1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -0.17165)
+cast_shadow = 0
+mesh = SubResource("seam")
+
+[node name="Seam2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.16115)
+cast_shadow = 0
+mesh = SubResource("seam")
+
+[node name="Seam3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -0.15065)
+cast_shadow = 0
+mesh = SubResource("seam")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.07, -0.29)
+cast_shadow = 0
+mesh = SubResource("posts")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, -0.07, -0.29)
+cast_shadow = 0
+mesh = SubResource("posts")

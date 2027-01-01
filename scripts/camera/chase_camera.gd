@@ -13,6 +13,7 @@ const GLASS_PARTS: PackedStringArray = [
 	"Cabin", "Windshield", "RearWindow", "WindowFrontLeft", "WindowFrontRight",
 	"WindowRearLeft", "WindowRearRight",
 ]
+const SEATED_PARTS: PackedStringArray = ["Interior/Driver", "Interior/SeatLeft", "Interior/Wheel"]
 ## Recul par m/s² d'accélération (part de la distance), et ses bornes : la caméra s'éloigne
 ## quand la voiture accélère, se rapproche quand elle freine.
 const SURGE_PER_ACCELERATION: float = 0.012
@@ -87,14 +88,14 @@ func _install_cockpit() -> void:
 	var body: CarBody = target.get_node("Body")
 	for path: String in GLASS_PARTS + body.see_through_parts:
 		(body.get_node(path) as MeshInstance3D).layers = GLASS_LAYER
-	# Pilote et sièges : le poste de conduite de la caméra les remplace.
-	for node: Node in body.get_node(^"Interior").find_children(
-			"*", "MeshInstance3D", true, false):
-		(node as MeshInstance3D).layers = GLASS_LAYER
+	# Le pilote et son siège gêneraient la vue, et le volant de la caméra tourne.
+	for path: String in SEATED_PARTS:
+		for node: Node in body.get_node(path).find_children("*", "MeshInstance3D", true, false):
+			(node as MeshInstance3D).layers = GLASS_LAYER
 	target.batch.refresh()
 	_cockpit = cockpit_scene.instantiate()
 	target.add_child(_cockpit)
-	_cockpit.setup(target, body.transform * body.cockpit_eye)
+	_cockpit.setup(target)
 	_apply_view()
 
 
