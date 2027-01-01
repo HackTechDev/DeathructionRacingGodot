@@ -19,6 +19,10 @@ extends Resource
 @export var ground_bottom_color: Color = Color(0.3, 0.32, 0.35)
 ## Luminosité du ciel, qui éclaire aussi les ombres.
 @export_range(0.0, 4.0, 0.05) var sky_energy: float = 1.0
+## Nuages de l'image HDR, de 0 (aucun) à 1 (couvert).
+@export_range(0.0, 1.0, 0.05) var cloud_cover: float = 0.4
+## Photo HDRI à 360° (.hdr ou .exr), à la place de l'image peinte. Facultative.
+@export var panorama: Texture2D
 
 @export_group("Intempéries")
 ## 0 = sol sec, 1 = pluie battante.
@@ -44,8 +48,11 @@ func mixed(other: SkyPreset, ratio: float) -> SkyPreset:
 	for property: StringName in [
 			&"sun_elevation", &"sun_azimuth", &"sun_color", &"sun_energy", &"sky_top_color",
 			&"sky_horizon_color", &"ground_horizon_color", &"ground_bottom_color", &"sky_energy",
-			&"wetness", &"stars", &"smoke_light", &"fog_density", &"fog_color"] as Array[StringName]:
+			&"cloud_cover", &"wetness", &"stars", &"smoke_light", &"fog_density", &"fog_color"] as Array[StringName]:
 		result.set(property, lerp(get(property), other.get(property), ratio))
+	# Deux photos ne se mélangent pas : entre deux ciels, l'image est peinte.
+	if ratio > 0.0:
+		result.panorama = null
 	return result
 
 

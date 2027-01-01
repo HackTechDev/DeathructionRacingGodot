@@ -15,5 +15,6 @@ sky_horizon_color = Color(0.646, 0.656, 0.67, 1)
 ground_horizon_color = Color(0.65, 0.68, 0.72, 1)
 ground_bottom_color = Color(0.3, 0.32, 0.35, 1)
 sky_energy = 1.0
+cloud_cover = 0.4
 fog_density = 0
 fog_color = Color(0.75, 0.78, 0.8, 1)

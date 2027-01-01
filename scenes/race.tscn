@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/controllers/player_controller.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/camera/chase_camera.gd" id="5"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://ui/graphics_debug.tscn" id="graphics"]
 [ext_resource type="PackedScene" path="res://scenes/environment.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="8"]
 [ext_resource type="Script" path="res://scripts/race/countdown.gd" id="9"]
@@ -66,6 +67,8 @@ script = ExtResource("wreck")
 [node name="Hud" parent="." instance=ExtResource("8")]
 
 [node name="DebugOverlay" parent="." instance=ExtResource("6")]
+
+[node name="GraphicsDebug" parent="." instance=ExtResource("graphics")]
 
 [node name="ResultsScreen" parent="." instance=ExtResource("10")]
 

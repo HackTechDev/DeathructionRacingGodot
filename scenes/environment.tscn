@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/sun.gd" id="sun"]
 [ext_resource type="Script" path="res://scripts/world/daylight.gd" id="daylight"]
+[ext_resource type="Script" path="res://scripts/world/image_lighting.gd" id="image"]
 [ext_resource type="Resource" path="res://resources/skies/midi.tres" id="noon"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
@@ -29,3 +30,6 @@ shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 90.0
 script = ExtResource("sun")
+
+[node name="ImageLighting" type="Node" parent="."]
+script = ExtResource("image")

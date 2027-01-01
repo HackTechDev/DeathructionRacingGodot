@@ -56,10 +56,11 @@ Remplacez `godot` par le chemin de votre exécutable. Vous pouvez aussi importer
 | ABS | F1 | |
 | Antipatinage | F2 | |
 | Télémétrie | F3 | |
+| Images par seconde et effets graphiques | F4, puis 1 à 9 et 0 pour chaque effet | |
 | Couper le son | M | |
 | Afficher ou masquer le fantôme | G | |
 
-Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. Si les deux flèches de direction sont enfoncées, la dernière l'emporte. Les touches du clavier se changent dans **Options**, sauf celles de la pause et de la télémétrie. La manette n'a pas encore été testée avec du matériel réel.
+Les lettres suivent la position des touches : ZQSD sur un clavier AZERTY, WASD sur un QWERTY. Si les deux flèches de direction sont enfoncées, la dernière l'emporte. Les touches du clavier se changent dans **Options**, sauf celles de la pause, de la télémétrie et des effets graphiques. La manette n'a pas encore été testée avec du matériel réel.
 
 ## Modes de jeu
 
@@ -180,7 +181,7 @@ Huit manches par saison, face aux cinq pilotes : six sur circuit, une de Démoli
 - **Boîte manuelle :** dans les options.
 - **Sensibilité de la direction :** dans les options, de 20 % (douce) à 150 % (vive), au clavier comme à la manette. Elle change la vitesse du volant, pas l'angle des roues.
 - **Copilote :** en spéciale et sur les pistes de rallye, il annonce à l'écran les virages et les bosses, comme « Épingle gauche, 80 m ». Les options le proposent aussi sur tous les circuits, ou jamais.
-- **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin.
+- **Ciel :** matin, midi, coucher de soleil, brume, pluie ou nuit. Sous la pluie, l'adhérence baisse et des flaques se forment. La nuit, les phares éclairent la piste. Avec **Variable**, la course part sur le sec et la pluie arrive en route, puis cesse parfois avant la fin. Une image HDR, peinte d'après le ciel choisi, donne la lumière des ombres et les reflets ; un ciel peut recevoir une vraie photo HDRI à la place (`panorama`, dans `resources/skies/`).
 - **Circuit aléatoire :** à la fin de la liste des circuits, juste avant les vôtres. Un même numéro donne toujours le même tracé : partagez-le pour courir sur le même. Chaque numéro a ses records et son fantôme.
 - **Poussière et boue :** sur la terre et la neige, les roues lèvent un nuage qui gêne ceux qui suivent, et la carrosserie se salit. La pluie la rince ; un arrêt aux stands la lave.
 - **Pneus :** ils s'usent en roulant, et surtout en glissant, jusqu'à perdre 30 % d'adhérence. Le menu les propose inusables, normaux ou fragiles. Les pneus pluie tiennent la route mouillée mais s'usent vite sur le sec : montez-les aux stands quand l'averse arrive. Une course avec stands qui commence sous la pluie part en pneus pluie. Les pneus terre mordent dans la terre et la neige, mais glissent et s'usent sur le bitume : sur une piste de rallye, tout le monde part avec.
