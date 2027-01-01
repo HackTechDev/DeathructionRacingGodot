@@ -82,7 +82,11 @@ func _process(delta: float) -> void:
 		return
 	_flash_timer -= delta
 	var is_flashing: bool = _flash_timer > 0.0 and fmod(_flash_timer, 0.28) > 0.1
-	_is_player = _is_player or _car.controller is PlayerController
+	if not _is_player and _car.controller is PlayerController:
+		_is_player = true
+		# Ses phares seulement, seules lampes dont les ombres se voient assez pour leur coût.
+		if not _has_few_lights:
+			Sun.lend_shadows(_beam, Settings.Quality.HIGH)
 	if (_has_few_lights and not _is_player) or (not _is_night and not is_flashing):
 		_beam.hide()
 		_glow.hide()

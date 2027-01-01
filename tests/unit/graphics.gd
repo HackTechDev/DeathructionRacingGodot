@@ -77,6 +77,22 @@ func test_materials_switch_both_ways() -> void:
 	equal(CarLivery.REAL_FINISHES.size(), CarLivery.Finish.size(), "finitions réalistes")
 
 
+## Une lampe ne porte d'ombres qu'à partir de sa qualité, et si l'effet est actif.
+func test_lamp_shadows_follow_quality_and_switch() -> void:
+	var quality: Settings.Quality = Settings.quality
+	var before: bool = Sun.has_shadows
+	var lamp: SpotLight3D = SpotLight3D.new()
+	for is_on: bool in [true, false] as Array[bool]:
+		Sun.has_shadows = is_on
+		for level: int in Settings.Quality.values():
+			Settings.quality = level as Settings.Quality
+			Sun.lend_shadows(lamp, Settings.Quality.HIGH)
+			equal(lamp.shadow_enabled, is_on and level == Settings.Quality.HIGH, "ombres, qualité %d" % level)
+	lamp.free()
+	Settings.quality = quality
+	Sun.has_shadows = before
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

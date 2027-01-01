@@ -60,7 +60,7 @@ func apply_quality() -> void:
 	multimesh.visible_instance_count = ceili(multimesh.instance_count * share)
 	_apply_range(DETAIL_RANGES[Settings.quality])
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
-			if Settings.quality == Settings.Quality.HIGH \
+			if Settings.quality != Settings.Quality.LOW \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
