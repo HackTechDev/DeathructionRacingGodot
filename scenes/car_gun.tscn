@@ -35,6 +35,7 @@ cast_shadow = 0
 mesh = SubResource("flash")
 
 [node name="Light" type="OmniLight3D" parent="Flash"]
+light_volumetric_fog_energy = 0.0
 light_color = Color(1, 0.8, 0.4, 1)
 light_energy = 2.0
 omni_range = 6.0

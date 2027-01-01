@@ -51,6 +51,7 @@ func _ready() -> void:
 	for spot: Vector3 in (_track.get_scenery() as CityScenery).towers:
 		_towers.append(spot)
 	_flash.light_energy = 0.0
+	LightHaze.tune(_flash, LightHaze.Kind.NONE)
 	_flash.light_color = Color(0.8, 0.86, 1.0)
 	_flash.rotation = Vector3(-1.1, 0.6, 0.0)
 	_flash.visible = false

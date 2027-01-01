@@ -350,6 +350,22 @@ func test_road_probes_are_cheap() -> void:
 	track.queue_free()
 
 
+## La brume reste légère, et la lune n'y marque presque pas.
+func test_haze_stays_thin() -> void:
+	var haze: LightHaze = LightHaze.new()
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	haze._environment = Environment.new()
+	haze._sun = sun
+	haze.set_darkness(0.0)
+	var day: float = sun.light_volumetric_fog_energy
+	check(haze._environment.volumetric_fog_density < 0.02, "brume trop dense le jour")
+	haze.set_darkness(1.0)
+	check(haze._environment.volumetric_fog_density < 0.02, "brume trop dense la nuit")
+	check(sun.light_volumetric_fog_energy < day * 0.2, "lune trop présente")
+	sun.free()
+	haze.free()
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

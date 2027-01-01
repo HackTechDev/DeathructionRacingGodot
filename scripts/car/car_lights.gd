@@ -87,6 +87,7 @@ func _switch_on() -> void:
 	_glow.position = Vector3(0.0, 0.4, -2.5)
 	_glow.light_color = Color(1.0, 0.1, 0.05)
 	_glow.omni_range = 5.0
+	LightHaze.tune(_glow, LightHaze.Kind.NONE)
 	_glow.distance_fade_enabled = true
 	_glow.distance_fade_begin = 40.0
 	add_child(_glow)
@@ -97,6 +98,7 @@ func _create_beam() -> SpotLight3D:
 	beam.rotation_degrees = Vector3(-7.0, 180.0, 0.0)
 	beam.light_color = Color(1.0, 0.95, 0.82)
 	beam.spot_range = 55.0
+	LightHaze.tune(beam, LightHaze.Kind.HEADLIGHT)
 	beam.spot_angle = 34.0
 	beam.spot_attenuation = 0.7
 	beam.distance_fade_enabled = true

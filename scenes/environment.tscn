@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/world/light_glow.gd" id="glow"]
 [ext_resource type="Material" path="res://resources/materials/puddle.tres" id="puddle"]
 [ext_resource type="Script" path="res://scripts/world/wet_reflections.gd" id="wet"]
+[ext_resource type="Script" path="res://scripts/world/light_haze.gd" id="haze"]
 [ext_resource type="Script" path="res://scripts/effects/particle_look.gd" id="particles"]
 [ext_resource type="Material" path="res://resources/materials/smoke.tres" id="smoke"]
 [ext_resource type="Script" path="res://scripts/car/clearcoat_preset.gd" id="coat_script"]
@@ -71,6 +72,9 @@ script = ExtResource("glow")
 [node name="WetReflections" type="Node" parent="."]
 script = ExtResource("wet")
 puddle = ExtResource("puddle")
+
+[node name="LightHaze" type="Node" parent="."]
+script = ExtResource("haze")
 
 [node name="ParticleLook" type="Node" parent="."]
 script = ExtResource("particles")

@@ -72,6 +72,7 @@ static func install_in_arena(arena: Arena, sky: SkyPreset) -> void:
 			var reach: float = arena.extent_towards(toward)
 			light.light_color = Color(0.9, 0.95, 1.0)
 			light.light_energy = 9.0
+			LightHaze.tune(light, LightHaze.Kind.FLOODLIGHT)
 			light.spot_range = reach * 2.4
 			light.spot_angle = 48.0
 			light.spot_attenuation = 0.6

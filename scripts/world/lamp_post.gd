@@ -29,6 +29,7 @@ func _ready() -> void:
 	_light.light_color = COLOR
 	_light.light_energy = 5.0
 	_light.spot_range = LIGHT_RANGE
+	LightHaze.tune(_light, LightHaze.Kind.LAMP)
 	_light.spot_angle = 62.0
 	_light.distance_fade_enabled = true
 	_light.distance_fade_begin = FADE_DISTANCE
