@@ -162,9 +162,7 @@ func _build_scenery() -> void:
 func _build_walls() -> void:
 	var materials: Array[StandardMaterial3D] = []
 	for color: Color in wall_colors:
-		var material: StandardMaterial3D = StandardMaterial3D.new()
-		material.albedo_color = color
-		materials.append(material)
+		materials.append(SurfaceRelief.wall(color, true))
 	var count: int = _segment_count()
 	for i: int in count:
 		var start: Vector3 = _wall_corner(i - 0.5, count)

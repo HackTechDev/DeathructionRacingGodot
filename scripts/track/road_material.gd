@@ -21,6 +21,7 @@ const GRAIN_LIFT: float = 1.1
 ## Bitume détrempé : il perd de son éclat, sauf dans les reflets.
 const WET_SHADE: float = 0.55
 const WET_SPECULAR: float = 0.65
+const WET_RELIEF: float = 0.2
 ## Rugosité des flaques, puis du bitume humide.
 const WET_ROUGHNESS: Vector2 = Vector2(0.1, 0.38)
 const LINE_SIZE: float = 2.0
@@ -35,9 +36,12 @@ static func build(track: Track, has_lines: bool = true) -> StandardMaterial3D:
 	# Dans le maillage, x est l'écart au milieu de la piste et y la distance (m).
 	material.uv1_scale = Vector3(1.0 / width, 1.0 / LENGTH, 1.0)
 	material.uv1_offset = Vector3(0.5, 0.0, 0.0)
+	SurfaceRelief.follow(material)
 	if track.is_glossy:
 		material.albedo_color = Color(WET_SHADE, WET_SHADE, WET_SHADE).linear_to_srgb()
 		material.metallic_specular = WET_SPECULAR
+		# L'eau comble le grain : trop marqué, il briserait les reflets.
+		material.normal_scale *= WET_RELIEF
 		material.roughness = 1.0
 		material.roughness_texture = _pools()
 	return material

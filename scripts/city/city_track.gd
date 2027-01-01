@@ -19,8 +19,8 @@ const CAR_LAYER: int = 2
 var span: DrawSpan
 
 var _streets: CityStreets
-## Bitume réaliste des rues, le même pour toutes.
-var _bitumen: StandardMaterial3D
+## Bitume réaliste des rues, avec ou sans lignes.
+var _bitumen: Dictionary[bool, StandardMaterial3D] = {}
 
 
 func _ready() -> void:
@@ -192,7 +192,7 @@ func _build_slopes() -> void:
 	_show(CityGround.build_deck(line, wall_distance() + WALL_THICKNESS), paving)
 	_show(CityGround.build_shallows(SHALLOWS, SHALLOWS_HEIGHT),
 			preload("res://resources/coast/shallows.gdshader"))
-	_show_bitumen(street)
+	_show_bitumen(street, true)
 	if not is_open_world:
 		return
 	_add_body([land, causeways, street], ground_surface)
@@ -214,16 +214,17 @@ func _build_slopes() -> void:
 
 
 ## Même bitume que le circuit, sans ligne de départ.
-func _show_bitumen(mesh: ArrayMesh) -> void:
+## `has_lines` : faux là où le bitume déborde de la chaussée.
+func _show_bitumen(mesh: ArrayMesh, has_lines: bool = false) -> void:
 	var part: MeshInstance3D = _show(mesh, null)
 	var material: ShaderMaterial = SurfaceLook.plain_of(_road.get_node("Mesh0") as MeshInstance3D).duplicate()
 	material.set_shader_parameter("track_length", 0.0)
 	if Engine.is_editor_hint():
 		part.material_override = material
 		return
-	if not _bitumen:
-		_bitumen = RoadMaterial.build(self, false)
-	SurfaceLook.dress(part, material, _bitumen)
+	if not _bitumen.has(has_lines):
+		_bitumen[has_lines] = RoadMaterial.build(self, has_lines)
+	SurfaceLook.dress(part, material, _bitumen[has_lines])
 
 
 ## Rend solides des morceaux de ville. Refaits avec le circuit.

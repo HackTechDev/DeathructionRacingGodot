@@ -9,7 +9,8 @@ const MAX_RADIUS_SHARE: float = 0.85
 
 ## `profile` : points (écart latéral, hauteur), de gauche à droite ; gauche = positif.
 ## `color_at` : Callable(index: int) -> Color, couleur du tronçon.
-## UV : x = écart latéral (m), y = distance depuis le départ (m).
+## UV et UV2 : x = écart latéral (m), y = distance depuis le départ (m). Sur une face
+## verticale, x = distance et y = hauteur vers le bas. Les tangentes servent aux normal maps.
 ## `is_skipped` : Callable(index: int) -> bool, tronçons laissés ouverts.
 ## `first` et `count` limitent la bande à quelques tronçons ; sinon elle fait tout le tour.
 static func build(
@@ -43,7 +44,19 @@ static func _add_quad(tool: SurfaceTool, line: TrackLine, i: int, a: Vector2, b:
 	var far_b: Vector3 = _point(line, i + 1, b)
 	var near_v: float = i * line.spacing
 	var far_v: float = (i + 1) * line.spacing
-	tool.set_normal((near_b - near_a).cross(far_a - near_a).normalized())
+	var normal: Vector3 = (near_b - near_a).cross(far_a - near_a).normalized()
+	tool.set_normal(normal)
+	var along: Vector3 = (far_a - near_a).normalized()
+	if absf(a.y - b.y) > absf(a.x - b.x):
+		tool.set_tangent(tangent_of(normal, along, Vector3.UP))
+		_add_vertex(tool, near_a, near_v, -a.y)
+		_add_vertex(tool, far_a, far_v, -a.y)
+		_add_vertex(tool, near_b, near_v, -b.y)
+		_add_vertex(tool, near_b, near_v, -b.y)
+		_add_vertex(tool, far_a, far_v, -a.y)
+		_add_vertex(tool, far_b, far_v, -b.y)
+		return
+	tool.set_tangent(tangent_of(normal, (near_b - near_a) * signf(b.x - a.x), -along))
 	_add_vertex(tool, near_a, a.x, near_v)
 	_add_vertex(tool, far_a, a.x, far_v)
 	_add_vertex(tool, near_b, b.x, near_v)
@@ -52,8 +65,16 @@ static func _add_quad(tool: SurfaceTool, line: TrackLine, i: int, a: Vector2, b:
 	_add_vertex(tool, far_b, b.x, far_v)
 
 
+## Tangente d'une face : `across` est le sens où U croît, `up` celui où V décroît, car le
+## vert d'une normal map OpenGL pointe vers le haut de l'image.
+static func tangent_of(normal: Vector3, across: Vector3, up: Vector3) -> Plane:
+	var tangent: Vector3 = across.slide(normal).normalized()
+	return Plane(tangent, signf(normal.cross(tangent).dot(up)))
+
+
 static func _add_vertex(tool: SurfaceTool, vertex: Vector3, u: float, v: float) -> void:
 	tool.set_uv(Vector2(u, v))
+	tool.set_uv2(Vector2(u, v))
 	tool.add_vertex(vertex)
 
 
@@ -78,6 +99,7 @@ static func build_embankment(line: TrackLine, edge: float, slope: float, color: 
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_color(color)
+	tool.set_tangent(Plane(Vector3.RIGHT, 1.0))
 	for i: int in line.count:
 		var tops: Array[Vector3] = [_point(line, i, Vector2(edge, 0.0)), _point(line, i + 1, Vector2(edge, 0.0))]
 		if tops[0].y < 0.05 and tops[1].y < 0.05:

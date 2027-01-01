@@ -156,6 +156,9 @@ static func _add_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: 
 	var corners: Array[Vector3] = [a, b, c, d]
 	var is_flipped: bool = (c - a).cross(b - a).dot(outward) < 0.0
 	tool.set_normal(outward)
+	# Le grain du bitume est posé à plat, au mètre : U suit +X et V suit +Z.
+	tool.set_tangent(TrackStrip.tangent_of(Vector3.UP, Vector3.RIGHT, Vector3.FORWARD))
 	for i: int in ([0, 2, 1, 1, 2, 3] if is_flipped else [0, 1, 2, 1, 3, 2]) as Array[int]:
 		tool.set_uv(paint[i] if not paint.is_empty() else Vector2(BARE * 2.0, corners[i].x + corners[i].z))
+		tool.set_uv2(Vector2(corners[i].x, corners[i].z))
 		tool.add_vertex(corners[i])

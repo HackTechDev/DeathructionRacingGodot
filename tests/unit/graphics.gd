@@ -93,6 +93,64 @@ func test_lamp_shadows_follow_quality_and_switch() -> void:
 	Sun.has_shadows = before
 
 
+## Format OpenGL : une pente qui descend vers le haut de l'image regarde vers le haut, en vert.
+func test_normal_maps_point_up() -> void:
+	var height: Image = Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	for y: int in 16:
+		height.fill_rect(Rect2i(0, y, 16, 1), Color.WHITE * (y / 16.0))
+	var normal: Color = SurfaceRelief.to_normal_map(height).get_pixel(8, 8)
+	check(normal.g > 0.55, "format DirectX : vert %.2f" % normal.g)
+	check(normal.b > 0.5, "normale retournée")
+
+
+## Coupé, aucun relief ne reste, pas même celui de détail.
+func test_relief_switch_covers_details() -> void:
+	var before: bool = SurfaceRelief.is_on
+	var road: StandardMaterial3D = RoadMaterial.BASE.duplicate()
+	for is_on: bool in [false, true] as Array[bool]:
+		SurfaceRelief.is_on = is_on
+		SurfaceRelief._apply(road) if road.has_meta(SurfaceRelief.DETAIL_META) else SurfaceRelief.follow(road)
+		equal(road.detail_normal != null, is_on, "relief de détail")
+		equal(road.normal_enabled, is_on, "relief")
+	SurfaceRelief.is_on = before
+
+
+## Route et murs : chaque tangente suit U, et le haut de l'image suit -V.
+func test_road_and_walls_have_tangents() -> void:
+	var track: Track = (load("res://scenes/tracks/montagne.tscn") as PackedScene).instantiate()
+	var line: TrackLine = TrackLine.new((track.get_node(^"Centerline") as Path3D).curve, 4.0, true)
+	var white: Callable = func(_index: int) -> Color: return Color.WHITE
+	for profile: PackedVector2Array in [
+			PackedVector2Array([Vector2(6.0, 0.0), Vector2(-6.0, 0.0)]),
+			PackedVector2Array([Vector2(8.0, 0.0), Vector2(8.0, 1.0), Vector2(7.6, 1.0), Vector2(7.6, 0.0)]),
+			PackedVector2Array([Vector2(-7.6, 0.0), Vector2(-7.6, 1.0), Vector2(-8.0, 1.0), Vector2(-8.0, 0.0)]),
+	] as Array[PackedVector2Array]:
+		_check_tangents(TrackStrip.build(line, profile, white).surface_get_arrays(0))
+	track.free()
+
+
+func _check_tangents(arrays: Array) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	check(arrays[Mesh.ARRAY_TANGENT] != null, "pas de tangentes")
+	if arrays[Mesh.ARRAY_TANGENT] == null:
+		return
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	var wrong: int = 0
+	for i: int in range(0, points.size(), 3):
+		var sides: Array[Vector3] = [points[i + 1] - points[i], points[i + 2] - points[i]]
+		var steps: Array[Vector2] = [uvs[i + 1] - uvs[i], uvs[i + 2] - uvs[i]]
+		var area: float = steps[0].cross(steps[1])
+		var along_u: Vector3 = (sides[0] * steps[1].y - sides[1] * steps[0].y) / area
+		var along_v: Vector3 = (sides[1] * steps[0].x - sides[0] * steps[1].x) / area
+		var tangent: Vector3 = Vector3(tangents[i * 4], tangents[i * 4 + 1], tangents[i * 4 + 2])
+		var up: Vector3 = normals[i].cross(tangent) * tangents[i * 4 + 3]
+		if absf(area) < 1e-6 or tangent.dot(along_u.normalized()) < 0.9 or up.dot(-along_v.normalized()) < 0.9:
+			wrong += 1
+	equal(wrong, 0, "triangles mal orientés sur %d" % [points.size() / 3.0])
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

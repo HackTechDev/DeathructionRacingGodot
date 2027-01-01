@@ -367,6 +367,11 @@ func _build_walls(inner: float) -> void:
 		TrackStrip.build(line, TrackStrip.mirrored(left), _wall_color, 0, 0,
 				_is_open.bind(-inner, inner)),
 	])
+	if Engine.is_editor_hint():
+		return
+	var concrete: StandardMaterial3D = SurfaceRelief.wall()
+	for i: int in 2:
+		(_walls.get_node("Mesh%d" % i) as MeshInstance3D).material_override = concrete
 
 
 ## Vrai si un tronçon, à l'écart `side` du milieu, barrerait l'autre branche d'un croisement.
@@ -445,7 +450,7 @@ func _build_course_ends() -> void:
 		box.size = Vector3(wall_distance() * 2.0 + 1.0, wall_height * 2.5, WALL_THICKNESS)
 		var part: MeshInstance3D = MeshInstance3D.new()
 		part.mesh = box
-		part.material_override = (_walls.get_node("Mesh0") as MeshInstance3D).material_override
+		part.material_override = SurfaceRelief.wall(Color.WHITE, true)
 		var shape: CollisionShape3D = CollisionShape3D.new()
 		shape.shape = box.create_convex_shape()
 		var wall: StaticBody3D = StaticBody3D.new()
