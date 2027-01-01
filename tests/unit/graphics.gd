@@ -230,6 +230,65 @@ func test_clearcoat_presets() -> void:
 	SurfaceLook.is_realistic = was_realistic
 
 
+## Feux arrière : plus vifs au freinage, et la nuit. Liserés et câbles ne s'allument pas.
+## Un faisceau part de chaque phare du joueur.
+func test_car_lights_follow_brakes_and_night() -> void:
+	var before: bool = LightGlow.is_on
+	var car: Car = (load("res://scenes/car.tscn") as PackedScene).instantiate()
+	# Une voiture agrandie, née la nuit : ses faisceaux doivent quand même partir des phares.
+	car.specs = load("res://resources/cars/colosse.tres")
+	(Engine.get_main_loop() as SceneTree).root.add_child(car)
+	var lights: CarLights = car.get_node(^"CarLights")
+	for is_on: bool in [true, false] as Array[bool]:
+		LightGlow.is_on = is_on
+		lights.apply_night(false)
+		lights._light_lenses(false, false, true)
+		var day: float = lights._tail.emission_energy_multiplier
+		lights.apply_night(true)
+		lights._light_lenses(false, false, true)
+		var night: float = lights._tail.emission_energy_multiplier
+		lights._light_lenses(true, false, true)
+		check(lights._tail.emission_energy_multiplier > night * 2.0, "freinage discret")
+		equal(night > day, is_on, "feux de nuit")
+		lights._is_player = true
+		lights._light_road(true, 18.0)
+		var lit: Array[SpotLight3D] = lights._beams.filter(func(beam: SpotLight3D) -> bool: return beam.visible)
+		equal(lit.size(), 2 if is_on and not lights._has_few_lights else 1, "faisceaux")
+		if lit.size() == 2:
+			var lamp: Node3D = car.get_node(^"Body/HeadlightLeft")
+			check(lit[0].global_position.distance_to(lamp.global_position) < 0.2, "faisceau loin du phare")
+	lights._light_lenses(false, false, true)
+	check((car.get_node(^"Body/TailLightLeft") as MeshInstance3D).material_override == lights._tail, "feu sans matériau")
+	check(car.get_node(^"Body/Paint/Sleeper/Work1").material_override != null, "projecteur arrière éblouissant")
+	check(car.get_node(^"Body/Paint/Trunk/Stop").material_override == lights._tail, "troisième feu sans matériau")
+	LightGlow.is_on = before
+	car.queue_free()
+
+
+## Seules les lampes dépassent le seuil, même le soleil peint reste dessous.
+func test_glow_keeps_to_the_lamps() -> void:
+	var before: bool = LightGlow.is_on
+	var glow: LightGlow = LightGlow.new()
+	var lights: CarLights = CarLights.new()
+	glow._environment = Environment.new()
+	glow.switch(true)
+	equal(glow._environment.glow_bloom, 0.0, "bloom")
+	var red: float = CarLights.TAIL.emission.srgb_to_linear().r
+	check(lights.tail_brake * red > glow._environment.glow_hdr_threshold, "freinage sans halo le jour")
+	check(lights.tail_day * red < glow._environment.glow_hdr_threshold, "halo permanent le jour")
+	for id: String in ["midi", "matin", "couchant"]:
+		var sky: SkyPreset = load("res://resources/skies/%s.tres" % id)
+		check(HdrPanorama.SUN_CORE * sky.sun_energy * (1.0 - sky.cloud_cover * 0.85) < glow._environment.glow_hdr_threshold,
+				"le soleil a un halo : %s" % id)
+	glow.set_darkness(1.0)
+	check(lights.tail_night * red > glow._environment.glow_hdr_threshold, "feux sans halo la nuit")
+	glow.switch(false)
+	check(not glow._environment.glow_enabled, "halo non coupé")
+	glow.switch(before)
+	glow.free()
+	lights.free()
+
+
 func _receive(is_on: bool) -> void:
 	_received.append(is_on)
 

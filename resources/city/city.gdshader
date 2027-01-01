@@ -5,6 +5,8 @@ shader_type spatial;
 global uniform float night;
 // 1 = verre et murs réalistes, 0 = aspect d'origine (voir SurfaceLook).
 global uniform float realistic;
+// Éclat des néons : au-dessus de 1, le Glow les entoure d'un halo (voir LightGlow).
+global uniform float neon_boost;
 varying vec3 place;
 varying flat vec3 side;
 varying flat float seed;
@@ -45,7 +47,7 @@ void fragment() {
 	glow += paint * night_lamp * dusk;
 	// Un néon a le cœur presque blanc.
 	float beat = step(0.35, fract(TIME * 0.55 + seed * 0.37)) * 0.85 + 0.15;
-	glow += (paint * 1.5 + 0.25) * (neon + blink * beat) * mix(0.25, 1.0, dusk);
+	glow += (paint * 1.5 + 0.25) * (neon + blink * beat) * mix(0.25, neon_boost, dusk);
 	if (is_wall > 0.5) {
 		vec3 out_way = normalize(side);
 		if (abs(out_way.y) > 0.5) {

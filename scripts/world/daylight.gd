@@ -14,6 +14,7 @@ static var current: SkyPreset
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _world: WorldEnvironment = $WorldEnvironment
 @onready var _image: ImageLighting = $ImageLighting
+@onready var _glow: LightGlow = $LightGlow
 ## Copie pour cette partie seulement : celui de la scène est partagé.
 @onready var _environment: Environment = _world.environment.duplicate_deep()
 ## Ciel dont les couleurs suivent `preset`.
@@ -23,6 +24,7 @@ static var current: SkyPreset
 func _ready() -> void:
 	_world.environment = _environment
 	_image.setup(_environment)
+	_glow.setup(_environment)
 	apply(preset)
 
 
@@ -58,6 +60,7 @@ func apply(wanted: SkyPreset) -> void:
 	_environment.fog_density = preset.fog_density
 	_environment.fog_light_color = preset.fog_color
 	_image.show_sky(preset)
+	_glow.set_darkness(preset.darkness())
 	RenderingServer.global_shader_parameter_set(&"night", preset.darkness())
 	if preset.is_night != was_night:
 		get_tree().call_group(NIGHT_GROUP, &"apply_night", preset.is_night)

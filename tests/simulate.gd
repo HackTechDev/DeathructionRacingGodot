@@ -193,7 +193,7 @@ func _check_ride(race: Race) -> void:
 			await _check_city(race)
 		return
 	var ride: RideMode = race._mode as RideMode
-	_check(not race.player_car.get_node(^"CarLights")._beam, "phares allumés en plein jour")
+	_check(race.player_car.get_node(^"CarLights")._beams.is_empty(), "phares allumés en plein jour")
 	for tracker: LapTracker in race.trackers:
 		if tracker == race._player_tracker:
 			continue
@@ -215,7 +215,7 @@ func _check_ride(race: Race) -> void:
 	race._dusk._elapsed = race._dusk.duration * 0.95
 	await create_timer(0.8).timeout
 	_check(Daylight.current.is_night, "la nuit ne tombe pas")
-	_check(race.player_car.get_node(^"CarLights")._beam != null, "phares éteints la nuit")
+	_check(not race.player_car.get_node(^"CarLights")._beams.is_empty(), "phares éteints la nuit")
 
 
 ## La ville ouverte : on roule partout, sans alerte ni tour, et l'eau rend la voiture.
