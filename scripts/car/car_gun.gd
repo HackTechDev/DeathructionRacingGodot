@@ -102,7 +102,7 @@ func _physics_process(delta: float) -> void:
 
 func _shoot() -> void:
 	var body: CarBody = _car.get_node("Body")
-	var muzzle: Vector3 = body.to_global(body.gun_muzzle)
+	var muzzle: Vector3 = _car.pose_of(body) * body.gun_muzzle
 	var direction: Vector3 = _aim_from(muzzle)
 	direction = (direction + Vector3(randfn(0.0, SPREAD), randfn(0.0, SPREAD * 0.5),
 			randfn(0.0, SPREAD))).normalized()

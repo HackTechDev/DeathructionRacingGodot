@@ -63,6 +63,7 @@ Lancer le jeu écrit dans `user://` (records, championnat, options, statistiques
 - `VehicleBody3D` : l'avant est +Z et la gauche du conducteur +X.
 - Les roues se règlent dans `Car._enter_tree()`, pas dans `_ready()`.
 - Un script qui modifie une pièce de carrosserie doit appeler `car.batch.refresh()`.
+- Les pièces de `Body` sont cachées et ne suivent pas la voiture : leur `global_transform` est dans le repère de celle-ci. Pour leur place dans le monde, `car.pose_of(piece)`.
 - Modifier un circuit ou une arène change sa signature et rend ses records caducs.
 - Fichiers de `user://` et fantômes importés : valider le contenu, et ne jamais décoder d'objets. Tout fichier reçu passe par `SharedData` ou `GhostFile`, jamais par `ConfigFile`. Les radios (`RadioLibrary`) et les affiches (`PosterLibrary`) du joueur passent par `PlayerFolder` : du JSON, et des fichiers de ce seul dossier. Les radios sont dans `radios/`, à côté de l'exécutable ou à la racine du projet : git les ignore, mais les exports Linux et Windows les joignent. Godot ne lit pas les MP4 : `RadioConverter` en tire un MP3 avec ffmpeg, s'il est installé.
 - Un fichier `.json` livré avec le jeu doit figurer dans `include_filter` des trois exports.

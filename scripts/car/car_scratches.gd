@@ -121,7 +121,7 @@ func _find_part(direction: Vector3) -> MeshInstance3D:
 	var names: PackedStringArray = ["Nose"] if direction.z > 0.0 else ["Tail"]
 	if direction.x != 0.0:
 		names = LEFT_PARTS if direction.x > 0.0 else RIGHT_PARTS
-	var contact: Vector3 = _paint.to_local(_car.to_global(_car.contact_point))
+	var contact: Vector3 = _paint.to_local(_car.contact_point)
 	var nearest: MeshInstance3D = null
 	var smallest_gap: float = INF
 	for part_name: String in names:
@@ -149,7 +149,7 @@ func _place_on(part: MeshInstance3D, direction: Vector3) -> Transform3D:
 	var size: Vector2 = box.bottom_size.lerp(box.top_size, ratio)
 	var half_length: float = (size.y if is_side else size.x) * 0.5
 	var length: float = minf(randf_range(MIN_LENGTH, MAX_LENGTH), half_length * 1.9)
-	var contact: Vector3 = part.to_local(_car.to_global(_car.contact_point))
+	var contact: Vector3 = part.to_local(_car.contact_point)
 	var along: float = (contact.z if is_side else contact.x) + randf_range(-SPREAD, SPREAD)
 	var limit: float = half_length - length * 0.5
 	along = clampf(along, -limit, limit)

@@ -82,14 +82,13 @@ func _on_battered(amount: float, direction: Vector3) -> void:
 		return
 	_timer = INTERVAL
 	var depth: float = minf(BASE_DEPTH + amount * DEPTH_PER_DAMAGE, MAX_DEPTH)
-	var center: Vector3 = _car.to_global(_car.contact_point)
-	var push: Vector3 = _car.global_basis * -direction * depth
+	var push: Vector3 = -direction * depth
 	for panel: MeshInstance3D in _originals:
 		if panel.visible:
-			_crumple(panel, center, push)
+			_crumple(panel, _car.contact_point, push)
 
 
-## `center` et `push` : dans le repère du monde.
+## `center` et `push` : dans le repère de la voiture, comme les pièces.
 func _crumple(panel: MeshInstance3D, center: Vector3, push: Vector3) -> void:
 	var to_panel: Transform3D = panel.global_transform.affine_inverse()
 	var local_center: Vector3 = to_panel * center

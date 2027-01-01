@@ -11,12 +11,13 @@ var _spin: Vector3
 var _floor: float
 
 
-func throw(part: MeshInstance3D, velocity: Vector3, ground: float) -> void:
+## `pose` : place de la pièce dans le monde.
+func throw(part: MeshInstance3D, pose: Transform3D, velocity: Vector3, ground: float) -> void:
 	var copy: MeshInstance3D = part.duplicate(0)
 	copy.visible = true
-	copy.transform = Transform3D(Basis.from_scale(part.global_basis.get_scale()), Vector3.ZERO)
+	copy.transform = Transform3D(Basis.from_scale(pose.basis.get_scale()), Vector3.ZERO)
 	add_child(copy)
-	global_transform = part.global_transform.orthonormalized()
+	global_transform = pose.orthonormalized()
 	_floor = ground + 0.12
 	_velocity = velocity * 0.85 + Vector3(
 			randf_range(-2.5, 2.5), randf_range(2.0, 4.5), randf_range(-2.5, 2.5))

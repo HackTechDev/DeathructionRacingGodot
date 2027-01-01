@@ -80,3 +80,19 @@ func _body_of(specs: CarSpecs) -> CarBody:
 	if not scene:
 		scene = load("res://scenes/bodies/berline.tscn")
 	return scene.instantiate()
+
+
+## Les pièces cachées restent sur place, mais se retrouvent dans le monde.
+func test_body_pieces_follow_only_on_demand() -> void:
+	var car: Car = (load("res://scenes/car.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(car)
+	var nose: MeshInstance3D = car.get_node("Body/Paint/Nose")
+	var rest: Transform3D = nose.global_transform
+	car.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(30.0, 2.0, -8.0))
+	equal(nose.global_transform, rest, "pièce cachée déplacée avec la voiture")
+	var place: Vector3 = car.pose_of(nose).origin
+	check(place.x > 31.5 and absf(place.z + 8.0) < 0.1, "nez mal placé : %s" % place)
+	car.contact_point = Vector3(0.0, 0.0, 2.2)
+	car.damage.battered.emit(0.3, Vector3(0.0, 0.0, 1.0))
+	check(nose.mesh is ArrayMesh, "nez intact après un choc loin de l'origine")
+	car.queue_free()

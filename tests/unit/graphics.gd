@@ -256,7 +256,7 @@ func test_car_lights_follow_brakes_and_night() -> void:
 		equal(lit.size(), 2 if is_on and not lights._has_few_lights else 1, "faisceaux")
 		if lit.size() == 2:
 			var lamp: Node3D = car.get_node(^"Body/HeadlightLeft")
-			check(lit[0].global_position.distance_to(lamp.global_position) < 0.2, "faisceau loin du phare")
+			check(lit[0].global_position.distance_to(car.pose_of(lamp).origin) < 0.2, "faisceau loin du phare")
 	lights._light_lenses(false, false, true)
 	check((car.get_node(^"Body/TailLightLeft") as MeshInstance3D).material_override == lights._tail, "feu sans matériau")
 	check(car.get_node(^"Body/Paint/Sleeper/Work1").material_override != null, "projecteur arrière éblouissant")

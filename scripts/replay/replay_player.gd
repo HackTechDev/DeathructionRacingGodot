@@ -138,18 +138,18 @@ func _show_moment(number: int) -> void:
 
 
 func _on_part_lost(car: Car, part: MeshInstance3D) -> void:
-	_throw(part, _velocity_of(car), car.global_position.y - car.specs.center_of_mass_height)
+	_throw(part, car.pose_of(part), _velocity_of(car), car.global_position.y - car.specs.center_of_mass_height)
 
 
 func _on_prop_shattered(prop: Breakable, velocity: Vector3) -> void:
 	for piece: MeshInstance3D in prop.pieces():
-		_throw(piece, velocity, prop.global_position.y)
+		_throw(piece, piece.global_transform, velocity, prop.global_position.y)
 
 
-func _throw(part: MeshInstance3D, velocity: Vector3, ground: float) -> void:
+func _throw(part: MeshInstance3D, pose: Transform3D, velocity: Vector3, ground: float) -> void:
 	var debris: ReplayDebris = ReplayDebris.new()
 	add_child(debris)
-	debris.throw(part, velocity, ground)
+	debris.throw(part, pose, velocity, ground)
 	_debris.append(debris)
 
 

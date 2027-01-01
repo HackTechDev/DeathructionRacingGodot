@@ -570,6 +570,21 @@ func _align_body_to_center_of_mass() -> void:
 	for child: Node in get_children():
 		if child is Node3D and child is not CarWheel:
 			(child as Node3D).position += offset
+	_park_body()
+
+
+## La carrosserie, cachée, ne sert que de référence : ses centaines de pièces restent sur
+## place, dans le repère de la voiture, au lieu de la suivre à chaque pas de physique.
+func _park_body() -> void:
+	var body: CarBody = $Body
+	var rest: Transform3D = body.transform
+	body.top_level = true
+	body.transform = rest
+
+
+## Place dans le monde d'une pièce de la carrosserie.
+func pose_of(piece: Node3D) -> Transform3D:
+	return global_transform * piece.global_transform
 
 
 ## Repeint la voiture, si elle n'est pas hors d'usage.

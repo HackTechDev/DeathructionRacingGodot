@@ -81,6 +81,6 @@ func _depth_of(car: Car) -> float:
 			continue
 		var bounds: AABB = part.get_aabb()
 		for corner: int in 8:
-			var point: Vector3 = part.global_transform * bounds.get_endpoint(corner)
+			var point: Vector3 = car.pose_of(part) * bounds.get_endpoint(corner)
 			farthest = maxf(farthest, (point - _place).dot(_side))
 	return farthest - _track.wall_distance()

@@ -182,7 +182,7 @@ func _is_door_blocked(part: MeshInstance3D) -> bool:
 	var edge: Vector3 = opened * Vector3(0.0, 0.0, -part.get_aabb().size.z * 0.5)
 	var inside: Vector3 = Vector3(0.0, edge.y, edge.z)
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
-			mount.to_global(inside), mount.to_global(edge), WORLD_LAYER)
+			_car.pose_of(mount) * inside, _car.pose_of(mount) * edge, WORLD_LAYER)
 	return not _car.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
@@ -216,7 +216,7 @@ func _detach(part: MeshInstance3D, direction: Vector3) -> void:
 	debris.mass = DEBRIS_MASS
 	debris.collision_layer = DEBRIS_LAYER
 	debris.collision_mask = WORLD_LAYER
-	var pose: Transform3D = part.global_transform
+	var pose: Transform3D = _car.pose_of(part)
 	var size_ratio: Vector3 = pose.basis.get_scale()
 	# Avec ses enfants : les détails partent avec la pièce.
 	var mesh: MeshInstance3D = part.duplicate(0)
