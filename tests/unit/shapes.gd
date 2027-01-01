@@ -1,6 +1,8 @@
 extends "res://tests/test_case.gd"
 ## Formes adoucies des carrosseries.
 
+const HELMET_RADIUS: float = 0.125
+
 
 func test_soft_box_keeps_its_size() -> void:
 	for size: Vector3 in [Vector3(1.3, 0.4, 4.0), Vector3(0.5, 0.05, 0.3)] as Array[Vector3]:
@@ -82,3 +84,24 @@ func test_body_shape_bends_every_panel_alike() -> void:
 	var sheet: AABB = CrumpledMesh.new(box).build().get_aabb()
 	check(shown.position.distance_to(sheet.position) < 0.02 and shown.end.distance_to(sheet.end) < 0.02,
 			"tôle froissée décalée : %s, %s" % [shown, sheet])
+
+
+## Un toit abaissé par le galbe laisse la place du casque, et l'aileron ne bouge pas avec lui.
+func test_lowered_roof_clears_the_driver() -> void:
+	for specs: CarSpecs in Catalog.cars():
+		if not specs.body_scene:
+			continue
+		var body: CarBody = specs.body_scene.instantiate()
+		if body.shape:
+			var roof: MeshInstance3D = body.get_node("Paint/Roof")
+			var box: TaperedBoxMesh = roof.mesh
+			var under: Vector3 = roof.position + Vector3.DOWN * box.height * 0.5
+			under.x = body.cockpit_eye.x
+			under.z = body.cockpit_eye.z
+			check(body.shape.bend(under).y > body.cockpit_eye.y + HELMET_RADIUS,
+					"%s : casque dans le toit" % specs.display_name)
+			var low: BodyShape = body.shape.duplicate()
+			low.roof_drop += 0.1
+			var wing: Vector3 = Vector3(0.5, 1.14, -2.0)
+			equal(low.bend(wing), body.shape.bend(wing), "aileron abaissé avec le toit")
+		body.free()

@@ -14,6 +14,11 @@ const DECK: Vector2 = Vector2(0.7, 0.84)
 ## Hauteurs de l'habitacle (m), et milieu du toit en longueur.
 const CABIN: Vector2 = Vector2(0.86, 1.24)
 const ROOF_CENTER: float = -0.35
+## Bas des vitres et hauteur du toit au-dessus (m) : les montants restent droits entre les deux.
+const GLASS: Vector2 = Vector2(0.84, 0.4)
+## Bouts de l'habitacle, arrière puis avant (m) : au-delà, l'aileron et le capot ne bougent pas.
+const CABIN_BACK: Vector2 = Vector2(-1.6, -1.35)
+const CABIN_FRONT: Vector2 = Vector2(0.75, 0.95)
 ## Milieu et demi-hauteur du galbe des flancs (m).
 const FLANK: Vector2 = Vector2(0.52, 0.28)
 ## Pas de la dérivée qui redresse les normales (m).
@@ -39,6 +44,11 @@ const STEP: float = 0.002
 @export_range(0.0, 0.3, 0.01) var hood_drop: float = 0.15
 ## Courbure du toit vers le pare-brise et la lunette (m).
 @export_range(0.0, 0.1, 0.005) var roof_arc: float = 0.03
+## Abaissement du toit (m). Le pilote ne suit pas : baisser aussi son siège.
+@export_range(0.0, 0.15, 0.01) var roof_drop: float = 0.0
+## Recul du haut du pare-brise, puis avancée du haut de la lunette (m).
+@export_range(0.0, 0.25, 0.01) var windshield_rake: float = 0.0
+@export_range(0.0, 0.25, 0.01) var rear_rake: float = 0.0
 
 
 ## Place d'un point de la carrosserie une fois galbée.
@@ -63,6 +73,12 @@ func bend(point: Vector3) -> Vector3:
 	result.y -= hood_drop * plunge * plunge * clampf((y - 0.5) / 0.3, 0.0, 1.0)
 	var along: float = clampf((z - ROOF_CENTER) / 0.75, -1.0, 1.0)
 	result.y -= roof_arc * along * along * cabin
+	var rise: float = clampf((y - GLASS.x) / GLASS.y, 0.0, 1.0) \
+			* smoothstep(CABIN_BACK.x, CABIN_BACK.y, z) \
+			* (1.0 - smoothstep(CABIN_FRONT.x, CABIN_FRONT.y, z))
+	result.y -= roof_drop * rise
+	result.z -= windshield_rake * rise * smoothstep(-0.6, 0.2, z)
+	result.z += rear_rake * rise * smoothstep(0.6, 1.0, -z)
 	return result
 
 

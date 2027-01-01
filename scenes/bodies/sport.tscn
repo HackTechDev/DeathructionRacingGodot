@@ -85,6 +85,9 @@ size = Vector3(0.02, 0.2, 0.38)
 
 [sub_resource type="Resource" id="shape"]
 script = ExtResource("shape")
+roof_drop = 0.07
+windshield_rake = 0.15
+rear_rake = 0.08
 
 [sub_resource type="PrimitiveMesh" id="brow"]
 script = ExtResource("tapered")
@@ -123,6 +126,7 @@ height = 0.1
 
 [node name="Body" instance=ExtResource("base")]
 shape = SubResource("shape")
+cockpit_eye = Vector3(0.3, 1.01, -0.2)
 
 [node name="FenderFrontLeft" parent="Paint"]
 mesh = SubResource("fender_left")
@@ -179,7 +183,7 @@ cast_shadow = 0
 mesh = SubResource("e3")
 
 [node name="Harness" type="MeshInstance3D" parent="Interior"]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.93, -0.5)
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.9, -0.56)
 cast_shadow = 0
 mesh = SubResource("e4")
 
@@ -322,3 +326,18 @@ mesh = SubResource("e13")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.86, 0, 0)
 cast_shadow = 0
 mesh = SubResource("e14")
+
+[node name="Driver" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.01, -0.2)
+
+[node name="SeatLeft" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.01, -0.2)
+
+[node name="SeatRight" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.01, -0.2)
+
+[node name="Mirror" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0.17)
+
+[node name="Wheel" parent="Interior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.75, 0.23)
